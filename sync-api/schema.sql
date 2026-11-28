@@ -113,10 +113,12 @@ begin
 end;
 $$;
 
+-- The academy calls these with the publishable key, as the anon role. Signed-in users of the
+-- project (the authenticated role) have no need for them, so they are left out.
 revoke all on function public.guitar_sync_id(text) from public, anon, authenticated;
-revoke all on function public.guitar_sync_pull(text) from public;
-revoke all on function public.guitar_sync_push(text, text, integer) from public;
-revoke all on function public.guitar_sync_delete(text) from public;
-grant execute on function public.guitar_sync_pull(text) to anon, authenticated;
-grant execute on function public.guitar_sync_push(text, text, integer) to anon, authenticated;
-grant execute on function public.guitar_sync_delete(text) to anon, authenticated;
+revoke all on function public.guitar_sync_pull(text) from public, authenticated;
+revoke all on function public.guitar_sync_push(text, text, integer) from public, authenticated;
+revoke all on function public.guitar_sync_delete(text) from public, authenticated;
+grant execute on function public.guitar_sync_pull(text) to anon;
+grant execute on function public.guitar_sync_push(text, text, integer) to anon;
+grant execute on function public.guitar_sync_delete(text) to anon;
