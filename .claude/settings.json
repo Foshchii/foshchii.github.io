@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__Supabase__pause_project",
+      "mcp__Supabase__restore_project"
+    ]
+  }
+}
