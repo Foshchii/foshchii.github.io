@@ -1,0 +1,51 @@
+# Keeps the keto-scanner Supabase project (cmxsrwaatwycebcsvgke) awake.
+# Supabase puts a Free plan project to sleep when its database sees too little
+# use. keto-scanner was found asleep on 29 November 2026, and until it woke, its
+# database refused every login. Supabase's advice is a few database requests a
+# day, so this makes one every six hours: a read of app_data through the
+# project's public API, as the anonymous role, which row level security lets
+# see no rows.
+#
+# A failed run is GitHub's email to you, and may mean the project is asleep
+# again: open it in the Supabase dashboard,
+# https://supabase.com/dashboard/project/cmxsrwaatwycebcsvgke, and if logins
+# still fail, restart it there (Project Settings → General).
+#
+# Run it now: Actions → Keep keto-scanner awake → Run workflow.
+#
+# GitHub pauses scheduled workflows in a public repository after 60 days
+# without commits, and emails a warning first; re-enable this from the
+# Actions tab.
+name: Keep keto-scanner awake
+
+on:
+  schedule:
+    # Every six hours, at 00:43, 06:43, 12:43 and 18:43 UTC. Off the hour,
+    # when GitHub's scheduled runs are most often delayed.
+    - cron: "43 */6 * * *"
+  workflow_dispatch:
+  # Test changes to this workflow against the live project.
+  pull_request:
+    paths:
+      - .github/workflows/keto-scanner-awake.yml
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      URL: https://cmxsrwaatwycebcsvgke.supabase.co
+      # keto-scanner's publishable key: the key its app ships with, which
+      # Supabase designs to be public. Row level security decides what it reads.
+      KEY: sb_publishable_ESGC9J6E8YxkPSLTFb81Gw_UJdKON5K
+    steps:
+      - name: Read from keto-scanner's database
+        run: |
+          status=$(curl --silent --show-error --output response.txt --write-out '%{http_code}' \
+            --retry 3 --retry-all-errors --retry-delay 20 --max-time 60 \
+            --header "apikey: $KEY" \
+            "$URL/rest/v1/app_data?select=user_id&limit=1") || true
+          echo "keto-scanner answered HTTP $status"
+          if [ "$status" != 200 ]; then cat response.txt 2>/dev/null; echo; exit 1; fi
