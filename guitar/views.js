@@ -25,7 +25,7 @@ import {
 import { supportTopics, supportVideos } from "./support-videos.js";
 import { dateKey } from "./progress.js";
 import { firstPosition, firstScore, noteLocation, readingLevels, readingModes, score } from "./reading.js";
-import { hero as heroOf, paths as heroPaths, rewards, skills, sourceNames } from "./rpg.js";
+import { earLevelCount, earLevels, hero as heroOf, paths as heroPaths, rewards, skills, sourceNames } from "./rpg.js";
 import { changePairs, chordIndex, palos } from "./chords.js";
 import { qrSvg } from "./qr.js";
 import { planFor } from "./plans.js";
@@ -36,7 +36,7 @@ export const core = course.lessons.filter(item => item.kind === "Core");
 export const routes = ["home", "course", "module", "lesson", "days", "day", "technique", "estas", "reading",
   "repertoire", "roadmap", "journal", "progress", "settings", "about", "menu", "hero", "practice", "sync"];
 // #practice/<tool>: the practice room's tools, each drawn by its tool-*.js into the screen's [data-tool] card.
-export const practiceTools = ["session", "metronome", "tuner", "chords", "compas"];
+export const practiceTools = ["session", "metronome", "tuner", "ear", "chords", "compas"];
 // #reading/notes, #reading/open-melody and #reading/assessment open the trainer on a set exercise;
 // #reading/guided is the step-by-step fretboard lesson.
 export const readingPresets = ["assessment", "notes", "open-melody"];
@@ -1029,6 +1029,7 @@ const toolCards = [
   ["session", "timer", "Guided session", "Today’s plan one step at a time, with a countdown, a bell and the screen kept awake."],
   ["metronome", "metronome", "Metronome", "Tap tempo, subdivisions, three sounds and a speed trainer that raises the tempo for you."],
   ["tuner", "mic", "Tuner", "Tune through the microphone, string by string, or by ear from reference notes."],
+  ["ear", "ear", "Ear trainer", "Name intervals and chords by ear, then play short phrases back while the microphone listens."],
   ["chords", "chord", "Chord trainer", "One-minute chord changes, naming chords from their boxes, and a library to hear."],
   ["compas", "hand", "Compás trainer", "Rumba, tangos, soleá, bulerías and seguiriyas with palmas, and a round to tap the accents."]
 ];
@@ -1047,6 +1048,10 @@ function toolNote(id) {
   }
   if (id === "metronome") return `${Math.floor(todayTotal("sec.metronome") / 60)} min today`;
   if (id === "tuner") return todayTotal("n.tuneup") ? "All six strings tuned today" : "Not tuned today";
+  if (id === "ear") {
+    const passed = earLevels(state.progress);
+    return passed ? `${passed} of ${earLevelCount} levels passed` : todayTotal("n.ear") ? `${todayTotal("n.ear")} right today` : "No level passed yet";
+  }
   if (id === "chords") return best("changes.") ? `Best: ${best("changes.")} changes in a minute` : "No changes counted yet";
   if (id === "compas") return best("compas.") ? `Best tap round: ${best("compas.")}%` : "No tap round yet";
   return "";
@@ -1077,6 +1082,12 @@ const toolPages = {
     title: "Tuner", lede: "Play one open string at a time and turn its peg until the needle rests in the middle.",
     side: () => card("Tuning tips", `<ul class="plain-list"><li>Standard tuning from string 6 to string 1: E A D G B E.</li><li>Tune up to the note: if a string is sharp, loosen it below the note first, then bring it up.</li><li>New nylon strings stretch for days. Tune before every session, and again halfway if they are new.</li><li>No microphone? Tap a string above to hear its note and match it by ear.</li></ul>
       <p class="meta">The sound is analysed in this page and dropped at once. Nothing is recorded or sent.</p>`)
+  },
+  ear: {
+    title: "Ear trainer", lede: "Hear two notes and name the distance between them, hear a chord and name its kind, then play short phrases back on your guitar.",
+    side: () => card("Training your ear", `<ul class="plain-list"><li>A few minutes most days beats one long session: the ear learns between practices.</li><li>Sing the two notes of an interval quietly before you answer. What you can sing, you can hear.</li><li>Practise a level until it feels easy, then take its test: nine right out of ten passes it.</li><li>For Play it back, tune first, and use headphones if you can, so the microphone hears only your guitar.</li></ul>
+      <p class="meta">The microphone’s sound is analysed in this page and dropped at once. Nothing is recorded or sent.</p>
+      ${link("#practice/tuner", "Tune up first")}`)
   },
   chords: {
     title: "Chord trainer", lede: "Learn the shapes Module 7 and the flamenco modules use, then make the changes between them quick and clean.",
