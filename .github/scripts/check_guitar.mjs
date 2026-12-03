@@ -245,6 +245,16 @@ for (const badge of rpg.badges) {
 }
 if (rpg.titles.some(([level], i) => i && level <= rpg.titles[i - 1][0])) error("rpg.js", "titles must be in order of level");
 
+// The ear trainer (tool-ear.js) saves ear.<exercise>.L<n> and ear.<exercise>.level: progress.js must
+// keep them, and rpg.js must count its levels (10 of intervals, 5 of chords, 5 of playing back).
+const earRecords = progressApi.emptyProgress();
+for (const [exercise, levels] of [["intervals", 10], ["chords", 5], ["echo", 5]]) {
+  for (const id of [`ear.${exercise}.level`, ...Array.from({ length: levels }, (_, i) => `ear.${exercise}.L${i + 1}`)]) {
+    if (!progressApi.setRecord(earRecords, id, 9)) error("tool-ear.js", `its record ${id} cannot be saved`);
+  }
+}
+if (rpg.earLevels(earRecords) !== rpg.earLevelCount) error("rpg.js", `earLevelCount is ${rpg.earLevelCount}, but the ear trainer has ${rpg.earLevels(earRecords)} levels`);
+
 // A record full of everything the hero counts, to draw its screens and to test merging.
 const rich = progressApi.emptyProgress();
 progressApi.setMark(rich, "days/1", true, 1767225600000);
@@ -254,6 +264,8 @@ progressApi.setMark(rich, "activities/2026-01-01/day-2/25/reading", true, 176722
 progressApi.addCount(rich, "dcheck0001", "xp.rhythm", 12, "2026-01-01");
 progressApi.addCount(rich, "dcheck0001", "sec.metronome", 600, "2026-01-01");
 progressApi.setRecord(rich, "changes.Am-E", 18);
+progressApi.setRecord(rich, "ear.intervals.L1", 9);
+progressApi.addCount(rich, "dcheck0001", "n.ear", 6, "2026-01-01");
 progressApi.earn(rich, "badges", "first-steps");
 progressApi.earn(rich, "quests", "2026-01-01/steps");
 progressApi.setProfile(rich, { name: "Check", path: "both" });

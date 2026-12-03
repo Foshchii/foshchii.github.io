@@ -12,11 +12,15 @@ import { newQuestion } from "./reading.js";
 import { claim, titleFor } from "./rpg.js";
 import * as sync from "./sync.js";
 import { app, applyUpdate, install, onAppChange, saveEverything, startApp } from "./app.js";
+import { context, pluck } from "./audio.js";
+import { listen } from "./pitch.js";
+import { toolSettings } from "./tool-kit.js";
 import { mountSession } from "./tool-session.js";
 import { mountMetronome } from "./tool-metronome.js";
 import { mountTuner } from "./tool-tuner.js";
 import { mountChords } from "./tool-chords.js";
 import { mountCompas } from "./tool-compas.js";
+import { mountEar } from "./tool-ear.js";
 import {
   crest, engaged, heroContext, lessons, level, modules, readingPresets, renderHero, renderImportSummary, renderJournalEntries,
   renderLessonResults, renderModuleStatus, renderQuestion, renderRoute, todayPlan, videoInfo
@@ -185,6 +189,26 @@ const toolApi = {
   }
 };
 
+// The ear trainer (tool-ear.js) imports nothing, so its sound, the microphone and its remembered
+// settings come through here too. Each play() has a gain of its own, which its stop() fades out.
+const earApi = {
+  ...toolApi,
+  async play(notes) {
+    const ctx = await context();
+    const out = ctx.createGain();
+    out.connect(ctx.destination);
+    const start = ctx.currentTime + .03;
+    for (const { midi, at = 0, volume = .7, length } of notes) pluck(ctx, midi, start + at, { volume, length, destination: out });
+    return () => {
+      out.gain.setTargetAtTime(0, ctx.currentTime, .015);
+      setTimeout(() => out.disconnect(), 150);
+    };
+  },
+  listen: async onFrame => listen(await context(), onFrame),
+  settings: defaults => toolSettings("ear", defaults),
+  today: metric => toolApi.todaySeconds(metric)
+};
+
 // ---------------------------------------------------------------- appearance
 
 function savedTheme() {
@@ -252,7 +276,10 @@ window.addEventListener("pagehide", () => {
 // Lessons, days and #reading/guided have a step-by-step exercise; guided-practice.js draws it
 // into the screen's [data-guided-practice] card. The practice room's tools draw into [data-tool].
 // Each keeps running until the screen changes.
-const tools = { session: mountSession, metronome: mountMetronome, tuner: mountTuner, chords: mountChords, compas: mountCompas };
+const tools = {
+  session: mountSession, metronome: mountMetronome, tuner: mountTuner, chords: mountChords, compas: mountCompas,
+  ear: root => mountEar(root, earApi)
+};
 
 function mountScreen(page, id) {
   unmountScreen();

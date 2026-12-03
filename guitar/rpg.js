@@ -239,10 +239,9 @@ function onDate(progress, quiz, date) {
     return kind === "lessons" && flag === "practised" && dayOf(at) === date && progress.lessons[id]?.practised;
   }).length;
   const quizToday = sum(Object.values(quiz?.xp ?? {}).map(entry => entry.d[date] ?? 0));
-  const ear = Object.entries(quiz?.items ?? {}).filter(([key, item]) => /^(?:ear|listen):/.test(key) && dayOf(item.t) === date).length;
   return {
     steps: Object.keys(progress.activities).filter(key => key.startsWith(date + "/")).length,
-    quiz: quizToday, journal: journal.length, ear,
+    quiz: quizToday, journal: journal.length, ear: metric("n.ear"),
     minutes: Math.max(sum(journal.map(entry => entry.minutes)), Math.floor(metric("sec") / 60)),
     metronome: Math.floor(metric("sec.metronome") / 60), tuned: metric("n.tuneup"), reading: metric("n.reading"),
     changes: metric("n.changes"), cycles: metric("n.cycles"), session: metric("n.session"), lessons: practisedToday
@@ -263,7 +262,7 @@ const dailyPool = [
   { id: "lesson", title: "Mark a lesson as practised", target: 1, value: t => t.lessons, href: "#course" },
   { id: "minutes", title: "Practise for twenty minutes", target: 20, value: t => t.minutes, href: "#practice/session" },
   { id: "session", title: "Play a guided session to the end", target: 1, value: t => t.session, href: "#practice/session" },
-  { id: "ear", title: "Answer three ear questions in the note quiz", target: 3, value: t => t.ear, href: "note-reading/#practice", from: "M02" },
+  { id: "ear", title: "Get five answers right in the ear trainer", target: 5, value: t => t.ear, href: "#practice/ear", from: "M02" },
   { id: "changes", title: "Play a one-minute chord change round", target: 1, value: t => t.changes, href: "#practice/chords", from: "M07" },
   { id: "compas", title: "Keep compás for eight cycles", target: 8, value: t => t.cycles, href: "#practice/compas", from: "M09" }
 ];
@@ -373,6 +372,11 @@ const languages = progress => new Set(Object.entries(progress.lessons).filter(([
 const bestOf = (progress, prefix) => Math.max(0, ...Object.entries(progress.records).filter(([id]) => id.startsWith(prefix)).map(([, record]) => record.v));
 const devices = (progress, quiz) => new Set([...Object.keys(progress.counters), ...Object.keys(quiz?.xp ?? {})]).size;
 
+// The ear trainer (tool-ear.js) has 10 levels of intervals, 5 of chords and 5 of playing back.
+// A test with 9 or more right out of 10 passes a level; its best score is ear.<exercise>.L<n>.
+export const earLevelCount = 20;
+export const earLevels = progress => Object.entries(progress.records).filter(([id, record]) => /^ear\.[a-z]+\.L\d+$/.test(id) && record.v >= 9).length;
+
 // Each: [id, group, name, what to do, experience, test(facts) -> [value, target]]
 const badgeList = [
   ["first-steps", "Journey", "First steps", "Complete Day 1.", 25, f => [f.days(1) ? 1 : 0, 1]],
@@ -400,6 +404,8 @@ const badgeList = [
   ["in-tune", "Tools", "Always in tune", "Tune all six strings on seven different days.", 50, f => [Math.min(7, f.tuned), 7]],
   ["quick-hands", "Tools", "Quick hands", "Make thirty chord changes in one minute.", 75, f => [Math.min(30, f.changes), 30]],
   ["en-compas", "Tools", "En compás", "Score 90% or more in a compás tap round.", 75, f => [Math.min(90, f.compas), 90]],
+  ["good-ear", "Tools", "Good ear", "Pass a level test in the ear trainer.", 25, f => [Math.min(1, f.earLevels), 1]],
+  ["all-ears", "Tools", "All ears", "Pass all twenty levels of the ear trainer.", 150, f => [Math.min(earLevelCount, f.earLevels), earLevelCount]],
   ["two-devices", "Tools", "Everywhere you play", "Practise on two devices with sync on.", 25, f => [Math.min(2, f.devices), 2]],
   ["home-screen", "Tools", "On your home screen", "Open the academy as an installed app.", 25, f => [Math.min(1, f.app), 1]]
 ];
@@ -414,7 +420,7 @@ function facts(progress, quiz, best) {
     best, entries: progress.journal.length, hours: hours(progress), mastered: mastered(progress), stars: stars(quiz),
     exam: (quiz?.levels?.exam?.s ?? 0) >= 1, languages: languages(progress),
     metronome: total(progress, "sec.metronome"), speedGoals: total(progress, "n.speedgoal"), tuned: tunedDays(progress),
-    changes: bestOf(progress, "changes."), compas: bestOf(progress, "compas."), devices: devices(progress, quiz),
+    changes: bestOf(progress, "changes."), compas: bestOf(progress, "compas."), earLevels: earLevels(progress), devices: devices(progress, quiz),
     app: total(progress, "n.app")
   };
 }
