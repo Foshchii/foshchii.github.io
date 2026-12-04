@@ -1,5 +1,5 @@
-// The ear trainer (#practice/ear): name the distance between two notes, name a chord's kind, and
-// play short phrases back on the guitar while the microphone listens (or tap their names).
+// The ear trainer (#practice/ear): name the distance between two notes, name a chord's kind, play
+// short phrases back on the guitar, and sing notes and intervals while the microphone listens.
 // It imports nothing: academy.js mounts it with `api`, the practice tools' toolApi plus play(),
 // listen(), settings() and today() (earApi there). Its levels, tests and records: README.md.
 
@@ -13,8 +13,9 @@ const EX = {
   intervals: { label: 'Intervals', levels: 10 },
   chords: { label: 'Chords', levels: 5 },
   echo: { label: 'Play it back', levels: 5 },
+  sing: { label: 'Sing', levels: 5 },
 };
-const EX_IDS = ['intervals', 'chords', 'echo'];
+const EX_IDS = ['intervals', 'chords', 'echo', 'sing'];
 
 const IV_NAMES = ['', 'Minor 2nd', 'Major 2nd', 'Minor 3rd', 'Major 3rd', 'Perfect 4th', 'Tritone',
   'Perfect 5th', 'Minor 6th', 'Major 6th', 'Minor 7th', 'Major 7th', 'Octave'];
@@ -88,14 +89,32 @@ const ECHO_ABOUT = [
   'Three natural notes, each a step or a 3rd from the one before.',
   'Three notes anywhere in first position, sharps and flats included, no more than a 5th apart.'];
 
+// Sing: comfortable ranges for untrained voices. Any octave of the note counts.
+const VOICES = {
+  low: { label: 'Lower voice', lo: 45, hi: 60, easy: [48, 50, 52, 53, 55] },
+  high: { label: 'Higher voice', lo: 57, hi: 72, easy: [60, 62, 64, 65, 67] },
+};
+const VOICE_IDS = ['low', 'high'];
+const SING_UP = [2, 4, 5, 7];
+const SING_ANY = [-11, -10, -9, -8, -7, -6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+const SING_ABOUT = [
+  'Five natural notes in the middle of your voice. Within half a semitone counts.',
+  'Any note in your range, sharps and flats included. Within half a semitone counts.',
+  'Any note in your range, held for a full second. Only within a quarter of a semitone counts.',
+  'Sing a Major 2nd, Major 3rd, Perfect 4th or Perfect 5th above a note you hear.',
+  'Sing any interval up to a Major 7th, above or below a note you hear.'];
+const LEVEL_ABOUT = { intervals: IV_ABOUT, chords: CH_ABOUT, echo: ECHO_ABOUT, sing: SING_ABOUT };
+
 const MIC_BLOCKED = 'The microphone is blocked for this site. Allow it in the browser\'s settings for this website, then try again.';
 const MIC_FAILED = 'The microphone did not start. Try again.';
 const MIC_NONE = 'The microphone is not available here, so tap the note names instead.';
 const MIC_TIP = 'The microphone waits until the notes have played, so it does not catch its own sound. Headphones help.';
+const SING_TIP = 'Sing after the note has played: the microphone waits so it does not catch its own sound. Headphones help.';
+const SING_NONE = 'Sing needs the microphone, and it is not available here.';
 const TEST_LENGTH = 10;
 const PASS_MARK = 9;
 const REPLAYS = 3;
-const ECHO_LIMIT_MS = 20000;
+const LISTEN_LIMIT_MS = 20000; // listening time for one Play it back or Sing question
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const pc = m => ((m % 12) + 12) % 12;
@@ -108,6 +127,29 @@ const times = n => (n === 1 ? 'once' : n === 2 ? 'twice' : `${n} times`);
 const sequence = notes => notes.map(noteName).join(', then ');
 const ivItems = level => IV_ADDS.slice(0, Math.min(level, 7)).flat().sort((a, b) => a - b);
 const chordItems = level => QUALITIES.slice(0, Math.min(level + 1, QUALITIES.length));
+const listText = items => (items.length > 1 ? `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}` : items.join(''));
+const wrap = cents => cents - 1200 * Math.round(cents / 1200); // the same note in the nearest octave
+const median = list => {
+  const s = [...list].sort((a, b) => a - b), h = s.length >> 1;
+  return s.length % 2 ? s[h] : (s[h - 1] + s[h]) / 2;
+};
+
+// Spells the note `semis` semitones from a natural note the way the interval reads: C up a Minor 3rd is E♭, not D♯.
+const LETTERS = 'CDEFGAB';
+const LETTER_PC = [0, 2, 4, 5, 7, 9, 11];
+const LETTER_STEPS = [0, 1, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6];
+function spell(ref, semis) {
+  const from = LETTER_PC.indexOf(pc(ref)), target = pc(ref + semis), size = Math.abs(semis);
+  if (from < 0 || size > 11) return noteName(ref + semis);
+  let best = '';
+  for (const steps of size === 6 ? [3, 4] : [LETTER_STEPS[size]]) { // a Tritone can be a 4th or a 5th: keep the simpler name
+    const letter = (((from + Math.sign(semis) * steps) % 7) + 7) % 7;
+    const acc = ((target - LETTER_PC[letter] + 18) % 12) - 6;
+    const name = LETTERS[letter] + (acc > 0 ? '♯' : '♭').repeat(Math.abs(acc));
+    if (!best || name.length < best.length) best = name;
+  }
+  return best;
+}
 
 function pickWeighted(items, weight) {
   const ws = items.map(weight);
@@ -161,9 +203,9 @@ export function mountEar(root, api) {
     return EX[ex].levels;
   };
 
-  // Settings on this device: the exercise, each exercise's level (0 = not chosen yet) and the switches.
+  // Settings on this device: the exercise, each exercise's level (0 = not chosen yet), the Sing voice and the switches.
   const FLAGS = { slower: false, arpeggio: false, autoNext: true, anyOctave: false };
-  const store = call(() => api.settings({ exercise: 'intervals', level: { intervals: 0, chords: 0, echo: 0 }, ...FLAGS }), null);
+  const store = call(() => api.settings({ exercise: 'intervals', level: { intervals: 0, chords: 0, echo: 0, sing: 0 }, voice: 'low', ...FLAGS }), null);
   const cfg = store && store.value && typeof store.value === 'object' ? store.value : {};
   if (!EX_IDS.includes(cfg.exercise)) cfg.exercise = 'intervals';
   if (!cfg.level || typeof cfg.level !== 'object') cfg.level = {};
@@ -172,16 +214,17 @@ export function mountEar(root, api) {
     if (!Number.isInteger(n) || n < 1 || n > EX[ex].levels) cfg.level[ex] = suggest(ex);
   }
   for (const key of Object.keys(FLAGS)) if (typeof cfg[key] !== 'boolean') cfg[key] = FLAGS[key];
+  if (!VOICE_IDS.includes(cfg.voice)) cfg.voice = 'low';
   const save = () => call(() => store.save());
 
   // S.phase: 'ready', 'starting' (the microphone is starting), 'asking', 'answered' or 'result'.
   const S = { mode: 'practice', phase: 'ready', q: null, test: null, result: null, note: '', tap: !hasMic };
   const stats = new Map();
-  let lastChord = null, lastPhrase = '';
+  let lastChord = null, lastPhrase = '', lastSing = '';
   let advanceTimer = 0, tickTimer = 0, startToken = 0;
   let soundStop = null, soundToken = 0;
   let micStop = null, micToken = 0, micState = 'off', micMessage = '';
-  let gateUntil = 0, lastCaught = null, track = null, heardUntil = 0;
+  let gateUntil = 0, lastCaught = null, track = null, heardUntil = 0, seg = null;
   const refs = {};
   const curLevel = () => cfg.level[cfg.exercise];
   const statKey = () => `${cfg.exercise}.${curLevel()}`;
@@ -249,7 +292,7 @@ export function mountEar(root, api) {
   // ---- The parts that stay put ----
   const check = (key, text) => `<label class="ear-check"><input type="checkbox" data-set="${key}"${cfg[key] ? ' checked' : ''}><span>${text}</span></label>`;
   root.innerHTML = `<div class="ear">
-  <div class="tabs tabs--three" role="group" aria-label="Exercise">${EX_IDS.map(id => `<button type="button" data-act="ex" data-ex="${id}" aria-pressed="false">${EX[id].label}</button>`).join('')}</div>
+  <div class="tabs" role="group" aria-label="Exercise">${EX_IDS.map(id => `<button type="button" data-act="ex" data-ex="${id}" aria-pressed="false">${EX[id].label}</button>`).join('')}</div>
   <div class="ear-bar">
     <label class="field">Level<select data-top="level"></select></label>
     <div class="segment ear-mode" role="group" aria-label="Mode"><button type="button" data-act="mode" data-mode="practice" aria-pressed="false">Practise</button><button type="button" data-act="mode" data-mode="test" aria-pressed="false">Take the test</button></div>
@@ -272,7 +315,7 @@ export function mountEar(root, api) {
   for (const el of root.querySelectorAll('[data-top]')) top[el.dataset.top] = el;
 
   // ---- Rendering ----
-  const levelAbout = (ex, n) => (ex === 'intervals' ? IV_ABOUT : ex === 'chords' ? CH_ABOUT : ECHO_ABOUT)[n - 1];
+  const levelAbout = (ex, n) => LEVEL_ABOUT[ex][n - 1];
   let levelHTML = '';
   function renderTop() {
     for (const b of root.querySelectorAll('[data-act="ex"]')) b.setAttribute('aria-pressed', String(b.dataset.ex === cfg.exercise));
@@ -307,15 +350,25 @@ export function mountEar(root, api) {
     const ex = cfg.exercise;
     if (ex === 'intervals') return 'Two notes play. Name the distance between them.';
     if (ex === 'chords') return 'A chord plays. Name what kind of chord it is.';
+    if (ex === 'sing') {
+      const n = curLevel();
+      return n <= 3 ? 'A note plays. Sing it back.' : `A note plays. Sing the interval named, ${n === 4 ? 'upwards' : 'up or down'} from it.`;
+    }
     const one = curLevel() <= 2;
     if (S.tap) return one ? 'A note plays. Tap its name.' : 'Notes play. Tap their names in order.';
     return one ? 'A note plays. Play it back on your guitar.' : 'Notes play. Play them back on your guitar.';
   }
   function readyHTML() {
+    const sing = cfg.exercise === 'sing';
     let h = `<p class="quiz-prompt">${promptText()}</p>`;
     h += `<p class="meta">${S.mode === 'test'
-      ? `Test: ${TEST_LENGTH} questions, with up to ${REPLAYS} replays each. ${PASS_MARK} right passes the level.`
+      ? `Test: ${TEST_LENGTH} questions, with up to ${REPLAYS} replays each.${sing ? ' The first note you hold is the one marked.' : ''} ${PASS_MARK} right passes the level.`
       : 'Practise: questions keep coming, and the ones you miss come back more often.'}</p>`;
+    if (sing) {
+      h += `<div class="segment ear-mode" role="group" aria-label="Your voice">${VOICE_IDS.map(v => `<button type="button" data-act="voice" data-voice="${v}" aria-pressed="${cfg.voice === v}">${VOICES[v].label}</button>`).join('')}</div>`;
+      h += '<p class="meta">Pick whichever is comfortable: any octave counts. A semitone is 100 cents.</p>';
+      h += `<p class="meta">${esc(!hasMic ? SING_NONE : micState === 'failed' ? micMessage : SING_TIP)}</p>`;
+    }
     if (cfg.exercise === 'echo') {
       if (hasMic) {
         h += `<div class="segment ear-mode" role="group" aria-label="Answer with"><button type="button" data-act="input" data-input="mic" aria-pressed="${!S.tap}">Microphone</button><button type="button" data-act="input" data-input="tap" aria-pressed="${S.tap}">Tap note names</button></div>`;
@@ -325,7 +378,7 @@ export function mountEar(root, api) {
     }
     if (S.note) h += `<p>${esc(S.note)}</p>`;
     if (S.phase === 'starting') h += '<p class="ear-heard" tabindex="-1" data-ref="starting">Starting the microphone. If the browser asks, allow it.</p>';
-    else h += `<div class="actions"><button type="button" class="btn" data-act="start">${S.mode === 'test' ? 'Start the test' : 'Start'}</button></div>`;
+    else if (!sing || hasMic) h += `<div class="actions"><button type="button" class="btn" data-act="start">${S.mode === 'test' ? 'Start the test' : 'Start'}</button></div>`;
     return h;
   }
   function optionsHTML(q, done) {
@@ -354,7 +407,15 @@ export function mountEar(root, api) {
       return `<li data-state="${now ? 'next' : 'waiting'}"><span aria-hidden="true">${i + 1}</span><span class="sr-only">Note ${i + 1}, ${now ? 'next' : 'still to come'}</span></li>`;
     }).join('');
   }
+  const singSlotsHTML = (q, done) => (q.ref !== null ? `<li data-state="ref">${esc(q.refName)}</li>` : '') +
+    `<li data-state="${!done ? 'next' : q.right ? 'caught' : 'missed'}">${esc(q.name)}</li>`;
+  const singPrompt = q => (q.ref === null ? `Listen, then sing ${q.name}.`
+    : `Here is ${q.refName}. Sing the ${q.name} ${q.semis > 0 ? 'above' : 'below'} it: ${withArticle(IV_NAMES[Math.abs(q.semis)])} ${q.semis > 0 ? 'up' : 'down'}.`);
   const hintText = q => {
+    if (q.kind === 'sing') {
+      return q.ref === null ? 'Press Hear it again and hum quietly along with the note, then keep humming as it fades.'
+        : `Sing ${q.refName} along with the note first, then move ${q.semis > 0 ? 'up' : 'down'} to ${q.name}. ${IV_TIPS[Math.abs(q.semis)]}`;
+    }
     const i = Math.min(q.idx, q.notes.length - 1);
     return q.notes.length > 1 ? `Note ${i + 1} is ${where(q.notes[i])}.` : `It is ${where(q.notes[i])}.`;
   };
@@ -364,23 +425,34 @@ export function mountEar(root, api) {
     const label = limited ? `Play again (${q.replaysLeft} left)` : 'Play again';
     return `<button type="button" class="btn btn--ghost" data-act="replay" data-ref="replay" aria-keyshortcuts="r"${limited && q.replaysLeft <= 0 ? ' aria-disabled="true"' : ''}>${label}</button>`;
   }
-  const bothText = q => (q.kind === 'interval'
-    ? `Hear both plays the ${IV_NAMES[q.answer]}, then your ${IV_NAMES[q.chosen]}.`
-    : `Hear both plays ${q.chord.name} (${q.answer}), then ${q.other.name} (${q.chosen}).`);
+  const sungName = q => NAMES[pc(q.target + q.sungSemis)];
+  const bothText = q => (q.kind === 'interval' ? `Hear both plays the ${IV_NAMES[q.answer]}, then your ${IV_NAMES[q.chosen]}.`
+    : q.kind === 'chord' ? `Hear both plays ${q.chord.name} (${q.answer}), then ${q.other.name} (${q.chosen}).`
+    : q.ref === null ? `Hear both plays ${q.name}, then the ${sungName(q)} you sang.`
+    : `Hear both plays ${q.refName} to ${q.name}, then ${q.refName} to the ${sungName(q)} you sang.`);
   function questionHTML() {
     const q = S.q, done = S.phase === 'answered';
-    let h = `<p class="quiz-prompt">${promptText()}</p>`;
-    if (S.test) h += `<p class="meta">Question ${done ? S.test.n : S.test.n + 1} of ${TEST_LENGTH}.</p>`;
+    let h = `<p class="quiz-prompt">${q.kind === 'sing' ? esc(singPrompt(q)) : promptText()}</p>`;
+    if (S.test) h += `<div class="ear-progress"><p class="meta">Question ${done ? S.test.n : S.test.n + 1} of ${TEST_LENGTH}.</p><div class="track" aria-hidden="true"><span data-ref="progress"></span></div></div>`;
     if (q.kind === 'echo') {
       h += `<ol class="ear-slots" data-ref="slots" aria-label="The notes">${slotsHTML(q, done)}</ol>`;
       if (S.tap) h += notesHTML(q, done);
       else if (!done) h += '<div class="ear-mic"><p class="ear-heard" data-ref="status">Listen first.</p><div class="track ear-meter" aria-hidden="true"><span data-ref="meter"></span></div><p class="meta" data-ref="heard">Waiting for the notes to finish.</p></div>';
+    } else if (q.kind === 'sing') {
+      h += `<ol class="ear-slots ear-sing-notes" aria-hidden="true">${singSlotsHTML(q, done)}</ol>`;
+      if (!done) {
+        h += '<div class="ear-mic"><p class="ear-heard" data-ref="status">Listen first.</p>' +
+          `<div class="ear-pitch" aria-hidden="true"><div class="ear-band"${q.tol < 50 ? ' data-tight="true"' : ''}></div><span class="ear-dot" data-ref="dot" hidden></span></div>` +
+          '<p class="ear-scale meta" aria-hidden="true"><span>Low</span><span>In tune</span><span>High</span></p>' +
+          '<div class="track ear-meter" aria-hidden="true"><span data-ref="meter"></span></div>' +
+          '<p class="meta" data-ref="heard">Waiting for the note to finish.</p></div>';
+      }
     } else h += optionsHTML(q, done);
     const state = done ? ` data-state="${q.right ? 'right' : 'wrong'}"` : '';
     h += `<p class="quiz-feedback" data-ref="feedback"${state}>${done ? esc(q.feedback) : ''}</p>`;
     if (done) h += `<p class="ear-tip">${esc(q.tip)}</p>`;
-    if (!done && q.kind === 'echo' && !S.tap && !S.test) h += hintHTML(q);
-    const both = done && !q.right && q.kind !== 'echo';
+    if (!done && !S.test && (q.kind === 'sing' || (q.kind === 'echo' && !S.tap))) h += hintHTML(q);
+    const both = done && !q.right && (q.kind === 'sing' ? !!q.sungSemis : q.kind !== 'echo');
     h += '<div class="actions">';
     if (done) h += `<button type="button" class="btn" data-act="next" aria-keyshortcuts="n">${S.test && S.test.n >= TEST_LENGTH ? 'See your score' : 'Next'}</button>`;
     h += replayHTML(q, done);
@@ -391,12 +463,14 @@ export function mountEar(root, api) {
   }
   const passLine = r => (r.passed ? (r.newlyPassed ? `Passed. Level ${r.n} is done.` : 'Passed again.') : `Not passed yet: ${PASS_MARK} right passes the level.`);
   const bestLine = r => (r.newBest ? 'A new best for this level.' : r.before > 0 ? `Your best is still ${r.before} out of 10.` : '');
+  const centsLine = r => (r.avg === null ? '' : `Your right notes were ${r.avg} ${r.avg === 1 ? 'cent' : 'cents'} off on average.`);
+  const workLine = r => (r.work.length ? `To work on: ${listText(r.work)}.` : '');
+  const resultLines = r => [passLine(r), bestLine(r), centsLine(r), workLine(r)].filter(Boolean);
   function resultHTML() {
     const r = S.result, last = r.n >= EX[r.ex].levels;
     const primary = !r.passed ? 'practise' : last ? 'again' : 'nextlevel';
     const button = (act, text) => `<button type="button" class="btn${act === primary ? '' : ' btn--ghost'}" data-act="${act}"${act === primary ? ' data-primary' : ''}>${text}</button>`;
-    const bl = bestLine(r);
-    return `<div class="ear-result"><h2>${r.score} out of ${TEST_LENGTH}</h2><p>${passLine(r)}</p>${bl ? `<p>${bl}</p>` : ''}</div>` +
+    return `<div class="ear-result"><h2>${r.score} out of ${TEST_LENGTH}</h2>${resultLines(r).map(t => `<p>${esc(t)}</p>`).join('')}</div>` +
       `<div class="actions">${button('again', 'Try again')}${button('practise', 'Practise this level')}${last ? '' : button('nextlevel', 'Next level')}</div>`;
   }
   function render(focus) {
@@ -407,6 +481,7 @@ export function mountEar(root, api) {
     top.stage.innerHTML = S.phase === 'result' ? resultHTML() : S.phase === 'asking' || S.phase === 'answered' ? questionHTML() : readyHTML();
     for (const key of Object.keys(refs)) delete refs[key];
     for (const el of top.stage.querySelectorAll('[data-ref]')) refs[el.dataset.ref] = el;
+    if (refs.progress && S.test) refs.progress.style.width = `${(S.test.n / TEST_LENGTH) * 100}%`;
     if (focus) moveFocus(focus);
   }
   function moveFocus(what) {
@@ -418,6 +493,7 @@ export function mountEar(root, api) {
       : what === 'start' ? st.querySelector('[data-act="start"]')
       : what === 'result' ? st.querySelector('[data-primary]')
       : what === 'input' ? st.querySelector('[data-act="input"][aria-pressed="true"]')
+      : what === 'voice' ? st.querySelector('[data-act="voice"][aria-pressed="true"]')
       : refs[what];
     if (el) el.focus();
   }
@@ -439,12 +515,35 @@ export function mountEar(root, api) {
       lastChord = chord;
       return { kind: 'chord', items, answer: quality, chord, arp: level === 5 || (!S.test && cfg.arpeggio) };
     }
+    if (ex === 'sing') return singQuestion(level, weights);
     let options = level === 1 ? OPEN.map(m => [m]) : level === 2 ? NATURALS.map(m => [m]) : Array.from({ length: 8 }, () => phrase(level));
     options = options.filter(p => p.join() !== lastPhrase);
     if (!options.length) options = [phrase(Math.max(3, level))];
     const notes = weights ? pickWeighted(options, p => Math.max(...p.map(m => weights.get(m) || 1))) : pick(options);
     lastPhrase = notes.join();
     return { kind: 'echo', notes, idx: 0, caught: [], wrongs: 0, listenMs: 0, late: false, lateIdx: 0, hint: false };
+  }
+  // Sing: levels 1 to 3 name one note; levels 4 and 5 play a natural note and name an interval from it.
+  // `key` weights practice questions; `label` names a miss in the confusion list and the test result.
+  const singKey = semis => `${semis > 0 ? 'up' : 'down'}${Math.abs(semis)}`;
+  function singQuestion(level, weights) {
+    const v = VOICES[cfg.voice], tight = level === 3;
+    const q = { kind: 'sing', tol: tight ? 25 : 50, hold: tight ? 1000 : 500, wrongs: 0, listenMs: 0, late: false, hint: false, heardAny: false, holding: false, sungSemis: 0 };
+    if (level <= 3) {
+      const range = level === 1 ? v.easy : Array.from({ length: v.hi - v.lo + 1 }, (_, i) => v.lo + i);
+      const pool = range.filter(m => noteName(m) !== lastSing);
+      const target = weights ? pickWeighted(pool, m => weights.get(noteName(m)) || 1) : pick(pool);
+      lastSing = noteName(target);
+      return { ...q, target, ref: null, semis: 0, name: lastSing, refName: '', key: lastSing, label: lastSing };
+    }
+    const list = level === 4 ? SING_UP : SING_ANY;
+    const semis = weights ? pickWeighted(list, s => weights.get(singKey(s)) || 1) : pick(list);
+    const starts = [];
+    for (let m = v.lo; m <= v.hi; m++) if (LETTER_PC.includes(pc(m)) && m + semis >= v.lo && m + semis <= v.hi) starts.push(m);
+    const fresh = starts.filter(m => `${m}:${semis}` !== lastSing);
+    const ref = pick(fresh.length ? fresh : starts);
+    lastSing = `${ref}:${semis}`;
+    return { ...q, target: ref + semis, ref, semis, name: spell(ref, semis), refName: noteName(ref), key: singKey(semis), label: `${IV_NAMES[Math.abs(semis)]} ${semis > 0 ? 'up' : 'down'}` };
   }
   function intervalNotes(low, semis, dir) {
     const high = low + semis;
@@ -460,19 +559,32 @@ export function mountEar(root, api) {
   function promptNotes(q) {
     if (q.kind === 'interval') return intervalNotes(q.low, q.answer, q.dir);
     if (q.kind === 'chord') return chordNotes(q.chord, q.arp);
+    if (q.kind === 'sing') return [{ midi: q.ref !== null ? q.ref : q.target, at: 0, volume: 0.8, length: cfg.slower ? 1.8 : 1.2 }];
     const gap = cfg.slower ? 1.2 : 0.8;
     return q.notes.map((midi, i) => ({ midi, at: i * gap, volume: 0.8, length: i === q.notes.length - 1 ? 1.1 : gap }));
+  }
+  // Sing's answer: the target, or the reference and then the target, moved by octaves into the guitar's range if need be.
+  function answerNotes(q, shift = 0) {
+    let m = q.target + shift;
+    while (m < 40) m += 12;
+    while (m > 84) m -= 12;
+    const gap = cfg.slower ? 1.2 : 0.8, length = cfg.slower ? 1.8 : 1.2;
+    if (q.ref === null) return [{ midi: m, at: 0, volume: 0.8, length }];
+    return [{ midi: q.ref, at: 0, volume: 0.8, length: gap }, { midi: m, at: gap, volume: 0.8, length }];
   }
   function playPrompt() {
     const q = S.q;
     if (!q) return;
     const notes = promptNotes(q);
-    if (q.kind !== 'echo') { play(notes); return; }
-    // The microphone ignores everything until 1.2 s after the last note starts.
-    const lastAt = notes[notes.length - 1].at;
-    const shut = () => { gateUntil = Math.max(gateUntil, performance.now() + (lastAt + 1.2) * 1000); };
+    if (q.kind !== 'echo' && q.kind !== 'sing') { play(notes); return; }
+    // The microphone ignores everything until the notes have died away:
+    // for Play it back, 1.2 s after the last note starts; for Sing, a moment after its note stops.
+    const last = notes[notes.length - 1];
+    const wait = q.kind === 'sing' ? last.at + last.length + 0.25 : last.at + 1.2;
+    const shut = () => { gateUntil = Math.max(gateUntil, performance.now() + wait * 1000); };
     shut();
-    resetTrack();
+    if (q.kind === 'echo') resetTrack();
+    else { seg = null; q.holding = false; }
     play(notes).then(ok => { if (ok && S.q === q) shut(); });
   }
 
@@ -483,21 +595,23 @@ export function mountEar(root, api) {
     S.note = '';
     S.result = null;
     const token = ++startToken;
-    if (cfg.exercise === 'echo' && !S.tap && micState !== 'on') {
+    const sing = cfg.exercise === 'sing';
+    if (sing && !hasMic) return;
+    if ((sing || (cfg.exercise === 'echo' && !S.tap)) && micState !== 'on') {
       play([{ midi: 60, at: 0, volume: 0, length: 0.05 }]); // wakes the sound up while we still have the tap
       S.phase = 'starting';
       render('starting');
       const ok = await startMic();
       if (dead || token !== startToken) return;
       if (!ok) {
-        S.tap = true;
         S.phase = 'ready';
+        if (!sing) S.tap = true; // Play it back carries on by tapping; Sing has no other way to answer
         render('start');
-        announce(`${micMessage} For now, tap the note names.`);
+        announce(sing ? micMessage : `${micMessage} For now, tap the note names.`);
         return;
       }
     }
-    S.test = S.mode === 'test' ? { n: 0, right: 0 } : null;
+    S.test = S.mode === 'test' ? { n: 0, right: 0, missed: new Map(), cents: [] } : null;
     newQuestion();
   }
   function newQuestion() {
@@ -511,8 +625,10 @@ export function mountEar(root, api) {
     heardUntil = 0;
     render('first');
     playPrompt();
-    if (S.test) announce(`Question ${S.test.n + 1} of ${TEST_LENGTH}.`);
-    if (S.q.kind === 'echo' && !S.tap) startTick();
+    const sing = S.q.kind === 'sing', intro = sing ? ` ${singPrompt(S.q)}` : '';
+    if (S.test) announce(`Question ${S.test.n + 1} of ${TEST_LENGTH}.${intro}`);
+    else if (intro) announce(intro.trim());
+    if (sing || (S.q.kind === 'echo' && !S.tap)) startTick();
   }
   function replay() {
     const q = S.q;
@@ -526,9 +642,10 @@ export function mountEar(root, api) {
       }
     }
     clearAdvance();
-    playPrompt();
+    if (q.kind === 'sing' && S.phase === 'answered') play(answerNotes(q));
+    else playPrompt();
   }
-  function finish(right, misses, hits) {
+  function finish(right, misses, hits, labels = []) {
     const q = S.q;
     stopTick();
     q.right = right;
@@ -537,6 +654,7 @@ export function mountEar(root, api) {
     if (S.test) {
       S.test.n++;
       if (right) S.test.right++;
+      for (const it of labels) S.test.missed.set(it, (S.test.missed.get(it) || 0) + 1);
       if (S.test.n >= TEST_LENGTH) saveTest();
     } else {
       const st = stat();
@@ -559,7 +677,10 @@ export function mountEar(root, api) {
       call(() => api.reward({ source: 'earlevel', skill: 'ear', xp: 25, cap: 75, metric: 'n.earlevel', amount: 1, label: `Ear trainer: ${EX[ex].label} level ${n} passed` }));
     }
     bests.clear();
-    S.result = { ex, n, score, before, passed: score >= PASS_MARK, newlyPassed, newBest };
+    const work = [...S.test.missed].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([it]) => it);
+    const cents = S.test.cents;
+    const avg = cents.length ? Math.round(cents.reduce((a, b) => a + b, 0) / cents.length) : null;
+    S.result = { ex, n, score, before, passed: score >= PASS_MARK, newlyPassed, newBest, work, avg };
   }
   function goNext() {
     if (S.phase !== 'answered') return;
@@ -576,11 +697,12 @@ export function mountEar(root, api) {
     S.test = null;
     render('result');
     const r = S.result;
-    announce(`${r.score} out of ${TEST_LENGTH}. ${passLine(r)} ${bestLine(r)}`.trim());
+    announce(`${r.score} out of ${TEST_LENGTH}. ${resultLines(r).join(' ')}`);
   }
   // Stops whatever is running and goes back to the ready screen.
   function stopRun() {
     const abandoned = !!S.test && S.test.n < TEST_LENGTH && (S.phase === 'asking' || S.phase === 'answered');
+    const saved = S.test && S.test.n >= TEST_LENGTH && S.phase === 'answered' ? S.result : null; // left before seeing the score
     startToken++;
     clearAdvance();
     stopTick();
@@ -590,14 +712,16 @@ export function mountEar(root, api) {
     S.q = null;
     S.test = null;
     S.result = null;
-    S.note = abandoned ? 'The test stopped, and nothing was saved.' : '';
+    S.note = abandoned ? 'The test stopped, and nothing was saved.'
+      : saved ? `Your ${EX[saved.ex].label} level ${saved.n} test was saved: ${saved.score} out of ${TEST_LENGTH}${saved.passed ? ', a pass' : ''}.` : '';
     if (abandoned) announce('Test stopped. Nothing was saved.');
+    else if (saved) announce(S.note);
   }
 
   // ---- Intervals and chords ----
   function answer(index) {
     const q = S.q;
-    if (S.phase !== 'asking' || !q || q.kind === 'echo') return;
+    if (S.phase !== 'asking' || !q || (q.kind !== 'interval' && q.kind !== 'chord')) return;
     const chosen = q.items[index];
     if (chosen === undefined) return;
     q.chosen = chosen;
@@ -615,19 +739,22 @@ export function mountEar(root, api) {
         confuse(`${q.answer} heard as ${chosen}`);
       }
     }
-    finish(right, right ? [] : [q.answer], right ? [q.answer] : []);
+    finish(right, right ? [] : [q.answer], right ? [q.answer] : [], right ? [] : [q.kind === 'interval' ? IV_NAMES[q.answer] : q.answer]);
   }
   function hearBoth() {
     const q = S.q;
-    if (S.phase !== 'answered' || !q || q.right || q.kind === 'echo') return;
+    if (S.phase !== 'answered' || !q || q.right || q.kind === 'echo' || (q.kind === 'sing' && !q.sungSemis)) return;
     clearAdvance();
     let first, second;
     if (q.kind === 'interval') {
       first = intervalNotes(q.low, q.answer, q.dir);
       second = intervalNotes(q.low, q.chosen, q.dir);
-    } else {
+    } else if (q.kind === 'chord') {
       first = chordNotes(q.chord, q.arp);
       second = chordNotes(q.other, q.arp);
+    } else {
+      first = answerNotes(q);
+      second = answerNotes(q, q.sungSemis);
     }
     const offset = first[first.length - 1].at + 2.2;
     first = first.map(n => ({ ...n, length: Math.min(n.length || 9, offset - n.at - 0.1) }));
@@ -649,6 +776,7 @@ export function mountEar(root, api) {
   const tuning = c => (Math.abs(c) < 12 ? '' : `, ${Math.abs(c) < 30 ? 'a little ' : ''}${c > 0 ? 'sharp' : 'flat'}`);
   function frame(f) {
     const q = S.q;
+    if (q && q.kind === 'sing') { if (S.phase === 'asking' && refs.meter) singFrame(q, f); return; }
     if (!q || q.kind !== 'echo' || S.tap || S.phase !== 'asking' || !refs.meter) return;
     const now = performance.now();
     const level = Math.min(1, Math.max(0, num(f && f.level)));
@@ -727,20 +855,27 @@ export function mountEar(root, api) {
       const q = S.q, now = performance.now();
       const dt = Math.min(250, now - last);
       last = now;
-      if (dead || !q || q.kind !== 'echo' || S.tap || S.phase !== 'asking') return;
+      if (dead || !q || S.phase !== 'asking') return;
+      const sing = q.kind === 'sing';
+      if (!sing && (q.kind !== 'echo' || S.tap)) return;
       if (micState === 'on' && now >= gateUntil) q.listenMs += dt; // only time spent listening counts
-      if (q.listenMs >= ECHO_LIMIT_MS && !q.late) {
-        if (S.test) { finishEcho(false, 'time'); return; }
+      if (q.listenMs >= LISTEN_LIMIT_MS && !q.late) {
+        if (S.test) {
+          if (sing) finishSing('time');
+          else finishEcho(false, 'time');
+          return;
+        }
         q.late = true;
-        q.lateIdx = q.idx;
+        if (!sing) q.lateIdx = q.idx;
         if (!q.hint) showHint();
       }
       let text;
       if (now < gateUntil) text = 'Listen first.';
       else {
-        text = q.notes.length > 1 ? `Your turn: play note ${q.idx + 1} of ${q.notes.length}.` : 'Your turn: play the note.';
+        text = sing ? (q.holding ? 'Hold it there.' : `Your turn: sing ${q.name}.`)
+          : q.notes.length > 1 ? `Your turn: play note ${q.idx + 1} of ${q.notes.length}.` : 'Your turn: play the note.';
         if (S.test) {
-          const s = Math.max(0, Math.ceil((ECHO_LIMIT_MS - q.listenMs) / 1000));
+          const s = Math.max(0, Math.ceil((LISTEN_LIMIT_MS - q.listenMs) / 1000));
           text += ` ${s} ${s === 1 ? 'second' : 'seconds'} left.`;
         }
       }
@@ -773,11 +908,13 @@ export function mountEar(root, api) {
     q.tip = `${q.notes.map(where).join('. ')}.`;
     const from = right ? q.notes.length : reason === 'late' ? q.lateIdx : q.idx;
     const misses = reason === 'tap' ? [q.notes[q.idx]] : q.notes.slice(from);
-    finish(right, misses, q.notes.slice(0, from));
+    finish(right, misses, q.notes.slice(0, from), right ? [] : [...new Set(misses.map(noteName))]);
   }
   function showMe() {
     const q = S.q;
-    if (S.phase !== 'asking' || !q || q.kind !== 'echo' || S.test) return;
+    if (S.phase !== 'asking' || !q || S.test) return;
+    if (q.kind === 'sing') { singShowMe(); return; }
+    if (q.kind !== 'echo') return;
     finishEcho(false, 'showme');
     playPrompt();
     const notes = promptNotes(q);
@@ -799,6 +936,134 @@ export function mountEar(root, api) {
     if (q.idx >= q.notes.length) { finishEcho(true, 'right'); return; }
     if (refs.slots) refs.slots.innerHTML = slotsHTML(q, false);
     say(`${noteName(target)}, right. Now note ${q.idx + 1}.`, 'right');
+  }
+
+  // ---- Sing ----
+  // A sung note is a run of pitch frames that stay within SPLIT cents of the run's centre, with no gap over 150 ms.
+  // It is judged on the median of its last `hold` ms, so a scoop into the note or a little vibrato does not spoil it.
+  // Any octave counts: each frame joins the run in its nearest octave, and the run is compared with the target's note name.
+  // A new run starts at the pitch as sung, and the octave most of its recent frames were in is kept for describing big misses.
+  const SPLIT = 80;
+  const isNear = d => Math.round(Math.abs(d)) < 75;
+  // Cents from the target, in the octave that best describes the miss. Near the note, the nearest octave: any octave counts.
+  // An interval sung short, from the note heard up to the target, reads as sung: staying on C for a 6th up is "9 semitones low", not "3 high".
+  // Otherwise, past a 4th either way, the octave nearer the note as played wins: a 5th under it is "7 semitones low", not "5 high".
+  const offsetOf = (q, cents) => {
+    const raw = cents - q.target * 100, d = wrap(raw);
+    if (Math.abs(d) < 75) return d;
+    if (q.ref !== null && raw * q.semis < 0 && Math.abs(raw) <= Math.abs(q.semis) * 100 + 50) return raw;
+    if (Math.abs(d) < 450) return d;
+    const alt = d - 1200 * Math.sign(d);
+    return Math.abs(raw - alt) < Math.abs(raw - d) ? alt : d;
+  };
+  let shownAt = 0;
+  function singFrame(q, f) {
+    const now = performance.now();
+    const level = Math.min(1, Math.max(0, num(f && f.level)));
+    refs.meter.style.width = `${Math.round(Math.sqrt(level) * 100)}%`;
+    const freq = f && Number.isFinite(f.freq) && f.freq > 0 ? f.freq : null;
+    let cents = freq ? (69 + 12 * Math.log2(freq / 440)) * 100 : null;
+    if (cents !== null && (cents < 3300 || cents > 9600)) cents = null; // below A1 or above C7: not a voice
+    if (now < gateUntil) {
+      seg = null;
+      q.holding = false;
+      showPitch(null);
+      setText(refs.heard, 'Waiting for the note to finish.');
+      return;
+    }
+    if (cents === null) {
+      if (seg && now - seg.seen > 150) { seg = null; q.holding = false; showPitch(null); }
+      if (now > heardUntil) setText(refs.heard, 'Your voice: no clear note yet.');
+      return;
+    }
+    q.heardAny = true;
+    heardUntil = now + 400;
+    const sung = cents, fresh = !seg || now - seg.seen > 150;
+    if (!fresh) cents += 1200 * Math.round((seg.center - cents) / 1200);
+    if (fresh || Math.abs(cents - seg.center) > SPLIT) {
+      cents = sung;
+      seg = { start: now, seen: now, center: cents, frames: [], judged: false };
+    } else seg.center += 0.1 * (cents - seg.center);
+    seg.seen = now;
+    seg.frames.push([now, cents, sung - cents]);
+    while (now - seg.frames[0][0] > q.hold) seg.frames.shift();
+    const octave = 1200 * Math.round(median(seg.frames.map(x => x[2])) / 1200);
+    const live = offsetOf(q, seg.center + octave), inTune = Math.abs(live) <= q.tol;
+    showPitch(live, inTune);
+    if (now - shownAt >= 100) { shownAt = now; setText(refs.heard, `Your voice: ${describe(q, live)}.`); }
+    q.holding = inTune && now - seg.start >= 150;
+    if (now - seg.start < q.hold || seg.frames.length < q.hold / 50) return;
+    const d = offsetOf(q, median(seg.frames.map(x => x[1])) + octave);
+    if (Math.abs(d) <= q.tol) finishSing('right', d);
+    else if (!seg.judged && now - seg.start >= q.hold + 500) { seg.judged = true; singMiss(d); }
+  }
+  function showPitch(live, inTune = false) {
+    const dot = refs.dot;
+    if (!dot) return;
+    dot.hidden = live === null;
+    if (live === null) return;
+    dot.style.setProperty('--x', String(0.5 + Math.max(-100, Math.min(100, live)) / 200));
+    dot.dataset.in = String(inTune);
+  }
+  // `d` is cents from the target, from offsetOf.
+  function describe(q, d) {
+    const a = Math.round(Math.abs(d));
+    if (a < 75) return a <= 5 ? `${q.name}, in tune` : `${q.name}, ${a} cents ${d > 0 ? 'sharp' : 'flat'}`;
+    const k = Math.round(d / 100), n = Math.abs(k);
+    return `${NAMES[pc(q.target + k)]}, ${n === 1 ? 'a semitone' : `${n} semitones`} ${k > 0 ? 'high' : 'low'}`;
+  }
+  function sungLabel(q, k) {
+    if (q.ref === null) return NAMES[pc(q.target + k)];
+    let s = q.semis + k;
+    if (Math.abs(s) > 12) s -= 12 * Math.sign(s);
+    return s % 12 === 0 ? 'the same note' : `${IV_NAMES[Math.abs(s)]} ${s > 0 ? 'up' : 'down'}`;
+  }
+  function singMiss(d) {
+    const q = S.q;
+    if (S.test) { finishSing('wrong', d); return; }
+    q.wrongs++;
+    const near = isNear(d), aim = d > 0 ? 'lower' : 'higher';
+    say(near ? `Nearly: ${describe(q, d)}. Aim a touch ${aim}.` : `Not quite: you sang ${describe(q, d)}. Aim ${aim}.`, 'wrong');
+    confuse(near ? `${q.label} sung ${d > 0 ? 'sharp' : 'flat'}` : `${q.label} sung as ${sungLabel(q, Math.round(d / 100))}`);
+    if (q.wrongs >= 2 && !q.hint) showHint();
+  }
+  function finishSing(reason, d = 0) {
+    const q = S.q;
+    if (!q || q.kind !== 'sing' || S.phase !== 'asking') return;
+    seg = null;
+    const right = reason === 'right' && !q.late, a = Math.abs(d), aim = d > 0 ? 'lower' : 'higher';
+    const full = q.ref === null ? q.name : `${q.name}, ${withArticle(IV_NAMES[Math.abs(q.semis)])} ${q.semis > 0 ? 'up' : 'down'} from ${q.refName}`;
+    if (reason === 'right') {
+      q.feedback = q.late ? `Right: ${q.name}, but after 20 seconds, so it will come back.` : `Right: ${describe(q, d)}.`;
+      q.tip = a <= 10 ? 'Spot on: right in the middle of the note.' : a <= 25 ? 'Well in tune.' : `Close enough to count. Aim a touch ${aim} next time.`;
+      if (S.test && right) S.test.cents.push(Math.round(a));
+    } else if (reason === 'wrong') {
+      if (isNear(d)) q.feedback = `Not quite in tune: ${describe(q, d)}.`;
+      else {
+        q.sungSemis = Math.round(d / 100);
+        q.feedback = `Not right: you sang ${describe(q, d)}. It was ${full}.`;
+      }
+      q.tip = q.ref !== null ? IV_TIPS[Math.abs(q.semis)]
+        : d < 0 ? 'You were under the note. Hum along quietly as it plays, then lift your voice to meet it.'
+        : 'You were over the note. Hum along quietly as it plays, then let your voice settle down onto it.';
+    } else if (reason === 'time') {
+      q.feedback = `Time is up. It was ${full}.`;
+      q.tip = q.heardAny ? `Hold one steady note for ${q.hold >= 1000 ? 'a full second' : 'half a second'} so it can be checked.`
+        : 'No clear note came through. Sing a little louder or nearer the microphone, and hold the note steady.';
+    } else {
+      q.feedback = `Here it is: ${full}. This one will come back.`;
+      q.tip = q.ref === null ? 'Hum along quietly as it plays, then keep humming as it fades.' : hintText(q);
+    }
+    const clean = right && !q.wrongs;
+    finish(right, clean ? [] : [q.key], clean ? [q.key] : [], right ? [] : [q.label]);
+  }
+  function singShowMe() {
+    const q = S.q;
+    finishSing('showme');
+    const notes = answerNotes(q), last = notes[notes.length - 1];
+    play(notes);
+    clearAdvance();
+    advanceTimer = setTimeout(goNext, (last.at + last.length) * 1000 + 1500);
   }
 
   // ---- Events ----
@@ -825,6 +1090,12 @@ export function mountEar(root, api) {
       if (S.phase === 'starting') { startToken++; stopMic(); S.phase = 'ready'; }
       S.tap = tapMode;
       render('input');
+    } else if (act === 'voice') {
+      const v = btn.dataset.voice;
+      if (!VOICE_IDS.includes(v) || v === cfg.voice) return;
+      cfg.voice = v;
+      save();
+      render('voice');
     } else if (act === 'start') start();
     else if (act === 'answer') answer(Number(btn.dataset.value));
     else if (act === 'tap') tapNote(Number(btn.dataset.value));
