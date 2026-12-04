@@ -976,6 +976,8 @@ p.sync-code { padding: 10px 12px; border-radius: var(--radius-small); background
 .ear h2 { font-size: clamp(1.7rem, 1.5rem + .8vw, 2.1rem); }
 .ear .tabs button, .ear .segment button { min-height: 44px; }
 .ear .tabs button { padding-inline: 4px; line-height: 1.2; }
+.ear .tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@container (min-width: 420px) { .ear .tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .ear-bar { display: flex; flex-wrap: wrap; align-items: end; gap: 12px 16px; }
 .ear-bar .field { flex: 1 1 200px; }
 .ear .ear-mode { flex: 1 1 240px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -996,10 +998,21 @@ p.sync-code { padding: 10px 12px; border-radius: var(--radius-small); background
 .ear-slots li[data-state="next"] { border-style: solid; border-color: var(--accent); color: var(--ink); }
 .ear-slots li[data-state="caught"] { border-style: solid; border-color: var(--olive-line); background: var(--olive-wash); color: var(--olive); }
 .ear-slots li[data-state="missed"] { border-style: solid; border-color: var(--rose-line); background: var(--rose-wash); color: var(--rose); }
+.ear-slots li[data-state="ref"] { border-style: solid; color: var(--ink); }
+.ear-sing-notes li { font-size: 1.25rem; }
 .ear-mic { display: grid; gap: 8px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius-small); background: var(--sunken); }
 .ear-mic .track { height: 8px; background: var(--surface); }
 .ear-meter > span { width: 0; transition: none; }
 .ear-heard { font-weight: 650; }
+.ear-pitch { position: relative; height: 28px; border: 1px solid var(--line); border-radius: 99px; background: var(--surface); }
+.ear-pitch::after { content: ""; position: absolute; top: 4px; bottom: 4px; left: 50%; width: 2px; margin-left: -1px; background: var(--olive); }
+.ear-band { position: absolute; top: 0; bottom: 0; left: calc(10px + (100% - 20px) * .25); right: calc(10px + (100% - 20px) * .25); background: var(--olive-wash); box-shadow: inset 1px 0 var(--olive-line), inset -1px 0 var(--olive-line); }
+.ear-band[data-tight="true"] { left: calc(10px + (100% - 20px) * .375); right: calc(10px + (100% - 20px) * .375); }
+.ear-dot { position: absolute; z-index: 1; top: 50%; left: calc(10px + (100% - 20px) * var(--x, .5)); width: 20px; height: 20px; margin: -10px 0 0 -10px; border: 2px solid var(--surface); border-radius: 50%; background: var(--accent); }
+.ear-dot[data-in="true"] { background: var(--olive); }
+.ear-scale { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; margin-top: -4px; }
+.ear-scale > :last-child { text-align: end; }
+.ear-progress { display: grid; gap: 6px; }
 .ear .quiz-feedback[data-state="right"] { color: var(--olive); }
 .ear .quiz-feedback[data-state="wrong"] { color: var(--rose); }
 .ear-tip { color: var(--ink-soft); }

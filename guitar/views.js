@@ -1029,7 +1029,7 @@ const toolCards = [
   ["session", "timer", "Guided session", "Today’s plan one step at a time, with a countdown, a bell and the screen kept awake."],
   ["metronome", "metronome", "Metronome", "Tap tempo, subdivisions, three sounds and a speed trainer that raises the tempo for you."],
   ["tuner", "mic", "Tuner", "Tune through the microphone, string by string, or by ear from reference notes."],
-  ["ear", "ear", "Ear trainer", "Name intervals and chords by ear, then play short phrases back while the microphone listens."],
+  ["ear", "ear", "Ear trainer", "Name intervals and chords by ear, play phrases back on the guitar, and sing notes in tune."],
   ["chords", "chord", "Chord trainer", "One-minute chord changes, naming chords from their boxes, and a library to hear."],
   ["compas", "hand", "Compás trainer", "Rumba, tangos, soleá, bulerías and seguiriyas with palmas, and a round to tap the accents."]
 ];
@@ -1084,8 +1084,8 @@ const toolPages = {
       <p class="meta">The sound is analysed in this page and dropped at once. Nothing is recorded or sent.</p>`)
   },
   ear: {
-    title: "Ear trainer", lede: "Hear two notes and name the distance between them, hear a chord and name its kind, then play short phrases back on your guitar.",
-    side: () => card("Training your ear", `<ul class="plain-list"><li>A few minutes most days beats one long session: the ear learns between practices.</li><li>Sing the two notes of an interval quietly before you answer. What you can sing, you can hear.</li><li>Practise a level until it feels easy, then take its test: nine right out of ten passes it.</li><li>For Play it back, tune first, and use headphones if you can, so the microphone hears only your guitar.</li></ul>
+    title: "Ear trainer", lede: "Name the distance between two notes and the kind of chord you hear, play short phrases back on your guitar, and sing notes and intervals in tune.",
+    side: () => card("Training your ear", `<ul class="plain-list"><li>A few minutes most days beats one long session: the ear learns between practices.</li><li>Sing the two notes of an interval quietly before you answer. What you can sing, you can hear.</li><li>Practise a level until it feels easy, then take its test: nine right out of ten passes it.</li><li>For Play it back, tune first. For Sing, choose the voice that feels easy: any octave counts.</li><li>Use headphones if you can, so the microphone hears only you.</li></ul>
       <p class="meta">The microphone’s sound is analysed in this page and dropped at once. Nothing is recorded or sent.</p>
       ${link("#practice/tuner", "Tune up first")}`)
   },

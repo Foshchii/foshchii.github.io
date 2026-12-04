@@ -372,9 +372,9 @@ const languages = progress => new Set(Object.entries(progress.lessons).filter(([
 const bestOf = (progress, prefix) => Math.max(0, ...Object.entries(progress.records).filter(([id]) => id.startsWith(prefix)).map(([, record]) => record.v));
 const devices = (progress, quiz) => new Set([...Object.keys(progress.counters), ...Object.keys(quiz?.xp ?? {})]).size;
 
-// The ear trainer (tool-ear.js) has 10 levels of intervals, 5 of chords and 5 of playing back.
-// A test with 9 or more right out of 10 passes a level; its best score is ear.<exercise>.L<n>.
-export const earLevelCount = 20;
+// The ear trainer (tool-ear.js) has 10 levels of intervals, 5 of chords, 5 of playing back and 5
+// of singing. A test with 9 or more right out of 10 passes a level; its best score is ear.<exercise>.L<n>.
+export const earLevelCount = 25;
 export const earLevels = progress => Object.entries(progress.records).filter(([id, record]) => /^ear\.[a-z]+\.L\d+$/.test(id) && record.v >= 9).length;
 
 // Each: [id, group, name, what to do, experience, test(facts) -> [value, target]]
@@ -405,7 +405,7 @@ const badgeList = [
   ["quick-hands", "Tools", "Quick hands", "Make thirty chord changes in one minute.", 75, f => [Math.min(30, f.changes), 30]],
   ["en-compas", "Tools", "En compás", "Score 90% or more in a compás tap round.", 75, f => [Math.min(90, f.compas), 90]],
   ["good-ear", "Tools", "Good ear", "Pass a level test in the ear trainer.", 25, f => [Math.min(1, f.earLevels), 1]],
-  ["all-ears", "Tools", "All ears", "Pass all twenty levels of the ear trainer.", 150, f => [Math.min(earLevelCount, f.earLevels), earLevelCount]],
+  ["all-ears", "Tools", "All ears", "Pass all twenty-five levels of the ear trainer.", 150, f => [Math.min(earLevelCount, f.earLevels), earLevelCount]],
   ["two-devices", "Tools", "Everywhere you play", "Practise on two devices with sync on.", 25, f => [Math.min(2, f.devices), 2]],
   ["home-screen", "Tools", "On your home screen", "Open the academy as an installed app.", 25, f => [Math.min(1, f.app), 1]]
 ];

@@ -246,9 +246,9 @@ for (const badge of rpg.badges) {
 if (rpg.titles.some(([level], i) => i && level <= rpg.titles[i - 1][0])) error("rpg.js", "titles must be in order of level");
 
 // The ear trainer (tool-ear.js) saves ear.<exercise>.L<n> and ear.<exercise>.level: progress.js must
-// keep them, and rpg.js must count its levels (10 of intervals, 5 of chords, 5 of playing back).
+// keep them, and rpg.js must count its levels (10 of intervals, 5 of chords, 5 of playing back, 5 of singing).
 const earRecords = progressApi.emptyProgress();
-for (const [exercise, levels] of [["intervals", 10], ["chords", 5], ["echo", 5]]) {
+for (const [exercise, levels] of [["intervals", 10], ["chords", 5], ["echo", 5], ["sing", 5]]) {
   for (const id of [`ear.${exercise}.level`, ...Array.from({ length: levels }, (_, i) => `ear.${exercise}.L${i + 1}`)]) {
     if (!progressApi.setRecord(earRecords, id, 9)) error("tool-ear.js", `its record ${id} cannot be saved`);
   }
