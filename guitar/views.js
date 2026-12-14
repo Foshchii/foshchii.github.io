@@ -25,10 +25,14 @@ import {
 import { supportTopics, supportVideos } from "./support-videos.js";
 import { dateKey } from "./progress.js";
 import { firstPosition, firstScore, noteLocation, readingLevels, readingModes, score } from "./reading.js";
-import { earLevelCount, earLevels, hero as heroOf, paths as heroPaths, rewards, skills, sourceNames } from "./rpg.js";
+import { chapters as chaptersOf, earLevelCount, earLevels, hero as heroOf, paths as heroPaths, rewards, skills, sourceNames } from "./rpg.js";
 import { changePairs, chordIndex, palos } from "./chords.js";
 import { qrSvg } from "./qr.js";
 import { planFor } from "./plans.js";
+import {
+  bard, bossArt, bossHealth, companionOf, dragonArt, dragonOf, gear, journeyMap, lair, landOf, lookFields, looks, nextGear,
+  parseLook, prologue
+} from "./tale.js";
 
 export const modules = new Map(course.modules.map(item => [item.id, item]));
 export const lessons = new Map(course.lessons.map(item => [item.id, item]));
@@ -383,11 +387,6 @@ function bar(value, total, label, extra = "") {
   return `<div class="xpbar${extra ? " " + extra : ""}" role="progressbar" aria-label="${escape(label)}" aria-valuemin="0" aria-valuenow="${Math.round(value)}" aria-valuemax="${Math.round(total)}"><span style="width:${width.toFixed(1)}%"></span></div>`;
 }
 
-// The hero's crest: a shield with the level on it.
-export function crest(levelNumber, size = "") {
-  return `<svg class="crest${size ? " crest--" + size : ""}" viewBox="0 0 64 70" aria-hidden="true" focusable="false"><path class="crest-shield" d="M32 3 58 12v19c0 17-11 29-26 35C17 60 6 48 6 31V12Z"/><path class="crest-rim" d="M32 9 52 16v15c0 13-8 23-20 28-12-5-20-15-20-28V16Z"/><text class="crest-level" x="32" y="37">${levelNumber}</text></svg>`;
-}
-
 function questList(quests) {
   return `<ul class="quests">${quests.map(quest => `<li class="quest${quest.done ? " is-done" : ""}">
       <span class="quest-mark" aria-hidden="true">${icon(quest.done ? "check" : "target")}</span>
@@ -399,7 +398,7 @@ function questList(quests) {
 function dailyCard(hero, compact = false) {
   const { daily } = hero;
   const done = daily.quests.filter(quest => quest.done).length;
-  return `<section class="card quest-card">
+  return `<section class="card tale-card quest-card">
       <div class="card-head"><h2 class="card-title card-title--small">Daily quests</h2><span class="meta">${done} of ${daily.quests.length} done</span></div>
       ${questList(daily.quests)}
       <p class="quest-bonus${daily.bonus.done ? " is-done" : ""}">${icon("sparkle")}${daily.bonus.done ? `All three done: +${daily.bonus.reward} XP earned` : `Finish all three for +${daily.bonus.reward} XP`}</p>
@@ -407,14 +406,55 @@ function dailyCard(hero, compact = false) {
     </section>`;
 }
 
+const lookNow = () => state.progress.profile?.look ?? "";
+
+// The next piece of gear, as a line under the bard.
+function gearLine(hero) {
+  const coming = nextGear(hero.level);
+  return coming ? `<p class="gear-next">${icon("sparkle")}<span>Level ${coming.level}: ${escape(coming.name.charAt(0).toLowerCase() + coming.name.slice(1))}</span></p>` : "";
+}
+
 function heroStrip(hero) {
-  return `<section class="card hero-card">
-      <a class="hero-card-main" href="#hero">${crest(hero.level)}
-        <span><span class="kicker">Level ${hero.level}</span><strong>${escape(hero.name || hero.title)}</strong>${hero.name ? `<small>${escape(hero.title)}</small>` : ""}</span>
-      </a>
-      ${bar(hero.into, hero.span, `Experience: ${hero.into} of ${hero.span} to level ${hero.level + 1}`)}
+  return `<section class="card tale-card bard-card">
+      <div class="bard-frame">${bard(hero, lookNow(), { crop: "card" })}<span class="bard-level" aria-hidden="true">${hero.level}</span></div>
+      <a class="hero-card-main" href="#hero"><span class="kicker">Level ${hero.level}</span><strong>${escape(hero.name || hero.title)}</strong>${hero.name ? `<small>${escape(hero.title)}</small>` : ""}</a>
+      ${bar(hero.into, hero.span, `Experience: ${hero.into} of ${hero.span} to level ${hero.level + 1}`, "xpbar--gold")}
       <p class="hero-card-numbers"><span>${number(hero.toNext)} XP to level ${hero.level + 1}</span><span>+${number(hero.today)} today</span></p>
-      <p class="hero-card-streak">${icon("flame")}<span>${hero.streak ? `${plural(hero.streak, "day")} in a row` : "Start a streak today"}</span>${hero.best > hero.streak ? `<span class="meta">Best ${hero.best}</span>` : ""}</p>
+      ${gearLine(hero)}
+      <p class="hero-card-streak${hero.streak ? " is-lit" : ""}">${icon("flame")}<span>${hero.streak ? `${plural(hero.streak, "day")} in a row` : "Light the campfire: practise today"}</span>${hero.best > hero.streak ? `<span class="meta">Best ${hero.best}</span>` : ""}</p>
+    </section>`;
+}
+
+// A boss's health, as a bar of hearts.
+function healthBar(chapter, health = bossHealth(chapter)) {
+  return `<div class="hp" role="meter" aria-label="${escape(chapter.boss.name)}: health" aria-valuemin="0" aria-valuemax="${health.max}" aria-valuenow="${health.left}" aria-valuetext="${health.left} of ${health.max}" style="--hp:${(health.left / health.max * 100).toFixed(1)}%;--segments:${health.max}"><span></span></div>`;
+}
+
+// The current land on Today: where you are on the map, and the boss in your way.
+function chapterCard(hero) {
+  const chapter = hero.chapters.current;
+  if (!chapter) {
+    const dragon = dragonOf(hero.chapters.list);
+    return `<section class="card tale-card chapter-card">
+      <p class="kicker">The end of the road</p>
+      <h2 class="card-title">${escape(lair.name)}</h2>
+      <div class="tale-map tale-map--compact">${journeyMap(hero, lookNow(), { compact: true })}</div>
+      <p>${escape(dragon.line)}</p>
+      ${link("#roadmap", "Months 7–12: the road goes on")}
+    </section>`;
+  }
+  const land = landOf(chapter.id);
+  const health = bossHealth(chapter);
+  const lesson = chapter.lessons.find(item => !item.practised);
+  return `<section class="card tale-card chapter-card">
+      <p class="kicker">Chapter ${roman(chapter.number)} · You are here</p>
+      <h2 class="card-title"><a href="#module/${chapter.id}">${escape(land.name)}</a></h2>
+      <p class="chapter-module">${escape(chapter.title)} · ${escape(chapter.weeks)}</p>
+      <div class="tale-map tale-map--compact">${journeyMap(hero, lookNow(), { compact: true })}</div>
+      <div class="foe">${bossArt(chapter)}<div class="foe-main"><p class="foe-name"><span class="sr-only">Boss: </span>${escape(chapter.boss.name)}</p>${healthBar(chapter, health)}<p class="meta">${health.left} of ${health.max} health</p></div></div>
+      ${lesson ? `<p class="next-up"><span class="label">Your next strike</span><a href="#lesson/${lesson.id}"${titleLang(lesson.title, lesson.language)}>${escape(lesson.title)}</a></p>`
+        : `<p class="next-up"><span class="label">The final blow</span><a href="#module/${chapter.id}">Pass the module’s assessment</a></p>`}
+      ${link("#hero", "The tale and the map")}
     </section>`;
 }
 
@@ -435,6 +475,7 @@ function home() {
   const plan = planToday();
   const { day, module, next, last, href, activities, prefix, rest, week } = plan;
   const checked = activities.filter(([key]) => progress.activities[prefix + key]).length;
+  const nextStep = activities.find(([key]) => !progress.activities[prefix + key])?.[0];
   const returning = engaged(progress);
   const openLabel = day ? "Open today’s plan" : "Open the next activity";
   const hero = returning ? heroNow() : null;
@@ -467,7 +508,7 @@ function home() {
   const heading = returning ? (rest ? "Today" : "Your session") : rest ? "Rest day" : "Today’s practice";
   const session = activities.length
     ? `<p class="meta">${day ? `Day ${day.id} · ` : ""}<span id="activity-total">${checked} of ${activities.length} checked</span></p>
-      <ol class="practice-list">${activities.map(([key, label, detail, minutes]) => `<li>${check(`data-activity="${prefix + key}"`, `<strong>${escape(label)}</strong><small>${escape(detail)}</small>`, progress.activities[prefix + key])}<span class="mins">${minutes} min</span></li>`).join("")}</ol>`
+      <ol class="practice-list">${activities.map(([key, label, detail, minutes]) => `<li${key === nextStep ? ` class="is-next"` : ""}>${check(`data-activity="${prefix + key}"`, `<strong>${escape(label)}</strong><small>${escape(detail)}</small>`, progress.activities[prefix + key])}<span class="mins">${minutes} min</span></li>`).join("")}</ol>`
     : `<p class="meta">Day ${day.id}</p><p>${rich(day.practice)}</p>`;
 
   return `${top}
@@ -480,14 +521,13 @@ function home() {
       <p class="card-foot">${link(href, openLabel)}${returning && activities.length ? ` <span class="sep" aria-hidden="true">·</span> ${link("#practice/session", "Step by step with a timer")}` : ""}</p>
     </section>
     <aside class="rail">
-      ${hero ? heroStrip(hero) + dailyCard(hero, true) + installNudge() : ""}
-      <section class="card">
+      ${hero ? heroStrip(hero) + chapterCard(hero) + dailyCard(hero, true) + installNudge() : `<section class="card">
         <p class="kicker">Current module · ${level(module.id)}</p>
         <h2 class="card-title"><a href="#module/${module.id}">${escape(module.title)}</a></h2>
         <p class="meta">${escape(module.weeks)}</p>
         ${next ? `<p class="next-up"><span class="label">Next lesson</span><a href="#lesson/${next.id}"${titleLang(next.title, next.language)}>${escape(next.title)}</a></p>` : `<p class="next-up"><span class="label">Next</span>Module review</p>`}
         ${link("#module/" + module.id, "Open module")}
-      </section>
+      </section>`}
       <section class="card">
         <div class="card-head"><h2 class="card-title card-title--small">Course progress</h2>${link("#progress", "View progress")}</div>
         <div class="progress-summary">${ring(practised(core), core.length)}
@@ -559,6 +599,20 @@ function pager(label, previous, next) {
   return `<nav class="pager" aria-label="${label}">${side(previous, "prev")}${side(next, "next")}</nav>`;
 }
 
+// The boss of a module's land, on the module's page.
+function moduleBoss(module) {
+  const { list } = chaptersOf(state.progress);
+  const chapter = list.find(item => item.id === module.id);
+  const land = landOf(module.id);
+  const health = bossHealth(chapter);
+  const where = { done: "Freed", current: "You are here", ahead: "Ahead on the road" }[chapter.state];
+  return `<p class="kicker">Chapter ${roman(chapter.number)} · ${where}</p>
+      <h2 class="card-title card-title--small" id="module-boss-title">${escape(land.name)}</h2>
+      <p class="battle-story">${escape(land.line)}</p>
+      <div class="foe">${bossArt(chapter)}<div class="foe-main"><p class="foe-name">${chapter.boss.defeated ? "Beaten: " : '<span class="sr-only">Boss: </span>'}${escape(chapter.boss.name)}</p>${healthBar(chapter, health)}<p class="meta">${health.left} of ${health.max} health</p></div></div>
+      <p class="meta">${chapter.boss.defeated ? "This land is free." : "Watching, practising and mastering this module’s lessons strike it. Passing the assessment below is the final blow."}</p>`;
+}
+
 function moduleView(module) {
   const items = coreFor(module.id);
   const reviews = course.lessons.filter(item => item.module === module.id && item.kind === "Supplement");
@@ -571,6 +625,7 @@ function moduleView(module) {
       ${section("Practice", `<p>${refs(module.Play)}</p>${videoResources(modulePracticeVideos[module.id], "Videos for this practice")}${callout("Common mistake", refs(module["Common error"]))}${module.id === "M12" ? `<p>${link("#estas/spirit-of-time", "Spirit of Time improvisation study")}</p>` : ""}`)}
       <section class="section">${videoSection(supportTopics[module.id], "Supporting videos", 2)}</section>
     </div><aside class="cols-side">
+      <section class="card tale-card module-boss" id="module-boss" aria-labelledby="module-boss-title">${moduleBoss(module)}</section>
       ${card("Learning goals", `<p>${refs(module.Goal)}</p><dl class="pairs"><dt>Before you start</dt><dd>${refs(module.Prerequisite)}</dd></dl><p id="module-status">${pill(...status(module))}</p>`)}
       ${card("Assessment", `<p>${refs(module.Pass)}</p>${callout("If you need more practice", refs(module.Repair))}${videoResources(modulePracticeVideos[module.id], "Videos to review before trying again")}
         ${check(`data-assessment="${module.id}"`, "Assessment passed", state.progress.assessments[module.id], "check-row--cta")}`)}
@@ -926,60 +981,108 @@ function medal(badge) {
   return `<span class="medal" aria-hidden="true">${icon(badge.earned ? symbol : "lock")}</span>`;
 }
 
-function bossCard(chapter) {
-  return `<div class="boss">
-      <p class="kicker">Boss of chapter ${roman(chapter.number)}</p>
-      <h4>${escape(chapter.boss.name)}</h4>
-      <dl class="pairs boss-facts"><dt>Its trick</dt><dd>${refs(chapter.boss.trick)}</dd><dt>To beat it</dt><dd>${refs(chapter.boss.challenge)}</dd><dt>If it wins</dt><dd>${refs(chapter.boss.repair)}</dd></dl>
-      <p class="meta">Beat it by passing the module’s assessment: +${rewards.assessment} XP for ${escape(skillName(chapter.skill))}.</p>
-      ${link("#module/" + chapter.id, "Train for it in the module")}
-    </div>`;
+// The boss in your way: its land's part of the tale, its health and how to beat it.
+function battleCard(chapter) {
+  const land = landOf(chapter.id);
+  const health = bossHealth(chapter);
+  const lesson = chapter.lessons.find(item => !item.practised);
+  return `<article class="card tale-card battle" aria-labelledby="battle-title">
+      <div class="battle-art">${bossArt(chapter)}</div>
+      <div class="battle-main">
+        <p class="kicker">Chapter ${roman(chapter.number)} · ${escape(land.name)}</p>
+        <p class="battle-story">${escape(land.line)}</p>
+        <h3 id="battle-title">${escape(chapter.boss.name)}</h3>
+        ${healthBar(chapter, health)}
+        <p class="meta">${health.left} of ${health.max} health. Each core lesson of the module strikes it three times: watched, practised and mastered. Passing the assessment is the final blow, +${rewards.assessment} XP for ${escape(skillName(chapter.skill))}.</p>
+        <dl class="pairs boss-facts"><dt>Its trick</dt><dd>${refs(chapter.boss.trick)}</dd><dt>To beat it</dt><dd>${refs(chapter.boss.challenge)}</dd><dt>If it wins</dt><dd>${refs(chapter.boss.repair)}</dd></dl>
+        ${lesson ? `<p class="next-up"><span class="label">Your next strike</span><a href="#lesson/${lesson.id}"${titleLang(lesson.title, lesson.language)}>${escape(lesson.title)}</a></p>` : ""}
+        <div class="actions">${btn("#module/" + chapter.id, lesson ? "Open the module" : "Deal the final blow: the assessment", lesson ? "ghost" : "")}</div>
+      </div>
+    </article>`;
+}
+
+function dragonCard(hero) {
+  const dragon = dragonOf(hero.chapters.list);
+  return `<section class="card tale-card dragon-card is-${dragon.state}" aria-labelledby="dragon-title">
+      <div class="dragon-frame">${dragonArt(dragon.state)}</div>
+      <div class="dragon-main">
+        <p class="kicker">${escape(lair.name)}</p>
+        <h3 id="dragon-title">${escape(dragon.name)}, the Silent Dragon</h3>
+        <p>${escape(dragon.line)}</p>
+        <ol class="scales" aria-label="${dragon.scales} of ${dragon.total} scales left">${hero.chapters.list.map(chapter => `<li class="${chapter.boss.defeated ? "is-fallen" : ""}"><span class="sr-only">${escape(chapter.boss.name)}: ${chapter.boss.defeated ? "beaten, scale fallen" : "scale holds"}</span></li>`).join("")}</ol>
+        <p class="meta">${dragon.scales ? `${dragon.scales} of ${dragon.total} scales left. One falls with every boss you beat.` : "Every scale has fallen."}</p>
+      </div>
+    </section>`;
+}
+
+function lookChooser(look) {
+  return lookFields.map(([field, legend]) => `<fieldset class="look-field"><legend>${legend}</legend><div class="swatches">${looks[field].map(([name, color], i) =>
+    `<label class="swatch${color ? "" : " swatch--word"}"><input type="radio" name="${field}" value="${i}"${look[field] === i ? " checked" : ""}><span${color ? ` style="--swatch:${color}"` : ""}>${color ? `<span class="sr-only">${name}</span>` : name}</span></label>`).join("")}</div></fieldset>`).join("");
 }
 
 function heroView() {
   const hero = heroNow();
   const { progress } = state;
+  const look = lookNow();
   const path = heroPaths[hero.path];
+  const current = hero.chapters.current;
   const sources = Object.entries(hero.sources).filter(([, xp]) => xp > 0).sort((a, b) => b[1] - a[1]);
   const weekly = hero.weekly;
   const days = hero.weekly.days.map((date, i) => `<li class="${hero.dates.has(date) ? "is-on" : ""}${date === (state.today ?? dateKey()) ? " is-today" : ""}"><i></i>${"MTWTFSS"[i]}</li>`).join("");
-  return head({ kicker: "Your hero", title: hero.name || "Your hero", lede: path ? path.motto : "Everything you practise earns experience. Level up, keep a streak, finish quests and beat the boss at the end of every module." }) +
-    `<section class="card hero-sheet">
-      <div class="hero-sheet-main">${crest(hero.level, "large")}
-        <div class="hero-sheet-text">
-          <p class="kicker">Level ${hero.level}${path ? ` · ${escape(path.name)}` : ""}</p>
-          <h2>${escape(hero.title)}</h2>
-          ${bar(hero.into, hero.span, `Experience: ${hero.into} of ${hero.span} to level ${hero.level + 1}`, "xpbar--large")}
-          <p class="meta">${number(hero.total)} XP · ${number(hero.toNext)} to level ${hero.level + 1}${hero.next ? ` · “${escape(hero.next[1])}” at level ${hero.next[0]}` : ""}</p>
-        </div>
+  return head({ kicker: "Your hero", title: hero.name || "Your bard", lede: path ? path.motto : "Everything you practise earns experience. Your bard levels up, finds new gear, and frees the lands from the dragon’s servants one module at a time." }) +
+    `<section class="card tale-card hero-sheet">
+      <div class="hero-sheet-scene">${bard(hero, look)}</div>
+      <div class="hero-sheet-text">
+        <p class="kicker">Level ${hero.level}${path ? ` · ${escape(path.name)}` : ""}</p>
+        <h2>${escape(hero.title)}</h2>
+        ${bar(hero.into, hero.span, `Experience: ${hero.into} of ${hero.span} to level ${hero.level + 1}`, "xpbar--large xpbar--gold")}
+        <p class="meta">${number(hero.total)} XP · ${number(hero.toNext)} to level ${hero.level + 1}${hero.next ? ` · “${escape(hero.next[1])}” at level ${hero.next[0]}` : ""}</p>
+        ${gearLine(hero)}
+        <ul class="stats hero-stats">
+          <li><strong>+${number(hero.today)}</strong>XP today</li>
+          <li><strong>${hero.streak}</strong>${hero.streak === 1 ? "day" : "days"} in a row</li>
+          <li><strong>${hero.best}</strong>best streak</li>
+          <li><strong>${hero.badges.filter(badge => badge.earned).length}<span> of ${hero.badges.length}</span></strong>achievements</li>
+        </ul>
       </div>
-      <ul class="stats hero-stats">
-        <li><strong>+${number(hero.today)}</strong>XP today</li>
-        <li><strong>${hero.streak}</strong>${hero.streak === 1 ? "day" : "days"} in a row</li>
-        <li><strong>${hero.best}</strong>best streak</li>
-        <li><strong>${hero.badges.filter(badge => badge.earned).length}<span> of ${hero.badges.length}</span></strong>achievements</li>
-      </ul>
-      <p class="meta">One rest day in a week keeps a streak going: the course plans rest days too.</p>
+    </section>
+    <section class="section tale-section" aria-labelledby="tale-title">
+      <h2 id="tale-title">The tale of the Silent Dragon</h2>
+      <div class="tale-prologue">${prologue.map(text => `<p>${escape(text)}</p>`).join("")}</div>
+      <div class="tale-map" data-map>${journeyMap(hero, look)}</div>
+      <p class="meta tale-map-hint">Each land is a module. Choose one to open it.</p>
+      <div class="tale-fight">${current ? battleCard(current) : ""}${dragonCard(hero)}</div>
     </section>
     <div class="cols"><div class="cols-main">
       ${dailyCard(hero)}
-      <section class="card quest-card">
+      <section class="card tale-card quest-card">
         <div class="card-head"><h2 class="card-title card-title--small">This week</h2><span class="meta">${weekly.week}</span></div>
         <div class="weekstrip"><ol aria-hidden="true">${days}</ol><p class="meta">${plural(weekly.days.filter(date => hero.dates.has(date)).length, "day")} with practice this week</p></div>
         ${questList(weekly.quests)}
       </section>
       <section class="section">
-        <h2>Journey</h2>
-        <p class="lede">Twelve chapters, one for each module. At the end of each waits a boss: the mistake the module warns about. Its assessment is how you beat it.</p>
-        <ol class="journey">${hero.chapters.list.map(chapter => `<li class="chapter is-${chapter.state}">
+        <h2>The twelve lands</h2>
+        <p class="lede">One land for each module. In each, one of the dragon’s servants blocks the road: the mistake the module warns about. Lessons weaken it, and the module’s assessment beats it.</p>
+        <ol class="journey">${hero.chapters.list.map(chapter => {
+          const land = landOf(chapter.id);
+          return `<li class="chapter is-${chapter.state}">
           <span class="chapter-num" aria-hidden="true">${roman(chapter.number)}</span>
           <div class="chapter-body">
-            <h3><a href="#module/${chapter.id}">${escape(chapter.title)}</a></h3>
+            <h3><a href="#module/${chapter.id}">${escape(land.name)}</a></h3>
+            <p class="chapter-module">${escape(chapter.title)}</p>
             <p class="meta">${escape(chapter.weeks)} · ${escape(skillName(chapter.skill))} · ${chapter.practised} of ${chapter.lessons.length} ${chapter.lessons.length === 1 ? "lesson" : "lessons"} practised</p>
-            ${chapter.state === "current" ? bossCard(chapter) : `<p class="chapter-boss">${chapter.boss.defeated ? `${icon("check")}Beaten: ` : "Boss: "}${escape(chapter.boss.name)}</p>`}
+            <div class="chapter-boss">${bossArt(chapter)}<span>${chapter.boss.defeated ? "Beaten: " : "Boss: "}${escape(chapter.boss.name)}</span>${chapter.state === "current" ? healthBar(chapter) : ""}</div>
           </div>
-          ${pill(chapter.state === "done" ? "Beaten" : chapter.state === "current" ? "Now" : "Ahead", chapter.state === "done" ? "done" : chapter.state === "current" ? "go" : "")}
-        </li>`).join("")}</ol>
+          ${pill(chapter.state === "done" ? "Freed" : chapter.state === "current" ? "You are here" : "Ahead", chapter.state === "done" ? "done" : chapter.state === "current" ? "go" : "")}
+        </li>`;
+        }).join("")}</ol>
+      </section>
+      <section class="section">
+        <h2>Your bard’s gear</h2>
+        <p class="lede">New gear arrives as your bard levels up. Companions come with your skills: see Skills.</p>
+        <ul class="gear">${gear.map(item => `<li class="gear-item${item.level <= hero.level ? " is-earned" : ""}">
+          <span class="gear-level">${item.level <= hero.level ? icon("check") : icon("lock")}Level ${item.level}</span>
+          <strong>${escape(item.name)}</strong><small>${escape(item.text)}</small></li>`).join("")}</ul>
       </section>
       <section class="section">
         <h2>Achievements</h2>
@@ -989,13 +1092,24 @@ function heroView() {
             : `${bar(badge.value, badge.target, `${badge.name}: ${badge.value} of ${badge.target}`)}<span class="meta">${badge.target > 1 ? `${badge.value} of ${badge.target} · ` : ""}+${badge.xp} XP</span>`}</div></li>`).join("")}</ul></div>`).join("")}
       </section>
     </div><aside class="cols-side">
+      <section class="card tale-card">
+        <h2 class="card-title card-title--small">Your bard</h2>
+        <form id="hero-form" class="flow">
+          <div class="look-preview" data-look-preview>${bard(hero, look, { crop: "card" })}</div>
+          <label class="field">Your bard’s name<input name="name" maxlength="40" autocomplete="nickname" value="${escape(progress.profile?.name)}" placeholder="Leave empty to go by your title"></label>
+          ${lookChooser(parseLook(look))}
+          <fieldset class="paths"><legend>Path</legend>${Object.entries(heroPaths).map(([id, item]) => `<label class="check-row"><input class="check check--radio" type="radio" name="path" value="${id}"${progress.profile?.path === id ? " checked" : ""}><span><strong>${escape(item.name)}</strong><small>${escape(item.motto)}</small></span></label>`).join("")}</fieldset>
+          <div class="actions"><button type="submit" class="btn">Save</button></div>
+        </form>
+      </section>
       <section class="card">
         <h2 class="card-title card-title--small">Skills</h2>
         <ul class="skills">${hero.skills.map(skill => `<li>
           <span class="skill-icon" aria-hidden="true">${icon(skill.icon)}</span>
           <div class="skill-main"><p><strong>${skill.name}</strong><span class="meta">Level ${skill.level}</span></p>
             ${bar(skill.into, skill.span, `${skill.name}: ${skill.into} of ${skill.span} to level ${skill.level + 1}`)}
-            <small>${escape(skill.blurb)} ${number(skill.xp)} XP.</small></div>
+            <small>${escape(skill.blurb)} ${number(skill.xp)} XP.</small>
+            <small class="companion">${escape(companionOf(skill))}</small></div>
         </li>`).join("")}</ul>
         <p class="meta">Lessons and bosses train their module’s skill. The note quiz trains the skills of the questions you answer, and each practice tool trains its own.</p>
       </section>
@@ -1011,14 +1125,6 @@ function heroView() {
             <li>Practice tools: a minute of metronome 1, a chord change 1, a compás round up to 20, tuning all six strings 10.</li>
             <li>Daily quests 20 each and 30 more for all three; weekly quests 100 and 60; achievements as listed.</li>
           </ul></details>
-      </section>
-      <section class="card">
-        <h2 class="card-title card-title--small">Name and path</h2>
-        <form id="hero-form" class="flow">
-          <label class="field">Your hero’s name<input name="name" maxlength="40" autocomplete="nickname" value="${escape(progress.profile?.name)}" placeholder="Leave empty to go by your title"></label>
-          <fieldset class="paths"><legend>Path</legend>${Object.entries(heroPaths).map(([id, item]) => `<label class="check-row"><input class="check check--radio" type="radio" name="path" value="${id}"${progress.profile?.path === id ? " checked" : ""}><span><strong>${escape(item.name)}</strong><small>${escape(item.motto)}</small></span></label>`).join("")}</fieldset>
-          <div class="actions"><button type="submit" class="btn">Save</button></div>
-        </form>
       </section>
     </aside></div>`;
 }
@@ -1210,6 +1316,7 @@ export const renderRoute = using((page, id) => {
 export const renderQuestion = using(readingQuestion);
 export const renderLessonResults = using(items => items.length ? lessonList(items) : '<p class="muted">No lessons match those filters.</p>');
 export const renderModuleStatus = using(module => pill(...status(module)));
+export const renderModuleBoss = using(moduleBoss);
 export const renderJournalEntries = using(journalEntries);
 export const renderImportSummary = using(imported => {
   const lessonCount = Object.values(imported.lessons).filter(saved => Object.keys(saved).length).length;

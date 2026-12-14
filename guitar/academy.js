@@ -10,6 +10,7 @@ import {
 import { loadQuiz, quizKey } from "./quiz-store.js";
 import { newQuestion } from "./reading.js";
 import { claim, titleFor } from "./rpg.js";
+import { bard, bossArt, bossHealth, dragonArt, dragonOf, gearBetween, landOf, lookString, roman } from "./tale.js";
 import * as sync from "./sync.js";
 import { app, applyUpdate, install, onAppChange, saveEverything, startApp } from "./app.js";
 import { context, pluck } from "./audio.js";
@@ -22,8 +23,8 @@ import { mountChords } from "./tool-chords.js";
 import { mountCompas } from "./tool-compas.js";
 import { mountEar } from "./tool-ear.js";
 import {
-  crest, engaged, heroContext, lessons, level, modules, readingPresets, renderHero, renderImportSummary, renderJournalEntries,
-  renderLessonResults, renderModuleStatus, renderQuestion, renderRoute, todayPlan, videoInfo
+  engaged, heroContext, lessons, level, modules, readingPresets, renderHero, renderImportSummary, renderJournalEntries,
+  renderLessonResults, renderModuleBoss, renderModuleStatus, renderQuestion, renderRoute, todayPlan, videoInfo
 } from "./views.js";
 
 const appRoot = document.querySelector("#app");
@@ -74,12 +75,14 @@ function announce(message) {
 }
 
 // Save the record, tell sync, then see what the change earned (experience, quests, achievements).
-function persist(message, reason) {
+// tale: { strike: lesson id } or { victory: module id }, for the story's reactions. Returns the
+// experience the change earned.
+function persist(message, reason, tale = {}) {
   const found = claim(state.progress, state.quiz, heroContext(viewState()));
   state.storageOk = saveProgress(state.progress);
   if (message) announce(state.storageOk ? message : message + " Browser storage is unavailable. Export a backup to keep these changes.");
   sync.schedule();
-  celebrate(reason, found);
+  return celebrate(reason, found, tale);
 }
 
 // ---------------------------------------------------------------- experience, levels and toasts
@@ -103,30 +106,76 @@ function toast(html, kind = "") {
 const esc = value => String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
 const symbol = name => `<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-${name}"></use></svg>`;
 
-function levelUp(hero, from) {
+const lookNow = () => state.progress.profile?.look ?? "";
+
+function openDialog({ art, kicker, title, name, text, gear = [] }) {
   const dialog = document.querySelector("#level-up");
-  if (!dialog?.showModal) { announce(`Level ${hero.level}: ${hero.title}.`); return; }
-  dialog.querySelector("[data-level-crest]").innerHTML = crest(hero.level, "large");
-  dialog.querySelector("[data-level-title]").textContent = `Level ${hero.level}`;
-  dialog.querySelector("[data-level-name]").textContent = hero.title;
-  const changedTitle = titleFor(from) !== hero.title;
-  dialog.querySelector("[data-level-text]").textContent = changedTitle
-    ? `A new title: ${hero.title}. ${hero.toNext} XP to level ${hero.level + 1}.`
-    : `${hero.toNext} XP to level ${hero.level + 1}${hero.next ? `; at level ${hero.next[0]} you become “${hero.next[1]}”` : ""}.`;
+  if (!dialog?.showModal) { announce(`${title}. ${name}.`); return; }
+  dialog.querySelector("[data-level-art]").innerHTML = art;
+  dialog.querySelector("[data-level-kicker]").textContent = kicker;
+  dialog.querySelector("[data-level-title]").textContent = title;
+  dialog.querySelector("[data-level-name]").textContent = name;
+  dialog.querySelector("[data-level-text]").textContent = text;
+  const list = dialog.querySelector("[data-level-gear]");
+  list.innerHTML = gear.map(item => `<li>${symbol("sparkle")}<span><strong>${esc(item.name)}</strong>${esc(item.text)}</span></li>`).join("");
+  list.hidden = !gear.length;
   if (!dialog.open) dialog.showModal();
 }
 
-function celebrate(reason, found = { quests: [], badges: [] }) {
+function levelUp(hero, from) {
+  const changedTitle = titleFor(from) !== hero.title;
+  openDialog({
+    art: bard(hero, lookNow(), { crop: "card", cheer: true }), kicker: "Level up", title: `Level ${hero.level}`, name: hero.title,
+    text: changedTitle
+      ? `A new title: ${hero.title}. ${hero.toNext} XP to level ${hero.level + 1}.`
+      : `${hero.toNext} XP to level ${hero.level + 1}${hero.next ? `; at level ${hero.next[0]} you become “${hero.next[1]}”` : ""}.`,
+    gear: gearBetween(from, hero.level)
+  });
+}
+
+// A boss beaten: the module's assessment was just passed.
+function victory(hero, moduleId, from) {
+  const { list } = hero.chapters;
+  const chapter = list.find(item => item.id === moduleId);
+  if (!chapter?.boss.defeated) return false;
+  const dragon = dragonOf(list);
+  const next = hero.chapters.current;
+  const levelText = hero.level > from ? ` You reached level ${hero.level}: ${hero.title}.` : "";
+  openDialog({
+    art: dragon.state === "friend" ? dragonArt("friend") : `<div class="victory-art">${bossArt(chapter)}</div>`,
+    kicker: "Victory", title: `${chapter.boss.name} is beaten`, name: `${landOf(chapter.id).name} is free`,
+    text: dragon.state === "friend"
+      ? `The last servant has fallen, and ${dragon.name} gives back every song. The dragon is your friend now.${levelText}`
+      : `A scale falls from ${dragon.name}: ${dragon.scales} of ${dragon.total} left.${next ? ` The road leads on to chapter ${roman(next.number)}: ${landOf(next.id).name}.` : ""}${levelText}`,
+    gear: hero.level > from ? gearBetween(from, hero.level) : []
+  });
+  return true;
+}
+
+// The toast for a lesson ticked in the land where you are: the boss takes a hit.
+function strikeToast(hero, lessonId, gained) {
+  const chapter = hero.chapters.list.find(item => item.lessons.some(lesson => lesson.id === lessonId));
+  if (!chapter || chapter.boss.defeated) return false;
+  const health = bossHealth(chapter);
+  const last = health.left <= 3;
+  toast(`${symbol("target")}<span><strong>Strike</strong>${esc(chapter.boss.name)}: ${last ? "only the final blow is left. Pass the assessment." : `${health.left} of ${health.max} health left`}</span>${gained > 0 ? `<b>+${gained} XP</b>` : ""}`, "strike");
+  return true;
+}
+
+function celebrate(reason, found = { quests: [], badges: [] }, tale = {}) {
   const hero = heroNow();
   updateLevelChip(hero);
-  if (!shown) { shown = { total: hero.total, level: hero.level }; return; }
+  if (!shown) { shown = { total: hero.total, level: hero.level }; return 0; }
   const gained = hero.total - shown.total;
   for (const quest of found.quests) toast(`${symbol("target")}<span><strong>Quest complete</strong>${esc(quest.title)}</span><b>+${quest.reward} XP</b>`, "quest");
   for (const badge of found.badges) toast(`${symbol("trophy")}<span><strong>Achievement</strong>${esc(badge.name)}</span><b>+${badge.xp} XP</b>`, "badge");
   const extra = found.quests.reduce((sum, quest) => sum + quest.reward, 0) + found.badges.reduce((sum, badge) => sum + badge.xp, 0);
-  if (reason && gained - extra > 0) toast(`${symbol("sparkle")}<span>${esc(reason)}</span><b>+${gained - extra} XP</b>`);
+  const own = gained - extra;
+  const struck = tale.strike && strikeToast(hero, tale.strike, own);
+  if (reason && own > 0 && !struck) toast(`${symbol("sparkle")}<span>${esc(reason)}</span><b>+${own} XP</b>`);
   if (found.quests.length || found.badges.length) announce([...found.quests.map(quest => "Quest complete: " + quest.title), ...found.badges.map(badge => "Achievement: " + badge.name)].join(". "));
-  if (hero.level > shown.level) {
+  const won = tale.victory && victory(hero, tale.victory, shown.level);
+  if (hero.level > shown.level && !won) {
     // While a practice tool is open the learner's hands are busy: no dialog, just a toast.
     if (appRoot.querySelector("[data-tool]")) {
       toast(`${symbol("crown")}<span><strong>Level ${hero.level}</strong>${esc(hero.title)}</span>`, "badge");
@@ -134,6 +183,7 @@ function celebrate(reason, found = { quests: [], badges: [] }) {
     } else levelUp(hero, shown.level);
   }
   shown = { total: hero.total, level: hero.level };
+  return gained;
 }
 
 function updateLevelChip(hero = heroNow()) {
@@ -367,6 +417,7 @@ function finish(nav, { top = null, focus = false, arrive = false, page, id } = {
   markCurrent(nav);
   updateLevelChip();
   mountScreen(page, id);
+  centerMaps();
   if (arrive) appRoot.firstElementChild?.classList.add("is-entering");
   const anchor = arrive && top === 0 && page === "technique" && id ? document.getElementById("technique-" + id) : null;
   if (anchor) {
@@ -728,6 +779,8 @@ appRoot.addEventListener("change", event => {
   if (assessment) {
     setMark(state.progress, "assessments/" + assessment, input.checked);
     appRoot.querySelector("#module-status").innerHTML = renderModuleStatus(viewState(), modules.get(assessment));
+    const boss = appRoot.querySelector("#module-boss");
+    if (boss) boss.innerHTML = renderModuleBoss(viewState(), modules.get(assessment));
     reason = "Boss beaten";
   }
   if (day) {
@@ -743,9 +796,15 @@ appRoot.addEventListener("change", event => {
     reason = "Session step done";
   }
   if (lesson || assessment || day || activity) {
-    persist(input.checked ? "Progress marked." : "Progress mark removed.", input.checked ? reason : undefined);
-    if (activity && currentRoute()[0] === "home") refreshHomeRail();
+    const tale = !input.checked ? {} : lesson ? { strike: lesson } : assessment ? { victory: assessment } : {};
+    const gained = persist(input.checked ? "Progress marked." : "Progress mark removed.", input.checked ? reason : undefined, tale);
+    if (activity && currentRoute()[0] === "home") {
+      markNextStep();
+      if (input.checked && gained > 0) floatReward(input, gained);
+      refreshHomeRail({ cheer: input.checked });
+    }
   }
+  if (input.form?.id === "hero-form" && lookInputs.includes(input.name)) previewLook(input.form);
   if (input.id === "reading-level") {
     reading.level = input.value;
     nextQuestion(true);
@@ -760,12 +819,59 @@ appRoot.addEventListener("change", event => {
   if (input.form?.id === "filters") filterLessons();
 });
 
-// The rail on Today (hero card and quests) follows ticks without redrawing the checklist.
-function refreshHomeRail() {
+// The rail on Today (the bard, the map and quests) follows ticks without redrawing the checklist.
+// cheer: the bard hops and sparkles for a step just done.
+function refreshHomeRail({ cheer = false } = {}) {
   const fresh = document.createElement("div");
   fresh.innerHTML = renderRoute(viewState(), "home").html;
   const rail = appRoot.querySelector(".rail"), next = fresh.querySelector(".rail");
-  if (rail && next) rail.innerHTML = next.innerHTML;
+  if (!rail || !next) return;
+  rail.innerHTML = next.innerHTML;
+  const frame = rail.querySelector(".bard-frame");
+  if (cheer && frame) frame.querySelector("svg.bard").outerHTML = bard(heroNow(), lookNow(), { crop: "card", cheer: true });
+  centerMaps();
+}
+
+// Today's next unticked step stands out, so it is clear where you are in the session.
+function markNextStep() {
+  const items = [...appRoot.querySelectorAll(".practice-list > li")];
+  const next = items.find(item => !item.querySelector("[data-activity]")?.checked);
+  for (const item of items) item.classList.toggle("is-next", item === next);
+}
+
+// "+8 XP" rises from a ticked step.
+function floatReward(input, gained) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const item = input.closest("li");
+  if (!item) return;
+  const reward = document.createElement("span");
+  reward.className = "xp-float";
+  reward.setAttribute("aria-hidden", "true");
+  reward.textContent = `+${gained} XP`;
+  item.append(reward);
+  setTimeout(() => reward.remove(), 1300);
+}
+
+// The map scrolls sideways on a narrow screen: bring the land where you are into view.
+function centerMaps() {
+  for (const map of appRoot.querySelectorAll(".tale-map")) {
+    if (map.scrollWidth <= map.clientWidth + 1) continue;
+    const here = map.querySelector('[aria-current="step"]') ?? map.querySelector(".map-lair");
+    if (!here) continue;
+    const box = here.getBoundingClientRect(), frame = map.getBoundingClientRect();
+    map.scrollLeft += box.left + box.width / 2 - (frame.left + frame.width / 2);
+  }
+}
+
+// The look chooser on the hero screen shows the bard as you change them.
+const lookInputs = ["skin", "hair", "style", "cloak"];
+const lookFromForm = form => {
+  const values = new FormData(form);
+  return lookString(Object.fromEntries(lookInputs.map(field => [field, Number(values.get(field)) || 0])));
+};
+function previewLook(form) {
+  const preview = form.querySelector("[data-look-preview]");
+  if (preview) preview.innerHTML = bard(heroNow(), lookFromForm(form), { crop: "card" });
 }
 
 appRoot.addEventListener("input", event => {
@@ -778,7 +884,7 @@ appRoot.addEventListener("submit", event => {
   if (form.closest("[data-tool]")) return;
   if (form.id === "hero-form") {
     const values = Object.fromEntries(new FormData(form));
-    setProfile(state.progress, { name: values.name ?? "", path: values.path ?? "" });
+    setProfile(state.progress, { name: values.name ?? "", path: values.path ?? "", look: lookFromForm(form) });
     persist("Hero saved.");
     redraw();
     return;

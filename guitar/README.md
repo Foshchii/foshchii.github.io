@@ -34,7 +34,15 @@ It is also an app: it installs on a phone or a computer, works offline, can sync
 - Each module trains the skill in `moduleSkill`. Its boss (`bosses`) is the module's "Common error" from course.js, and passing the module's assessment beats it: the boss card shows the error, the Pass criterion and the Repair advice.
 - Quests: three daily quests, the first about today's session, the other two drawn for the date (so every device shows the same ones), plus 30 for finishing all three; two weekly quests. A quest with `from` waits until that module. Achievements are listed in `badges` with the test that earns them.
 - Earned quests and achievements are saved once (progress.quests, progress.badges) by `claim`, which academy.js calls after every change and when the page opens. Practice tools add to this device's tallies (progress.counters) and set personal bests (progress.records); experience from a tool is capped per day and per tool in academy.js (`toolApi.reward`).
-- The hero screen is #hero. Today shows the hero card and the daily quests to a returning learner; the header shows the level.
+- The hero screen is #hero. Today shows a returning learner the bard card, the chapter they are in (with the map, the boss and its health) and the daily quests; the header shows the level.
+
+## The tale
+
+- tale.js tells the course as a storybook and draws it, all as inline SVG made from the same hero rpg.js works out; it keeps nothing of its own. views.js puts the pictures on the screens and academy.js uses them in the reactions.
+- The story: Hushwing, the Silent Dragon (`dragonName`, `prologue`), stole the realm's music and left a servant in each of twelve lands (`lands`, one per module). The servant is the module's boss. Each lesson of the module strikes it (watched, practised and mastered are a strike each, `bossHealth`), and passing the module's assessment is the final blow. Every boss beaten takes a scale from the dragon (`dragonOf`): it sleeps, stirs, wakes, and when all twelve are free it becomes a friend.
+- The bard (`bard`) is the learner's figure. Its look is chosen on #hero (skin, hair colour, hair, cloak: `looks`, saved as profile.look, e.g. "s2h3y1c1"). Gear comes with levels (`gear`: a tunic at 1 up to a golden guitar, a laurel and a glow), companions with skill levels (`companions`), and the campfire grows with the streak. `describeBard` writes the picture's text alternative.
+- The map (`journeyMap`) shows the twelve lands and the lair. Each land is a link to its module, and the current one is marked "You are here" (aria-current="step"); on Today a cropped copy centres on it.
+- Reactions: ticking a step of today's session floats the experience earned and makes the bard cheer; a lesson mark is a strike on the boss (a toast); passing an assessment opens the victory dialog, and a new level the level-up dialog with the gear it brings. Every animation is inside `prefers-reduced-motion: no-preference`.
 
 ## The practice room
 
