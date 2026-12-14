@@ -217,6 +217,15 @@ new version, moves the site's deployment (the `/exec` URL in `contact.html`)
 to it, and runs the booking check. Once it is set up, skip the paste-and-deploy
 steps above.
 
+It moves every other deployment of the project to the new version as well,
+and checks each one answers with it. Each deployment from **Deploy → New
+deployment** is an `/exec` URL of its own, which may still be in use somewhere
+and would otherwise keep running the code it was given, old mistakes and all.
+They keep their URLs and descriptions; only the version changes. The older
+versions stay in the project, so to put one back on its old code for a while,
+choose that version for it under **Deploy → Manage deployments** (the next
+deploy moves it forward again).
+
 One-time setup, on a computer with Node:
 
 1. Turn on the **Google Apps Script API** at
@@ -235,14 +244,12 @@ If a code change needs a new Google permission (a service the script did not
 use before), run any function once in the editor to approve it; a deploy cannot
 approve permissions.
 
-**Deleting an old deployment.** Every deployment has its own `/exec` URL and
-keeps running the code it was given, so one you no longer use still answers,
-with old code, until you delete it. Run **Actions → Deploy booking backend →
-Run workflow** with its ID or `/exec` URL in **retire**. That run deletes that
-deployment and nothing else, deploys nothing, and then checks the site's
-booking. It refuses the deployment in `contact.html`. A deleted URL stops
-working for good, so first move any site that still uses it to the URL in
-`contact.html`.
+**Deleting an old deployment.** A deployment you no longer use still answers
+until you delete it. Run **Actions → Deploy booking backend → Run workflow**
+with its ID or `/exec` URL in **retire**. That run deletes that deployment and
+nothing else, deploys nothing, and then checks the site's booking. It refuses
+the deployment in `contact.html`. A deleted URL stops working for good, so
+first move any site that still uses it to the URL in `contact.html`.
 
 ## Daily check
 

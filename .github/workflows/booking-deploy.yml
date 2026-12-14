@@ -1,8 +1,9 @@
 # Deploys the booking backend to Google Apps Script whenever
 # booking-api/google-apps-script.gs (or its manifest) changes on main, so the
 # live /exec URL always runs the code in this repo. It moves the site's existing
-# deployment to the new code, so the URL in contact.html stays the same, then
-# runs the booking check against it.
+# deployment to the new code, so the URL in contact.html stays the same, moves
+# any older deployments of the project (other /exec URLs) to it too, then runs
+# the booking check against the site's.
 #
 # Needs the CLASPRC_JSON secret, once: booking-api/README.md, "Automatic deploys".
 # Run it by hand: Actions → Deploy booking backend → Run workflow. Fill in
@@ -66,6 +67,7 @@ jobs:
           RETIRE: ${{ inputs.retire }}
         run: python3 .github/scripts/deploy_booking.py --retire "$RETIRE"
 
+      # Also after a failed step above: say how the site's booking is doing.
       - name: Check the live backend
-        if: env.CLASPRC_JSON != ''
+        if: ${{ !cancelled() && env.CLASPRC_JSON != '' }}
         run: python3 .github/scripts/check_booking.py
