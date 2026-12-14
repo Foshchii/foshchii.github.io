@@ -356,9 +356,10 @@ practised.journal.push({ id: "check-entry", date: "2026-01-01", minutes: 25, upd
 
 const screens = [
   ["home"], ["course"], ["days"], ["technique"], ["estas"], ["reading"], ["reading", "guided"], ["repertoire"], ["roadmap"], ["journal"], ["journal", "check-entry"],
-  ["progress"], ["settings"], ["about"], ["menu"], ["hero"], ["practice"], ...views.practiceTools.map(tool => ["practice", tool]),
+  ["progress"], ["settings"], ["about"], ["menu"], ["hero"], ["duel"], ["practice"], ...views.practiceTools.map(tool => ["practice", tool]),
   ["sync"], ["sync", "7QKM-2XRD-9HFA-ZP3W-R8TC"],
   ...course.modules.map(module => ["module", module.id]),
+  ...course.modules.map(module => ["duel", module.id]),
   ...course.lessons.map(lesson => ["lesson", lesson.id]),
   ...course.days.map(day => ["day", String(day.id)]),
   ...estasPieces.map(piece => ["estas", piece.id])

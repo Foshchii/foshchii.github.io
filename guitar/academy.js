@@ -22,6 +22,7 @@ import { mountTuner } from "./tool-tuner.js";
 import { mountChords } from "./tool-chords.js";
 import { mountCompas } from "./tool-compas.js";
 import { mountEar } from "./tool-ear.js";
+import { mountDuel } from "./tool-duel.js";
 import {
   engaged, heroContext, lessons, level, modules, readingPresets, renderHero, renderImportSummary, renderJournalEntries,
   renderLessonResults, renderModuleBoss, renderModuleStatus, renderQuestion, renderRoute, todayPlan, videoInfo
@@ -325,10 +326,10 @@ window.addEventListener("pagehide", () => {
 
 // Lessons, days and #reading/guided have a step-by-step exercise; guided-practice.js draws it
 // into the screen's [data-guided-practice] card. The practice room's tools draw into [data-tool].
-// Each keeps running until the screen changes.
+// #duel's fight (tool-duel.js) is a tool too. Each keeps running until the screen changes.
 const tools = {
   session: mountSession, metronome: mountMetronome, tuner: mountTuner, chords: mountChords, compas: mountCompas,
-  ear: root => mountEar(root, earApi)
+  ear: root => mountEar(root, earApi), duel: mountDuel
 };
 
 function mountScreen(page, id) {

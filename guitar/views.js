@@ -30,15 +30,16 @@ import { changePairs, chordIndex, palos } from "./chords.js";
 import { qrSvg } from "./qr.js";
 import { planFor } from "./plans.js";
 import {
-  bard, bossArt, bossHealth, companionOf, dragonArt, dragonOf, gear, journeyMap, lair, landOf, lookFields, looks, nextGear,
+  bard, bossArt, bossHealth, companionOf, dragonArt, dragonOf, duelArena, gear, journeyMap, lair, landOf, lookFields, looks, nextGear,
   parseLook, prologue
 } from "./tale.js";
+import { duelDeck, duelRules } from "./tool-duel.js";
 
 export const modules = new Map(course.modules.map(item => [item.id, item]));
 export const lessons = new Map(course.lessons.map(item => [item.id, item]));
 export const core = course.lessons.filter(item => item.kind === "Core");
 export const routes = ["home", "course", "module", "lesson", "days", "day", "technique", "estas", "reading",
-  "repertoire", "roadmap", "journal", "progress", "settings", "about", "menu", "hero", "practice", "sync"];
+  "repertoire", "roadmap", "journal", "progress", "settings", "about", "menu", "hero", "duel", "practice", "sync"];
 // #practice/<tool>: the practice room's tools, each drawn by its tool-*.js into the screen's [data-tool] card.
 export const practiceTools = ["session", "metronome", "tuner", "ear", "chords", "compas"];
 // #reading/notes, #reading/open-melody and #reading/assessment open the trainer on a set exercise;
@@ -454,7 +455,27 @@ function chapterCard(hero) {
       <div class="foe">${bossArt(chapter)}<div class="foe-main"><p class="foe-name"><span class="sr-only">Boss: </span>${escape(chapter.boss.name)}</p>${healthBar(chapter, health)}<p class="meta">${health.left} of ${health.max} health</p></div></div>
       ${lesson ? `<p class="next-up"><span class="label">Your next strike</span><a href="#lesson/${lesson.id}"${titleLang(lesson.title, lesson.language)}>${escape(lesson.title)}</a></p>`
         : `<p class="next-up"><span class="label">The final blow</span><a href="#module/${chapter.id}">Pass the module’s assessment</a></p>`}
+      <div class="actions"><a class="btn btn--small" href="#duel">${icon("sword")}Duel ${escape(chapter.boss.name)}</a></div>
       ${link("#hero", "The tale and the map")}
+    </section>`;
+}
+
+// On a phone the rail comes after the session, far down Today: this strip says where you are
+// at the very top.
+function whereStrip(hero) {
+  const chapter = hero.chapters.current;
+  if (!chapter) {
+    return `<section class="where-strip tale-card" aria-label="Where you are">
+      <div class="where-art where-art--dragon">${dragonArt("friend")}</div>
+      <div class="where-main"><p class="kicker">Journey done</p><a class="where-land" href="#hero">${escape(lair.name)}</a></div>
+      <a class="btn btn--small" href="#duel">Spar</a>
+    </section>`;
+  }
+  const land = landOf(chapter.id);
+  return `<section class="where-strip tale-card" aria-label="Where you are">
+      <div class="where-art">${bossArt(chapter)}</div>
+      <div class="where-main"><p class="kicker">Chapter ${roman(chapter.number)} · You are here</p><a class="where-land" href="#module/${chapter.id}">${escape(land.name)}</a>${healthBar(chapter)}</div>
+      <a class="btn btn--small" href="#duel">Duel</a>
     </section>`;
 }
 
@@ -511,7 +532,8 @@ function home() {
       <ol class="practice-list">${activities.map(([key, label, detail, minutes]) => `<li${key === nextStep ? ` class="is-next"` : ""}>${check(`data-activity="${prefix + key}"`, `<strong>${escape(label)}</strong><small>${escape(detail)}</small>`, progress.activities[prefix + key])}<span class="mins">${minutes} min</span></li>`).join("")}</ol>`
     : `<p class="meta">Day ${day.id}</p><p>${rich(day.practice)}</p>`;
 
-  return `${top}
+  return `${hero ? whereStrip(hero) : ""}
+  ${top}
   <div class="dashboard">
     <section class="card today">
       <div class="card-head"><h2>${heading}</h2>${activities.length ? `<div class="segment" role="group" aria-label="Session length">
@@ -610,7 +632,8 @@ function moduleBoss(module) {
       <h2 class="card-title card-title--small" id="module-boss-title">${escape(land.name)}</h2>
       <p class="battle-story">${escape(land.line)}</p>
       <div class="foe">${bossArt(chapter)}<div class="foe-main"><p class="foe-name">${chapter.boss.defeated ? "Beaten: " : '<span class="sr-only">Boss: </span>'}${escape(chapter.boss.name)}</p>${healthBar(chapter, health)}<p class="meta">${health.left} of ${health.max} health</p></div></div>
-      <p class="meta">${chapter.boss.defeated ? "This land is free." : "Watching, practising and mastering this module’s lessons strike it. Passing the assessment below is the final blow."}</p>`;
+      <p class="meta">${chapter.boss.defeated ? "This land is free." : "Watching, practising and mastering this module’s lessons strike it. Passing the assessment below is the final blow."}</p>
+      <div class="actions"><a class="btn btn--small btn--ghost" href="#duel/${module.id}">${icon("sword")}${chapter.boss.defeated ? "Rematch in a duel" : chapter.state === "ahead" ? "Try a duel early" : "Duel it now"}</a></div>`;
 }
 
 function moduleView(module) {
@@ -996,7 +1019,7 @@ function battleCard(chapter) {
         <p class="meta">${health.left} of ${health.max} health. Each core lesson of the module strikes it three times: watched, practised and mastered. Passing the assessment is the final blow, +${rewards.assessment} XP for ${escape(skillName(chapter.skill))}.</p>
         <dl class="pairs boss-facts"><dt>Its trick</dt><dd>${refs(chapter.boss.trick)}</dd><dt>To beat it</dt><dd>${refs(chapter.boss.challenge)}</dd><dt>If it wins</dt><dd>${refs(chapter.boss.repair)}</dd></dl>
         ${lesson ? `<p class="next-up"><span class="label">Your next strike</span><a href="#lesson/${lesson.id}"${titleLang(lesson.title, lesson.language)}>${escape(lesson.title)}</a></p>` : ""}
-        <div class="actions">${btn("#module/" + chapter.id, lesson ? "Open the module" : "Deal the final blow: the assessment", lesson ? "ghost" : "")}</div>
+        <div class="actions">${btn("#duel", `Duel ${chapter.boss.name}`)}${btn("#module/" + chapter.id, lesson ? "Open the module" : "Deal the final blow: the assessment", "ghost")}</div>
       </div>
     </article>`;
 }
@@ -1126,6 +1149,52 @@ function heroView() {
             <li>Daily quests 20 each and 30 more for all three; weekly quests 100 and 60; achievements as listed.</li>
           </ul></details>
       </section>
+    </aside></div>`;
+}
+
+// ---------------------------------------------------------------- the duel
+
+// #duel: a duel with the boss in your way; #duel/M04 with the boss of that module's land. Once
+// every boss is beaten, #duel is a friendly spar with the dragon. tool-duel.js runs the fight.
+const countWord = (n, capital = false) => {
+  const word = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"][n] ?? String(n);
+  return capital ? word.charAt(0).toUpperCase() + word.slice(1) : word;
+};
+
+function duelView(id) {
+  const hero = heroNow();
+  const { list, current } = hero.chapters;
+  const chapter = id ? list.find(item => item.id === id) : current;
+  if (id && !chapter) return null;
+  const dragon = dragonOf(list);
+  const land = chapter && landOf(chapter.id);
+  const skill = chapter ? chapter.skill : "reading";
+  const deck = duelDeck(chapter ? chapter.number : 13);
+  const asks = ["Note names on the staff", ...(deck.modes.includes("frets") ? ["Where to play a written note (from chapter II)"] : []),
+    ...(deck.modes.includes("rhythm") ? ["Note and rest durations (from chapter III)"] : []), ...(deck.modes.includes("keys") ? ["Key signatures (from chapter VI)"] : [])];
+  const where = !chapter ? "" : chapter.state === "done" ? "A rematch: this land is already free." : chapter.state === "ahead" ? "This land is still ahead on the road: an early skirmish." : "";
+  const name = chapter ? chapter.boss.name : dragon.name;
+  const back = chapter ? `#module/${chapter.id}` : "#hero";
+  return head({
+    back: crumb("#hero", "Your hero"),
+    kicker: chapter ? `Chapter ${roman(chapter.number)} · ${land.name}` : lair.name,
+    title: chapter ? `Duel: ${chapter.boss.name}` : `Spar with ${dragon.name}`,
+    lede: chapter ? `${land.line}${where ? " " + where : ""}` : "Every scale has fallen and the dragon is your friend. It still likes a friendly spar."
+  }) + `<div class="cols"><div class="cols-main">
+      <section class="card tale-card duel" data-tool="duel" data-foe="${chapter ? chapter.id : "dragon"}" data-number="${chapter ? chapter.number : 13}" data-name="${escape(name)}" data-skill="${skill}" data-skill-name="${escape(skillName(skill))}" data-back="${back}" aria-label="Duel with ${escape(name)}">
+        <div class="duel-stage" data-duel-stage>${duelArena(hero, lookNow(), chapter ?? null)}</div>
+        <p class="muted duel-needs-js">The duel needs JavaScript.</p>
+      </section>
+    </div><aside class="cols-side">
+      ${card("How a duel works", `<ul class="plain-list">
+        <li>Each right answer strikes once. Three right in a row is a critical hit that strikes twice. ${countWord(duelRules.health, true)} strikes win.</li>
+        <li>Each wrong answer lets ${escape(name)} strike back. You have ${countWord(duelRules.hearts)} hearts.</li>
+        <li>A win earns +${duelRules.win} XP for ${escape(skillName(skill))}, up to ${countWord(duelRules.winsPerDay)} wins a day, and every right answer earns reading XP.</li>
+        <li>A duel is practice: the boss’s health on the map falls only with the module’s lessons and its assessment.</li></ul>
+        <p class="meta">This duel asks:</p><ul class="plain-list">${asks.map(item => `<li>${item}</li>`).join("")}</ul>`)}
+      ${chapter ? `<section class="card tale-card"><h2 class="card-title card-title--small">Know your foe</h2>
+        <dl class="pairs boss-facts"><dt>Its trick</dt><dd>${refs(chapter.boss.trick)}</dd><dt>To beat it for good</dt><dd>${refs(chapter.boss.challenge)}</dd><dt>If it wins</dt><dd>${refs(chapter.boss.repair)}</dd></dl>
+        ${link(back, "Open the module")}</section>` : ""}
     </aside></div>`;
 }
 
@@ -1297,6 +1366,10 @@ function route(page, id) {
     case "about": return found("about", aboutView());
     case "menu": return found("menu", menuView());
     case "hero": return id ? missing("hero") : found("hero", heroView());
+    case "duel": {
+      const html = duelView(id);
+      return html ? found("hero", html) : missing("hero");
+    }
     case "practice": return !id || practiceTools.includes(id) ? found("practice", practiceView(id)) : missing("practice");
     case "sync": return found("sync", syncView(id ? decodeURIComponent(id) : state.joinCode ?? ""));
     default: return missing("");
