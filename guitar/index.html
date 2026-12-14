@@ -26,7 +26,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <link rel="preload" href="fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/commissioner-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="academy.css?v=6">
+  <link rel="stylesheet" href="academy.css?v=7">
   <script>
     // Before first paint: apply a saved theme, and note who the first-visit page below is not for,
     // so returning learners and deep links never see it flash by.
@@ -56,7 +56,7 @@
   <link rel="modulepreload" href="sync.js">
   <link rel="modulepreload" href="sync-config.js">
   <link rel="modulepreload" href="app.js">
-  <script type="module" src="academy.js?v=6" onerror="document.documentElement.classList.remove('deep', 'returning')"></script>
+  <script type="module" src="academy.js?v=7" onerror="document.documentElement.classList.remove('deep', 'returning')"></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -173,11 +173,10 @@
       <button type="button" data-minutes="25" aria-pressed="true">25 min</button><button type="button" data-minutes="10" aria-pressed="false">10 min</button>
       </div></div>
       <p class="meta">Day 1 · <span id="activity-total">0 of 5 checked</span></p>
-      <ol class="practice-list"><li><label class="check-row"><input class="check" type="checkbox" data-activity="0000-00-00/day-1/25/setup"><span><strong>Set up and tune</strong><small>Find a relaxed sitting position.</small></span></label><span class="mins">3 min</span></li><li><label class="check-row"><input class="check" type="checkbox" data-activity="0000-00-00/day-1/25/video"><span><strong>Watch the setup chapter</strong><small>Watch 0:51–5:00 of Werner’s posture lesson.</small></span></label><span class="mins">5 min</span></li><li><label class="check-row"><input class="check" type="checkbox" data-activity="0000-00-00/day-1/25/reading"><span><strong>Read score A</strong><small>Name and clap G, B and high E.</small></span></label><span class="mins">5 min</span></li><li><label class="check-row"><input class="check" type="checkbox" data-activity="0000-00-00/day-1/25/technique"><span><strong>Pluck with flesh</strong><small>Play open strings with the pad of your index finger.</small></span></label><span class="mins">7 min</span></li><li><label class="check-row"><input class="check" type="checkbox" data-activity="0000-00-00/day-1/25/music"><span><strong>Play the two bars</strong><small>Read score A at 45–50 bpm.</small></span></label><span class="mins">5 min</span></li></ol>
+      <ol class="practice-list"><li class="is-next"><label class="check-row"><input class="check" type="checkbox" data-activity="0000-00-00/day-1/25/setup"><span><strong>Set up and tune</strong><small>Find a relaxed sitting position.</small></span></label><span class="mins">3 min</span></li><li><label class="check-row"><input class="check" type="checkbox" data-activity="0000-00-00/day-1/25/video"><span><strong>Watch the setup chapter</strong><small>Watch 0:51–5:00 of Werner’s posture lesson.</small></span></label><span class="mins">5 min</span></li><li><label class="check-row"><input class="check" type="checkbox" data-activity="0000-00-00/day-1/25/reading"><span><strong>Read score A</strong><small>Name and clap G, B and high E.</small></span></label><span class="mins">5 min</span></li><li><label class="check-row"><input class="check" type="checkbox" data-activity="0000-00-00/day-1/25/technique"><span><strong>Pluck with flesh</strong><small>Play open strings with the pad of your index finger.</small></span></label><span class="mins">7 min</span></li><li><label class="check-row"><input class="check" type="checkbox" data-activity="0000-00-00/day-1/25/music"><span><strong>Play the two bars</strong><small>Read score A at 45–50 bpm.</small></span></label><span class="mins">5 min</span></li></ol>
       <p class="card-foot"><a class="link" href="#day/1">Open today’s <span class="nowrap">plan<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-right"></use></svg></span></a></p>
     </section>
     <aside class="rail">
-      
       <section class="card">
         <p class="kicker">Current module · Foundation</p>
         <h2 class="card-title"><a href="#module/M01">Setup, pulse and your first notes</a></h2>
@@ -227,11 +226,12 @@
   <div id="toasts" class="toasts" aria-hidden="true"></div>
   <dialog id="level-up" class="level-up" aria-labelledby="level-up-title">
     <div class="level-up-body">
-      <div data-level-crest></div>
-      <p class="kicker">Level up</p>
+      <div class="level-up-art" data-level-art></div>
+      <p class="kicker" data-level-kicker>Level up</p>
       <h2 id="level-up-title" data-level-title>Level 2</h2>
       <p class="level-up-name" data-level-name></p>
       <p data-level-text></p>
+      <ul class="level-up-gear" data-level-gear hidden></ul>
       <div class="actions"><button type="button" class="btn" data-close>Carry on</button><a class="btn btn--ghost" href="#hero" data-close>See your hero</a></div>
     </div>
   </dialog>

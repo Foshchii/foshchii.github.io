@@ -17,6 +17,8 @@ const recordId = /^[a-z]+(?:\.[A-Za-z0-9#-]{1,24}){1,3}$/;
 const questKey = /^(?:\d{4}-\d{2}-\d{2}|\d{4}-W\d{2}|M\d{2})\/[a-z0-9-]{2,40}$/;
 const badgeId = /^[a-z0-9-]{2,40}$/;
 const paths = ["", "classical", "flamenco", "both"];
+// The bard's look (tale.js): one digit each for skin, hair, hair style and cloak, as "s1h2y0c3".
+const lookOf = value => typeof value === "string" && /^s[0-4]h[0-4]y[0-2]c[0-3]$/.test(value) ? value : "";
 const statuses = ["watched", "practised", "mastered"];
 const keepDays = 400;     // days of per-device history kept for streaks and charts
 const keepDevices = 24;
@@ -24,7 +26,7 @@ const keepDevices = 24;
 export function emptyProgress() {
   return {
     version: 1, lessons: {}, assessments: {}, days: {}, activities: {}, journal: [], lastLesson: null, minutes: 25,
-    stamps: {}, removed: {}, profile: { name: "", path: "", at: 0 }, counters: {}, records: {}, quests: {}, badges: {}
+    stamps: {}, removed: {}, profile: { name: "", path: "", look: "", at: 0 }, counters: {}, records: {}, quests: {}, badges: {}
   };
 }
 
@@ -132,7 +134,7 @@ export function readProgress(raw) {
   for (const [path, at] of Object.entries(asMap(raw.stamps))) if (time(at) && stampable(path)) result.stamps[path] = time(at);
   for (const [id, at] of Object.entries(asMap(raw.removed))) if (entryId.test(id) && time(at)) result.removed[id] = time(at);
   const profile = asMap(raw.profile);
-  result.profile = { name: text(profile.name, 40), path: paths.includes(profile.path) ? profile.path : "", at: time(profile.at) };
+  result.profile = { name: text(profile.name, 40), path: paths.includes(profile.path) ? profile.path : "", look: lookOf(profile.look), at: time(profile.at) };
   result.counters = readCounters(raw.counters);
   for (const [id, entry] of Object.entries(asMap(raw.records))) {
     if (recordId.test(id) && isMap(entry) && Number.isFinite(entry.v) && entry.v > 0) result.records[id] = { v: Math.min(entry.v, 1e6), at: time(entry.at) };
@@ -280,7 +282,8 @@ export function earn(progress, field, key) {
 export function setProfile(progress, changes) {
   const name = changes.name === undefined ? progress.profile.name : text(changes.name, 40);
   const path = changes.path === undefined ? progress.profile.path : paths.includes(changes.path) ? changes.path : "";
-  progress.profile = { name, path, at: Date.now() };
+  const look = changes.look === undefined ? progress.profile.look ?? "" : lookOf(changes.look);
+  progress.profile = { name, path, look, at: Date.now() };
 }
 
 // ---------------------------------------------------------------- this browser
