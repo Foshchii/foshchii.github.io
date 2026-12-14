@@ -3,6 +3,7 @@
 library only; needs Node, for clasp (Google's Apps Script command line tool).
 
     CLASPRC_JSON="$(cat ~/.clasprc.json)" python3 .github/scripts/deploy_booking.py
+    CLASPRC_JSON="$(cat ~/.clasprc.json)" python3 .github/scripts/deploy_booking.py --retire <ID or /exec URL>
 
 .github/workflows/booking-deploy.yml runs it whenever the script changes on
 main. It replaces the code in the Apps Script project, saves that as a new
@@ -10,10 +11,19 @@ version, and moves the site's deployment (the /exec URL in contact.html's
 data-api) to it, so the URL stays the same. check_booking.py then confirms the
 live backend runs this code.
 
+--retire deletes one old deployment of the project instead, and deploys
+nothing. An old deployment keeps running the code it was given, at its own
+/exec URL, until it is deleted. It refuses the site's deployment and the
+editor's test deployment, and checks the site's deployment is still there
+afterwards. A deleted deployment cannot be brought back: its URL stops working
+for good, so move anything that still uses it first.
+
 It signs in with the CLASPRC_JSON secret: the ~/.clasprc.json that
 `clasp login` writes. Setup: booking-api/README.md, "Automatic deploys".
 """
 
+import argparse
+import contextlib
 import json
 import os
 import re
@@ -33,6 +43,7 @@ MANIFEST = ROOT / "booking-api" / "appsscript.json"
 SCRIPT_ID = "1cBdtPiAxbNJ-XwSyOBLTPgOzDU-NAQ1kVYj2SMCmkDyMn8-r6a7ZnMpA"
 CLASP = "@google/clasp@3.4.1"
 SETUP = "booking-api/README.md, \"Automatic deploys\""
+DEPLOYMENT = re.compile(r"AKfyc[\w-]{20,}")
 
 # What a failure usually means, in words that say what to do.
 HINTS = [
@@ -41,6 +52,8 @@ HINTS = [
     ("invalid_grant",
      "The saved Google sign-in no longer works (revoked, expired or from another account). Run `clasp login` "
      f"again and replace the CLASPRC_JSON secret ({SETUP})."),
+    ("No credentials found",
+     f"The CLASPRC_JSON secret does not hold a clasp sign-in. Paste the whole of ~/.clasprc.json into it ({SETUP})."),
     ("Requested entity was not found",
      f"Google cannot find the project or the deployment. Check SCRIPT_ID in {Path(__file__).name} and the "
      "data-api URL in contact.html."),
@@ -55,6 +68,12 @@ def fail(message):
     sys.exit(f"deploy failed: {message}")
 
 
+def short(deployment):
+    # The run log of a public repository is public: no need to spell out
+    # every /exec URL the project has.
+    return deployment[:12] + "…"
+
+
 def deployment_id():
     api, _tz = check_booking.widget()
     m = re.search(r"/macros/s/([\w-]+)/exec", api)
@@ -63,52 +82,129 @@ def deployment_id():
     return m.group(1)
 
 
-def clasp(workdir, auth, *args):
-    cmd = ["npx", "--yes", CLASP, "-A", str(auth), *args]
-    print("$ clasp", " ".join(args), flush=True)
-    r = subprocess.run(cmd, cwd=workdir, capture_output=True, text=True)
-    output = (r.stdout + r.stderr).strip()
-    if output:
-        print(output)
-    if r.returncode:
-        hint = next((h for needle, h in HINTS if needle in output), "See the output above.")
-        fail(f"clasp {args[0]} failed. {hint}")
-    return output
-
-
-def main():
-    credentials = os.environ.get("CLASPRC_JSON", "").strip()
-    if not credentials:
+def credentials():
+    saved = os.environ.get("CLASPRC_JSON", "").strip()
+    if not saved:
         fail(f"the CLASPRC_JSON secret is not set, so the backend cannot be deployed automatically. Set it up "
              f"once as described in {SETUP}, or deploy by hand from the Apps Script editor.")
     try:
-        json.loads(credentials)
+        json.loads(saved)
     except json.JSONDecodeError:
         fail("the CLASPRC_JSON secret is not valid JSON. Paste the whole of ~/.clasprc.json into it.")
     if not shutil.which("npx"):
         fail("npx (Node) is not installed.")
+    return saved
 
+
+@contextlib.contextmanager
+def project():
+    """A temporary clasp project folder for SCRIPT_ID holding this repo's code,
+    and the sign-in file, deleted afterwards."""
+    saved = credentials()
+    with tempfile.TemporaryDirectory() as work:
+        work = Path(work)
+        auth = work / "clasprc.json"
+        auth.write_text(saved, encoding="utf-8")
+        auth.chmod(0o600)
+        folder = work / "project"
+        folder.mkdir()
+        # Keep the editor's file name: the project holds one file called Code.
+        shutil.copyfile(CODE, folder / "Code.gs")
+        shutil.copyfile(MANIFEST, folder / "appsscript.json")
+        (folder / ".clasp.json").write_text(json.dumps({"scriptId": SCRIPT_ID, "rootDir": "."}), encoding="utf-8")
+        yield folder, auth
+
+
+def clasp(folder, auth, *args, quiet=False):
+    """Run clasp and return what it printed. quiet: keep its normal output out
+    of the log (failures still show everything)."""
+    command = next(a for a in args if not a.startswith("-"))
+    print("$ clasp", " ".join(args), flush=True)
+    r = subprocess.run(["npx", "--yes", CLASP, "-A", str(auth), *args], cwd=folder, capture_output=True, text=True)
+    everything = (r.stdout + r.stderr).strip()
+    shown = everything if r.returncode or not quiet else r.stderr.strip()
+    if shown:
+        print(shown)
+    if r.returncode:
+        hint = next((h for needle, h in HINTS if needle in everything), "See the output above.")
+        fail(f"clasp {command} failed. {hint}")
+    return r.stdout
+
+
+def deployments(folder, auth):
+    """The project's deployments: {id: version number, or None for the
+    editor's test deployment, which always runs the latest saved code}."""
+    out = clasp(folder, auth, "--json", "list-deployments", quiet=True)
+    try:
+        listed = json.loads(out[out.index("["):])
+    except ValueError:
+        listed = None
+    if not isinstance(listed, list) or not all(isinstance(d, dict) for d in listed):
+        fail("cannot read the list of deployments clasp printed.")
+    return {d["deploymentId"]: d.get("versionNumber") for d in listed if d.get("deploymentId")}
+
+
+def deploy():
     target = deployment_id()
     version = check_booking.stamp_backend_version.find(CODE.read_text(encoding="utf-8")).group(1)
     sha = os.environ.get("GITHUB_SHA", "")[:7] or "local"
     description = f"{version} from GitHub {sha}"
 
-    with tempfile.TemporaryDirectory() as work:
-        work = Path(work)
-        auth = work / "clasprc.json"
-        auth.write_text(credentials, encoding="utf-8")
-        auth.chmod(0o600)
-        project = work / "project"
-        project.mkdir()
-        # Keep the editor's file name: the project holds one file called Code.
-        shutil.copyfile(CODE, project / "Code.gs")
-        shutil.copyfile(MANIFEST, project / "appsscript.json")
-        (project / ".clasp.json").write_text(json.dumps({"scriptId": SCRIPT_ID, "rootDir": "."}), encoding="utf-8")
+    with project() as (folder, auth):
+        clasp(folder, auth, "push", "--force")
+        clasp(folder, auth, "update-deployment", target, "--description", description)
 
-        clasp(project, auth, "push", "--force")
-        clasp(project, auth, "update-deployment", target, "--description", description)
+    print(f"ok: deployment {short(target)} now runs version {version} ({description}).")
 
-    print(f"ok: deployment {target[:12]}… now runs version {version} ({description}).")
+
+def retire(given):
+    m = re.search(r"/macros/s/([\w-]+)", given)
+    old = m.group(1) if m else given.strip()
+    if not DEPLOYMENT.fullmatch(old):
+        fail(f"{given!r} is not a deployment ID. Copy it from the old URL: "
+             "https://script.google.com/macros/s/<ID>/exec")
+    live = deployment_id()
+    if old == live:
+        fail(f"{short(old)} is the deployment the site uses (data-api in {check_booking.PAGE}). Nothing deleted.")
+
+    with project() as (folder, auth):
+        before = deployments(folder, auth)
+        print("Deployments of the project:")
+        for d, v in before.items():
+            note = {live: "  the site's", old: "  to delete"}.get(d, "")
+            print(f"  {short(d)} {'@' + str(v) if v else 'test (HEAD)'}{note}")
+        if live not in before:
+            fail(f"the site's deployment {short(live)} is not in this project, so this may be the wrong project. "
+                 "Nothing deleted.")
+        if old not in before:
+            message = (f"{short(old)} is not a deployment of this project: deleted already, or it belongs to another "
+                       "project. Nothing deleted.")
+            print(f"::warning::{message}" if os.environ.get("GITHUB_ACTIONS") == "true" else message)
+            return
+        if before[old] is None:
+            fail(f"{short(old)} is the editor's test deployment, which cannot be deleted. Nothing deleted.")
+
+        clasp(folder, auth, "delete-deployment", old)
+
+        after = deployments(folder, auth)
+        if old in after:
+            fail(f"{short(old)} is still listed after deleting it.")
+        if live not in after:
+            fail(f"the site's deployment {short(live)} is no longer listed. Check Deploy → Manage deployments "
+                 "in the Apps Script editor.")
+
+    print(f"ok: deleted {short(old)}; its URL no longer works. The site's deployment {short(live)} is untouched.")
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Deploy the booking backend to Google Apps Script.")
+    parser.add_argument("--retire", metavar="ID_OR_URL",
+                        help="instead of deploying, delete this old deployment (never the site's)")
+    args = parser.parse_args()
+    if args.retire is None:
+        deploy()
+    else:
+        retire(args.retire)
 
 
 if __name__ == "__main__":

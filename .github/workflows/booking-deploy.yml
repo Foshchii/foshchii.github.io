@@ -5,7 +5,8 @@
 # runs the booking check against it.
 #
 # Needs the CLASPRC_JSON secret, once: booking-api/README.md, "Automatic deploys".
-# Run it by hand: Actions → Deploy booking backend → Run workflow.
+# Run it by hand: Actions → Deploy booking backend → Run workflow. Fill in
+# "retire" there to delete an old deployment instead of deploying.
 name: Deploy booking backend
 
 on:
@@ -15,6 +16,15 @@ on:
       - booking-api/google-apps-script.gs
       - booking-api/appsscript.json
   workflow_dispatch:
+    inputs:
+      retire:
+        description: >-
+          Leave empty to deploy. To delete an old deployment instead, its ID or
+          /exec URL; its URL then stops working for good. The one in
+          contact.html is refused.
+        type: string
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -47,8 +57,14 @@ jobs:
           node-version: 22
 
       - name: Deploy to Apps Script
-        if: env.CLASPRC_JSON != ''
+        if: env.CLASPRC_JSON != '' && inputs.retire == ''
         run: python3 .github/scripts/deploy_booking.py
+
+      - name: Delete an old deployment
+        if: env.CLASPRC_JSON != '' && inputs.retire != ''
+        env:
+          RETIRE: ${{ inputs.retire }}
+        run: python3 .github/scripts/deploy_booking.py --retire "$RETIRE"
 
       - name: Check the live backend
         if: env.CLASPRC_JSON != ''
