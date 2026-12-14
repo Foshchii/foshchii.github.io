@@ -244,7 +244,7 @@ function onDate(progress, quiz, date) {
     quiz: quizToday, journal: journal.length, ear: metric("n.ear"),
     minutes: Math.max(sum(journal.map(entry => entry.minutes)), Math.floor(metric("sec") / 60)),
     metronome: Math.floor(metric("sec.metronome") / 60), tuned: metric("n.tuneup"), reading: metric("n.reading"),
-    changes: metric("n.changes"), cycles: metric("n.cycles"), session: metric("n.session"), lessons: practisedToday
+    changes: metric("n.changes"), cycles: metric("n.cycles"), session: metric("n.session"), duels: metric("n.duelwin"), lessons: practisedToday
   };
 }
 
@@ -252,6 +252,7 @@ function onDate(progress, quiz, date) {
 
 // Daily quests: the first asks for today's session; two more are drawn for the date, the same on
 // every device. ctx: { module: the current module id, plan: true when today has practice steps }.
+// A quest with `since` joins the draw from that date, so adding one never changes a day already drawn.
 const dailyPool = [
   { id: "steps", title: "Tick three steps of today’s session", target: 3, value: t => t.steps, href: "#home", fixed: true },
   { id: "quiz", title: "Earn 50 points in the note quiz", target: 50, value: t => t.quiz, href: "note-reading/" },
@@ -264,7 +265,8 @@ const dailyPool = [
   { id: "session", title: "Play a guided session to the end", target: 1, value: t => t.session, href: "#practice/session" },
   { id: "ear", title: "Get five answers right in the ear trainer", target: 5, value: t => t.ear, href: "#practice/ear", from: "M02" },
   { id: "changes", title: "Play a one-minute chord change round", target: 1, value: t => t.changes, href: "#practice/chords", from: "M07" },
-  { id: "compas", title: "Keep compás for eight cycles", target: 8, value: t => t.cycles, href: "#practice/compas", from: "M09" }
+  { id: "compas", title: "Keep compás for eight cycles", target: 8, value: t => t.cycles, href: "#practice/compas", from: "M09" },
+  { id: "duel", title: "Win a duel against your chapter’s boss", target: 1, value: t => t.duels, href: "#duel", since: "2026-12-15" }
 ];
 const dailyReward = 20, allThreeReward = 30, weeklyReward = 100, weeklyExtraReward = 60;
 
@@ -296,7 +298,7 @@ export function dailyQuests(progress, quiz, ctx = {}, date = ctx.today ?? dateKe
   const today = onDate(progress, quiz, date);
   const random = seeded("daily " + date);
   const first = ctx.plan === false ? dailyPool.find(quest => quest.id === "minutes") : dailyPool.find(quest => quest.fixed);
-  const others = draw(dailyPool.filter(quest => quest !== first && !quest.fixed && reached(ctx.module, quest.from)), 2, random);
+  const others = draw(dailyPool.filter(quest => quest !== first && !quest.fixed && reached(ctx.module, quest.from) && !(quest.since > date)), 2, random);
   const quests = [first, ...others].map(quest => questView(quest, `${date}/${quest.id}`, quest.value(today), progress.quests[`${date}/${quest.id}`], dailyReward));
   return { date, quests, bonus: { key: `${date}/all-three`, reward: allThreeReward, done: quests.every(quest => quest.done), earned: Boolean(progress.quests[`${date}/all-three`]) } };
 }
@@ -385,6 +387,8 @@ const badgeList = [
   ["first-boss", "Journey", "First victory", "Beat your first boss: pass a module assessment.", 50, f => [Math.min(1, f.bosses), 1]],
   ["half-way", "Journey", "Halfway there", "Beat six bosses.", 100, f => [Math.min(6, f.bosses), 6]],
   ["graduate", "Journey", "Graduate", "Beat all twelve bosses.", 300, f => [f.bosses, 12]],
+  ["first-duel", "Journey", "First duel", "Win a duel against a boss.", 25, f => [Math.min(1, f.duels), 1]],
+  ["duelist", "Journey", "Duelist", "Win twenty-five duels.", 100, f => [Math.min(25, f.duels), 25]],
   ["streak-3", "Habit", "Three in a row", "Practise three days in a row.", 25, f => [Math.min(3, f.best), 3]],
   ["streak-7", "Habit", "A full week", "Keep a seven-day streak.", 50, f => [Math.min(7, f.best), 7]],
   ["streak-30", "Habit", "A month of music", "Keep a thirty-day streak.", 150, f => [Math.min(30, f.best), 30]],
@@ -421,7 +425,7 @@ function facts(progress, quiz, best) {
     exam: (quiz?.levels?.exam?.s ?? 0) >= 1, languages: languages(progress),
     metronome: total(progress, "sec.metronome"), speedGoals: total(progress, "n.speedgoal"), tuned: tunedDays(progress),
     changes: bestOf(progress, "changes."), compas: bestOf(progress, "compas."), earLevels: earLevels(progress), devices: devices(progress, quiz),
-    app: total(progress, "n.app")
+    app: total(progress, "n.app"), duels: total(progress, "n.duelwin")
   };
 }
 

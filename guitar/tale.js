@@ -162,7 +162,8 @@ export function describeBard(hero) {
 
 // ---------------------------------------------------------------- small pieces
 
-const note = (x, y, delay, color = "#f3e2a6") => `<g transform="translate(${x} ${y})"><g class="tale-note" style="--d:${delay}s"><ellipse cx="0" cy="0" rx="3.2" ry="2.4" transform="rotate(-20)" fill="${color}"/><rect x="2.3" y="-11" width="1.2" height="11" fill="${color}"/><path d="M3.5 -11C7 -9 8.2 -6 6.6 -3.4C7 -6.4 5.6 -8 3.5 -8.4Z" fill="${color}"/></g></g>`;
+const glyph = color => `<ellipse cx="0" cy="0" rx="3.2" ry="2.4" transform="rotate(-20)" fill="${color}"/><rect x="2.3" y="-11" width="1.2" height="11" fill="${color}"/><path d="M3.5 -11C7 -9 8.2 -6 6.6 -3.4C7 -6.4 5.6 -8 3.5 -8.4Z" fill="${color}"/>`;
+const note = (x, y, delay, color = "#f3e2a6") => `<g transform="translate(${x} ${y})"><g class="tale-note" style="--d:${delay}s">${glyph(color)}</g></g>`;
 const star4 = (x, y, r, fill, cls = "", delay = 0) => `<path${cls ? ` class="${cls}" style="--d:${delay}s"` : ""} d="M${x} ${y - r}L${x + r * .27} ${y - r * .27}L${x + r} ${y}L${x + r * .27} ${y + r * .27}L${x} ${y + r}L${x - r * .27} ${y + r * .27}L${x - r} ${y}L${x - r * .27} ${y - r * .27}Z" fill="${fill}"/>`;
 
 // ---------------------------------------------------------------- the dragon
@@ -482,4 +483,37 @@ export function journeyMap(hero, lookText, { compact = false } = {}) {
     <g transform="translate(${hx} ${hy - 54})"><path d="M-60 -12H60L54 0L60 12H-60L-54 0Z" fill="#b4381b"/><path d="M-60 -12L-66 -18V6L-60 12Z" fill="#7a2a1e"/><path d="M60 -12L66 -18V6L60 12Z" fill="#7a2a1e"/><text y="4.5" text-anchor="middle" class="map-here-text">${current ? "You are here" : "Journey done"}</text></g>
   </svg>`;
   return svg;
+}
+
+// ---------------------------------------------------------------- the duel
+
+// The bard facing a boss on a night field, for a duel (tool-duel.js). chapter: the boss's chapter,
+// or null for a friendly spar with Hushwing at the end of the road. The duel sets classes on the
+// picture's wrapper: is-hit and is-crit (the bard's note strikes), is-struck (the boss strikes
+// back), is-won and is-lost.
+export function duelArena(hero, lookText, chapter) {
+  const look = parseLook(lookText);
+  const id = uid();
+  const land = chapter ? landOf(chapter.id) : null;
+  const tint = land?.tint ?? "#2f7458";
+  const label = chapter ? `Your bard faces ${chapter.boss.name} in ${land.name}.` : `Your bard spars with ${dragonName}, the friendly dragon.`;
+  const foe = chapter
+    ? `<g transform="translate(298 0)"><g class="duel-foe"><g transform="translate(0 131) scale(-1.9 1.9)"><g class="boss-body">${bossShape(land)}</g></g></g></g>`
+    : `<g transform="translate(180 72)"><g class="duel-foe"><g transform="scale(.86)"><g class="dragon-body">${dragonShape("friend")}</g></g></g></g>`;
+  return `<svg class="duel-arena" viewBox="0 0 400 220" role="img" aria-label="${esc(label)}" focusable="false">
+    <defs><linearGradient id="${id}-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#151231"/><stop offset=".6" stop-color="#33285a"/><stop offset="1" stop-color="#6e4a6e"/></linearGradient><radialGradient id="${id}-aura"><stop offset=".35" stop-color="#ffe9a0" stop-opacity=".55"/><stop offset="1" stop-color="#ffd977" stop-opacity="0"/></radialGradient><radialGradient id="${id}-foe"><stop offset="0" stop-color="${tint}" stop-opacity=".75"/><stop offset="1" stop-color="${tint}" stop-opacity="0"/></radialGradient></defs>
+    <rect width="400" height="220" fill="url(#${id}-sky)"/>
+    ${stars.map(([x, y, r, d]) => `<circle class="tale-star" style="--d:${d}s" cx="${Math.round(x * 1.25)}" cy="${Math.round(y * .8)}" r="${r}" fill="#fff8dc"/>`).join("")}
+    <circle cx="176" cy="40" r="17" fill="#f7e9bd" opacity=".14"/><circle cx="176" cy="40" r="9" fill="#f7e9bd"/><circle cx="173" cy="37" r="1.6" fill="#e5d39c"/>
+    <ellipse cx="300" cy="150" rx="120" ry="80" fill="url(#${id}-foe)"/>
+    <path d="M0 168C50 150 110 160 160 164C220 150 290 146 400 160V220H0Z" fill="#2a2348"/>
+    <path d="M0 196C70 186 140 192 200 194C260 196 330 186 400 192V220H0Z" fill="#2c3a2a"/><path d="M0 196C70 186 140 192 200 194C260 196 330 186 400 192" fill="none" stroke="#45593f" stroke-width="1.5"/>
+    ${foe}
+    <g transform="translate(100 13) scale(.9)"><g class="duel-bard"><g class="bard-body">${figure(hero, look, id)}</g></g></g>
+    <g transform="translate(116 142)"><g class="duel-bolt"><circle r="13" fill="#ffe9a0" opacity=".3"/><g transform="scale(1.7) translate(-2 4)">${glyph("#fff1b8")}</g></g></g>
+    <g transform="translate(262 120)"><g class="duel-burst">${star4(0, 0, 26, "#fff4c2")}${star4(0, 0, 13, "#ffd34d")}</g></g>
+    <text class="duel-crit-text" x="262" y="66" text-anchor="middle">Critical!</text>
+    <g transform="translate(236 118)"><g class="duel-shot"><circle r="12" fill="#c8443c" opacity=".35"/><g transform="scale(1.7) translate(-2 4)">${glyph("#2a1530")}</g><path d="M-14 -8L-9 -4L-14 0M14 -6L9 -2L14 2" fill="none" stroke="#ff9a8a" stroke-width="1.6" stroke-linecap="round"/></g></g>
+    <g class="duel-stars">${[[60, 60], [140, 52], [76, 34], [124, 30]].map(([x, y], i) => star4(x, y, 7, "#ffe28a", "tale-sparkle", (i * .15).toFixed(2))).join("")}</g>
+  </svg>`;
 }
