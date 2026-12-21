@@ -25,15 +25,15 @@ import {
 import { supportTopics, supportVideos } from "./support-videos.js";
 import { dateKey } from "./progress.js";
 import { firstPosition, firstScore, noteLocation, readingLevels, readingModes, score } from "./reading.js";
-import { chapters as chaptersOf, earLevelCount, earLevels, hero as heroOf, paths as heroPaths, rewards, skills, sourceNames } from "./rpg.js";
+import { chapters as chaptersOf, earLevelCount, earLevels, hero as heroOf, paths as heroPaths, rewards, skills, sourceNames, starsTotal } from "./rpg.js";
 import { changePairs, chordIndex, palos } from "./chords.js";
 import { qrSvg } from "./qr.js";
 import { planFor } from "./plans.js";
 import {
-  bard, bossArt, bossHealth, companionOf, dragonArt, dragonOf, duelArena, gear, journeyMap, lair, landOf, lookFields, looks, nextGear,
-  parseLook, prologue
+  bard, bossArt, bossHealth, companionOf, dragonArt, dragonOf, duelArena, duelStarCount, gear, journeyMap, lair, landOf, lookFields, looks, nextGear,
+  parseLook, prologue, starsArt, starsLabel
 } from "./tale.js";
-import { duelDeck, duelRules } from "./tool-duel.js";
+import { duelDeck, duelPowers, duelRules, powerIcon } from "./tool-duel.js";
 
 export const modules = new Map(course.modules.map(item => [item.id, item]));
 export const lessons = new Map(course.lessons.map(item => [item.id, item]));
@@ -431,6 +431,11 @@ function healthBar(chapter, health = bossHealth(chapter)) {
   return `<div class="hp" role="meter" aria-label="${escape(chapter.boss.name)}: health" aria-valuemin="0" aria-valuemax="${health.max}" aria-valuenow="${health.left}" aria-valuetext="${health.left} of ${health.max}" style="--hp:${(health.left / health.max * 100).toFixed(1)}%;--segments:${health.max}"><span></span></div>`;
 }
 
+// A boss's best duel stars, beside a duel button. Nothing until a duel is won.
+function bestStars(chapter) {
+  return chapter.stars ? `<span class="best-stars">${starsArt(chapter.stars, { label: starsLabel(chapter.stars) })}</span>` : "";
+}
+
 // The current land on Today: where you are on the map, and the boss in your way.
 function chapterCard(hero) {
   const chapter = hero.chapters.current;
@@ -455,7 +460,7 @@ function chapterCard(hero) {
       <div class="foe">${bossArt(chapter)}<div class="foe-main"><p class="foe-name"><span class="sr-only">Boss: </span>${escape(chapter.boss.name)}</p>${healthBar(chapter, health)}<p class="meta">${health.left} of ${health.max} health</p></div></div>
       ${lesson ? `<p class="next-up"><span class="label">Your next strike</span><a href="#lesson/${lesson.id}"${titleLang(lesson.title, lesson.language)}>${escape(lesson.title)}</a></p>`
         : `<p class="next-up"><span class="label">The final blow</span><a href="#module/${chapter.id}">Pass the module’s assessment</a></p>`}
-      <div class="actions"><a class="btn btn--small" href="#duel">${icon("sword")}Duel ${escape(chapter.boss.name)}</a></div>
+      <div class="actions"><a class="btn btn--small" href="#duel">${icon("sword", "icon--lead")}Duel ${escape(chapter.boss.name)}</a>${bestStars(chapter)}</div>
       ${link("#hero", "The tale and the map")}
     </section>`;
 }
@@ -633,7 +638,7 @@ function moduleBoss(module) {
       <p class="battle-story">${escape(land.line)}</p>
       <div class="foe">${bossArt(chapter)}<div class="foe-main"><p class="foe-name">${chapter.boss.defeated ? "Beaten: " : '<span class="sr-only">Boss: </span>'}${escape(chapter.boss.name)}</p>${healthBar(chapter, health)}<p class="meta">${health.left} of ${health.max} health</p></div></div>
       <p class="meta">${chapter.boss.defeated ? "This land is free." : "Watching, practising and mastering this module’s lessons strike it. Passing the assessment below is the final blow."}</p>
-      <div class="actions"><a class="btn btn--small btn--ghost" href="#duel/${module.id}">${icon("sword")}${chapter.boss.defeated ? "Rematch in a duel" : chapter.state === "ahead" ? "Try a duel early" : "Duel it now"}</a></div>`;
+      <div class="actions"><a class="btn btn--small btn--ghost" href="#duel/${module.id}">${icon("sword", "icon--lead")}${chapter.boss.defeated ? "Rematch in a duel" : chapter.state === "ahead" ? "Try a duel early" : "Duel it now"}</a>${bestStars(chapter)}</div>`;
 }
 
 function moduleView(module) {
@@ -1086,6 +1091,7 @@ function heroView() {
       <section class="section">
         <h2>The twelve lands</h2>
         <p class="lede">One land for each module. In each, one of the dragon’s servants blocks the road: the mistake the module warns about. Lessons weaken it, and the module’s assessment beats it.</p>
+        <p class="lands-stars">${icon("star")}<span><strong>${starsTotal(progress)} of ${hero.chapters.list.length * duelStarCount}</strong> duel stars. A duel won earns a star for each heart you have left, and each land keeps your best.</span></p>
         <ol class="journey">${hero.chapters.list.map(chapter => {
           const land = landOf(chapter.id);
           return `<li class="chapter is-${chapter.state}">
@@ -1095,6 +1101,7 @@ function heroView() {
             <p class="chapter-module">${escape(chapter.title)}</p>
             <p class="meta">${escape(chapter.weeks)} · ${escape(skillName(chapter.skill))} · ${chapter.practised} of ${chapter.lessons.length} ${chapter.lessons.length === 1 ? "lesson" : "lessons"} practised</p>
             <div class="chapter-boss">${bossArt(chapter)}<span>${chapter.boss.defeated ? "Beaten: " : "Boss: "}${escape(chapter.boss.name)}</span>${chapter.state === "current" ? healthBar(chapter) : ""}</div>
+            <p class="chapter-duel">${starsArt(chapter.stars, { label: starsLabel(chapter.stars) })}<a class="link" href="#duel/${chapter.id}">${icon("sword", "icon--lead")}${chapter.state === "done" ? "Rematch" : chapter.state === "current" ? "Duel" : "Duel early"}<span class="sr-only">: ${escape(chapter.boss.name)}</span></a></p>
           </div>
           ${pill(chapter.state === "done" ? "Freed" : chapter.state === "current" ? "You are here" : "Ahead", chapter.state === "done" ? "done" : chapter.state === "current" ? "go" : "")}
         </li>`;
@@ -1102,10 +1109,13 @@ function heroView() {
       </section>
       <section class="section">
         <h2>Your bard’s gear</h2>
-        <p class="lede">New gear arrives as your bard levels up. Companions come with your skills: see Skills.</p>
-        <ul class="gear">${gear.map(item => `<li class="gear-item${item.level <= hero.level ? " is-earned" : ""}">
+        <p class="lede">New gear arrives as your bard levels up, and three pieces bring a power for duels. Companions come with your skills: see Skills.</p>
+        <ul class="gear">${gear.map(item => {
+          const power = duelPowers.find(entry => entry.level === item.level);
+          return `<li class="gear-item${item.level <= hero.level ? " is-earned" : ""}">
           <span class="gear-level">${item.level <= hero.level ? icon("check") : icon("lock")}Level ${item.level}</span>
-          <strong>${escape(item.name)}</strong><small>${escape(item.text)}</small></li>`).join("")}</ul>
+          <strong>${escape(item.name)}</strong><small>${escape(item.text)}</small>${power ? `<small class="gear-power duel-power--${power.id}">${powerIcon(power.id)}<span>Duel power: <b>${power.name}</b>. ${escape(power.text)}</span></small>` : ""}</li>`;
+        }).join("")}</ul>
       </section>
       <section class="section">
         <h2>Achievements</h2>
@@ -1181,7 +1191,7 @@ function duelView(id) {
     title: chapter ? `Duel: ${chapter.boss.name}` : `Spar with ${dragon.name}`,
     lede: chapter ? `${land.line}${where ? " " + where : ""}` : "Every scale has fallen and the dragon is your friend. It still likes a friendly spar."
   }) + `<div class="cols"><div class="cols-main">
-      <section class="card tale-card duel" data-tool="duel" data-foe="${chapter ? chapter.id : "dragon"}" data-number="${chapter ? chapter.number : 13}" data-name="${escape(name)}" data-skill="${skill}" data-skill-name="${escape(skillName(skill))}" data-back="${back}" aria-label="Duel with ${escape(name)}">
+      <section class="card tale-card duel" data-tool="duel" data-foe="${chapter ? chapter.id : "dragon"}" data-number="${chapter ? chapter.number : 13}" data-name="${escape(name)}" data-skill="${skill}" data-skill-name="${escape(skillName(skill))}" data-back="${back}" data-level="${hero.level}" aria-label="Duel with ${escape(name)}">
         <div class="duel-stage" data-duel-stage>${duelArena(hero, lookNow(), chapter ?? null)}</div>
         <p class="muted duel-needs-js">The duel needs JavaScript.</p>
       </section>
@@ -1189,9 +1199,13 @@ function duelView(id) {
       ${card("How a duel works", `<ul class="plain-list">
         <li>Each right answer strikes once. Three right in a row is a critical hit that strikes twice. ${countWord(duelRules.health, true)} strikes win.</li>
         <li>Each wrong answer lets ${escape(name)} strike back. You have ${countWord(duelRules.hearts)} hearts.</li>
-        <li>A win earns +${duelRules.win} XP for ${escape(skillName(skill))}, up to ${countWord(duelRules.winsPerDay)} wins a day, and every right answer earns reading XP.</li>
+        <li>At half health ${escape(name)} flies into a rage. From then on each strike it lands heals it by one.</li>
+        <li>A win earns a star for each heart you have left, +${duelRules.win} XP for ${escape(skillName(skill))} (up to ${countWord(duelRules.winsPerDay)} wins a day), and every right answer earns reading XP.</li>
         <li>A duel is practice: the boss’s health on the map falls only with the module’s lessons and its assessment.</li></ul>
-        <p class="meta">This duel asks:</p><ul class="plain-list">${asks.map(item => `<li>${item}</li>`).join("")}</ul>`)}
+        <p class="meta">This duel asks:</p><ul class="plain-list">${asks.map(item => `<li>${item}</li>`).join("")}</ul>
+        <p class="meta">Powers come with your bard’s gear, once each a duel:</p>
+        <ul class="duel-power-rules">${duelPowers.map(power => `<li class="duel-power-item duel-power--${power.id}${power.level <= hero.level ? "" : " is-locked"}">${powerIcon(power.id)}<span><strong>${power.name}</strong>${power.level <= hero.level ? "" : ` <span class="meta">· level ${power.level}</span>`} ${escape(power.text)}</span></li>`).join("")}</ul>`)}
+      ${chapter?.stars ? `<p class="duel-best duel-best--side">${starsArt(chapter.stars)}<span>${starsLabel(chapter.stars)}</span></p>` : ""}
       ${chapter ? `<section class="card tale-card"><h2 class="card-title card-title--small">Know your foe</h2>
         <dl class="pairs boss-facts"><dt>Its trick</dt><dd>${refs(chapter.boss.trick)}</dd><dt>To beat it for good</dt><dd>${refs(chapter.boss.challenge)}</dd><dt>If it wins</dt><dd>${refs(chapter.boss.repair)}</dd></dl>
         ${link(back, "Open the module")}</section>` : ""}

@@ -211,7 +211,7 @@ html { scroll-padding-top: 84px; }
 .btn:hover { background: var(--button-hover); color: var(--button-ink); }
 .btn:active { transform: translateY(1px); }
 .btn .icon { transition: transform .2s ease; }
-.btn:hover .icon:last-child { transform: translateX(3px); }
+.btn:hover .icon:last-child:not(.icon--lead) { transform: translateX(3px); }
 .btn:disabled { opacity: .45; }
 .btn--ghost { background: transparent; border-color: var(--line-strong); color: var(--ink); }
 .btn--ghost:hover { background: var(--sunken); color: var(--ink); border-color: var(--line-strong); }
@@ -225,6 +225,8 @@ html { scroll-padding-top: 84px; }
 .nowrap { white-space: nowrap; }
 .link .icon { display: inline-block; margin-left: .3em; vertical-align: -.17em; transition: transform .2s ease; }
 .link:hover .icon, a:hover > .link .icon { transform: translateX(3px); }
+.link .icon--lead { margin: 0 .3em 0 0; }
+.link:hover .icon--lead { transform: none; }
 .link--ext:hover .icon { transform: translate(2px, -2px); }
 .link:hover { text-decoration: underline; }
 .link--button { padding-inline: 0; border: 0; background: none; color: var(--muted); }
@@ -814,6 +816,65 @@ details.card--fold[open] > summary { margin-bottom: 6px; }
 .duel-crit-text { font-family: var(--serif); font-size: 22px; font-weight: 700; fill: #ffe28a; stroke: #3a1d10; stroke-width: 3px; paint-order: stroke; }
 .duel-stage.is-won .duel-foe { opacity: .5; filter: grayscale(1); }
 .duel-stage.is-lost .duel-bard { opacity: .6; }
+/* the boss's words: a bubble between the bard and the boss (a caption under them on a phone) */
+.duel-say { position: absolute; z-index: 3; left: 35%; right: 37%; top: 25%; margin: 0; padding: 8px 12px; border-radius: 14px; background: #fff8e6; color: #2a1d16; box-shadow: 0 2px 0 rgb(0 0 0 / .25), 0 12px 24px -12px rgb(0 0 0 / .7); font-family: var(--serif); font-size: clamp(1rem, .9rem + .35vw, 1.15rem); font-style: italic; font-weight: 600; line-height: 1.22; text-align: center; }
+.duel-say::after { content: ""; position: absolute; right: -11px; bottom: 9px; border-style: solid; border-width: 7px 0 7px 13px; border-color: transparent transparent transparent #fff8e6; }
+.duel-say[hidden] { display: none; }
+/* the rage, a charged chord and a power's sparkles (tale.js, duelArena) */
+.duel-rage, .duel-charge { opacity: 0; transition: opacity .8s ease; }
+.duel-spark { opacity: 0; }
+.duel-stage.is-raging .duel-rage, .duel-stage.is-charged .duel-charge { opacity: 1; }
+.duel-stage.is-raging .duel-foe .boss-eyes ellipse { fill: #ff6a4d; }
+.duel-stage.is-raging .duel-bars .hp { box-shadow: inset 0 0 0 1px rgb(255 140 120 / .5), 0 0 12px rgb(255 70 50 / .6); }
+.duel-stage.is-wind .duel-spark { fill: #a6f2b0; }
+.duel-stage.is-sight .duel-spark { fill: #c4e3ff; }
+.duel-stage.is-chord .duel-spark { fill: #ffe28a; }
+.duel-rage-tag { display: inline-block; margin-left: 4px; padding: 1px 7px; border-radius: 99px; background: #c8241a; color: #fff; font-size: .68rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; text-shadow: none; vertical-align: 1px; }
+/* the powers (tool-duel.js, duelPowers) */
+.duel-quiz-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
+.duel-quiz-head + .quiz-prompt { margin-top: 4px; }
+.duel-quiz-head .duel-round { margin: 0; }
+.duel-powers { display: flex; flex-wrap: wrap; gap: 6px; }
+.duel-power { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 38px; min-height: 38px; padding: 0 13px 0 10px; border: 1px solid var(--gold-line); border-radius: 99px; background: var(--surface); color: var(--ink); font-family: var(--sans); font-size: .82rem; font-weight: 650; line-height: 1; cursor: pointer; transition: transform .15s ease, box-shadow .15s ease, background-color .15s ease; }
+.duel-power:hover:not([aria-disabled="true"]) { transform: translateY(-1px); background: var(--parchment); box-shadow: 0 6px 14px -8px rgb(122 82 18 / .7); }
+.duel-power[aria-disabled="true"] { cursor: default; }
+.duel-power.is-used:not(.is-armed) { opacity: .55; filter: grayscale(.9); }
+.duel-power.is-used:not(.is-armed) .duel-power-name { text-decoration: line-through; }
+.duel-power.is-armed { border-color: var(--gold); background: #fff0bd; color: #3a2a08; box-shadow: 0 0 0 3px rgb(240 181 66 / .4); }
+.duel-power-icon { width: 18px; height: 18px; flex: none; }
+.duel-power--wind .duel-power-icon { fill: #d8443a; }
+.duel-power--sight .duel-power-icon { fill: #3d8bd4; }
+.duel-power--chord .duel-power-icon { fill: #b97d0f; }
+.duel .answer.is-faded { opacity: .3; filter: grayscale(1); border-style: dashed; }
+.duel-note { color: var(--gold-ink); }
+.duel-power-list ul, .duel-power-rules { display: grid; gap: 8px; }
+.duel-power-list > * + * { margin-top: 8px; }
+.duel-power-list .label { font-size: .75rem; font-weight: 650; letter-spacing: .1em; text-transform: uppercase; color: var(--gold-ink); }
+.duel-power-item { display: flex; align-items: flex-start; gap: 10px; }
+.duel-power-item .duel-power-icon { margin-top: 3px; }
+.duel-power-item.is-locked { color: var(--muted); }
+.duel-power-item.is-locked .duel-power-icon { opacity: .5; filter: grayscale(1); }
+.duel-power-teaser { display: flex; align-items: flex-start; gap: 10px; padding: 10px 14px; border: 1px dashed var(--gold-line); border-radius: var(--radius-small); color: var(--ink-soft); }
+.duel-power-teaser .duel-power-icon { margin-top: 3px; opacity: .6; }
+/* stars: one for each heart left in your best win against a boss (tale.js, starsArt) */
+.stars-art { display: block; flex: none; width: 70px; height: auto; }
+.stars-art .star.is-off { fill: var(--gold-line); fill-opacity: .3; stroke: var(--gold); }
+.duel-best { display: flex; align-items: center; gap: 10px; font-weight: 600; color: var(--ink-soft); }
+.duel-best--side { padding: 0 4px; }
+.duel-result { display: flex; align-items: center; gap: 18px; padding: 14px 18px; border: 1px solid var(--gold-line); border-radius: var(--radius-small); background: rgb(240 181 66 / .14); }
+.duel-result .stars-art { width: 138px; }
+.duel-result p { display: grid; gap: 4px; }
+.duel-result strong { font-family: var(--serif); font-size: 1.6rem; font-weight: 600; line-height: 1.1; color: var(--gold-ink); }
+.duel-new-best { display: inline-block; margin-left: 6px; padding: 2px 9px; border-radius: 99px; background: #a8322a; color: #fff; font-family: var(--sans); font-size: .7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; vertical-align: 4px; }
+.best-stars { display: inline-flex; align-items: center; }
+.best-stars .stars-art { width: 64px; }
+.chapter-duel { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.chapter-duel .stars-art { width: 58px; }
+.lands-stars { display: flex; align-items: center; gap: 10px; color: var(--ink-soft); }
+.lands-stars .icon { width: 26px; height: 26px; fill: var(--gold); stroke: var(--gold); }
+.gear-item .gear-power { display: flex; align-items: flex-start; gap: 6px; margin-top: 8px; color: var(--ink-soft); }
+.gear-power .duel-power-icon { width: 15px; height: 15px; margin-top: 2px; }
+.gear-item:not(.is-earned) .gear-power .duel-power-icon { opacity: .55; filter: grayscale(1); }
 .where-strip { display: none; }
 .view > .where-strip + * { margin-top: 0; }
 
@@ -1100,8 +1161,12 @@ p.sync-code { padding: 10px 12px; border-radius: var(--radius-small); background
   .progress-chip .chip-level b { position: absolute; inset: 0; display: grid; place-content: center; font-size: .78rem; font-weight: 750; color: var(--ink); }
   .toasts { bottom: calc(72px + env(safe-area-inset-bottom)); left: 16px; right: 16px; justify-items: stretch; }
   .toast { max-width: none; }
-  /* in a duel the answers are at the bottom: news comes in at the top */
-  body:has(.duel) .toasts { top: calc(12px + env(safe-area-inset-top)); bottom: auto; }
+  /* in a duel the answers are at the bottom: news comes in at the top, in one line each, and
+     only the newest two at a time so the picture stays in view */
+  body:has(.duel) .toasts { top: calc(12px + env(safe-area-inset-top)); bottom: auto; gap: 6px; }
+  body:has(.duel) .toast { padding: 7px 12px; font-size: .86rem; }
+  body:has(.duel) .toast strong { display: inline; margin-right: 6px; }
+  body:has(.duel) .toast:nth-last-child(n + 3) { display: none; }
   .banner { padding-top: 0; margin-bottom: -6px; }
 }
 @media (max-width: 860px) {
@@ -1269,6 +1334,14 @@ p.sync-code { padding: 10px 12px; border-radius: var(--radius-small); background
   .duel-heart { width: 19px; height: 17px; }
   .duel .score svg { max-height: 76px; }
   .duel .quiz-prompt { font-size: 1.1rem; }
+  .duel-say { left: 8px; right: 8px; top: auto; bottom: 7px; padding: 5px 10px; border-radius: 10px; background: rgb(14 10 34 / .84); color: #fff3d6; font-size: 1rem; box-shadow: none; }
+  .duel-say::after { display: none; }
+  .duel-power { width: 40px; min-height: 40px; padding: 0; }
+  .duel-power-icon { width: 20px; height: 20px; }
+  .duel-power-name { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .duel-result { gap: 14px; padding: 12px 14px; }
+  .duel-result .stars-art { width: 104px; }
+  .duel-result strong { font-size: 1.35rem; }
   .hero-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .chapter { grid-template-columns: 2.4rem minmax(0, 1fr); }
   .chapter > .pill { grid-column: 2; justify-self: start; }
@@ -1364,6 +1437,22 @@ p.sync-code { padding: 10px 12px; border-radius: var(--radius-small); background
   .duel-stage.is-won .duel-bard .bard-body { animation: cheer .5s ease-out 3; }
   .duel-stage.is-lost .duel-foe { animation: menace .8s ease-in-out 3; }
   .duel-heart.is-breaking { animation: heart-break .45s ease-out; }
+  .duel-heart.is-mending { animation: heart-mend .6s ease-out; }
+  @keyframes heart-mend { 0% { transform: scale(.3); fill: #a6f2b0; } 60% { transform: scale(1.35); fill: #a6f2b0; } }
+  .duel-say.is-popping { animation: say-pop .35s cubic-bezier(.2, 1.4, .4, 1) both; }
+  @keyframes say-pop { from { opacity: 0; transform: scale(.85) translateY(6px); } }
+  .duel-stage.is-raging .duel-rage { animation: rage-pulse 1.3s ease-in-out infinite; }
+  @keyframes rage-pulse { 50% { opacity: .55; } }
+  .duel-stage.is-raging .boss-body { animation-duration: .55s; }
+  .duel-stage.is-raging .dragon-body { animation: menace .55s ease-in-out infinite; }
+  .duel-charge { transform-box: fill-box; transform-origin: center; }
+  .duel-stage.is-charged .duel-charge { animation: charge 1.1s ease-in-out infinite; }
+  @keyframes charge { 50% { opacity: .5; transform: scale(.88); } }
+  .duel-stage:is(.is-wind, .is-sight, .is-chord) .duel-spark { transform-box: fill-box; transform-origin: center; animation: sparkle 1.2s ease-out both var(--d, 0s); }
+  .duel-stage.is-won .duel-stars .tale-sparkle { animation: sparkle 1.4s ease-out both var(--d, 0s), twinkle 1.6s ease-in-out calc(1.4s + var(--d, 0s)) infinite; }
+  @keyframes twinkle { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .6; transform: scale(.75) rotate(45deg); } }
+  .duel-result .star.is-on { transform-box: fill-box; transform-origin: center; animation: star-pop .5s cubic-bezier(.2, 1.6, .4, 1) both; animation-delay: calc(1.1s + var(--i) * .3s); }
+  @keyframes star-pop { 0% { opacity: 0; transform: scale(.2) rotate(-40deg); } 100% { opacity: 1; transform: none; } }
   @keyframes heart-break { 0% { transform: scale(1); fill: #ff6b5e; } 35% { transform: scale(1.35); fill: #ff6b5e; } }
   @keyframes defeat { 0% { filter: none; opacity: 1; } 15% { transform: translateX(-5px) rotate(-5deg); } 30% { transform: translateX(5px) rotate(5deg); } 45% { filter: none; opacity: 1; transform: translateX(-3px) rotate(-2deg); } 100% { filter: grayscale(1); opacity: .55; transform: scale(.85) translateY(8px); } }
 }
