@@ -61,6 +61,39 @@ export const lands = {
 export const lair = { name: "The Grey Peak", text: "Hushwing’s lair, at the end of the road." };
 export const landOf = id => lands[id] ?? { name: "An unknown land", prop: "flurry", tint: "#4a4658", line: "" };
 
+// What each boss says in a duel (tool-duel.js): a taunt to begin, two gloats when it strikes, a
+// line when it flies into a rage, and its last words when it flees or wins. Each boss talks like
+// the mistake it stands for. Short lines: on a phone they sit in one line under the picture.
+export const voices = {
+  M01: { taunt: "Hold on tight, little bard. Tighter!", gloat: ["Squeeze! Squeeze until it hurts!", "Feel my vines round your fingers?"],
+    rage: "My vines will crush your hands!", flee: "Loose hands… I can’t hold them!", win: "Your hands are mine. Squeeze!" },
+  M02: { taunt: "A buzz? Then clench that thumb!", gloat: ["Clench it! Harder!", "Buzz, squeeze, buzz, squeeze!"],
+    rage: "My fist closes round your thumb!", flee: "A soft thumb… my grip is gone!", win: "Every buzz makes me stronger!" },
+  M03: { taunt: "Louder! Yank that string!", gloat: ["Pull! Who needs a sweet tone?", "Twang! Lovely and loud!"],
+    rage: "I’ll yank every string at once!", flee: "A free stroke… nothing to pull!", win: "Snap! Louder is better, bard!" },
+  M04: { taunt: "BONG! Can you hear your tune now?", gloat: ["BONG! Where did the melody go?", "Louder bass! BONG! BONG!"],
+    rage: "My bell will drown out every note!", flee: "The melody sings over my bell…", win: "BONG! Nobody heard your tune." },
+  M05: { taunt: "Let me hook that ring finger…", gloat: ["Snagged! Your hand slides away!", "Caught on the string again!"],
+    rage: "My hook will drag your hand away!", flee: "Your hand stays put… no snag!", win: "Hooked! Back to the start, bard." },
+  M06: { taunt: "Hurry! Rush the note after the dot!", gloat: ["Faster! Who counts dotted notes?", "Whirr! No time to count!"],
+    rage: "Spin faster! Faster! FASTER!", flee: "You counted… I can’t rush you!", win: "Too slow! Rush, rush, rush!" },
+  M07: { taunt: "Chase my words! Forget the beat!", gloat: ["The words ran off, and so did you!", "Catch me if you can!"],
+    rage: "My verses run faster than your strum!", flee: "You kept the beat… the words wait.", win: "You chased me right off the beat!" },
+  M08: { taunt: "Skip ahead! Everyone knows the chorus!", gloat: ["Hurry to the good part!", "Ta-raa! Who needs the verse?"],
+    rage: "The chorus, NOW! TA-RAA!", flee: "Every bar in its time… I’m done.", win: "Chorus, chorus, chorus! Ha!" },
+  M09: { taunt: "Stop! Slap the guitar! Now!", gloat: ["Stall! The groove can wait!", "Slap! Did the groove fall over?"],
+    rage: "Slap! Slap! The groove falls apart!", flee: "The groove rolls on without me…", win: "Stopped dead! Where’s your groove?" },
+  M10: { taunt: "Too soft? Snap it! SNAP!", gloat: ["Snap! That’s more like it!", "Crack! Who wants a soft stroke?"],
+    rage: "Crackle and SNAP, every stroke!", flee: "Light strokes… nothing to snap…", win: "SNAP! Loud beats lovely, bard!" },
+  M11: { taunt: "Your fingers rule the accents now!", gloat: ["Obey the pattern, not the beat!", "The fingers decide! Ha!"],
+    rage: "Kneel! My pattern is the law!", flee: "The accents fall where they belong…", win: "Long live the pattern!" },
+  M12: { taunt: "Don’t stop! Never take a breath!", gloat: ["More notes! No rests! More!", "Breathe? Whatever for?"],
+    rage: "An endless storm of notes!", flee: "A breath… and the storm is still.", win: "On and on and on and on…" },
+  dragon: { taunt: "A spar, little bard? Hrrm, gladly!", gloat: ["Hrrm! Missed that one, friend!", "Ha! A puff of smoke for you!"],
+    rage: "Now I’m warm! Fire and song!", flee: "Well played! I bow to the bard.", win: "Hrrm-hrrm! Another spar soon?" }
+};
+export const voiceOf = id => voices[id] ?? voices.dragon;
+
 // A boss's health: three for each of its module's core lessons (watched, practised, mastered) and
 // three for the finishing blow, which is the module's assessment.
 export function bossHealth(chapter) {
@@ -165,6 +198,21 @@ export function describeBard(hero) {
 const glyph = color => `<ellipse cx="0" cy="0" rx="3.2" ry="2.4" transform="rotate(-20)" fill="${color}"/><rect x="2.3" y="-11" width="1.2" height="11" fill="${color}"/><path d="M3.5 -11C7 -9 8.2 -6 6.6 -3.4C7 -6.4 5.6 -8 3.5 -8.4Z" fill="${color}"/>`;
 const note = (x, y, delay, color = "#f3e2a6") => `<g transform="translate(${x} ${y})"><g class="tale-note" style="--d:${delay}s">${glyph(color)}</g></g>`;
 const star4 = (x, y, r, fill, cls = "", delay = 0) => `<path${cls ? ` class="${cls}" style="--d:${delay}s"` : ""} d="M${x} ${y - r}L${x + r * .27} ${y - r * .27}L${x + r} ${y}L${x + r * .27} ${y + r * .27}L${x} ${y + r}L${x - r * .27} ${y + r * .27}L${x - r} ${y}L${x - r * .27} ${y - r * .27}Z" fill="${fill}"/>`;
+// A five-pointed star's outline, centred on x, y.
+const star5 = (x, y, r) => "M" + Array.from({ length: 10 }, (_, i) => {
+  const angle = Math.PI / 5 * i - Math.PI / 2, reach = i % 2 ? r * .45 : r;
+  return `${(x + Math.cos(angle) * reach).toFixed(1)} ${(y + Math.sin(angle) * reach).toFixed(1)}`;
+}).join("L") + "Z";
+const starOn = ["#f0b542", "#9a6a12"], starOff = ["#000", "#9a7a4a"];
+
+// A boss's duel stars: one for each heart left in your best win against it (tool-duel.js keeps
+// the best as the record duel.<module>).
+export const duelStarCount = 3;
+export function starsArt(count, { label = "" } = {}) {
+  return `<svg class="stars-art" viewBox="0 0 70 22"${label ? ` role="img" aria-label="${esc(label)}"` : ` aria-hidden="true"`} focusable="false">${Array.from({ length: duelStarCount }, (_, i) =>
+    `<path class="star ${i < count ? "is-on" : "is-off"}" style="--i:${i}" d="${star5(12 + i * 23, 11.5, 10)}" fill="${i < count ? starOn[0] : starOff[0]}" fill-opacity="${i < count ? 1 : .08}" stroke="${i < count ? starOn[1] : starOff[1]}" stroke-width="1.3" stroke-linejoin="round"/>`).join("")}</svg>`;
+}
+export const starsLabel = count => count ? `Best duel: ${count} of ${duelStarCount} stars` : "No duel won yet";
 
 // ---------------------------------------------------------------- the dragon
 
@@ -448,7 +496,8 @@ export function journeyMap(hero, lookText, { compact = false } = {}) {
     const [x, y] = points[i];
     const { state } = chapter;
     const land = landOf(chapter.id);
-    const label = `Chapter ${roman(chapter.number)}, ${land.name}: ${chapter.title}. ${state === "done" ? `${chapter.boss.name} beaten` : state === "current" ? `You are here. Boss: ${chapter.boss.name}` : "Ahead"}.`;
+    const stars = chapter.stars ?? 0;
+    const label = `Chapter ${roman(chapter.number)}, ${land.name}: ${chapter.title}. ${state === "done" ? `${chapter.boss.name} beaten` : state === "current" ? `You are here. Boss: ${chapter.boss.name}` : "Ahead"}.${stars ? ` ${starsLabel(stars)}.` : ""}`;
     svg += `<a class="map-node is-${state}" href="#module/${chapter.id}" aria-label="${esc(label)}"${state === "current" ? ` aria-current="step"` : ""}><title>${esc(label)}</title>
       ${state === "current" ? `<circle class="map-glow" cx="${x}" cy="${y}" r="40" fill="#ffd977" opacity=".45"/>` : ""}
       <circle class="map-ring" cx="${x}" cy="${y}" r="30" fill="${state === "ahead" ? "#ead8b0" : "#f7ecd2"}" stroke="${state === "done" ? "#c99a2e" : state === "current" ? "#b4381b" : "#b49a6a"}" stroke-width="${state === "ahead" ? 1.4 : 3}"/>
@@ -456,6 +505,7 @@ export function journeyMap(hero, lookText, { compact = false } = {}) {
       ${state === "ahead" ? `<path d="M${x - 30} ${y + 4}C${x - 24} ${y - 6} ${x - 12} ${y - 4} ${x - 8} ${y - 2}C${x - 2} ${y - 12} ${x + 14} ${y - 10} ${x + 16} ${y - 2}C${x + 26} ${y - 4} ${x + 32} ${y + 4} ${x + 28} ${y + 10}H${x - 28}Z" fill="#f4ead2" opacity=".7"/>` : ""}
       ${state === "done" ? `<g transform="translate(${x + 18} ${y - 36})"><path d="M0 0V22" stroke="#6b4428" stroke-width="1.6"/><path d="M0 0L14 4L0 9Z" fill="#c99a2e"/></g>` : ""}
       <text x="${x}" y="${y + 47}" text-anchor="middle" class="map-num">${roman(chapter.number)}</text>
+      ${stars || state !== "ahead" ? `<g class="map-stars">${Array.from({ length: duelStarCount }, (_, s) => `<path d="${star5(x - 16 + s * 16, y + 61, 7)}" fill="${s < stars ? starOn[0] : "#f7ecd2"}" stroke="${s < stars ? starOn[1] : "#b49a6a"}" stroke-width="1.3" stroke-linejoin="round"/>`).join("")}</g>` : ""}
     </a>`;
   });
 
@@ -490,7 +540,9 @@ export function journeyMap(hero, lookText, { compact = false } = {}) {
 // The bard facing a boss on a night field, for a duel (tool-duel.js). chapter: the boss's chapter,
 // or null for a friendly spar with Hushwing at the end of the road. The duel sets classes on the
 // picture's wrapper: is-hit and is-crit (the bard's note strikes), is-struck (the boss strikes
-// back), is-won and is-lost.
+// back), is-won and is-lost; is-raging while the boss rages (a red glow behind it), is-charged
+// while a Power chord waits (a glow on the guitar), and is-wind, is-sight or is-chord for a
+// moment when a power is used (sparkles round the bard).
 export function duelArena(hero, lookText, chapter) {
   const look = parseLook(lookText);
   const id = uid();
@@ -501,15 +553,18 @@ export function duelArena(hero, lookText, chapter) {
     ? `<g transform="translate(298 0)"><g class="duel-foe"><g transform="translate(0 131) scale(-1.9 1.9)"><g class="boss-body">${bossShape(land)}</g></g></g></g>`
     : `<g transform="translate(180 72)"><g class="duel-foe"><g transform="scale(.86)"><g class="dragon-body">${dragonShape("friend")}</g></g></g></g>`;
   return `<svg class="duel-arena" viewBox="0 0 400 220" role="img" aria-label="${esc(label)}" focusable="false">
-    <defs><linearGradient id="${id}-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#151231"/><stop offset=".6" stop-color="#33285a"/><stop offset="1" stop-color="#6e4a6e"/></linearGradient><radialGradient id="${id}-aura"><stop offset=".35" stop-color="#ffe9a0" stop-opacity=".55"/><stop offset="1" stop-color="#ffd977" stop-opacity="0"/></radialGradient><radialGradient id="${id}-foe"><stop offset="0" stop-color="${tint}" stop-opacity=".75"/><stop offset="1" stop-color="${tint}" stop-opacity="0"/></radialGradient></defs>
+    <defs><linearGradient id="${id}-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#151231"/><stop offset=".6" stop-color="#33285a"/><stop offset="1" stop-color="#6e4a6e"/></linearGradient><radialGradient id="${id}-aura"><stop offset=".35" stop-color="#ffe9a0" stop-opacity=".55"/><stop offset="1" stop-color="#ffd977" stop-opacity="0"/></radialGradient><radialGradient id="${id}-foe"><stop offset="0" stop-color="${tint}" stop-opacity=".75"/><stop offset="1" stop-color="${tint}" stop-opacity="0"/></radialGradient><radialGradient id="${id}-rage"><stop offset="0" stop-color="#ff4a2e" stop-opacity=".85"/><stop offset=".55" stop-color="#c8241a" stop-opacity=".35"/><stop offset="1" stop-color="#c8241a" stop-opacity="0"/></radialGradient><radialGradient id="${id}-charge"><stop offset="0" stop-color="#fff3b0" stop-opacity=".9"/><stop offset=".5" stop-color="#ffd34d" stop-opacity=".45"/><stop offset="1" stop-color="#ffd34d" stop-opacity="0"/></radialGradient></defs>
     <rect width="400" height="220" fill="url(#${id}-sky)"/>
     ${stars.map(([x, y, r, d]) => `<circle class="tale-star" style="--d:${d}s" cx="${Math.round(x * 1.25)}" cy="${Math.round(y * .8)}" r="${r}" fill="#fff8dc"/>`).join("")}
     <circle cx="176" cy="40" r="17" fill="#f7e9bd" opacity=".14"/><circle cx="176" cy="40" r="9" fill="#f7e9bd"/><circle cx="173" cy="37" r="1.6" fill="#e5d39c"/>
     <ellipse cx="300" cy="150" rx="120" ry="80" fill="url(#${id}-foe)"/>
+    <ellipse class="duel-rage" cx="296" cy="142" rx="104" ry="84" fill="url(#${id}-rage)"/>
     <path d="M0 168C50 150 110 160 160 164C220 150 290 146 400 160V220H0Z" fill="#2a2348"/>
     <path d="M0 196C70 186 140 192 200 194C260 196 330 186 400 192V220H0Z" fill="#2c3a2a"/><path d="M0 196C70 186 140 192 200 194C260 196 330 186 400 192" fill="none" stroke="#45593f" stroke-width="1.5"/>
     ${foe}
     <g transform="translate(100 13) scale(.9)"><g class="duel-bard"><g class="bard-body">${figure(hero, look, id)}</g></g></g>
+    <circle class="duel-charge" cx="122" cy="150" r="44" fill="url(#${id}-charge)"/>
+    <g class="duel-magic">${[[56, 76], [148, 70], [46, 134], [154, 126], [102, 34], [128, 176]].map(([x, y], i) => star4(x, y, 7, "#fff6d0", "duel-spark", (i * .12).toFixed(2))).join("")}</g>
     <g transform="translate(116 142)"><g class="duel-bolt"><circle r="13" fill="#ffe9a0" opacity=".3"/><g transform="scale(1.7) translate(-2 4)">${glyph("#fff1b8")}</g></g></g>
     <g transform="translate(262 120)"><g class="duel-burst">${star4(0, 0, 26, "#fff4c2")}${star4(0, 0, 13, "#ffd34d")}</g></g>
     <text class="duel-crit-text" x="262" y="66" text-anchor="middle">Critical!</text>

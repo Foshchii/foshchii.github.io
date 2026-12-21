@@ -345,6 +345,11 @@ function questReward(key) {
 
 const core = course.lessons.filter(lesson => lesson.kind === "Core");
 
+// A boss's duel stars, 0 to 3: the hearts left in your best win against it (tool-duel.js keeps it
+// as the record duel.<module>, and records only ever grow, on every device).
+export const duelStars = (progress, id) => Math.max(0, Math.min(3, Math.round(progress.records[`duel.${id}`]?.v ?? 0)));
+export const starsTotal = progress => sum(course.modules.map(module => duelStars(progress, module.id)));
+
 export function chapters(progress) {
   const list = course.modules.map((module, index) => {
     const lessons = core.filter(lesson => lesson.module === module.id).map(lesson => ({
@@ -353,7 +358,7 @@ export function chapters(progress) {
     const defeated = Boolean(progress.assessments[module.id]);
     return {
       id: module.id, number: index + 1, title: module.title, weeks: module.weeks, skill: moduleSkill[module.id],
-      lessons, practised: lessons.filter(lesson => lesson.practised).length,
+      lessons, practised: lessons.filter(lesson => lesson.practised).length, stars: duelStars(progress, module.id),
       boss: { name: bosses[module.id], trick: module["Common error"], challenge: module.Pass, repair: module.Repair, defeated }
     };
   });
@@ -389,6 +394,8 @@ const badgeList = [
   ["graduate", "Journey", "Graduate", "Beat all twelve bosses.", 300, f => [f.bosses, 12]],
   ["first-duel", "Journey", "First duel", "Win a duel against a boss.", 25, f => [Math.min(1, f.duels), 1]],
   ["duelist", "Journey", "Duelist", "Win twenty-five duels.", 100, f => [Math.min(25, f.duels), 25]],
+  ["three-stars", "Journey", "Three stars", "Win a duel with all three hearts left.", 50, f => [f.threeStars ? 1 : 0, 1]],
+  ["starry-road", "Journey", "A road of stars", "Earn three stars against all twelve bosses.", 200, f => [Math.min(36, f.duelStars), 36]],
   ["streak-3", "Habit", "Three in a row", "Practise three days in a row.", 25, f => [Math.min(3, f.best), 3]],
   ["streak-7", "Habit", "A full week", "Keep a seven-day streak.", 50, f => [Math.min(7, f.best), 7]],
   ["streak-30", "Habit", "A month of music", "Keep a thirty-day streak.", 150, f => [Math.min(30, f.best), 30]],
@@ -425,7 +432,8 @@ function facts(progress, quiz, best) {
     exam: (quiz?.levels?.exam?.s ?? 0) >= 1, languages: languages(progress),
     metronome: total(progress, "sec.metronome"), speedGoals: total(progress, "n.speedgoal"), tuned: tunedDays(progress),
     changes: bestOf(progress, "changes."), compas: bestOf(progress, "compas."), earLevels: earLevels(progress), devices: devices(progress, quiz),
-    app: total(progress, "n.app"), duels: total(progress, "n.duelwin")
+    app: total(progress, "n.app"), duels: total(progress, "n.duelwin"), duelStars: starsTotal(progress),
+    threeStars: Object.entries(progress.records).some(([id, record]) => /^duel\./.test(id) && record.v >= 3)
   };
 }
 
