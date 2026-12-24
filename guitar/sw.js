@@ -12,7 +12,7 @@
 // when one of them has been opened in full.
 
 // <precache>
-const VERSION = "5f60101d29f09e72";
+const VERSION = "b07bbafeb61e73dd";
 const MEDIA_VERSION = "ba871a86e1aa0243";
 const CORE = [
   "academy.css",
@@ -63,6 +63,7 @@ const CORE = [
   "quiz-store.js",
   "reading.js",
   "rpg.js",
+  "scenes.js",
   "support-videos.js",
   "sync-config.js",
   "sync.js",

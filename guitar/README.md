@@ -49,6 +49,13 @@ It is also an app: it installs on a phone or a computer, works offline, can sync
 - Each boss talks (`voices` in tale.js): a taunt before the fight, a gloat after your mistakes, a rage line, and last words when it flees or wins. On a wide screen the words are a bubble between the two; on a phone, a caption under them. At half health the boss flies into a rage (a red glow, red eyes and an "Enraged" tag): from then on each of its strikes also heals it by one.
 - On a phone, Today opens with a strip that says where you are (`whereStrip`): the chapter, the land, the boss's health and a Duel button. On a wide screen the rail's chapter card does that.
 
+## The pictures
+
+- scenes.js draws the page pictures, all inline SVG with no ids, so a picture can appear twice on a page. `scene(name)` is the full picture for a page header, an arched window beside the title (views.js `head({ art })`; it floats to the right of the title on a phone). `scene(name, { emblem: true })` crops the same picture to a round badge for the practice room's tiles and the explore links on Today. `scene("land", { id })` draws a module's land with its landmark from tale.js (`landmarks`), used as the module and lesson headers and as the badges in the curriculum.
+- Each picture names its sky (night, dusk, dawn, candle, wood or land). The skies are CSS gradients in academy.css, so they follow the light and dark themes. The small motions (a flame, a swinging pendulum, a falling feather, birds crossing) are inside `prefers-reduced-motion: no-preference`, and a badge never moves.
+- The metronome has a wooden pendulum that reaches the end of its swing on every beat (red on the accented first beat). The tuner's needle turns over a dial from −50 to +50 cents with the in-tune zone in the middle.
+- The rest of the look is in academy.css: a paper grain and two warm glows behind the page, a gold flourish under each section heading, shaded buttons, and a footer with a rosette and the tale's motto.
+
 ## The practice room
 
 - #practice lists the tools; each one is #practice/<tool> and is drawn by its own file into the screen's `[data-tool]` card: tool-session.js (today's plan one step at a time, with a countdown, a bell and the screen kept awake), tool-metronome.js (tap tempo, subdivisions, speed trainer), tool-tuner.js (microphone tuner and reference notes), tool-ear.js (the ear trainer), tool-chords.js (one-minute changes, name the chord, the chord library) and tool-compas.js (rumba, tangos, soleá, bulerías and seguiriyas, with a tap-the-accents round). academy.js mounts the tool when the screen opens and unmounts it when the screen changes, passing `toolApi`.

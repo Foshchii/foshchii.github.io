@@ -34,6 +34,7 @@ import {
   parseLook, prologue, starsArt, starsLabel
 } from "./tale.js";
 import { duelDeck, duelPowers, duelRules, powerIcon } from "./tool-duel.js";
+import { scene } from "./scenes.js";
 
 export const modules = new Map(course.modules.map(item => [item.id, item]));
 export const lessons = new Map(course.lessons.map(item => [item.id, item]));
@@ -129,9 +130,13 @@ const callout = (heading, body) => `<div class="callout"><strong>${escape(headin
 const check = (attributes, label, checked, extra = "") =>
   `<label class="check-row${extra ? " " + extra : ""}"><input class="check" type="checkbox" ${attributes}${checked ? " checked" : ""}><span>${label}</span></label>`;
 
-function head({ title, lede = "", kicker = "", back = "", lang = "" }) {
+// A page's heading. art: its picture (scenes.js), shown in an arched window beside the heading.
+function head({ title, lede = "", kicker = "", back = "", lang = "", art = "" }) {
   const size = title.length > 56 ? " intro--long" : title.length > 30 ? " intro--mid" : "";
-  return `<header class="intro${size}">${back}${kicker ? `<p class="kicker">${escape(kicker)}</p>` : ""}<h1${lang}>${escape(title)}</h1>${lede ? `<p class="lede">${escape(lede)}</p>` : ""}</header>`;
+  const text = `${back}${kicker ? `<p class="kicker">${escape(kicker)}</p>` : ""}<h1${lang}>${escape(title)}</h1>${lede ? `<p class="lede">${escape(lede)}</p>` : ""}`;
+  return art
+    ? `<header class="intro has-art${size}"><div class="intro-art">${art}</div><div class="intro-text">${text}</div></header>`
+    : `<header class="intro${size}">${text}</header>`;
 }
 
 function track(value, total, label = "Core exercises practised") {
@@ -548,13 +553,16 @@ function home() {
       <p class="card-foot">${link(href, openLabel)}${returning && activities.length ? ` <span class="sep" aria-hidden="true">·</span> ${link("#practice/session", "Step by step with a timer")}` : ""}</p>
     </section>
     <aside class="rail">
-      ${hero ? heroStrip(hero) + chapterCard(hero) + dailyCard(hero, true) + installNudge() : `<section class="card">
+      ${hero ? heroStrip(hero) + chapterCard(hero) + installNudge() : `<section class="card">
         <p class="kicker">Current module · ${level(module.id)}</p>
         <h2 class="card-title"><a href="#module/${module.id}">${escape(module.title)}</a></h2>
         <p class="meta">${escape(module.weeks)}</p>
         ${next ? `<p class="next-up"><span class="label">Next lesson</span><a href="#lesson/${next.id}"${titleLang(next.title, next.language)}>${escape(next.title)}</a></p>` : `<p class="next-up"><span class="label">Next</span>Module review</p>`}
         ${link("#module/" + module.id, "Open module")}
       </section>`}
+    </aside>
+    <div class="dash-more">
+      ${hero ? dailyCard(hero, true) : ""}
       <section class="card">
         <div class="card-head"><h2 class="card-title card-title--small">Course progress</h2>${link("#progress", "View progress")}</div>
         <div class="progress-summary">${ring(practised(core), core.length)}
@@ -562,15 +570,15 @@ function home() {
         ${returning ? weekStrip() : ""}
         ${last ? `<p class="meta last-opened">Last opened: <a href="#lesson/${last.id}"${titleLang(last.title, last.language)}>${escape(last.title)}</a></p>` : ""}
       </section>
-    </aside>
+    </div>
   </div>
   <nav class="explore" aria-label="More to practise">
-    <a href="#practice">${icon("metronome")}<span><strong>Practice room</strong><small>Guided session, metronome, tuner, chords and compás.</small></span>${arrow}</a>
-    <a href="#reading">${icon("note")}<span><strong>Music Reading Academy</strong><small>Note names, frets, rhythm and sight-reading on a staff.</small></span>${arrow}</a>
-    <a href="#technique">${icon("wave")}<span><strong>Playing Without Nails</strong><small>Each stroke, adapted for fingertip pads.</small></span>${arrow}</a>
-    <a href="#hero">${icon("crown")}<span><strong>Your hero</strong><small>Level, skills, quests, bosses and achievements.</small></span>${arrow}</a>
-    <a href="#estas">${icon("star")}<span><strong>Estas Tonne guide</strong><small>Four pieces, studied one phrase at a time.</small></span>${arrow}</a>
-    <a href="#repertoire">${icon("sheet")}<span><strong>Repertoire</strong><small>Pieces to practise from the score.</small></span>${arrow}</a>
+    <a href="#practice"><span class="explore-art">${scene("guitar", { emblem: true })}</span><span><strong>Practice room</strong><small>Guided session, metronome, tuner, chords and compás.</small></span>${arrow}</a>
+    <a href="#reading"><span class="explore-art">${scene("stand", { emblem: true })}</span><span><strong>Music Reading Academy</strong><small>Note names, frets, rhythm and sight-reading on a staff.</small></span>${arrow}</a>
+    <a href="#technique"><span class="explore-art">${scene("feather", { emblem: true })}</span><span><strong>Playing Without Nails</strong><small>Each stroke, adapted for fingertip pads.</small></span>${arrow}</a>
+    <a href="#hero"><span class="explore-art">${scene("laurel", { emblem: true })}</span><span><strong>Your hero</strong><small>Level, skills, quests, bosses and achievements.</small></span>${arrow}</a>
+    <a href="#estas"><span class="explore-art">${scene("campfire", { emblem: true })}</span><span><strong>Estas Tonne guide</strong><small>Four pieces, studied one phrase at a time.</small></span>${arrow}</a>
+    <a href="#repertoire"><span class="explore-art">${scene("scores", { emblem: true })}</span><span><strong>Repertoire</strong><small>Pieces to practise from the score.</small></span>${arrow}</a>
   </nav>`;
 }
 
@@ -589,7 +597,7 @@ function moduleRow(module) {
   const items = coreFor(module.id);
   const done = practised(items);
   return `<li class="syllabus-item">
-      <span class="syllabus-num" aria-hidden="true">${String(moduleNumber(module.id)).padStart(2, "0")}</span>
+      <span class="syllabus-land" aria-hidden="true">${scene("land", { id: module.id, emblem: true })}<b>${String(moduleNumber(module.id)).padStart(2, "0")}</b></span>
       <div class="syllabus-body">
         <h3><a href="#module/${module.id}">${escape(module.title)}</a></h3>
         <p>${refs(firstSentence(module.Goal))}</p>
@@ -600,7 +608,7 @@ function moduleRow(module) {
 }
 
 function courseView() {
-  return head({ kicker: "Classical guitar & flamenco", title: "Curriculum", lede: "Twelve modules over six months. Use the checkpoints to decide when to move on." }) +
+  return head({ kicker: "Classical guitar & flamenco", title: "Curriculum", lede: "Twelve modules over six months. Use the checkpoints to decide when to move on.", art: scene("book") }) +
     `<div class="actions">${btn("#days", "First 28 days")}${btn("#roadmap", "Months 7–12", "ghost")}</div>
     <div class="syllabus">${levels.map(name => {
       const items = course.modules.filter(module => level(module.id) === name);
@@ -646,7 +654,7 @@ function moduleView(module) {
   const reviews = course.lessons.filter(item => item.module === module.id && item.kind === "Supplement");
   const index = course.modules.indexOf(module);
   const neighbour = (other, label) => other && { href: "#module/" + other.id, label, title: other.title };
-  return head({ back: crumb("#course", "Curriculum"), kicker: `Module ${moduleNumber(module.id)} · ${module.weeks} · ${level(module.id)}`, title: module.title }) +
+  return head({ back: crumb("#course", "Curriculum"), kicker: `Module ${moduleNumber(module.id)} · ${module.weeks} · ${level(module.id)}`, title: module.title, art: scene("land", { id: module.id }) }) +
     `<div class="cols"><div class="cols-main">
       ${section("Lessons", lessonList(items))}
       ${reviews.length ? section("Optional reviews", lessonList(reviews)) : ""}
@@ -678,7 +686,8 @@ function lessonView(lesson) {
   return head({
     back: crumb(module ? "#module/" + module.id : "#roadmap", module ? module.title : "Months 7–12"),
     kicker: `${lesson.kind === "Core" ? "Lesson " + id.slice(1) : lesson.kind} · ${lesson.language} · ${module ? level(module.id) : "Intermediate"}`,
-    title: lesson.title, lang: titleLang(lesson.title, lesson.language)
+    title: lesson.title, lang: titleLang(lesson.title, lesson.language),
+    art: module ? scene("land", { id: module.id }) : scene("road")
   }) +
     `<div class="cols"><div class="cols-main">
       ${guidedCoreLessons[id]?.length ? guidedCard : ""}
@@ -696,7 +705,7 @@ function lessonView(lesson) {
 
 function daysView() {
   const next = activeDay();
-  return head({ title: "Your first 28 days", lede: "Use the daily plans to work through the first two modules. Review at the end of each week and take the scheduled rest days." }) +
+  return head({ title: "Your first 28 days", lede: "Use the daily plans to work through the first two modules. Review at the end of each week and take the scheduled rest days.", art: scene("moons") }) +
     `<div class="weeks">${[1, 2, 3, 4].map(week => {
       const days = course.days.slice((week - 1) * 7, week * 7);
       const done = days.filter(day => state.progress.days[day.id]).length;
@@ -727,7 +736,7 @@ function dayView(day) {
       ${sheet ? scoreDemo(sheet) : ""}
     </li>`).join("");
   const neighbour = (other, label) => other && { href: "#day/" + other.id, label, title: "Day " + other.id + (dayKind(other) ? " · " + dayKind(other) : "") };
-  return head({ back: crumb("#days", "First 28 days"), kicker: `Week ${week} · ${module.title}`, title: "Day " + day.id, lede: first ? "Start with three open strings. Learn to recognize each note on the page, find its string and play it with your fingertip pad." : rest ? "A rest day. Everything below is optional." : "" }) +
+  return head({ back: crumb("#days", "First 28 days"), kicker: `Week ${week} · ${module.title}`, title: "Day " + day.id, art: scene("land", { id: module.id }), lede: first ? "Start with three open strings. Learn to recognize each note on the page, find its string and play it with your fingertip pad." : rest ? "A rest day. Everything below is optional." : "" }) +
     `<nav class="daystrip" aria-label="Days of week ${week}">${weekDays.map(item => `<a href="#day/${item.id}"${item === day ? ' aria-current="page"' : ""} class="${state.progress.days[item.id] ? "complete" : ""}" aria-label="Day ${item.id}${state.progress.days[item.id] ? ", complete" : ""}">${item.id}</a>`).join("")}</nav>
     <div class="cols"><div class="cols-main">
       ${guidedDays[day.id]?.length ? guidedCard : ""}
@@ -751,7 +760,7 @@ function techniqueView() {
     { id: "speed-control", title: "Speed and control", body: "<p>Use compact strokes. Begin with four notes at a time and stop before tension accumulates. Add a few beats per minute only when the movement stays easy.</p><p>When a note scratches, use less pad or change the release angle. When an arpeggio loses a note, check if a neighboring finger touched the string too early.</p>" },
     ...course.techniques.map(technique => ({ id: technique.id, title: technique.title, body: `<p>${refs(technique.body)}</p>` }))
   ];
-  return head({ title: "Playing Without Nails", lede: "Use a small part of the fingertip pad near its edge. Try a slightly different angle if the string catches, then compare the sound at the same volume." }) +
+  return head({ title: "Playing Without Nails", art: scene("feather"), lede: "Use a small part of the fingertip pad near its edge. Try a slightly different angle if the string catches, then compare the sound at the same volume." }) +
     `<nav class="toc" aria-label="Techniques on this page">${sections.map(item => `<a href="#technique/${item.id}">${escape(item.title)}</a>`).join("")}</nav>
     <div class="techniques">${sections.map(item => `<section class="technique" id="technique-${item.id}" tabindex="-1">
       <div class="technique-text"><h2>${escape(item.title)}</h2>${item.body}</div>
@@ -778,7 +787,7 @@ function readingQuestion() {
 function readingView() {
   const { reading } = state;
   const topic = readingModes.find(mode => mode.id === reading.mode);
-  return head({ title: "Music Reading Academy", lede: "Find the note on the staff, name it, then play it on the guitar. Start with the three open strings." }) +
+  return head({ title: "Music Reading Academy", art: scene("stand"), lede: "Find the note on the staff, name it, then play it on the guitar. Start with the three open strings." }) +
     `<div class="actions">${btn("#reading/guided", "Learn the fretboard step by step")}${btn("note-reading/", "Play the note-reading quiz", "ghost")}</div>
     <div class="cols"><div class="cols-main">
     <section class="card trainer"><h2>Practice</h2>
@@ -798,13 +807,13 @@ function readingView() {
 }
 
 function guidedReadingView() {
-  return head({ back: crumb("#reading", "Music Reading Academy"), title: "Read a note and find its fret", lede: "Match staff positions to the guitar, then hear what changes when you move a fret or an octave." }) +
+  return head({ back: crumb("#reading", "Music Reading Academy"), title: "Read a note and find its fret", art: scene("stand"), lede: "Match staff positions to the guitar, then hear what changes when you move a fret or an octave." }) +
     `<div class="cols"><div class="cols-main">${guidedCard}</div>
     <aside class="cols-side">${card("Open-string reference", openNoteMap())}</aside></div>`;
 }
 
 function repertoireView() {
-  return head({ title: "Repertoire", lede: "Find a piece to practise from the score, then revisit it as your tone and rhythm improve." }) +
+  return head({ title: "Repertoire", art: scene("scores"), lede: "Find a piece to practise from the score, then revisit it as your tone and rhythm improve." }) +
     `<a class="feature" href="#estas">
       <span><span class="kicker">Guide</span><strong>Estas Tonne</strong><span class="feature-copy">Study four pieces and practise the right-hand patterns with fingertip pads.</span></span>
       <span class="link">${labelled("Open the guide", arrow)}</span>
@@ -816,7 +825,7 @@ function repertoireView() {
 }
 
 function estasView(piece) {
-  if (piece) return head({ back: crumb("#estas", "Estas Tonne guide"), kicker: piece.level, title: piece.title, lede: piece.intro }) +
+  if (piece) return head({ back: crumb("#estas", "Estas Tonne guide"), kicker: piece.level, title: piece.title, lede: piece.intro, art: scene("campfire") }) +
     `<div class="cols cols--even"><div class="cols-main">
       ${card("Practise the passage", stepsList(piece.steps, estasStepVideos[piece.id]))}
       ${card("Checkpoint", `<p>${escape(piece.checkpoint)}</p>${link("#journal", "Log a practice take")}`)}
@@ -824,7 +833,7 @@ function estasView(piece) {
       ${card("What to watch", videoResources(piece.videos, "Performances and lessons", true))}
       ${card("Scores and sources", `<ul class="link-list">${piece.links.map(([label, url]) => `<li>${ext(url, label)}</li>`).join("")}</ul>`)}
     </aside></div>`;
-  return head({ title: "Estas Tonne on fingertip pads", lede: "Use the performances to hear the phrasing, then follow a tutorial or a score for one small passage. Start with the open-string pattern if you’re building your right hand." }) +
+  return head({ title: "Estas Tonne on fingertip pads", art: scene("campfire"), lede: "Use the performances to hear the phrasing, then follow a tutorial or a score for one small passage. Start with the open-string pattern if you’re building your right hand." }) +
     `<div class="actions">${btn("#estas/golden-dragon", "Study The Golden Dragon")}${btn("#lesson/L02", "Learn your first pad stroke", "ghost")}</div>
     <ol class="pieces">${estasPieces.map((item, index) => `<li class="piece">
       <span class="syllabus-num" aria-hidden="true">${index + 1}</span>
@@ -839,7 +848,7 @@ function estasView(piece) {
 }
 
 function roadmapView() {
-  return head({ back: crumb("#course", "Curriculum"), title: "Months 7–12", lede: "Continue when the foundations feel steady. Use the milestones to guide the next six months." }) +
+  return head({ back: crumb("#course", "Curriculum"), title: "Months 7–12", art: scene("road"), lede: "Continue when the foundations feel steady. Use the milestones to guide the next six months." }) +
     `<ol class="timeline">${course.roadmap.map(item => `<li>
       <div class="timeline-mark"><span>Month</span><strong>${item.month}</strong></div>
       <div class="timeline-body"><p>${refs(item.focus)}</p>${callout("Milestone", refs(item.milestone))}${videoResources(roadmapPracticeVideos[item.month], "Videos for this practice")}
@@ -865,7 +874,7 @@ function journalView(editId) {
   const field = (key, label, wide = false) => `<label class="field${wide ? " full" : ""}">${label}${wide
     ? `<textarea name="${key}" maxlength="2000" rows="2">${escape(edit?.[key])}</textarea>`
     : `<input name="${key}" maxlength="2000" value="${escape(edit?.[key])}">`}</label>`;
-  return head({ title: "Practice journal", lede: "Keep a brief record of what you played and what to try next. Entries stay in this browser." }) +
+  return head({ title: "Practice journal", art: scene("quill"), lede: "Keep a brief record of what you played and what to try next. Entries stay in this browser." }) +
     `<div class="cols cols--even">
     <section class="card"><h2>${edit ? "Edit session" : "Log a session"}</h2>
       <form id="journal-form" class="form-grid" data-edit="${edit?.id ?? ""}">
@@ -885,7 +894,7 @@ function progressView() {
   const tests = course.modules.filter(module => progress.assessments[module.id]).length;
   const days = course.days.filter(day => progress.days[day.id]).length;
   const stat = (key, value, total, label) => `<li data-stat="${key}"><strong>${value}${total ? `<span> of ${total}</span>` : ""}</strong>${label}</li>`;
-  return head({ title: "Progress", lede: "Video views, practice and mastery are tracked separately." }) +
+  return head({ title: "Progress", art: scene("laurel"), lede: "Video views, practice and mastery are tracked separately." }) +
     `<p>${link("#hero", "Your hero: level, skills, quests and achievements")}</p>` +
     `<section class="card overview"><h2>Course progress</h2>
       <div class="overview-body">${ring(practised(core), core.length)}
@@ -931,7 +940,7 @@ function offlineCard() {
 
 function settingsView() {
   const sync = state.sync;
-  return head({ title: "Settings", lede: "Choose how the academy looks, install it, sync it between your devices, or move your records with a JSON backup." }) +
+  return head({ title: "Settings", art: scene("lantern"), lede: "Choose how the academy looks, install it, sync it between your devices, or move your records with a JSON backup." }) +
     `<div class="grid-2">
     ${card("Sync between devices", sync?.configured
       ? `<p>${sync.on ? `Sync is on. ${escape(syncStatus(sync))}` : "Keep the same progress on your phone, tablet and computer, with no account. Your records are encrypted before they leave this device."}</p>${link("#sync", sync.on ? "Sync settings" : "Turn on sync")}`
@@ -959,7 +968,7 @@ function aboutView() {
     teachers.set(lesson.teacher, entry);
   }
   const rows = [...teachers].sort((a, b) => b[1].count - a[1].count);
-  return head({ title: "About the academy", lede: "A self-study plan for classical guitar and flamenco, played with the fingertips instead of nails." }) +
+  return head({ title: "About the academy", art: scene("cottage"), lede: "A self-study plan for classical guitar and flamenco, played with the fingertips instead of nails." }) +
     `<div class="cols"><div class="cols-main">
       ${section("How it works", `<ul class="plain-list">
         <li>${course.modules.length} modules over six months. Each has video lessons, a practice assignment and a checkpoint to pass before you move on.</li>
@@ -983,7 +992,7 @@ function aboutView() {
 
 function menuView() {
   const item = (href, name, title, text) => `<a href="${href}">${icon(name)}<span><strong>${title}</strong><small>${text}</small></span>${arrow}</a>`;
-  return head({ title: "All sections" }) +
+  return head({ title: "All sections", art: scene("signpost") }) +
     `<nav class="explore explore--menu" aria-label="All sections">
       ${item("#home", "metronome", "Today", "Your session and where you left off.")}
       ${item("#course", "book", "Curriculum", "Twelve modules, the first 28 days and months 7–12.")}
@@ -1215,12 +1224,12 @@ function duelView(id) {
 // ---------------------------------------------------------------- the practice room
 
 const toolCards = [
-  ["session", "timer", "Guided session", "Today’s plan one step at a time, with a countdown, a bell and the screen kept awake."],
-  ["metronome", "metronome", "Metronome", "Tap tempo, subdivisions, three sounds and a speed trainer that raises the tempo for you."],
-  ["tuner", "mic", "Tuner", "Tune through the microphone, string by string, or by ear from reference notes."],
-  ["ear", "ear", "Ear trainer", "Name intervals and chords by ear, play phrases back on the guitar, and sing notes in tune."],
-  ["chords", "chord", "Chord trainer", "One-minute chord changes, naming chords from their boxes, and a library to hear."],
-  ["compas", "hand", "Compás trainer", "Rumba, tangos, soleá, bulerías and seguiriyas with palmas, and a round to tap the accents."]
+  ["session", "Guided session", "Today’s plan one step at a time, with a countdown, a bell and the screen kept awake."],
+  ["metronome", "Metronome", "Tap tempo, subdivisions, three sounds and a speed trainer that raises the tempo for you."],
+  ["tuner", "Tuner", "Tune through the microphone, string by string, or by ear from reference notes."],
+  ["ear", "Ear trainer", "Name intervals and chords by ear, play phrases back on the guitar, and sing notes in tune."],
+  ["chords", "Chord trainer", "One-minute chord changes, naming chords from their boxes, and a library to hear."],
+  ["compas", "Compás trainer", "Rumba, tangos, soleá, bulerías and seguiriyas with palmas, and a round to tap the accents."]
 ];
 
 function todayTotal(metric) {
@@ -1247,44 +1256,44 @@ function toolNote(id) {
 }
 
 function practiceHub() {
-  return head({ title: "Practice room", lede: "Tools for the pulse, the ears and both hands. They work offline, and every one of them trains a skill." }) +
-    `<ul class="tool-grid">${toolCards.map(([id, symbol, title, text]) => `<li><a class="tool-tile" href="#practice/${id}">
-      <span class="tool-icon" aria-hidden="true">${icon(symbol)}</span>
+  return head({ title: "Practice room", art: scene("guitar"), lede: "Tools for the pulse, the ears and both hands. They work offline, and every one of them trains a skill." }) +
+    `<ul class="tool-grid">${toolCards.map(([id, title, text]) => `<li><a class="tool-tile" href="#practice/${id}">
+      <span class="tool-icon">${scene(toolPages[id].art, { emblem: true })}</span>
       <span class="tool-text"><strong>${title}</strong><small>${text}</small><span class="meta">${escape(toolNote(id))}</span></span>${arrow}</a></li>`).join("")}
-      <li><a class="tool-tile" href="#reading"><span class="tool-icon" aria-hidden="true">${icon("note")}</span><span class="tool-text"><strong>Reading trainer</strong><small>Note names, frets, rhythm, keys and sight-reading on the staff.</small><span class="meta">${todayTotal("n.reading")} right today</span></span>${arrow}</a></li>
-      <li><a class="tool-tile" href="note-reading/"><span class="tool-icon" aria-hidden="true">${icon("star")}</span><span class="tool-text"><strong>Note quiz</strong><small>Eighteen levels with stars, ear training, sight-reading and tap the rhythm, listening through the microphone.</small><span class="meta">Its points count toward your hero</span></span>${arrow}</a></li>
+      <li><a class="tool-tile" href="#reading"><span class="tool-icon">${scene("stand", { emblem: true })}</span><span class="tool-text"><strong>Reading trainer</strong><small>Note names, frets, rhythm, keys and sight-reading on the staff.</small><span class="meta">${todayTotal("n.reading")} right today</span></span>${arrow}</a></li>
+      <li><a class="tool-tile" href="note-reading/"><span class="tool-icon">${scene("laurel", { emblem: true })}</span><span class="tool-text"><strong>Note quiz</strong><small>Eighteen levels with stars, ear training, sight-reading and tap the rhythm, listening through the microphone.</small><span class="meta">Its points count toward your hero</span></span>${arrow}</a></li>
     </ul>`;
 }
 
 const toolPages = {
   session: {
-    title: "Guided session", lede: "Today’s plan, one step at a time. Start the timer, play, and tick the step off when you are done.",
+    art: "hourglass", title: "Guided session", lede: "Today’s plan, one step at a time. Start the timer, play, and tick the step off when you are done.",
     side: () => card("How it works", `<ul class="plain-list"><li>Each step has the minutes the plan gives it. A bell rings when they are up; carry on if you are in the middle of something.</li><li>Ticking a step here ticks it on the Today screen too.</li><li>The screen stays on while the timer runs, so you can leave the phone on the music stand.</li><li>At the end, save the session in your journal in one tap.</li></ul>${link("#home", "Back to today")}`)
   },
   metronome: {
-    title: "Metronome", lede: "Keep the pulse, then let the speed trainer raise the tempo a little at a time while the movement stays easy.",
+    art: "metronome", title: "Metronome", lede: "Keep the pulse, then let the speed trainer raise the tempo a little at a time while the movement stays easy.",
     side: () => card("Practising with it", `<ul class="plain-list"><li>Start where every note is easy and even. The course gives a tempo for most drills, often 45–60 bpm.</li><li>Speed comes from relaxed repetitions, not from forcing: raise the tempo by 2–4 bpm only when four clean repetitions in a row feel easy.</li><li>For eighth notes, set each beat as eighth notes and count “1 and 2 and”.</li></ul>
       <details class="disclosure"><summary>Keyboard</summary><p>Space starts and stops. The arrow keys change the tempo by 1, Page Up and Page Down by 5. T taps the tempo.</p></details>
       ${link("#technique/speed-control", "Speed and control without nails")}`)
   },
   tuner: {
-    title: "Tuner", lede: "Play one open string at a time and turn its peg until the needle rests in the middle.",
+    art: "fork", title: "Tuner", lede: "Play one open string at a time and turn its peg until the needle rests in the middle.",
     side: () => card("Tuning tips", `<ul class="plain-list"><li>Standard tuning from string 6 to string 1: E A D G B E.</li><li>Tune up to the note: if a string is sharp, loosen it below the note first, then bring it up.</li><li>New nylon strings stretch for days. Tune before every session, and again halfway if they are new.</li><li>No microphone? Tap a string above to hear its note and match it by ear.</li></ul>
       <p class="meta">The sound is analysed in this page and dropped at once. Nothing is recorded or sent.</p>`)
   },
   ear: {
-    title: "Ear trainer", lede: "Name the distance between two notes and the kind of chord you hear, play short phrases back on your guitar, and sing notes and intervals in tune.",
+    art: "bird", title: "Ear trainer", lede: "Name the distance between two notes and the kind of chord you hear, play short phrases back on your guitar, and sing notes and intervals in tune.",
     side: () => card("Training your ear", `<ul class="plain-list"><li>A few minutes most days beats one long session: the ear learns between practices.</li><li>Sing the two notes of an interval quietly before you answer. What you can sing, you can hear.</li><li>Practise a level until it feels easy, then take its test: nine right out of ten passes it.</li><li>For Play it back, tune first. For Sing, choose the voice that feels easy: any octave counts.</li><li>Use headphones if you can, so the microphone hears only you.</li></ul>
       <p class="meta">The microphone’s sound is analysed in this page and dropped at once. Nothing is recorded or sent.</p>
       ${link("#practice/tuner", "Tune up first")}`)
   },
   chords: {
-    title: "Chord trainer", lede: "Learn the shapes Module 7 and the flamenco modules use, then make the changes between them quick and clean.",
+    art: "chord", title: "Chord trainer", lede: "Learn the shapes Module 7 and the flamenco modules use, then make the changes between them quick and clean.",
     side: () => card("Reading a chord box", `<p>The six vertical lines are the strings, the thickest (6) on the left. The thick line at the top is the nut; the lines below it are frets. A dot shows where a fingertip goes, and its number which finger: 1 index, 2 middle, 3 ring, 4 little. ○ means play the string open, × leave it out.</p>
       <p>Lessons: ${["L22", "L23", "L24"].map(id => `<a href="#lesson/${id}">${id}</a>`).join(", ")} (accompaniment), <a href="#lesson/L26">L26</a> (Malagueñas) and <a href="#module/M10">M10</a> (E Phrygian).</p>`)
   },
   compas: {
-    title: "Compás trainer", lede: "Hear and feel the rhythm cycle of a flamenco form, clap it with the palmas, then tap its accents and see how close you are.",
+    art: "fan", title: "Compás trainer", lede: "Hear and feel the rhythm cycle of a flamenco form, clap it with the palmas, then tap its accents and see how close you are.",
     side: () => card("What compás is", `<p>${refs(modules.get("M09").Goal)}</p><p>Clap or tap the accents before you play over them. Lessons: ${["L28", "L29", "L32", "L35"].map(id => `<a href="#lesson/${id}">${id}</a>`).join(", ")}.</p>`)
   }
 };
@@ -1292,7 +1301,7 @@ const toolPages = {
 function practiceView(id) {
   if (!id) return practiceHub();
   const page = toolPages[id];
-  return head({ back: crumb("#practice", "Practice room"), title: page.title, lede: page.lede }) +
+  return head({ back: crumb("#practice", "Practice room"), title: page.title, lede: page.lede, art: scene(page.art) }) +
     `<div class="cols"><div class="cols-main"><section class="card tool-card" data-tool="${id}" aria-label="${escape(page.title)}"><p class="muted">${escape(page.title)} needs JavaScript.</p></section></div>
     <aside class="cols-side">${page.side()}</aside></div>`;
 }
@@ -1313,7 +1322,7 @@ function syncView(code) {
   const privacy = card("What is stored", `<p>Your progress is encrypted on this device with a key made from the sync code, then sent. The server keeps only that encrypted copy, under a name also made from the code, so it cannot read it or tell whose it is.</p>
     <p>Anyone with your code or link can open your synced progress and change it, so share it only with your own devices.</p>${link("#about", "About your records")}`);
   if (!sync.configured) {
-    return head({ back: crumb("#settings", "Settings"), title: "Sync", lede: "Keep the same progress on your phone, tablet and computer." }) +
+    return head({ back: crumb("#settings", "Settings"), title: "Sync", art: scene("doves"), lede: "Keep the same progress on your phone, tablet and computer." }) +
       `<div class="grid-2">${card("Not available here yet", `<p>Sync is not set up on this website. Your progress is safe in this browser; to move it, export a backup in Settings and import it on the other device.</p>${link("#settings", "Back up your progress")}`)}${privacy}</div>`;
   }
   const join = code ? card("Connect this device?", `<p>This link joins your synced progress:</p><p class="sync-code">${escape(code)}</p>
@@ -1321,7 +1330,7 @@ function syncView(code) {
       <div class="actions"><button type="button" class="btn" data-sync="join" data-code="${escape(code)}">Connect this device</button><a class="btn btn--ghost" href="#home">Not now</a></div>
       ${state.syncMessage ? `<p class="import-feedback" role="status">${escape(state.syncMessage)}</p>` : ""}`) : "";
   if (!sync.on) {
-    return head({ back: crumb("#settings", "Settings"), title: "Sync", lede: "Keep the same progress on your phone, tablet and computer. No account: one code connects your devices." }) +
+    return head({ back: crumb("#settings", "Settings"), title: "Sync", art: scene("doves"), lede: "Keep the same progress on your phone, tablet and computer. No account: one code connects your devices." }) +
       (join ? `<div class="grid-2">${join}${privacy}</div>` : `<div class="grid-2">
         ${card("Turn on sync", `<p>This device makes a sync code. Show its QR code or link on your other devices to connect them.</p><div class="actions"><button type="button" class="btn" data-sync="create">${icon("cloud")}Turn on sync</button></div>`)}
         ${card("Connect to your other devices", `<p>Already syncing elsewhere? Open the sync link, scan the QR code, or type the code here.</p>
@@ -1331,7 +1340,7 @@ function syncView(code) {
   }
   const formatted = sync.code.match(/.{1,4}/g).join("-");
   const confirm = state.confirm;
-  return head({ back: crumb("#settings", "Settings"), title: "Sync", lede: "Your progress is the same on every device that uses your sync code." }) +
+  return head({ back: crumb("#settings", "Settings"), title: "Sync", art: scene("doves"), lede: "Your progress is the same on every device that uses your sync code." }) +
     `<div class="grid-2">
       ${card("Status", `<p class="sync-status" data-sync-status role="status">${icon(sync.status === "error" ? "info" : sync.status === "offline" ? "offline" : "cloud")}<span>${escape(syncStatus(sync))}</span></p>
         <div class="actions"><button type="button" class="btn" data-sync="now"${sync.status === "syncing" ? " disabled" : ""}>Sync now</button></div>
@@ -1350,7 +1359,7 @@ function syncView(code) {
 }
 
 function missingView() {
-  return head({ title: "Page not found", lede: "Open the curriculum to find a module or lesson." }) + `<div class="actions">${btn("#course", "Curriculum")}${btn("#home", "Today", "ghost")}</div>`;
+  return head({ title: "Page not found", art: scene("signpost"), lede: "Open the curriculum to find a module or lesson." }) + `<div class="actions">${btn("#course", "Curriculum")}${btn("#home", "Today", "ghost")}</div>`;
 }
 
 function route(page, id) {
