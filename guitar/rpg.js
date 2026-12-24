@@ -65,6 +65,13 @@ export const titles = [
 ];
 export const titleFor = level => titles.filter(([from]) => from <= level).at(-1)[1];
 export const nextTitle = level => titles.find(([from]) => from > level) ?? null;
+// The titles are also ranks, 1 to 17, shown with a crest (medals.js): the rank a level holds and
+// the next one.
+export function rankOf(level) {
+  const index = Math.max(0, titles.filter(([from]) => from <= level).length - 1);
+  const next = titles[index + 1];
+  return { rank: index + 1, count: titles.length, name: titles[index][1], from: titles[index][0], next: next ? { rank: index + 2, level: next[0], name: next[1] } : null };
+}
 
 export const paths = {
   classical: { name: "Classical path", motto: "Tone, reading and the long line of a melody." },
@@ -225,7 +232,7 @@ export function ledger(progress, quiz) {
 export const sourceNames = {
   lessons: "Lessons watched, practised and mastered", bosses: "Bosses beaten (module assessments)", days: "Days of the first four weeks",
   steps: "Steps of the daily session", journal: "Journal entries", tools: "Practice tools", quiz: "Note quiz points",
-  quests: "Quests", achievements: "Achievements"
+  quests: "Quests", achievements: "Badges"
 };
 
 // ---------------------------------------------------------------- what happened today

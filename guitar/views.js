@@ -25,7 +25,7 @@ import {
 import { supportTopics, supportVideos } from "./support-videos.js";
 import { dateKey } from "./progress.js";
 import { firstPosition, firstScore, noteLocation, readingLevels, readingModes, score } from "./reading.js";
-import { chapters as chaptersOf, earLevelCount, earLevels, hero as heroOf, paths as heroPaths, rewards, skills, sourceNames, starsTotal } from "./rpg.js";
+import { chapters as chaptersOf, earLevelCount, earLevels, hero as heroOf, paths as heroPaths, rankOf, rewards, skills, sourceNames, starsTotal } from "./rpg.js";
 import { changePairs, chordIndex, palos } from "./chords.js";
 import { qrSvg } from "./qr.js";
 import { planFor } from "./plans.js";
@@ -35,6 +35,7 @@ import {
 } from "./tale.js";
 import { duelDeck, duelPowers, duelRules, powerIcon } from "./tool-duel.js";
 import { scene } from "./scenes.js";
+import { medalArt, rankCrest, roman as rankNumeral } from "./medals.js";
 
 export const modules = new Map(course.modules.map(item => [item.id, item]));
 export const lessons = new Map(course.lessons.map(item => [item.id, item]));
@@ -273,7 +274,7 @@ function lessonList(items) {
   return `<ul class="rows">${items.map(lesson => `<li><a class="row" href="#lesson/${lesson.id}">
     <span class="row-num" aria-hidden="true">${lessonNumber(lesson)}</span>
     <span class="row-main"><strong${titleLang(lesson.title, lesson.language)}>${escape(lesson.title)}</strong><small>${escape(lesson.teacher)} · ${escape(lesson.language)}${lesson.duration ? " · " + escape(lesson.duration) : ""}</small></span>
-    <span class="row-end">${lessonStatus(lesson)}${icon("chevron-right")}</span></a></li>`).join("")}</ul>`;
+    <span class="row-end">${lessonStatus(lesson)}${lessonXpLeft(lesson.id) ? xpPill(lessonXpLeft(lesson.id), "xp-pill--small") : ""}${icon("chevron-right")}</span></a></li>`).join("")}</ul>`;
 }
 
 const primaryVideos = new Map(course.lessons.map(lesson => [lesson.video, { ...lesson, title: lesson.videoTitle ?? lesson.title }]));
@@ -334,14 +335,6 @@ function video(lesson) {
       <p class="poster-note">${escape(lesson.teacher)}${lesson.duration ? " · " + escape(lesson.duration) : ""}<br>Loads from YouTube when you press play</p>
     </div>
     <div class="vid-caption"><span class="meta">${escape(lesson.channel)}${lesson.duration ? " · " + escape(lesson.duration) : ""}</span>${ext(videoUrl(lesson.url, lesson.start), "Watch on YouTube")}</div>`;
-}
-
-function heroImage() {
-  const sizes = "(min-width: 1260px) 1180px, 96vw";
-  return `<picture class="hero-media">
-      <source type="image/avif" srcset="img/guitar-720.avif 720w, img/guitar-1440.avif 1440w" sizes="${sizes}">
-      <img src="guitar.webp" srcset="img/guitar-720.webp 720w, guitar.webp 1440w" sizes="${sizes}" alt="" width="1440" height="960" fetchpriority="high" decoding="async">
-    </picture>`;
 }
 
 // Which of this week's days have a checked activity or a journal entry.
@@ -420,17 +413,6 @@ function gearLine(hero) {
   return coming ? `<p class="gear-next">${icon("sparkle")}<span>Level ${coming.level}: ${escape(coming.name.charAt(0).toLowerCase() + coming.name.slice(1))}</span></p>` : "";
 }
 
-function heroStrip(hero) {
-  return `<section class="card tale-card bard-card">
-      <div class="bard-frame">${bard(hero, lookNow(), { crop: "card" })}<span class="bard-level" aria-hidden="true">${hero.level}</span></div>
-      <a class="hero-card-main" href="#hero"><span class="kicker">Level ${hero.level}</span><strong>${escape(hero.name || hero.title)}</strong>${hero.name ? `<small>${escape(hero.title)}</small>` : ""}</a>
-      ${bar(hero.into, hero.span, `Experience: ${hero.into} of ${hero.span} to level ${hero.level + 1}`, "xpbar--gold")}
-      <p class="hero-card-numbers"><span>${number(hero.toNext)} XP to level ${hero.level + 1}</span><span>+${number(hero.today)} today</span></p>
-      ${gearLine(hero)}
-      <p class="hero-card-streak${hero.streak ? " is-lit" : ""}">${icon("flame")}<span>${hero.streak ? `${plural(hero.streak, "day")} in a row` : "Light the campfire: practise today"}</span>${hero.best > hero.streak ? `<span class="meta">Best ${hero.best}</span>` : ""}</p>
-    </section>`;
-}
-
 // A boss's health, as a bar of hearts.
 function healthBar(chapter, health = bossHealth(chapter)) {
   return `<div class="hp" role="meter" aria-label="${escape(chapter.boss.name)}: health" aria-valuemin="0" aria-valuemax="${health.max}" aria-valuenow="${health.left}" aria-valuetext="${health.left} of ${health.max}" style="--hp:${(health.left / health.max * 100).toFixed(1)}%;--segments:${health.max}"><span></span></div>`;
@@ -499,6 +481,95 @@ function installNudge() {
     </section>`;
 }
 
+// ---------------------------------------------------------------- the player's banner
+
+const greeting = () => {
+  const hour = new Date().getHours();
+  return hour < 5 ? "Good night" : hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+};
+const xpPill = (xp, extra = "") => `<span class="xp-pill${extra ? " " + extra : ""}">+${number(xp)} XP</span>`;
+// The experience a lesson still holds: watched, practised and mastered.
+const lessonXpLeft = id => ["watched", "practised", "mastered"].reduce((sum, key) => sum + (flags(id)[key] ? 0 : rewards[key]), 0);
+// A module's experience: its core lessons' three marks and the assessment.
+function moduleXp(id) {
+  const items = coreFor(id);
+  const each = rewards.watched + rewards.practised + rewards.mastered;
+  const total = items.length * each + rewards.assessment;
+  const earned = items.reduce((sum, lesson) => sum + each - lessonXpLeft(lesson.id), 0) + (state.progress.assessments[id] ? rewards.assessment : 0);
+  return { earned, total };
+}
+
+// What to play next, and the experience it brings.
+function nextQuest(plan) {
+  const { day, next, module, rest, week } = plan;
+  const art = scene("land", { id: module.id, emblem: true });
+  if (day) {
+    const first = day.id === 1 && !state.progress.days[1];
+    return { href: "#day/" + day.id, kicker: `Day ${day.id} of ${course.days.length} · Week ${week}`, title: rest ? "A rest day" : weekThemes[week - 1], xp: rest ? 0 : rewards.day, cta: first ? "Start Day 1" : `Open Day ${day.id}`, art };
+  }
+  if (next) {
+    const saved = flags(next.id);
+    const step = !saved.watched ? "watched" : !saved.practised ? "practised" : "mastered";
+    const verb = { watched: "Watch it", practised: "Practise it", mastered: "Master it" }[step];
+    return { href: "#lesson/" + next.id, kicker: `${next.kind === "Core" ? "Lesson " + next.id.slice(1) : next.kind} · ${verb}`, title: next.title, lang: titleLang(next.title, next.language), xp: rewards[step], cta: "Continue", art };
+  }
+  return { href: "#module/" + module.id, kicker: `Module ${moduleNumber(module.id)} · The final blow`, title: "Pass the module’s assessment", xp: rewards.assessment, cta: "Open the module", art };
+}
+
+// The top of Today: the player, their rank, level and experience, the counts that matter and the
+// next quest. A first-time visitor sees the same banner at level 1, as the start of the game.
+function playerBanner(hero, plan, returning) {
+  const rank = rankOf(hero.level);
+  const quest = nextQuest(plan);
+  const earned = hero.badges.filter(badge => badge.earned).length;
+  const freed = hero.chapters.list.filter(chapter => chapter.boss.defeated).length;
+  const showTitle = Boolean(hero.name) || !returning;
+  const stats = [
+    ["star", number(hero.total), "XP"],
+    ["trophy", `${earned}<span>/${hero.badges.length}</span>`, "badges"],
+    ["flag", `${freed}<span>/${hero.chapters.list.length}</span>`, "lands freed"],
+    ["flame", String(hero.streak), "day streak", hero.streak ? "is-lit" : ""]
+  ];
+  const second = returning && plan.activities.length ? btn("#practice/session", "Guided session", "ghost") : returning ? "" : btn("#course", "Explore curriculum", "ghost");
+  return `<section class="player${returning ? "" : " player--new"}" aria-labelledby="player-title"${returning ? ' data-doc-title="Today"' : ""}>
+    <div class="player-portrait">${bard(hero, lookNow(), { crop: "card", fill: true })}<span class="player-level" aria-hidden="true">${hero.level}</span></div>
+    <div class="player-hud">
+      <p class="kicker">${returning ? greeting() : "A no-nails course · you level up as you play"}</p>
+      <h1 id="player-title">${returning ? escape(hero.name || hero.title) : "Classical guitar <em>&amp; flamenco</em>"}</h1>
+      ${returning ? "" : `<p class="player-copy">Read music from your first session and build a warm fingertip tone. Every exercise earns experience: level up your bard, collect badges and free twelve lands from the Silent Dragon.</p>`}
+      <p class="player-rank"><span class="player-rank-crest" aria-hidden="true">${rankCrest(rank.rank)}</span><span>${showTitle ? `<strong>${escape(rank.name)}</strong> · ` : ""}Rank ${rankNumeral(rank.rank)} of ${rankNumeral(rank.count)} · Level ${hero.level}</span></p>
+      ${bar(hero.into, hero.span, `Experience: ${hero.into} of ${hero.span} to level ${hero.level + 1}`, "xpbar--large xpbar--gold")}
+      <p class="player-xp"><span>${number(hero.into)} of ${number(hero.span)} XP</span><span>${hero.today ? `+${number(hero.today)} today · ` : ""}${number(hero.toNext)} to level ${hero.level + 1}</span></p>
+      <ul class="player-stats">${stats.map(([symbol, value, label, extra]) => `<li${extra ? ` class="${extra}"` : ""}>${icon(symbol)}<strong>${value}</strong><span>${label}</span></li>`).join("")}</ul>
+    </div>
+    <div class="player-crest">
+      <div class="player-crest-art" aria-hidden="true">${rankCrest(rank.rank)}</div>
+      <p>${rank.next ? `<span>Next rank</span><strong>${escape(rank.next.name)}</strong><span>at level ${rank.next.level}</span>` : "<strong>The highest rank</strong>"}</p>
+    </div>
+    <div class="player-quest">
+      <span class="player-quest-art" aria-hidden="true">${quest.art}</span>
+      <div class="player-quest-main"><p class="kicker"><span class="player-quest-lead">${returning ? "Continue your quest" : "Begin your quest"} · </span>${escape(quest.kicker)}</p><p class="player-quest-title"${quest.lang ?? ""}>${escape(quest.title)}</p></div>
+      ${quest.xp ? xpPill(quest.xp) : ""}
+      <div class="actions"><a class="btn btn--light" href="${quest.href}">${escape(quest.cta)}<span class="sr-only">: ${escape(quest.title)}</span>${arrow}</a>${second}</div>
+    </div>
+  </section>`;
+}
+
+// Badges on Today: the latest earned, the ones closest to earning, and the next one.
+function badgesCard(hero) {
+  const share = badge => badge.target ? badge.value / badge.target : 0;
+  const earned = hero.badges.filter(badge => badge.earned).sort((a, b) => b.earned - a.earned);
+  const open = hero.badges.filter(badge => !badge.earned).sort((a, b) => share(b) - share(a));
+  const shown = [...earned.slice(0, 2), ...open].slice(0, 4);
+  const next = open[0];
+  return `<section class="card tale-card badges-card">
+      <div class="card-head"><h2 class="card-title card-title--small">Badges</h2><span class="meta">${earned.length} of ${hero.badges.length} earned</span></div>
+      <ul class="badge-shelf">${shown.map(badge => `<li class="${badge.earned ? "is-earned" : ""}"><span class="badge-shelf-art">${medalArt(badge)}</span><span class="badge-shelf-name">${escape(badge.name)}</span><span class="sr-only">${badge.earned ? ": earned" : badge.target > 1 ? `: ${badge.value} of ${badge.target}` : ": not yet earned"}</span></li>`).join("")}</ul>
+      ${next ? `<p class="badge-next"><span class="label">Next badge</span><span><strong>${escape(next.name)}</strong> ${escape(next.how)}${next.target > 1 ? ` <span class="meta">${next.value} of ${next.target}</span>` : ""}</span>${xpPill(next.xp, "xp-pill--small")}</p>` : ""}
+      ${link("#hero/badges", "All badges")}
+    </section>`;
+}
+
 // ---------------------------------------------------------------- views
 
 function home() {
@@ -509,27 +580,10 @@ function home() {
   const nextStep = activities.find(([key]) => !progress.activities[prefix + key])?.[0];
   const returning = engaged(progress);
   const openLabel = day ? "Open today’s plan" : "Open the next activity";
-  const hero = returning ? heroNow() : null;
-
+  const hero = heroNow();
   const top = returning
-    ? `<section class="hero hero--compact">
-    ${heroImage()}
-    <div class="hero-body">
-      <p class="kicker">${day ? `Day ${day.id} of ${course.days.length} · Week ${week}` : `Module ${moduleNumber(module.id)} · ${escape(module.weeks)}`}</p>
-      <h1>${rest ? "Rest day" : "Today’s practice"}</h1>
-      <p class="hero-copy">${escape(day ? weekThemes[week - 1] : module.title)}</p>
-      <div class="actions">${activities.length ? btn("#practice/session", "Start a guided session", "light") : ""}${btn(href, openLabel, activities.length ? "ghost" : "light")}</div>
-    </div>
-  </section>`
-    : `<section class="hero">
-    ${heroImage()}
-    <div class="hero-body">
-      <p class="kicker">A no-nails course</p>
-      <h1>Classical guitar <em>&amp; flamenco</em></h1>
-      <p class="hero-copy">Read music from your first session. Build a warm fingertip tone, learn Spanish guitar and work toward the music of Estas Tonne.</p>
-      <div class="actions">${btn(href, day?.id === 1 && !progress.days[1] ? "Start Day 1" : "Continue learning", "light")}${btn("#course", "Explore curriculum", "ghost")}</div>
-    </div>
-  </section>
+    ? playerBanner(hero, plan, true) + whereStrip(hero)
+    : `${playerBanner(hero, plan, false)}
   <ul class="facts">
     <li>${icon("book")}<div><strong>${course.modules.length} modules, six months</strong><span>From your first open strings to a first improvisation.</span></div></li>
     <li>${icon("clock")}<div><strong>25 minutes a day</strong><span>Or 10 when time is short. Every day of the course has its plan.</span></div></li>
@@ -542,8 +596,7 @@ function home() {
       <ol class="practice-list">${activities.map(([key, label, detail, minutes]) => `<li${key === nextStep ? ` class="is-next"` : ""}>${check(`data-activity="${prefix + key}"`, `<strong>${escape(label)}</strong><small>${escape(detail)}</small>`, progress.activities[prefix + key])}<span class="mins">${minutes} min</span></li>`).join("")}</ol>`
     : `<p class="meta">Day ${day.id}</p><p>${rich(day.practice)}</p>`;
 
-  return `${hero ? whereStrip(hero) : ""}
-  ${top}
+  return `${top}
   <div class="dashboard">
     <section class="card today">
       <div class="card-head"><h2>${heading}</h2>${activities.length ? `<div class="segment" role="group" aria-label="Session length">
@@ -553,16 +606,16 @@ function home() {
       <p class="card-foot">${link(href, openLabel)}${returning && activities.length ? ` <span class="sep" aria-hidden="true">·</span> ${link("#practice/session", "Step by step with a timer")}` : ""}</p>
     </section>
     <aside class="rail">
-      ${hero ? heroStrip(hero) + chapterCard(hero) + installNudge() : `<section class="card">
+      ${returning ? chapterCard(hero) + badgesCard(hero) + installNudge() : `<section class="card">
         <p class="kicker">Current module · ${level(module.id)}</p>
         <h2 class="card-title"><a href="#module/${module.id}">${escape(module.title)}</a></h2>
         <p class="meta">${escape(module.weeks)}</p>
         ${next ? `<p class="next-up"><span class="label">Next lesson</span><a href="#lesson/${next.id}"${titleLang(next.title, next.language)}>${escape(next.title)}</a></p>` : `<p class="next-up"><span class="label">Next</span>Module review</p>`}
         ${link("#module/" + module.id, "Open module")}
-      </section>`}
+      </section>${badgesCard(hero)}`}
     </aside>
     <div class="dash-more">
-      ${hero ? dailyCard(hero, true) : ""}
+      ${returning ? dailyCard(hero, true) : ""}
       <section class="card">
         <div class="card-head"><h2 class="card-title card-title--small">Course progress</h2>${link("#progress", "View progress")}</div>
         <div class="progress-summary">${ring(practised(core), core.length)}
@@ -576,7 +629,7 @@ function home() {
     <a href="#practice"><span class="explore-art">${scene("guitar", { emblem: true })}</span><span><strong>Practice room</strong><small>Guided session, metronome, tuner, chords and compás.</small></span>${arrow}</a>
     <a href="#reading"><span class="explore-art">${scene("stand", { emblem: true })}</span><span><strong>Music Reading Academy</strong><small>Note names, frets, rhythm and sight-reading on a staff.</small></span>${arrow}</a>
     <a href="#technique"><span class="explore-art">${scene("feather", { emblem: true })}</span><span><strong>Playing Without Nails</strong><small>Each stroke, adapted for fingertip pads.</small></span>${arrow}</a>
-    <a href="#hero"><span class="explore-art">${scene("laurel", { emblem: true })}</span><span><strong>Your hero</strong><small>Level, skills, quests, bosses and achievements.</small></span>${arrow}</a>
+    <a href="#hero"><span class="explore-art">${scene("laurel", { emblem: true })}</span><span><strong>Your hero</strong><small>Level, rank, skills, quests, bosses and badges.</small></span>${arrow}</a>
     <a href="#estas"><span class="explore-art">${scene("campfire", { emblem: true })}</span><span><strong>Estas Tonne guide</strong><small>Four pieces, studied one phrase at a time.</small></span>${arrow}</a>
     <a href="#repertoire"><span class="explore-art">${scene("scores", { emblem: true })}</span><span><strong>Repertoire</strong><small>Pieces to practise from the score.</small></span>${arrow}</a>
   </nav>`;
@@ -596,12 +649,14 @@ function weekSpan(items) {
 function moduleRow(module) {
   const items = coreFor(module.id);
   const done = practised(items);
+  const xp = moduleXp(module.id);
   return `<li class="syllabus-item">
       <span class="syllabus-land" aria-hidden="true">${scene("land", { id: module.id, emblem: true })}<b>${String(moduleNumber(module.id)).padStart(2, "0")}</b></span>
       <div class="syllabus-body">
         <h3><a href="#module/${module.id}">${escape(module.title)}</a></h3>
         <p>${refs(firstSentence(module.Goal))}</p>
         <p class="meta">${escape(module.weeks)} · ${plural(items.length, "lesson")} · Before you start: ${refs(module.Prerequisite)}</p>
+        <div class="module-xp">${track(xp.earned, xp.total, `${module.title}: experience earned`)}<span><b>${number(xp.earned)}</b> of ${number(xp.total)} XP</span></div>
       </div>
       <div class="syllabus-state">${pill(...status(module))}<span class="meta">${done} of ${items.length} practised</span></div>
     </li>`;
@@ -654,8 +709,14 @@ function moduleView(module) {
   const reviews = course.lessons.filter(item => item.module === module.id && item.kind === "Supplement");
   const index = course.modules.indexOf(module);
   const neighbour = (other, label) => other && { href: "#module/" + other.id, label, title: other.title };
+  const xp = moduleXp(module.id);
   return head({ back: crumb("#course", "Curriculum"), kicker: `Module ${moduleNumber(module.id)} · ${module.weeks} · ${level(module.id)}`, title: module.title, art: scene("land", { id: module.id }) }) +
-    `<div class="cols"><div class="cols-main">
+    `<ul class="module-meta">
+      <li>${icon("clock")}<span>${escape(module.weeks)}</span></li>
+      <li>${icon("book")}<span>${plural(items.length, "lesson")}</span></li>
+      <li class="module-meta-xp">${icon("star")}<span><b>${number(xp.earned)}</b> of ${number(xp.total)} XP</span>${track(xp.earned, xp.total, `${module.title}: experience earned`)}</li>
+    </ul>
+    <div class="cols"><div class="cols-main">
       ${section("Lessons", lessonList(items))}
       ${reviews.length ? section("Optional reviews", lessonList(reviews)) : ""}
       ${section("Practice", `<p>${refs(module.Play)}</p>${videoResources(modulePracticeVideos[module.id], "Videos for this practice")}${callout("Common mistake", refs(module["Common error"]))}${module.id === "M12" ? `<p>${link("#estas/spirit-of-time", "Spirit of Time improvisation study")}</p>` : ""}`)}
@@ -692,7 +753,7 @@ function lessonView(lesson) {
     `<div class="cols"><div class="cols-main">
       ${guidedCoreLessons[id]?.length ? guidedCard : ""}
       ${lesson.steps || lesson.mediaLabel ? practice + media : media + practice}
-      ${card("Your progress", `<div class="checks">${Object.entries(statusLabels).map(([key, title]) => check(`data-lesson="${id}" data-flag="${key}"`, title, flags(id)[key])).join("")}</div>
+      ${card("Your progress", `<div class="checks">${Object.entries(statusLabels).map(([key, title]) => check(`data-lesson="${id}" data-flag="${key}"`, `${title}${xpPill(rewards[key], "xp-pill--small")}`, flags(id)[key])).join("")}</div>
       <p class="meta">Mark mastery after meeting the relevant criterion on two different days.</p>
       <details class="disclosure"${lesson.checkpoint ? " open" : ""}><summary>${lesson.checkpoint ? "Lesson checkpoint" : "Module checkpoint"}</summary><p>${checkpoint}</p></details>`, "card--progress")}
       ${index >= 0 ? pager("Lesson navigation", neighbour(core[index - 1], "Previous lesson"), neighbour(core[index + 1], "Next lesson")) : ""}
@@ -895,7 +956,7 @@ function progressView() {
   const days = course.days.filter(day => progress.days[day.id]).length;
   const stat = (key, value, total, label) => `<li data-stat="${key}"><strong>${value}${total ? `<span> of ${total}</span>` : ""}</strong>${label}</li>`;
   return head({ title: "Progress", art: scene("laurel"), lede: "Video views, practice and mastery are tracked separately." }) +
-    `<p>${link("#hero", "Your hero: level, skills, quests and achievements")}</p>` +
+    `<p>${link("#hero", "Your hero: level, rank, skills, quests and badges")}</p>` +
     `<section class="card overview"><h2>Course progress</h2>
       <div class="overview-body">${ring(practised(core), core.length)}
         <ul class="stats">
@@ -912,10 +973,10 @@ function progressView() {
       <ol class="module-progress">${course.modules.map(module => {
         const items = coreFor(module.id);
         return `<li>
-          <span class="syllabus-num" aria-hidden="true">${String(moduleNumber(module.id)).padStart(2, "0")}</span>
+          <span class="syllabus-land" aria-hidden="true">${scene("land", { id: module.id, emblem: true })}<b>${String(moduleNumber(module.id)).padStart(2, "0")}</b></span>
           <div class="module-progress-body"><h3><a href="#module/${module.id}">${escape(module.title)}</a></h3>
             ${track(practised(items), items.length, `${module.title}: exercises practised`)}
-            <p class="meta">${practised(items)} of ${items.length} exercises practised · ${plural(mastered(items), "skill")} mastered</p></div>
+            <p class="meta">${practised(items)} of ${items.length} exercises practised · ${plural(mastered(items), "skill")} mastered · ${number(moduleXp(module.id).earned)} of ${number(moduleXp(module.id).total)} XP</p></div>
           ${pill(...status(module))}
         </li>`;
       }).join("")}</ol>
@@ -976,7 +1037,7 @@ function aboutView() {
         <li>A session takes 25 minutes, or 10 on a short day.</li>
         <li>You read notation from the first session, and the reading trainer drills it separately.</li>
         <li>The practice room has a guided session with a timer, a metronome with a speed trainer, a tuner, a chord trainer and a compás trainer.</li>
-        <li>Everything you practise earns experience for your hero: six skills, daily and weekly quests, a boss at the end of each module and achievements.</li>
+        <li>Everything you practise earns experience for your hero: six skills, daily and weekly quests, a boss at the end of each module, seventeen ranks and badges to collect.</li>
         <li>It installs on a phone or computer, works offline, and can sync between your devices with a code.</li>
         <li>A roadmap of milestones covers months 7–12.</li>
       </ul><div class="actions">${btn("#course", "See the curriculum")}${btn("#days", "First 28 days", "ghost")}</div>`)}
@@ -997,7 +1058,7 @@ function menuView() {
       ${item("#home", "metronome", "Today", "Your session and where you left off.")}
       ${item("#course", "book", "Curriculum", "Twelve modules, the first 28 days and months 7–12.")}
       ${item("#practice", "timer", "Practice room", "Guided session, metronome, tuner, chord trainer and compás trainer.")}
-      ${item("#hero", "crown", "Your hero", "Level, six skills, quests, bosses and achievements.")}
+      ${item("#hero", "crown", "Your hero", "Level, rank, six skills, quests, bosses and badges.")}
       ${item("#reading", "note", "Music Reading Academy", "Note names, frets, rhythm and sight-reading on a staff.")}
       ${item("note-reading/", "star", "Note-reading quiz", "Eighteen quiz levels on the staff and the fretboard, rhythm, dynamics, scales and chords, with sound and stars.")}
       ${item("#technique", "wave", "Playing Without Nails", "Each stroke, adapted for fingertip pads.")}
@@ -1013,9 +1074,76 @@ function menuView() {
 
 // ---------------------------------------------------------------- the hero
 
-function medal(badge) {
-  const symbol = { Journey: "flag", Habit: "flame", Skill: "star", Tools: "metronome" }[badge.group] ?? "star";
-  return `<span class="medal" aria-hidden="true">${icon(badge.earned ? symbol : "lock")}</span>`;
+// ---------------------------------------------------------------- the hero's profile
+
+// The parts of the hero page a link can open at: #hero/badges and so on.
+const heroSections = ["tale", "quests", "calendar", "badges", "lands", "gear", "skills"];
+const heroJump = { tale: "The tale", quests: "Quests", calendar: "Calendar", badges: "Badges", lands: "Lands", gear: "Gear", skills: "Skills" };
+
+// The practice calendar: the last 26 weeks, a square for each day, darker for more experience.
+const calendarWeeks = 26;
+const calendarSteps = [1, 50, 150, 300];
+const calendarNames = ["No practice", "1 to 49 XP", "50 to 149 XP", "150 to 299 XP", "300 XP or more"];
+const calendarLevel = xp => calendarSteps.filter(step => xp >= step).length;
+const dayLong = date => new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" }).format(date);
+const monthShort = date => new Intl.DateTimeFormat("en-GB", { month: "short" }).format(date);
+
+function practiceCalendar(hero) {
+  const [year, month, day] = (state.today ?? dateKey()).split("-").map(Number);
+  const today = new Date(year, month - 1, day);
+  const monday = new Date(today);
+  monday.setDate(today.getDate() - (today.getDay() + 6) % 7 - (calendarWeeks - 1) * 7);
+  const weeks = Array.from({ length: calendarWeeks }, (_, week) => Array.from({ length: 7 }, (_, weekday) => {
+    const date = new Date(monday);
+    date.setDate(monday.getDate() + week * 7 + weekday);
+    const key = dateKey(date);
+    return { date, key, xp: Math.round(hero.byDate[key] ?? 0), future: date > today };
+  }));
+  const days = weeks.flat().filter(item => !item.future);
+  const practised = days.filter(item => item.xp > 0);
+  const total = practised.reduce((sum, item) => sum + item.xp, 0);
+  const best = practised.reduce((top, item) => item.xp > (top?.xp ?? 0) ? item : top, null);
+  const months = weeks.map((week, i) => i === 0 || week[0].date.getMonth() !== weeks[i - 1][0].date.getMonth() ? monthShort(week[0].date) : "");
+  if (months.slice(1, 3).some(Boolean)) months[0] = "";   // too close to the next month's name
+  const cell = item => item.future
+    ? `<span class="cal-cell is-future"></span>`
+    : `<span class="cal-cell" data-level="${calendarLevel(item.xp)}" role="img" tabindex="${item.key === dateKey(today) ? 0 : -1}" aria-label="${escape(dayLong(item.date))}: ${item.xp ? number(item.xp) + " XP" : "no practice"}" data-xp="${item.xp}" data-day="${escape(dayLong(item.date))}"></span>`;
+  return `<section class="card cal" id="hero-calendar" tabindex="-1" aria-labelledby="calendar-title">
+      <div class="card-head"><h2 id="calendar-title" class="card-title card-title--small">Practice calendar</h2><span class="meta">The last ${calendarWeeks} weeks</span></div>
+      <p class="cal-summary">${practised.length ? `<strong>${plural(practised.length, "day")}</strong> of practice · <strong>${number(total)} XP</strong>${best ? ` · best day ${number(best.xp)} XP on ${escape(dayLong(best.date))}` : ""}` : "No practice logged in these weeks yet. Each day you practise fills a square."}</p>
+      <div class="cal-scroll" data-calendar>
+        <div class="cal-board" role="group" aria-label="Experience on each day of the last ${calendarWeeks} weeks. The arrow keys move between days.">
+          <span class="cal-corner"></span>${months.map(name => `<span class="cal-month" aria-hidden="true">${name}</span>`).join("")}
+          ${["Mon", "", "Wed", "", "Fri", "", "Sun"].map((name, weekday) => `<span class="cal-weekday" aria-hidden="true">${name}</span>${weeks.map(week => cell(week[weekday])).join("")}`).join("")}
+        </div>
+      </div>
+      <p class="cal-tip" hidden><strong></strong><span></span></p>
+      <ul class="cal-legend" aria-label="Key">${calendarNames.map((name, level) => `<li><i data-level="${level}"></i>${name}</li>`).join("")}</ul>
+      ${practised.length ? `<details class="disclosure"><summary>The days as a table</summary>
+        <table class="table cal-table"><thead><tr><th scope="col">Day</th><th scope="col">Experience</th></tr></thead><tbody>${[...practised].reverse().map(item => `<tr><th scope="row">${escape(dayLong(item.date))}</th><td>${number(item.xp)} XP</td></tr>`).join("")}</tbody></table>
+      </details>` : ""}
+    </section>`;
+}
+
+// Every badge, as a medal: earned ones in gold with their ribbon, the rest engraved, with a ring
+// that fills as you get closer.
+function badgeCollection(hero) {
+  const earned = hero.badges.filter(badge => badge.earned);
+  return `<section class="section" id="hero-badges" tabindex="-1" aria-labelledby="badges-title">
+        <h2 id="badges-title">Badges</h2>
+        <p class="lede">${earned.length} of ${hero.badges.length} earned, ${number(earned.reduce((sum, badge) => sum + badge.xp, 0))} XP from badges. Each ring fills as you get closer to the next one.</p>
+        ${["Journey", "Habit", "Skill", "Tools"].map(group => {
+          const list = hero.badges.filter(badge => badge.group === group);
+          return `<div class="badge-group"><h3>${group}<span>${list.filter(badge => badge.earned).length} of ${list.length}</span></h3><ul class="medal-grid">${list.map(badge => `<li class="medal-card${badge.earned ? " is-earned" : ""}">
+            <span class="medal-card-art">${medalArt(badge)}</span>
+            <strong>${escape(badge.name)}</strong>
+            <small>${escape(badge.how)}</small>
+            <span class="medal-card-foot">${badge.earned
+              ? `<span class="meta">Earned ${dateLabel(badge.earned)}</span>`
+              : badge.target > 1 ? `${bar(badge.value, badge.target, `${badge.name}: ${badge.value} of ${badge.target}`)}<span class="meta">${badge.value} of ${badge.target}</span>` : `<span class="meta">Not yet earned</span>`}${xpPill(badge.xp, "xp-pill--small" + (badge.earned ? " is-won" : ""))}</span>
+          </li>`).join("")}</ul></div>`;
+        }).join("")}
+      </section>`;
 }
 
 // The boss in your way: its land's part of the tale, its health and how to beat it.
@@ -1066,24 +1194,29 @@ function heroView() {
   const sources = Object.entries(hero.sources).filter(([, xp]) => xp > 0).sort((a, b) => b[1] - a[1]);
   const weekly = hero.weekly;
   const days = hero.weekly.days.map((date, i) => `<li class="${hero.dates.has(date) ? "is-on" : ""}${date === (state.today ?? dateKey()) ? " is-today" : ""}"><i></i>${"MTWTFSS"[i]}</li>`).join("");
+  const rank = rankOf(hero.level);
+  const freed = hero.chapters.list.filter(chapter => chapter.boss.defeated).length;
   return head({ kicker: "Your hero", title: hero.name || "Your bard", lede: path ? path.motto : "Everything you practise earns experience. Your bard levels up, finds new gear, and frees the lands from the dragon’s servants one module at a time." }) +
     `<section class="card tale-card hero-sheet">
       <div class="hero-sheet-scene">${bard(hero, look)}</div>
       <div class="hero-sheet-text">
-        <p class="kicker">Level ${hero.level}${path ? ` · ${escape(path.name)}` : ""}</p>
-        <h2>${escape(hero.title)}</h2>
+        <div class="hero-rank"><span class="hero-rank-crest" aria-hidden="true">${rankCrest(rank.rank)}</span><div>
+          <p class="kicker">Rank ${rankNumeral(rank.rank)} of ${rankNumeral(rank.count)} · Level ${hero.level}${path ? ` · ${escape(path.name)}` : ""}</p>
+          <h2>${escape(hero.title)}</h2>
+        </div></div>
         ${bar(hero.into, hero.span, `Experience: ${hero.into} of ${hero.span} to level ${hero.level + 1}`, "xpbar--large xpbar--gold")}
-        <p class="meta">${number(hero.total)} XP · ${number(hero.toNext)} to level ${hero.level + 1}${hero.next ? ` · “${escape(hero.next[1])}” at level ${hero.next[0]}` : ""}</p>
+        <p class="meta">${number(hero.into)} of ${number(hero.span)} XP · ${number(hero.toNext)} to level ${hero.level + 1}${rank.next ? ` · next rank, ${escape(rank.next.name)}, at level ${rank.next.level}` : " · the highest rank"}</p>
         ${gearLine(hero)}
         <ul class="stats hero-stats">
-          <li><strong>+${number(hero.today)}</strong>XP today</li>
-          <li><strong>${hero.streak}</strong>${hero.streak === 1 ? "day" : "days"} in a row</li>
-          <li><strong>${hero.best}</strong>best streak</li>
-          <li><strong>${hero.badges.filter(badge => badge.earned).length}<span> of ${hero.badges.length}</span></strong>achievements</li>
+          <li><strong>${number(hero.total)}</strong>XP${hero.today ? `, +${number(hero.today)} today` : ""}</li>
+          <li><strong>${hero.badges.filter(badge => badge.earned).length}<span> of ${hero.badges.length}</span></strong>badges</li>
+          <li><strong>${freed}<span> of ${hero.chapters.list.length}</span></strong>lands freed</li>
+          <li><strong>${hero.streak}</strong>${hero.streak === 1 ? "day" : "days"} in a row${hero.best > hero.streak ? `, best ${hero.best}` : ""}</li>
         </ul>
       </div>
     </section>
-    <section class="section tale-section" aria-labelledby="tale-title">
+    <nav class="toc hero-jump" aria-label="On this page">${heroSections.map(id => `<a href="#hero/${id}">${heroJump[id]}</a>`).join("")}</nav>
+    <section class="section tale-section" id="hero-tale" tabindex="-1" aria-labelledby="tale-title">
       <h2 id="tale-title">The tale of the Silent Dragon</h2>
       <div class="tale-prologue">${prologue.map(text => `<p>${escape(text)}</p>`).join("")}</div>
       <div class="tale-map" data-map>${journeyMap(hero, look)}</div>
@@ -1091,13 +1224,15 @@ function heroView() {
       <div class="tale-fight">${current ? battleCard(current) : ""}${dragonCard(hero)}</div>
     </section>
     <div class="cols"><div class="cols-main">
-      ${dailyCard(hero)}
+      <div class="hero-quests" id="hero-quests" tabindex="-1">${dailyCard(hero)}
       <section class="card tale-card quest-card">
         <div class="card-head"><h2 class="card-title card-title--small">This week</h2><span class="meta">${weekly.week}</span></div>
         <div class="weekstrip"><ol aria-hidden="true">${days}</ol><p class="meta">${plural(weekly.days.filter(date => hero.dates.has(date)).length, "day")} with practice this week</p></div>
         ${questList(weekly.quests)}
-      </section>
-      <section class="section">
+      </section></div>
+      ${practiceCalendar(hero)}
+      ${badgeCollection(hero)}
+      <section class="section" id="hero-lands" tabindex="-1">
         <h2>The twelve lands</h2>
         <p class="lede">One land for each module. In each, one of the dragon’s servants blocks the road: the mistake the module warns about. Lessons weaken it, and the module’s assessment beats it.</p>
         <p class="lands-stars">${icon("star")}<span><strong>${starsTotal(progress)} of ${hero.chapters.list.length * duelStarCount}</strong> duel stars. A duel won earns a star for each heart you have left, and each land keeps your best.</span></p>
@@ -1116,7 +1251,7 @@ function heroView() {
         </li>`;
         }).join("")}</ol>
       </section>
-      <section class="section">
+      <section class="section" id="hero-gear" tabindex="-1">
         <h2>Your bard’s gear</h2>
         <p class="lede">New gear arrives as your bard levels up, and three pieces bring a power for duels. Companions come with your skills: see Skills.</p>
         <ul class="gear">${gear.map(item => {
@@ -1125,13 +1260,6 @@ function heroView() {
           <span class="gear-level">${item.level <= hero.level ? icon("check") : icon("lock")}Level ${item.level}</span>
           <strong>${escape(item.name)}</strong><small>${escape(item.text)}</small>${power ? `<small class="gear-power duel-power--${power.id}">${powerIcon(power.id)}<span>Duel power: <b>${power.name}</b>. ${escape(power.text)}</span></small>` : ""}</li>`;
         }).join("")}</ul>
-      </section>
-      <section class="section">
-        <h2>Achievements</h2>
-        ${["Journey", "Habit", "Skill", "Tools"].map(group => `<div class="badge-group"><h3>${group}</h3><ul class="badges">${hero.badges.filter(badge => badge.group === group).map(badge => `<li class="badge${badge.earned ? " is-earned" : ""}">${medal(badge)}
-          <div><strong>${escape(badge.name)}</strong><small>${escape(badge.how)}</small>${badge.earned
-            ? `<span class="meta">Earned ${dateLabel(badge.earned)} · +${badge.xp} XP</span>`
-            : `${bar(badge.value, badge.target, `${badge.name}: ${badge.value} of ${badge.target}`)}<span class="meta">${badge.target > 1 ? `${badge.value} of ${badge.target} · ` : ""}+${badge.xp} XP</span>`}</div></li>`).join("")}</ul></div>`).join("")}
       </section>
     </div><aside class="cols-side">
       <section class="card tale-card">
@@ -1144,7 +1272,7 @@ function heroView() {
           <div class="actions"><button type="submit" class="btn">Save</button></div>
         </form>
       </section>
-      <section class="card">
+      <section class="card" id="hero-skills" tabindex="-1">
         <h2 class="card-title card-title--small">Skills</h2>
         <ul class="skills">${hero.skills.map(skill => `<li>
           <span class="skill-icon" aria-hidden="true">${icon(skill.icon)}</span>
@@ -1165,7 +1293,7 @@ function heroView() {
             <li>A journal entry ${rewards.journal}, plus 1 for every two minutes logged (up to two hours).</li>
             <li>Note quiz points count half: 50 points are 25 XP.</li>
             <li>Practice tools: a minute of metronome 1, a chord change 1, a compás round up to 20, tuning all six strings 10.</li>
-            <li>Daily quests 20 each and 30 more for all three; weekly quests 100 and 60; achievements as listed.</li>
+            <li>Daily quests 20 each and 30 more for all three; weekly quests 100 and 60; badges as listed.</li>
           </ul></details>
       </section>
     </aside></div>`;
@@ -1388,7 +1516,7 @@ function route(page, id) {
     case "settings": return found("settings", settingsView());
     case "about": return found("about", aboutView());
     case "menu": return found("menu", menuView());
-    case "hero": return id ? missing("hero") : found("hero", heroView());
+    case "hero": return !id || heroSections.includes(id) ? found("hero", heroView()) : missing("hero");
     case "duel": {
       const html = duelView(id);
       return html ? found("hero", html) : missing("hero");

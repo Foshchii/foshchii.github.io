@@ -11,6 +11,7 @@ import { loadQuiz, quizKey } from "./quiz-store.js";
 import { newQuestion } from "./reading.js";
 import { claim, titleFor } from "./rpg.js";
 import { bard, bossArt, bossHealth, dragonArt, dragonOf, gearBetween, landOf, lookString, roman } from "./tale.js";
+import { medalArt } from "./medals.js";
 import * as sync from "./sync.js";
 import { app, applyUpdate, install, onAppChange, saveEverything, startApp } from "./app.js";
 import { context, pluck } from "./audio.js";
@@ -169,12 +170,12 @@ function celebrate(reason, found = { quests: [], badges: [] }, tale = {}) {
   if (!shown) { shown = { total: hero.total, level: hero.level }; return 0; }
   const gained = hero.total - shown.total;
   for (const quest of found.quests) toast(`${symbol("target")}<span><strong>Quest complete</strong>${esc(quest.title)}</span><b>+${quest.reward} XP</b>`, "quest");
-  for (const badge of found.badges) toast(`${symbol("trophy")}<span><strong>Achievement</strong>${esc(badge.name)}</span><b>+${badge.xp} XP</b>`, "badge");
+  for (const badge of found.badges) toast(`<span class="toast-medal">${medalArt({ ...badge, earned: true })}</span><span><strong>Badge earned</strong>${esc(badge.name)}</span><b>+${badge.xp} XP</b>`, "badge");
   const extra = found.quests.reduce((sum, quest) => sum + quest.reward, 0) + found.badges.reduce((sum, badge) => sum + badge.xp, 0);
   const own = gained - extra;
   const struck = tale.strike && strikeToast(hero, tale.strike, own);
   if (reason && own > 0 && !struck) toast(`${symbol("sparkle")}<span>${esc(reason)}</span><b>+${own} XP</b>`);
-  if (found.quests.length || found.badges.length) announce([...found.quests.map(quest => "Quest complete: " + quest.title), ...found.badges.map(badge => "Achievement: " + badge.name)].join(". "));
+  if (found.quests.length || found.badges.length) announce([...found.quests.map(quest => "Quest complete: " + quest.title), ...found.badges.map(badge => "Badge earned: " + badge.name)].join(". "));
   const won = tale.victory && victory(hero, tale.victory, shown.level);
   if (hero.level > shown.level && !won) {
     // While a practice tool is open the learner's hands are busy: no dialog, just a toast.
@@ -340,6 +341,8 @@ function mountScreen(page, id) {
     unmountScreen = tools[toolRoot.dataset.tool](toolRoot, toolApi);
     return;
   }
+  const calendar = appRoot.querySelector("[data-calendar]");
+  if (calendar) mountCalendar(calendar);
   const guided = appRoot.querySelector("[data-guided-practice]");
   if (!guided) return;
   if (page === "lesson") unmountScreen = mountGuidedPractice(guided, guidedCoreLessons[id]);
@@ -384,7 +387,7 @@ function viewState(extra = {}) {
 
 // top: a scroll offset to move to, or null to leave the page where it is.
 // arrive: false when redrawing the screen the visitor is already on.
-function show({ top = 0, focus = true, arrive = true } = {}) {
+function show({ top = 0, focus = true, arrive = true, jump = false } = {}) {
   if (location.hash === "#main" && appRoot.childElementCount) return;   // the skip link
   const [page, id] = currentRoute();
   if (arrive) {
@@ -409,18 +412,21 @@ function show({ top = 0, focus = true, arrive = true } = {}) {
   }
   const { nav, html } = renderRoute(viewState(), page, id);
   appRoot.innerHTML = html;
-  finish(nav, { top, focus, arrive, page, id });
+  finish(nav, { top, focus, arrive, jump, page, id });
 }
 
-function finish(nav, { top = null, focus = false, arrive = false, page, id } = {}) {
+// jump: a fresh visit to an address like #hero/badges opens at that part of the screen.
+function finish(nav, { top = null, focus = false, arrive = false, jump = false, page, id } = {}) {
   root.classList.remove("deep", "returning");
-  document.title = `${appRoot.querySelector("h1")?.textContent.replace(/\s+/g, " ").trim() || "Today"} · Guitar Academy`;
+  // A screen can name itself for the tab (Today's banner shows the player's name as its heading).
+  const named = appRoot.querySelector("[data-doc-title]")?.dataset.docTitle;
+  document.title = `${named || appRoot.querySelector("h1")?.textContent.replace(/\s+/g, " ").trim() || "Today"} · Guitar Academy`;
   markCurrent(nav);
   updateLevelChip();
   mountScreen(page, id);
   centerMaps();
   if (arrive) appRoot.firstElementChild?.classList.add("is-entering");
-  const anchor = arrive && top === 0 && page === "technique" && id ? document.getElementById("technique-" + id) : null;
+  const anchor = (jump || arrive && top === 0) && (page === "technique" || page === "hero") && id ? document.getElementById(page + "-" + id) : null;
   if (anchor) {
     anchor.scrollIntoView({ behavior: "instant", block: "start" });
     if (focus) anchor.focus({ preventScroll: true });
@@ -453,7 +459,7 @@ function start() {
       return;
     }
   }
-  show({ top: restored, focus: false, arrive: false });
+  show({ top: restored, focus: false, arrive: false, jump: restored === null });
 }
 
 // ---------------------------------------------------------------- curriculum search
@@ -691,7 +697,7 @@ onAppChange(() => {
   drawBanner();
   const [page] = currentRoute();
   if (page === "settings") redrawSettings();
-  if (page === "home" && appRoot.querySelector(".nudge, .rail") && !document.activeElement?.closest?.(".today")) refreshHomeRail();
+  if (page === "home" && appRoot.querySelector(".rail") && !document.activeElement?.closest?.(".today")) refreshHomeRail();
 });
 banner?.addEventListener("click", event => { if (event.target.closest("[data-update]")) applyUpdate(); });
 
@@ -829,11 +835,36 @@ function refreshHomeRail({ cheer = false } = {}) {
   const rail = appRoot.querySelector(".rail"), next = fresh.querySelector(".rail");
   if (!rail || !next) return;
   rail.innerHTML = next.innerHTML;
-  const more = appRoot.querySelector(".dash-more"), nextMore = fresh.querySelector(".dash-more");
-  if (more && nextMore) more.innerHTML = nextMore.innerHTML;
-  const frame = rail.querySelector(".bard-frame");
-  if (cheer && frame) frame.querySelector("svg.bard").outerHTML = bard(heroNow(), lookNow(), { crop: "card", cheer: true });
+  for (const part of [".dash-more", ".where-strip"]) {
+    const now = appRoot.querySelector(part), then = fresh.querySelector(part);
+    if (now && then) now.innerHTML = then.innerHTML;
+  }
+  refreshPlayer(fresh.querySelector(".player"), cheer);
   centerMaps();
+}
+
+// The banner at the top of Today: its numbers and next quest are drawn again, the experience bar
+// grows to its new width, and the bard cheers when a step is ticked.
+function refreshPlayer(next, cheer) {
+  const player = appRoot.querySelector(".player");
+  if (!player || !next || player.contains(document.activeElement)) return;
+  const coin = player.querySelector(".player-level");
+  const sameLevel = coin?.textContent === next.querySelector(".player-level")?.textContent;
+  const before = player.querySelector(".xpbar > span")?.style.width;
+  for (const part of [".player-hud", ".player-crest", ".player-quest"]) {
+    const now = player.querySelector(part), then = next.querySelector(part);
+    if (now && then) now.innerHTML = then.innerHTML;
+  }
+  if (coin) coin.textContent = next.querySelector(".player-level")?.textContent ?? coin.textContent;
+  const fill = player.querySelector(".xpbar > span");
+  if (fill && before && sameLevel && fill.style.width !== before) {
+    const after = fill.style.width;
+    fill.style.width = before;
+    fill.getBoundingClientRect();
+    fill.style.width = after;
+  }
+  const figure = player.querySelector(".player-portrait svg.bard");
+  if (cheer && figure) figure.outerHTML = bard(heroNow(), lookNow(), { crop: "card", fill: true, cheer: true });
 }
 
 // Today's next unticked step stands out, so it is clear where you are in the session.
@@ -865,6 +896,54 @@ function centerMaps() {
     const box = here.getBoundingClientRect(), frame = map.getBoundingClientRect();
     map.scrollLeft += box.left + box.width / 2 - (frame.left + frame.width / 2);
   }
+}
+
+// The practice calendar on the hero screen: the newest weeks in view, and a day's experience on
+// hover, on a tap and on keyboard focus. The arrow keys move between days, Home and End along a row.
+function mountCalendar(frame) {
+  const card = frame.closest(".cal");
+  const tip = card?.querySelector(".cal-tip");
+  const cells = [...frame.querySelectorAll(".cal-cell")];
+  const columns = frame.querySelectorAll(".cal-month").length;
+  if (!tip || !columns) return;
+  if (frame.scrollWidth > frame.clientWidth + 1) frame.scrollLeft = frame.scrollWidth;
+  let hot = null;
+  const show = cell => {
+    hot?.classList.remove("is-hot");
+    hot = cell;
+    if (!cell) { tip.hidden = true; return; }
+    cell.classList.add("is-hot");
+    const xp = Number(cell.dataset.xp);
+    tip.querySelector("strong").textContent = xp ? `${xp.toLocaleString("en-US")} XP` : "No practice";
+    tip.querySelector("span").textContent = cell.dataset.day;
+    tip.hidden = false;
+    const box = cell.getBoundingClientRect(), base = card.getBoundingClientRect(), half = tip.offsetWidth / 2;
+    const left = Math.min(Math.max(box.left - base.left + box.width / 2, half + 4), base.width - half - 4);
+    tip.style.left = `${left}px`;
+    tip.style.top = `${box.top - base.top}px`;
+  };
+  frame.addEventListener("pointerover", event => { const cell = event.target.closest(".cal-cell[role]"); if (cell) show(cell); });
+  frame.addEventListener("pointerleave", event => { if (event.pointerType === "mouse" && !frame.contains(document.activeElement)) show(null); });
+  frame.addEventListener("focusin", event => { if (event.target.matches(".cal-cell[role]")) show(event.target); });
+  frame.addEventListener("focusout", event => { if (!frame.contains(event.relatedTarget)) show(null); });
+  frame.addEventListener("scroll", () => { if (hot) show(hot); }, { passive: true });
+  frame.addEventListener("keydown", event => {
+    const index = cells.indexOf(event.target);
+    if (index < 0) return;
+    const week = index % columns, rowStart = index - week;
+    const target = {
+      ArrowLeft: week > 0 ? index - 1 : -1, ArrowRight: week < columns - 1 ? index + 1 : -1,
+      ArrowUp: index - columns, ArrowDown: index + columns, Home: rowStart, End: rowStart + columns - 1
+    }[event.key];
+    if (target === undefined) return;
+    event.preventDefault();
+    let next = cells[target];
+    if (event.key === "End") while (next && !next.matches("[role]") && cells.indexOf(next) > rowStart) next = cells[cells.indexOf(next) - 1];
+    if (!next?.matches("[role]")) return;
+    event.target.tabIndex = -1;
+    next.tabIndex = 0;
+    next.focus();
+  });
 }
 
 // The look chooser on the hero screen shows the bard as you change them.

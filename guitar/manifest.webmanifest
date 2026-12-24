@@ -26,10 +26,10 @@
     { "name": "Your hero", "short_name": "Hero", "url": "./#hero", "icons": [{ "src": "icons/shortcut-hero.png", "sizes": "96x96", "type": "image/png" }] }
   ],
   "screenshots": [
-    { "src": "img/screens/today-phone.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "Today: the session checklist, your hero and the daily quests" },
-    { "src": "img/screens/metronome-phone.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "The metronome with its speed trainer" },
-    { "src": "img/screens/hero-phone.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "Your hero: level, skills, quests and bosses" },
-    { "src": "img/screens/today-wide.jpg", "sizes": "1600x1000", "type": "image/jpeg", "form_factor": "wide", "label": "Today’s practice on a computer" },
+    { "src": "img/screens/today-phone.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "Today: your bard, rank and experience, and the next quest" },
+    { "src": "img/screens/metronome-phone.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "The metronome with its pendulum and speed trainer" },
+    { "src": "img/screens/hero-phone.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "Badges: a medal for each, with a ring that fills as you get closer" },
+    { "src": "img/screens/today-wide.jpg", "sizes": "1600x1000", "type": "image/jpeg", "form_factor": "wide", "label": "Today on a computer: your banner, the session and the tale" },
     { "src": "img/screens/compas-wide.jpg", "sizes": "1600x1000", "type": "image/jpeg", "form_factor": "wide", "label": "The compás trainer" }
   ]
 }
