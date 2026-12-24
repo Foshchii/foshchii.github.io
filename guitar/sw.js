@@ -12,7 +12,7 @@
 // when one of them has been opened in full.
 
 // <precache>
-const VERSION = "b07bbafeb61e73dd";
+const VERSION = "cb935c087049d0eb";
 const MEDIA_VERSION = "ba871a86e1aa0243";
 const CORE = [
   "academy.css",
