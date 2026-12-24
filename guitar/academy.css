@@ -1576,6 +1576,9 @@ p.sync-code { padding: 10px 12px; border-radius: var(--radius-small); background
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .tale-sparkle, .xp-float { display: none; }
+  /* without its swing the pendulum would jump across on every beat: it stays upright, and the
+     beat dots keep the time */
+  .metro-arm { transform: none; }
 }
 @media (forced-colors: active) {
   .track > span, .weekstrip .is-on i { background: Highlight; }
