@@ -441,7 +441,9 @@ export function bard(hero, lookText, { crop = "scene", cheer = false } = {}) {
 
 // ---------------------------------------------------------------- the map
 
-const landmarks = [
+// Each land's landmark, drawn around 0, 0 in about 56 by 56: the map's stops, and the pictures of
+// the modules (scenes.js).
+export const landmarks = [
   // I: a cottage with smoke from the chimney
   `<rect x="-14" y="-8" width="28" height="20" fill="#e9d2a4" stroke="#6b4428"/><path d="M-18 -8L0 -24L18 -8Z" fill="#a8452f" stroke="#6b4428"/><rect x="-4" y="2" width="8" height="10" fill="#6b4428"/><rect x="6" y="-3" width="5" height="5" fill="#ffd77a" stroke="#6b4428" stroke-width=".8"/><rect x="8" y="-22" width="5" height="9" fill="#8a5a3a"/><path class="tale-smoke" d="M10.5 -24C7 -29 13 -32 9 -37" fill="none" stroke="#9a8f86" stroke-width="1.6" stroke-linecap="round"/>`,
   // II: a wood

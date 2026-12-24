@@ -9,6 +9,20 @@ const open = [{ midi: 40, name: "E", octave: 2 }, { midi: 45, name: "A", octave:
   { midi: 55, name: "G", octave: 3 }, { midi: 59, name: "B", octave: 3 }, { midi: 64, name: "E", octave: 4 }];
 const names = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
 const inTune = 5;          // cents
+
+// The dial: a needle that turns 1.2° a cent, -50 cents to the left, +50 to the right, about the
+// pivot at 150, 150, over an arc with the in-tune zone in the middle.
+const perCent = 1.2;
+const dialPoint = (r, cents) => { const deg = cents * perCent * Math.PI / 180; return [150 + r * Math.sin(deg), 150 - r * Math.cos(deg)].map(n => n.toFixed(1)); };
+const dialArc = (r, from, to) => `M${dialPoint(r, from).join(" ")}A${r} ${r} 0 0 1 ${dialPoint(r, to).join(" ")}`;
+const dial = `<svg class="tuner-dial" viewBox="0 0 300 162" focusable="false">
+    <path class="tuner-arc" d="${dialArc(120, -52, 52)}"/>
+    <path class="tuner-zone" d="${dialArc(120, -inTune, inTune)}"/>
+    <path class="tuner-ticks" d="${Array.from({ length: 21 }, (_, i) => { const c = -50 + i * 5, long = c % 25 === 0; return `M${dialPoint(long ? 106 : 112, c).join(" ")}L${dialPoint(126, c).join(" ")}`; }).join("")}"/>
+    ${[-50, -25, 0, 25, 50].map(c => { const [x, y] = dialPoint(140, c); return `<text class="tuner-label" x="${x}" y="${(Number(y) + 4).toFixed(1)}">${c > 0 ? "+" + c : c}</text>`; }).join("")}
+    <g class="tuner-needle" data-needle><path d="M150 150V40"/><circle cx="150" cy="38" r="3.4"/></g>
+    <circle class="tuner-pivot" cx="150" cy="150" r="8"/>
+  </svg>`;
 const holdFor = 700;       // ms in tune before a string counts as tuned
 
 export function mountTuner(root, api) {
@@ -20,11 +34,7 @@ export function mountTuner(root, api) {
   root.innerHTML = `<div class="tuner" data-state="off">
     <div class="tuner-face">
       <p class="tuner-note"><b data-note>–</b><small data-octave></small></p>
-      <div class="tuner-gauge" aria-hidden="true">
-        <span class="tuner-zone"></span>
-        ${[-50, -25, 0, 25, 50].map(c => `<span class="tuner-tick" style="--at:${(c + 50)}%"><i>${c > 0 ? "+" + c : c}</i></span>`).join("")}
-        <span class="tuner-needle" data-needle></span>
-      </div>
+      <div class="tuner-gauge" aria-hidden="true">${dial}</div>
       <p class="tuner-read" data-read role="status" aria-live="polite">Tap Start, then play one open string.</p>
     </div>
     <div class="actions tuner-main"><button type="button" class="btn" data-act="listen" aria-pressed="false">Start the tuner</button></div>
@@ -68,7 +78,7 @@ export function mountTuner(root, api) {
     box.classList.add("hears");
     $("[data-note]").textContent = near ? string.name : heard;
     $("[data-octave]").textContent = String(Math.floor((near ? string.midi : Math.round(midi)) / 12) - 1);
-    $("[data-needle]").style.setProperty("--at", `${shown + 50}%`);
+    $("[data-needle]").style.setProperty("--cents", shown.toFixed(1));
     const good = near && Math.abs(smooth) <= inTune;
     box.dataset.tune = good ? "in" : near && Math.abs(smooth) <= 20 ? "near" : "off";
     const semitones = Math.abs(distance) < 1.5 ? "about a semitone" : `about ${Math.round(Math.abs(distance))} semitones`;

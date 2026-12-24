@@ -9,6 +9,20 @@ const clamp = bpm => Math.max(slowest, Math.min(fastest, Math.round(bpm)));
 const subdivisions = [[1, "Quarter notes"], [2, "Eighth notes"], [3, "Triplets"], [4, "Sixteenth notes"]];
 const voices = [["click", "Click"], ["wood", "Wood block"], ["beep", "Beep"]];
 
+// The pendulum on its wooden case: it swings from side to side and reaches the end of its swing on
+// every beat, so the beat can be seen from across the room. Its arm turns about the pivot at 120, 98.
+const swingAngle = 26;
+const pendulum = `<div class="metro-swing" aria-hidden="true"><svg viewBox="0 0 240 118" focusable="false">
+    <ellipse cx="120" cy="116" rx="58" ry="3" fill="#000" opacity=".12"/>
+    <path d="M78 114L104 12Q120 5 136 12L162 114Z" fill="#7a4424"/><path d="M88 108L108 20H132L152 108Z" fill="#a5602f"/>
+    <path d="M90 104L108.5 24" stroke="#c4804a" stroke-width="1.4" opacity=".7"/>
+    <path d="M114 24H126L128 90H112Z" fill="#f1e2bf"/>
+    <path d="${Array.from({ length: 9 }, (_, i) => `M${i % 2 ? 116.5 : 115} ${30 + i * 7}H${i % 2 ? 123.5 : 125}`).join("")}" stroke="#8a6a3a" stroke-width="1"/>
+    <g class="metro-arm" data-arm><path class="metro-rod" d="M120 98V14"/><path class="metro-bob" d="M110.5 32H129.5L126.5 47H113.5Z"/><circle class="metro-tip" cx="120" cy="12" r="3"/></g>
+    <path d="M80 100H160L163 114H77Z" fill="#5a3220"/><rect x="110" y="104" width="20" height="5" rx="1" fill="#c99a2e"/>
+    <circle class="metro-pivot" cx="120" cy="98" r="4.5"/>
+  </svg></div>`;
+
 export function mountMetronome(root, api, options = {}) {
   if (!root) return () => {};
   const saved = toolSettings("metronome", { bpm: 72, beats: 4, sub: 1, accent: true, voice: "click", from: 60, to: 90, step: 2, every: 4 });
@@ -21,6 +35,7 @@ export function mountMetronome(root, api, options = {}) {
 
   const option = (value, label, selected) => `<option value="${value}"${selected ? " selected" : ""}>${escapeHtml(label)}</option>`;
   root.innerHTML = `<div class="metro${compact ? " metro--compact" : ""}" data-running="false">
+    ${compact ? "" : pendulum}
     <div class="metro-tempo">
       <button type="button" class="metro-step" data-act="slower" aria-label="Slower by one beat per minute">−</button>
       <p class="metro-readout"><output class="metro-bpm" data-bpm aria-live="polite">${s.bpm}</output><span class="metro-unit">bpm</span><span class="metro-word" data-word>${tempoWord(s.bpm)}</span></p>
@@ -53,12 +68,31 @@ export function mountMetronome(root, api, options = {}) {
   </div>`;
   const $ = selector => root.querySelector(selector);
   const box = $(".metro");
+  const arm = $("[data-arm]");
+  let side = 1;
 
   function drawBeats(lit = -1) {
     const row = $("[data-beats-row]");
     if (!row) return;
     if (row.childElementCount !== s.beats) row.innerHTML = Array.from({ length: s.beats }, (_, i) => `<i${i === 0 && s.accent && s.beats > 1 ? ' class="is-first"' : ""}></i>`).join("");
     [...row.children].forEach((dot, i) => dot.classList.toggle("is-on", i === lit));
+    if (lit >= 0) swing(lit === 0 && s.accent && s.beats > 1);
+    else if (!run) rest();
+  }
+
+  // On each beat the pendulum sets off for the other side and gets there on the next beat.
+  function swing(accent) {
+    if (!arm) return;
+    side = -side;
+    arm.style.setProperty("--beat", `${(60 / s.bpm).toFixed(3)}s`);
+    arm.style.setProperty("--swing", `${side * swingAngle}deg`);
+    arm.classList.toggle("is-accent", accent);
+  }
+  function rest() {
+    if (!arm) return;
+    arm.style.setProperty("--beat", ".5s");
+    arm.style.setProperty("--swing", "0deg");
+    arm.classList.remove("is-accent");
   }
 
   function showTempo() {

@@ -820,7 +820,8 @@ appRoot.addEventListener("change", event => {
   if (input.form?.id === "filters") filterLessons();
 });
 
-// The rail on Today (the bard, the map and quests) follows ticks without redrawing the checklist.
+// The cards beside and under the session on Today (the bard, the map, the quests and the course's
+// progress) follow ticks without redrawing the checklist.
 // cheer: the bard hops and sparkles for a step just done.
 function refreshHomeRail({ cheer = false } = {}) {
   const fresh = document.createElement("div");
@@ -828,6 +829,8 @@ function refreshHomeRail({ cheer = false } = {}) {
   const rail = appRoot.querySelector(".rail"), next = fresh.querySelector(".rail");
   if (!rail || !next) return;
   rail.innerHTML = next.innerHTML;
+  const more = appRoot.querySelector(".dash-more"), nextMore = fresh.querySelector(".dash-more");
+  if (more && nextMore) more.innerHTML = nextMore.innerHTML;
   const frame = rail.querySelector(".bard-frame");
   if (cheer && frame) frame.querySelector("svg.bard").outerHTML = bard(heroNow(), lookNow(), { crop: "card", cheer: true });
   centerMaps();
