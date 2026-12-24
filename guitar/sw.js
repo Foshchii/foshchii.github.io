@@ -12,7 +12,7 @@
 // when one of them has been opened in full.
 
 // <precache>
-const VERSION = "cb935c087049d0eb";
+const VERSION = "c7fa08202aa68cac";
 const MEDIA_VERSION = "ba871a86e1aa0243";
 const CORE = [
   "academy.css",
@@ -31,7 +31,6 @@ const CORE = [
   "fonts/cormorant-garamond-latin.woff2",
   "guided-lessons.js",
   "guided-practice.js",
-  "guitar.webp",
   "icons/apple-touch-icon.png",
   "icons/favicon.svg",
   "icons/icon-192.png",
@@ -41,11 +40,9 @@ const CORE = [
   "icons/shortcut-metronome.png",
   "icons/shortcut-session.png",
   "icons/shortcut-tuner.png",
-  "img/guitar-1440.avif",
-  "img/guitar-720.avif",
-  "img/guitar-720.webp",
   "index.html",
   "manifest.webmanifest",
+  "medals.js",
   "notation-accidentals.js",
   "notation-symbols.js",
   "note-reading/icons/apple-touch-icon.png",

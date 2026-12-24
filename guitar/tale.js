@@ -413,14 +413,16 @@ function companionsAround(hero) {
   return svg;
 }
 
-// The bard in their scene at night. crop "card" is closer, for the Today card. cheer: a happy hop.
-export function bard(hero, lookText, { crop = "scene", cheer = false } = {}) {
+// The bard in their scene at night. crop "card" is closer, for Today's banner; fill covers the box it
+// is drawn in, cropping the edges. cheer: a happy hop.
+const crops = { scene: "0 0 320 240", card: "20 8 280 210" };
+export function bard(hero, lookText, { crop = "scene", cheer = false, fill = false } = {}) {
   const look = parseLook(lookText);
   const id = uid();
-  const view = crop === "card" ? "20 8 280 210" : "0 0 320 240";
+  const view = crops[crop] ?? crops.scene;
   const notes = 2 + Math.min(3, Math.floor(hero.level / 12));
   const friend = hero.chapters && dragonOf(hero.chapters.list).state === "friend";
-  return `<svg class="bard${cheer ? " is-cheering" : ""}" viewBox="${view}" role="img" aria-label="${esc(describeBard(hero))}" focusable="false">
+  return `<svg class="bard${cheer ? " is-cheering" : ""}" viewBox="${view}"${fill ? ' preserveAspectRatio="xMidYMin slice"' : ""} role="img" aria-label="${esc(describeBard(hero))}" focusable="false">
     <defs><linearGradient id="${id}-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#151231"/><stop offset=".55" stop-color="#33285a"/><stop offset=".82" stop-color="#6e4a6e"/><stop offset="1" stop-color="#c2785a"/></linearGradient><radialGradient id="${id}-aura"><stop offset=".35" stop-color="#ffe9a0" stop-opacity=".55"/><stop offset="1" stop-color="#ffd977" stop-opacity="0"/></radialGradient></defs>
     <rect width="320" height="240" fill="url(#${id}-sky)"/>
     ${stars.map(([x, y, r, d]) => `<circle class="tale-star" style="--d:${d}s" cx="${x}" cy="${y}" r="${r}" fill="#fff8dc"/>`).join("")}
