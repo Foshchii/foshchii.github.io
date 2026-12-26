@@ -9,12 +9,12 @@ import {
 } from "./progress.js";
 import { loadQuiz, quizKey } from "./quiz-store.js";
 import { newQuestion } from "./reading.js";
-import { claim, titleFor } from "./rpg.js";
+import { claim, rankOf, titleFor } from "./rpg.js";
 import { bard, bossArt, bossHealth, dragonArt, dragonOf, gearBetween, landOf, lookString, roman } from "./tale.js";
-import { medalArt } from "./medals.js";
+import { medalArt, rankCrest, roman as rankNumeral } from "./medals.js";
 import * as sync from "./sync.js";
 import { app, applyUpdate, install, onAppChange, saveEverything, startApp } from "./app.js";
-import { context, pluck } from "./audio.js";
+import { context, fanfare, pluck } from "./audio.js";
 import { listen } from "./pitch.js";
 import { toolSettings } from "./tool-kit.js";
 import { mountSession } from "./tool-session.js";
@@ -26,7 +26,7 @@ import { mountEar } from "./tool-ear.js";
 import { mountDuel } from "./tool-duel.js";
 import {
   engaged, heroContext, lessons, level, modules, readingPresets, renderHero, renderImportSummary, renderJournalEntries,
-  renderLessonResults, renderModuleBoss, renderModuleStatus, renderQuestion, renderRoute, todayPlan, videoInfo
+  renderLessonResults, renderModuleBoss, renderModuleStatus, renderQuestBar, renderQuestion, renderRoute, todayPlan, videoInfo
 } from "./views.js";
 
 const appRoot = document.querySelector("#app");
@@ -36,6 +36,7 @@ const toasts = document.querySelector("#toasts");
 const banner = document.querySelector("#banner");
 const root = document.documentElement;
 const themeKey = "guitar-academy.theme";
+const soundKey = "guitar-academy.sounds";
 const scrollKey = "guitar-academy.scroll";
 const installKey = "guitar-academy.install-dismissed";
 const themeColors = { light: "#f6f1e8", dark: "#16110d" };
@@ -51,6 +52,7 @@ const state = {
   question: null,
   answer: undefined,
   theme: "auto",
+  sounds: savedSounds(),
   confirmDelete: null,
   confirm: null,
   app,
@@ -76,15 +78,15 @@ function announce(message) {
   requestAnimationFrame(() => { announcement.textContent = message; });
 }
 
-// Save the record, tell sync, then see what the change earned (experience, quests, achievements).
-// tale: { strike: lesson id } or { victory: module id }, for the story's reactions. Returns the
-// experience the change earned.
-function persist(message, reason, tale = {}) {
+// Save the record, tell sync, then see what the change earned (experience, quests, badges).
+// tale: { strike: lesson id } or { victory: module id }, for the story's reactions. origin: the
+// control that was tapped, where the experience flies from. Returns the experience the change earned.
+function persist(message, reason, tale = {}, origin = null) {
   const found = claim(state.progress, state.quiz, heroContext(viewState()));
   state.storageOk = saveProgress(state.progress);
   if (message) announce(state.storageOk ? message : message + " Browser storage is unavailable. Export a backup to keep these changes.");
   sync.schedule();
-  return celebrate(reason, found, tale);
+  return celebrate(reason, found, tale, origin);
 }
 
 // ---------------------------------------------------------------- experience, levels and toasts
@@ -101,7 +103,8 @@ function toast(html, kind = "") {
   item.className = "toast" + (kind ? " toast--" + kind : "");
   item.innerHTML = html;
   toasts.append(item);
-  while (toasts.childElementCount > 4) toasts.firstElementChild.remove();
+  // Four at most: when more come at once, plain experience gives way to quests, badges and levels.
+  while (toasts.childElementCount > 4) (toasts.querySelector(".toast:not(.toast--badge, .toast--quest)") ?? toasts.firstElementChild).remove();
   setTimeout(() => { item.classList.add("is-leaving"); setTimeout(() => item.remove(), 400); }, kind === "badge" ? 5200 : 3200);
 }
 
@@ -110,48 +113,87 @@ const symbol = name => `<svg class="icon" aria-hidden="true" focusable="false"><
 
 const lookNow = () => state.progress.profile?.look ?? "";
 
-function openDialog({ art, kicker, title, name, text, gear = [] }) {
+const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// The dialog for a new level or a victory: the picture in a burst of light, the new rank's crest,
+// the experience bar filling from empty, the gear that comes with it, and confetti.
+function openDialog({ art, kicker, title, name, text, gear = [], rank = null, bar = null }) {
   const dialog = document.querySelector("#level-up");
   if (!dialog?.showModal) { announce(`${title}. ${name}.`); return; }
   dialog.querySelector("[data-level-art]").innerHTML = art;
   dialog.querySelector("[data-level-kicker]").textContent = kicker;
   dialog.querySelector("[data-level-title]").textContent = title;
-  dialog.querySelector("[data-level-name]").textContent = name;
+  const nameLine = dialog.querySelector("[data-level-name]");
+  nameLine.textContent = name;
+  nameLine.hidden = Boolean(rank);   // a new rank has its own line, with the crest
   dialog.querySelector("[data-level-text]").textContent = text;
+  const rankBox = dialog.querySelector("[data-level-rank]");
+  if (rankBox) {
+    rankBox.innerHTML = rank ? `<span class="level-up-crest" aria-hidden="true">${rankCrest(rank.rank)}</span><span><strong>New rank · ${esc(rank.numeral)}</strong><em>${esc(rank.name)}</em></span>` : "";
+    rankBox.hidden = !rank;
+  }
+  const barBox = dialog.querySelector("[data-level-bar]");
+  if (barBox) {
+    const width = bar && bar.span ? Math.min(100, bar.into / bar.span * 100) : 0;
+    barBox.innerHTML = bar ? `<div class="xpbar xpbar--gold" role="progressbar" aria-label="Experience toward level ${bar.next}" aria-valuemin="0" aria-valuenow="${Math.round(bar.into)}" aria-valuemax="${Math.round(bar.span)}"><span style="width:${reducedMotion() ? width.toFixed(1) : 0}%"></span></div><small><b>${Math.round(bar.into)}</b> of ${Math.round(bar.span)} XP · ${Math.round(bar.span - bar.into)} to level ${bar.next}</small>` : "";
+    barBox.hidden = !bar;
+    const fill = barBox.querySelector(".xpbar > span");
+    if (fill && !reducedMotion()) setTimeout(() => { fill.style.width = width.toFixed(1) + "%"; }, 450);
+  }
   const list = dialog.querySelector("[data-level-gear]");
   list.innerHTML = gear.map(item => `<li>${symbol("sparkle")}<span><strong>${esc(item.name)}</strong>${esc(item.text)}</span></li>`).join("");
   list.hidden = !gear.length;
+  dialog.classList.toggle("is-ranked", Boolean(rank));
+  confetti(dialog.querySelector("[data-confetti]"));
   if (!dialog.open) dialog.showModal();
 }
 
-function levelUp(hero, from) {
-  const changedTitle = titleFor(from) !== hero.title;
-  openDialog({
-    art: bard(hero, lookNow(), { crop: "card", cheer: true }), kicker: "Level up", title: `Level ${hero.level}`, name: hero.title,
-    text: changedTitle
-      ? `A new title: ${hero.title}. ${hero.toNext} XP to level ${hero.level + 1}.`
-      : `${hero.toNext} XP to level ${hero.level + 1}${hero.next ? `; at level ${hero.next[0]} you become “${hero.next[1]}”` : ""}.`,
-    gear: gearBetween(from, hero.level)
-  });
+function confetti(box) {
+  if (!box) return;
+  box.replaceChildren();
+  if (reducedMotion()) return;
+  const colours = ["#e2b85e", "#f6d68a", "#c8443c", "#fff4d6", "#7fb0d8", "#9ccf8a", "#d97a4a"];
+  for (let i = 0; i < 34; i++) {
+    const piece = document.createElement("i");
+    const r = n => (Math.random() * n).toFixed(2);
+    piece.style.cssText = `--x:${r(100)}%;--drift:${(Math.random() * 90 - 45).toFixed(0)}px;--spin:${(Math.random() * 900 - 450).toFixed(0)}deg;--d:${r(.6)}s;--t:${(2 + Math.random() * 1.4).toFixed(2)}s;--c:${colours[i % colours.length]};--w:${5 + Math.round(Math.random() * 4)}px`;
+    box.append(piece);
+  }
 }
 
-// A boss beaten: the module's assessment was just passed.
-function victory(hero, moduleId, from) {
+function levelDialog(hero, from) {
+  const ranked = titleFor(from) !== hero.title;
+  const rank = rankOf(hero.level);
+  return {
+    sound: "level",
+    art: bard(hero, lookNow(), { crop: "card", cheer: true }),
+    kicker: ranked ? "Rank up" : "Level up", title: `Level ${hero.level}`, name: hero.title,
+    rank: ranked ? { rank: rank.rank, name: hero.title, numeral: `${rankNumeral(rank.rank)} of ${rankNumeral(rank.count)}` } : null,
+    bar: { into: hero.into, span: hero.span, next: hero.level + 1 },
+    text: ranked
+      ? rank.next ? `The next rank, ${rank.next.name}, waits at level ${rank.next.level}.` : "This is the highest rank of all."
+      : hero.next ? `At level ${hero.next[0]} you become “${hero.next[1]}”.` : "You hold the highest rank of all.",
+    gear: gearBetween(from, hero.level)
+  };
+}
+
+// A boss beaten: the module's assessment was just passed. Null when it was not a victory.
+function victoryDialog(hero, moduleId, from) {
   const { list } = hero.chapters;
   const chapter = list.find(item => item.id === moduleId);
-  if (!chapter?.boss.defeated) return false;
+  if (!chapter?.boss.defeated) return null;
   const dragon = dragonOf(list);
   const next = hero.chapters.current;
   const levelText = hero.level > from ? ` You reached level ${hero.level}: ${hero.title}.` : "";
-  openDialog({
+  return {
+    sound: "victory",
     art: dragon.state === "friend" ? dragonArt("friend") : `<div class="victory-art">${bossArt(chapter)}</div>`,
     kicker: "Victory", title: `${chapter.boss.name} is beaten`, name: `${landOf(chapter.id).name} is free`,
     text: dragon.state === "friend"
       ? `The last servant has fallen, and ${dragon.name} gives back every song. The dragon is your friend now.${levelText}`
       : `A scale falls from ${dragon.name}: ${dragon.scales} of ${dragon.total} left.${next ? ` The road leads on to chapter ${roman(next.number)}: ${landOf(next.id).name}.` : ""}${levelText}`,
     gear: hero.level > from ? gearBetween(from, hero.level) : []
-  });
-  return true;
+  };
 }
 
 // The toast for a lesson ticked in the land where you are: the boss takes a hit.
@@ -164,11 +206,62 @@ function strikeToast(hero, lessonId, gained) {
   return true;
 }
 
-function celebrate(reason, found = { quests: [], badges: [] }, tale = {}) {
+// Reward sounds, for a change made with a tap, unless they are off or a practice tool, with
+// sound of its own, is open. The audio wakes inside the tap, and plays when the reward lands.
+function soundFor(origin) {
+  if (!origin || state.sounds === "off" || appRoot.querySelector("[data-tool]")) return null;
+  return context().catch(() => null);
+}
+
+// "+25 XP" pops up from what was tapped and flies to the level in the header (or the Hero tab),
+// which glows as it lands; the ring fills then. Resolves when it has landed (at once with reduced motion).
+let flying = 0;   // rewards still in the air: the level in the header waits for them
+function flyReward(origin, gained) {
+  // The level in the header, or on a phone, where the header has scrolled away, the Hero tab.
+  const inView = item => { const box = item.getBoundingClientRect(); return box.width > 0 && box.bottom > 0 && box.top < innerHeight; };
+  const chip = [...document.querySelectorAll('[data-progress-chip], .tabbar [data-nav="hero"]')].find(inView);
+  const from = origin?.isConnected ? origin.getBoundingClientRect() : null;
+  if (!chip || !from || !from.width || reducedMotion() || !Element.prototype.animate) return Promise.resolve(false);
+  const to = chip.getBoundingClientRect();
+  const fly = document.createElement("span");
+  fly.className = "xp-fly";
+  fly.setAttribute("aria-hidden", "true");
+  fly.textContent = `+${Math.round(gained)} XP`;
+  document.body.append(fly);
+  const width = fly.offsetWidth, height = fly.offsetHeight;
+  const x = Math.min(innerWidth - width - 8, Math.max(8, from.left + from.width / 2 - width / 2)), y = from.top + from.height / 2 - height / 2;
+  fly.style.left = x + "px";
+  fly.style.top = y + "px";
+  const dx = to.left + to.width / 2 - width / 2 - x, dy = to.top + to.height / 2 - height / 2 - y;
+  const motion = fly.animate([
+    { transform: "translate(0, 10px) scale(.5)", opacity: 0 },
+    { transform: "translate(0, -18px) scale(1.15)", opacity: 1, offset: .2 },
+    { transform: "translate(0, -22px) scale(1)", opacity: 1, offset: .38 },
+    { transform: `translate(${dx * .5}px, ${Math.min(dy * .5, -22) - 36}px) scale(.85)`, opacity: 1, offset: .7 },
+    { transform: `translate(${dx}px, ${dy}px) scale(.35)`, opacity: .25 }
+  ], { duration: 1150, easing: "cubic-bezier(.35, .1, .3, 1)" });
+  const land = () => {
+    fly.remove();
+    chip.classList.remove("is-gaining");
+    void chip.offsetWidth;
+    chip.classList.add("is-gaining");
+    setTimeout(() => chip.classList.remove("is-gaining"), 900);
+    return true;
+  };
+  return motion.finished.then(land, land);
+}
+
+// What a change earned: toasts for quests, badges, strikes and experience; for a tap, the
+// experience flies to the level in the header and a sound plays as it lands; then the dialog
+// for a new level or a victory.
+function celebrate(reason, found = { quests: [], badges: [] }, tale = {}, origin = null) {
   const hero = heroNow();
-  updateLevelChip(hero);
-  if (!shown) { shown = { total: hero.total, level: hero.level }; return 0; }
-  const gained = hero.total - shown.total;
+  if (!shown) { updateLevelChip(hero); shown = { total: hero.total, level: hero.level }; return 0; }
+  const before = shown;
+  shown = { total: hero.total, level: hero.level };
+  const gained = hero.total - before.total;
+  const sound = gained > 0 ? soundFor(origin) : null;
+  const landed = gained > 0 && origin ? flyReward(origin, gained) : Promise.resolve(false);
   for (const quest of found.quests) toast(`${symbol("target")}<span><strong>Quest complete</strong>${esc(quest.title)}</span><b>+${quest.reward} XP</b>`, "quest");
   for (const badge of found.badges) toast(`<span class="toast-medal">${medalArt({ ...badge, earned: true })}</span><span><strong>Badge earned</strong>${esc(badge.name)}</span><b>+${badge.xp} XP</b>`, "badge");
   const extra = found.quests.reduce((sum, quest) => sum + quest.reward, 0) + found.badges.reduce((sum, badge) => sum + badge.xp, 0);
@@ -176,19 +269,26 @@ function celebrate(reason, found = { quests: [], badges: [] }, tale = {}) {
   const struck = tale.strike && strikeToast(hero, tale.strike, own);
   if (reason && own > 0 && !struck) toast(`${symbol("sparkle")}<span>${esc(reason)}</span><b>+${own} XP</b>`);
   if (found.quests.length || found.badges.length) announce([...found.quests.map(quest => "Quest complete: " + quest.title), ...found.badges.map(badge => "Badge earned: " + badge.name)].join(". "));
-  const won = tale.victory && victory(hero, tale.victory, shown.level);
-  if (hero.level > shown.level && !won) {
-    // While a practice tool is open the learner's hands are busy: no dialog, just a toast.
-    if (appRoot.querySelector("[data-tool]")) {
-      toast(`${symbol("crown")}<span><strong>Level ${hero.level}</strong>${esc(hero.title)}</span>`, "badge");
-      announce(`Level ${hero.level}: ${hero.title}.`);
-    } else levelUp(hero, shown.level);
+  let big = (tale.victory && victoryDialog(hero, tale.victory, before.level)) || (hero.level > before.level ? levelDialog(hero, before.level) : null);
+  // While a practice tool is open the learner's hands are busy: no dialog, just a toast.
+  if (big && !tale.victory && appRoot.querySelector("[data-tool]")) {
+    toast(`${symbol("crown")}<span><strong>Level ${hero.level}</strong>${esc(hero.title)}</span>`, "badge");
+    announce(`Level ${hero.level}: ${hero.title}.`);
+    big = null;
   }
-  shown = { total: hero.total, level: hero.level };
+  const kind = big ? big.sound : found.badges.length ? "badge" : found.quests.length ? "quest" : struck ? "strike" : "xp";
+  if (origin && gained > 0) flying++;
+  landed.then(() => {
+    if (origin && gained > 0) flying = Math.max(0, flying - 1);
+    updateLevelChip();
+    if (big) openDialog(big);
+    sound?.then(ctx => { if (ctx && state.sounds !== "off") fanfare(ctx, kind); });
+  });
   return gained;
 }
 
 function updateLevelChip(hero = heroNow()) {
+  if (flying) return;
   const percent = hero.span ? Math.round(hero.into / hero.span * 100) : 0;
   for (const chip of document.querySelectorAll("[data-progress-chip]")) {
     chip.querySelector(".ring-value")?.setAttribute("stroke-dasharray", `${percent} 100`);
@@ -290,6 +390,19 @@ function chooseTheme(theme) {
   } catch { /* the choice lasts until the page closes */ }
 }
 
+// Reward sounds are on unless switched off in Settings; the choice stays on this device.
+function savedSounds() {
+  try { return localStorage.getItem(soundKey) === "off" ? "off" : "on"; } catch { return "on"; }
+}
+
+function chooseSounds(value) {
+  state.sounds = value === "off" ? "off" : "on";
+  try {
+    if (state.sounds === "off") localStorage.setItem(soundKey, "off");
+    else localStorage.removeItem(soundKey);
+  } catch { /* the choice lasts until the page closes */ }
+}
+
 // ---------------------------------------------------------------- history: Back returns you to where you were
 
 history.scrollRestoration = "manual";
@@ -356,7 +469,7 @@ function mountScreen(page, id) {
         const box = appRoot.querySelector(`[data-day="${id}"]`);
         if (box) box.checked = true;
         appRoot.querySelector(`.daystrip [href="#day/${id}"]`)?.classList.add("complete");
-        persist("Day marked complete.", `Day ${id} complete`);
+        persist("Day marked complete.", `Day ${id} complete`, {}, guided.querySelector("button:focus") ?? box ?? guided);
       }
     });
   }
@@ -387,7 +500,7 @@ function viewState(extra = {}) {
 
 // top: a scroll offset to move to, or null to leave the page where it is.
 // arrive: false when redrawing the screen the visitor is already on.
-function show({ top = 0, focus = true, arrive = true, jump = false } = {}) {
+function show({ top = 0, focus = true, arrive = true, jump = false, stay = false } = {}) {
   if (location.hash === "#main" && appRoot.childElementCount) return;   // the skip link
   const [page, id] = currentRoute();
   if (arrive) {
@@ -412,11 +525,16 @@ function show({ top = 0, focus = true, arrive = true, jump = false } = {}) {
   }
   const { nav, html } = renderRoute(viewState(), page, id);
   appRoot.innerHTML = html;
-  finish(nav, { top, focus, arrive, jump, page, id });
+  finish(nav, { top, focus, arrive, jump, stay, page, id });
 }
 
-// jump: a fresh visit to an address like #hero/badges opens at that part of the screen.
-function finish(nav, { top = null, focus = false, arrive = false, jump = false, page, id } = {}) {
+// Addresses of a part inside a hero tab, rather than of a tab: #hero/calendar, #hero/lands.
+const heroParts = ["calendar", "lands"];
+
+// jump: a fresh visit to an address like #technique/thumb opens at that part of the screen. A
+// tab of the hero screen opens at its tabs; #hero/calendar and #hero/lands open at those parts
+// of their tabs. stay: from one hero tab to another, where the page is, with the focus on the tab.
+function finish(nav, { top = null, focus = false, arrive = false, jump = false, stay = false, page, id } = {}) {
   root.classList.remove("deep", "returning");
   // A screen can name itself for the tab (Today's banner shows the player's name as its heading).
   const named = appRoot.querySelector("[data-doc-title]")?.dataset.docTitle;
@@ -425,15 +543,34 @@ function finish(nav, { top = null, focus = false, arrive = false, jump = false, 
   updateLevelChip();
   mountScreen(page, id);
   centerMaps();
-  if (arrive) appRoot.firstElementChild?.classList.add("is-entering");
-  const anchor = (jump || arrive && top === 0) && (page === "technique" || page === "hero") && id ? document.getElementById(page + "-" + id) : null;
-  if (anchor) {
-    anchor.scrollIntoView({ behavior: "instant", block: "start" });
-    if (focus) anchor.focus({ preventScroll: true });
+  if (stay) {
+    appRoot.querySelector(".hero-tab")?.classList.add("is-entering");
+    window.scrollTo({ top, behavior: "instant" });
+    appRoot.querySelector('.hero-tabs [aria-current="page"]')?.focus({ preventScroll: true });
+    showCurrentTab();
     return;
   }
+  if (arrive) appRoot.firstElementChild?.classList.add("is-entering");
+  const target = !id ? null : page === "technique" ? "technique-" + id : page === "hero" ? (heroParts.includes(id) ? "hero-" + id : "hero-tabs") : null;
+  const anchor = (jump || arrive && top === 0) && target ? document.getElementById(target) : null;
+  if (anchor) {
+    anchor.scrollIntoView({ behavior: "instant", block: "start" });
+    if (focus) (anchor.querySelector('[aria-current="page"]') ?? anchor).focus({ preventScroll: true });
+    showCurrentTab();
+    return;
+  }
+  showCurrentTab();
   if (top !== null) window.scrollTo({ top, behavior: "instant" });
   if (focus) mainElement.focus({ preventScroll: true });
+}
+
+// On a narrow screen the hero's tabs scroll sideways: keep the current one in view.
+function showCurrentTab() {
+  const tabs = appRoot.querySelector(".hero-tabs ul");
+  const current = tabs?.querySelector('[aria-current="page"]');
+  if (!current || tabs.scrollWidth <= tabs.clientWidth + 1) return;
+  const box = current.getBoundingClientRect(), frame = tabs.getBoundingClientRect();
+  if (box.left < frame.left || box.right > frame.right) tabs.scrollLeft += box.left - frame.left - (frame.width - box.width) / 2;
 }
 
 // Draw the screen again in place. Screens with a running tool are left alone unless asked.
@@ -741,6 +878,21 @@ appRoot.addEventListener("click", event => {
     appRoot.querySelector("#import-feedback").textContent = state.storageOk ? "Backup merged." : "Merged for this session. Browser storage is unavailable.";
     importPending = null;
   }
+  if (data.questMark) {
+    const id = data.questLesson, flag = data.questMark;
+    setMark(state.progress, `lessons/${id}/${flag}`, true);
+    const box = appRoot.querySelector(`[data-lesson="${id}"][data-flag="${flag}"]`);
+    if (box) box.checked = true;
+    persist(`${markLabels[flag]}: marked.`, markLabels[flag], { strike: id }, button);
+    refreshQuestBar(id, true);
+  }
+  if (data.soundChoice) {
+    chooseSounds(data.soundChoice);
+    redraw();
+    appRoot.querySelector(`[data-sound-choice="${state.sounds}"]`)?.focus({ preventScroll: true });
+    announce(state.sounds === "on" ? "Sound effects on." : "Sound effects off.");
+    if (state.sounds === "on") context().then(ctx => fanfare(ctx, "quest")).catch(() => {});
+  }
   if (data.themeChoice) {
     chooseTheme(data.themeChoice);
     redraw();
@@ -782,7 +934,7 @@ appRoot.addEventListener("change", event => {
   const { reading } = state;
   const { lesson, flag, assessment, day, activity } = input.dataset;
   let reason;
-  if (lesson) { setMark(state.progress, `lessons/${lesson}/${flag}`, input.checked); reason = markLabels[flag]; }
+  if (lesson) { setMark(state.progress, `lessons/${lesson}/${flag}`, input.checked); reason = markLabels[flag]; queueMicrotask(() => refreshQuestBar(lesson)); }
   if (assessment) {
     setMark(state.progress, "assessments/" + assessment, input.checked);
     appRoot.querySelector("#module-status").innerHTML = renderModuleStatus(viewState(), modules.get(assessment));
@@ -804,10 +956,9 @@ appRoot.addEventListener("change", event => {
   }
   if (lesson || assessment || day || activity) {
     const tale = !input.checked ? {} : lesson ? { strike: lesson } : assessment ? { victory: assessment } : {};
-    const gained = persist(input.checked ? "Progress marked." : "Progress mark removed.", input.checked ? reason : undefined, tale);
+    persist(input.checked ? "Progress marked." : "Progress mark removed.", input.checked ? reason : undefined, tale, input.checked ? input.closest("label, li") ?? input : null);
     if (activity && currentRoute()[0] === "home") {
       markNextStep();
-      if (input.checked && gained > 0) floatReward(input, gained);
       refreshHomeRail({ cheer: input.checked });
     }
   }
@@ -867,24 +1018,25 @@ function refreshPlayer(next, cheer) {
   if (cheer && figure) figure.outerHTML = bard(heroNow(), lookNow(), { crop: "card", fill: true, cheer: true });
 }
 
+// The lesson's quest bar follows its marks. keepFocus: the bar's own button was used, so the
+// focus moves to the new one.
+function refreshQuestBar(id, keepFocus = false) {
+  const bar = appRoot.querySelector("[data-quest-bar]");
+  if (!bar) return;
+  const focused = keepFocus || bar.contains(document.activeElement);
+  const fresh = document.createElement("div");
+  fresh.innerHTML = renderQuestBar(viewState(), id);
+  const next = fresh.firstElementChild;
+  if (!next) return;
+  bar.replaceWith(next);
+  if (focused) next.querySelector(".quest-bar-btn")?.focus({ preventScroll: true });
+}
+
 // Today's next unticked step stands out, so it is clear where you are in the session.
 function markNextStep() {
   const items = [...appRoot.querySelectorAll(".practice-list > li")];
   const next = items.find(item => !item.querySelector("[data-activity]")?.checked);
   for (const item of items) item.classList.toggle("is-next", item === next);
-}
-
-// "+8 XP" rises from a ticked step.
-function floatReward(input, gained) {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const item = input.closest("li");
-  if (!item) return;
-  const reward = document.createElement("span");
-  reward.className = "xp-float";
-  reward.setAttribute("aria-hidden", "true");
-  reward.textContent = `+${gained} XP`;
-  item.append(reward);
-  setTimeout(() => reward.remove(), 1300);
 }
 
 // The map scrolls sideways on a narrow screen: bring the land where you are into view.
@@ -983,7 +1135,7 @@ appRoot.addEventListener("submit", event => {
   const valid = readProgress({ ...emptyProgress(), journal: [draft] }).journal[0];
   if (!valid) { announce("Check the date and minutes."); return; }
   state.progress.journal = [...state.progress.journal.filter(item => item.id !== valid.id), valid];
-  persist("Practice session saved.", form.dataset.edit ? undefined : "Journal entry");
+  persist("Practice session saved.", form.dataset.edit ? undefined : "Journal entry", {}, event.submitter ?? form);
   if (location.hash === "#journal") show();
   else location.hash = "journal";
 });
@@ -1000,6 +1152,10 @@ document.addEventListener("keydown", event => {
 window.addEventListener("hashchange", () => {
   rememberScroll();
   const restored = enterEntry();
+  // From tab to tab of the hero screen the page stays put, so the tabs stay under your finger.
+  const [page, id] = currentRoute();
+  const tabs = restored === null && page === "hero" && !heroParts.includes(id) ? appRoot.querySelector(".hero-tabs") : null;
+  if (tabs && tabs.getBoundingClientRect().bottom > 0) { show({ top: scrollY, focus: false, stay: true }); return; }
   show({ top: restored ?? 0 });
 });
 

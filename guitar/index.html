@@ -26,7 +26,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <link rel="preload" href="fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/commissioner-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="academy.css?v=12">
+  <link rel="stylesheet" href="academy.css?v=13">
   <script>
     // Before first paint: apply a saved theme, and note who the first-visit page below is not for,
     // so returning learners and deep links never see it flash by.
@@ -56,7 +56,7 @@
   <link rel="modulepreload" href="sync.js">
   <link rel="modulepreload" href="sync-config.js">
   <link rel="modulepreload" href="app.js">
-  <script type="module" src="academy.js?v=12" onerror="document.documentElement.classList.remove('deep', 'returning')"></script>
+  <script type="module" src="academy.js?v=13" onerror="document.documentElement.classList.remove('deep', 'returning')"></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -431,11 +431,14 @@
   </nav>
   <div id="toasts" class="toasts" aria-hidden="true"></div>
   <dialog id="level-up" class="level-up" aria-labelledby="level-up-title">
+    <div class="level-up-confetti" data-confetti aria-hidden="true"></div>
     <div class="level-up-body">
       <div class="level-up-art" data-level-art></div>
       <p class="kicker" data-level-kicker>Level up</p>
       <h2 id="level-up-title" data-level-title>Level 2</h2>
       <p class="level-up-name" data-level-name></p>
+      <p class="level-up-rank" data-level-rank hidden></p>
+      <div class="level-up-bar" data-level-bar hidden></div>
       <p data-level-text></p>
       <ul class="level-up-gear" data-level-gear hidden></ul>
       <div class="actions"><button type="button" class="btn" data-close>Carry on</button><a class="btn btn--ghost" href="#hero" data-close>See your hero</a></div>
