@@ -103,9 +103,19 @@ function toast(html, kind = "") {
   item.className = "toast" + (kind ? " toast--" + kind : "");
   item.innerHTML = html;
   toasts.append(item);
+  placeToasts();
   // Four at most: when more come at once, plain experience gives way to quests, badges and levels.
   while (toasts.childElementCount > 4) (toasts.querySelector(".toast:not(.toast--badge, .toast--quest)") ?? toasts.firstElementChild).remove();
   setTimeout(() => { item.classList.add("is-leaving"); setTimeout(() => item.remove(), 400); }, kind === "badge" ? 5200 : 3200);
+}
+
+// On a phone the toasts sit just above the lesson's quest bar while it is at the foot of the
+// screen, however many lines its text takes; elsewhere they keep their place above the tab bar.
+function placeToasts() {
+  if (!toasts) return;
+  const bar = appRoot.querySelector("[data-quest-bar]");
+  const box = bar && matchMedia("(max-width: 999.98px)").matches ? bar.getBoundingClientRect() : null;
+  toasts.style.bottom = box && box.top > innerHeight / 2 && box.top < innerHeight ? `${Math.ceil(innerHeight - box.top + 10)}px` : "";
 }
 
 const esc = value => String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
@@ -543,6 +553,7 @@ function finish(nav, { top = null, focus = false, arrive = false, jump = false, 
   updateLevelChip();
   mountScreen(page, id);
   centerMaps();
+  placeToasts();
   if (stay) {
     appRoot.querySelector(".hero-tab")?.classList.add("is-entering");
     window.scrollTo({ top, behavior: "instant" });
@@ -1029,6 +1040,7 @@ function refreshQuestBar(id, keepFocus = false) {
   const next = fresh.firstElementChild;
   if (!next) return;
   bar.replaceWith(next);
+  placeToasts();
   if (focused) next.querySelector(".quest-bar-btn")?.focus({ preventScroll: true });
 }
 

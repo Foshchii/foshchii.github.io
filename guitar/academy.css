@@ -1259,7 +1259,6 @@ p.sync-code { padding: 10px 12px; border-radius: var(--radius-small); background
   .progress-chip .chip-level { font-size: 0; }
   .progress-chip .chip-level b { position: absolute; inset: 0; display: grid; place-content: center; font-size: .78rem; font-weight: 750; color: var(--ink); }
   .toasts { bottom: calc(72px + env(safe-area-inset-bottom)); left: 16px; right: 16px; justify-items: stretch; }
-  body:has(.quest-bar) .toasts { bottom: calc(146px + env(safe-area-inset-bottom)); }
   .toast { max-width: none; }
   /* only the newest two toasts at a time, so news never buries the page; in a duel the answers
      are at the bottom, so news comes in at the top, in one line each */
