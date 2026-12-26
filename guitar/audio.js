@@ -188,6 +188,29 @@ export function bell(ctx, at = ctx.currentTime + .02, { volume = .5, destination
   }
 }
 
+// ---------------------------------------------------------------- rewards
+
+// The academy's own short sounds for what you earn, all on the open-E chord: a two-note ping for
+// experience, a thump and a ping for a strike on a boss, a rising arpeggio for a quest, the
+// arpeggio and the bell for a badge, and a strummed chord with the arpeggio and the bell for a
+// new level or a victory. kind: "xp", "strike", "quest", "badge", "level" or "victory".
+export function fanfare(ctx, kind, { volume = 1, destination } = {}) {
+  const at = ctx.currentTime + .03;
+  const note = (midi, time, level) => pluck(ctx, midi, at + time, { volume: level * volume, destination });
+  const rise = (midis, from, gap, level) => midis.forEach((midi, i) => note(midi, from + i * gap, level));
+  if (kind === "xp") rise([76, 83], 0, .07, .26);
+  if (kind === "strike") { cajon(ctx, at, { volume: .5 * volume, destination }); rise([76, 83], .05, .07, .24); }
+  if (kind === "quest") rise([76, 80, 83], 0, .085, .3);
+  if (kind === "badge") { rise([76, 80, 83, 88], 0, .085, .3); bell(ctx, at + .36, { volume: .3 * volume, destination }); }
+  if (kind === "level" || kind === "victory") {
+    if (kind === "victory") strum(ctx, [45, 52, 57, 61, 64], at, { volume: .42 * volume, destination });
+    const chord = kind === "victory" ? .42 : 0;
+    strum(ctx, [40, 47, 52, 56, 59, 64], at + chord, { volume: .45 * volume, destination });
+    rise([76, 80, 83, 88], chord + .34, .1, .3);
+    bell(ctx, at + chord + .78, { volume: .32 * volume, destination });
+  }
+}
+
 // ---------------------------------------------------------------- keeping time
 
 // Calls tick(time, n) for every pulse, n = 0, 1, 2…, a little before it is due, so sounds are
