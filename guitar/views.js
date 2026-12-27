@@ -25,7 +25,7 @@ import {
 import { supportTopics, supportVideos } from "./support-videos.js";
 import { dateKey } from "./progress.js";
 import { firstPosition, firstScore, noteLocation, readingLevels, readingModes, score } from "./reading.js";
-import { chapters as chaptersOf, earLevelCount, earLevels, hero as heroOf, paths as heroPaths, rankOf, rewards, skills, sourceNames, starsTotal } from "./rpg.js";
+import { chapters as chaptersOf, earLevelCount, earLevels, hero as heroOf, paths as heroPaths, rankOf, rewards, rhythmLevelCount, rhythmLevels, skills, sourceNames, starsTotal } from "./rpg.js";
 import { changePairs, chordIndex, palos } from "./chords.js";
 import { qrSvg } from "./qr.js";
 import { planFor } from "./plans.js";
@@ -43,7 +43,10 @@ export const core = course.lessons.filter(item => item.kind === "Core");
 export const routes = ["home", "course", "module", "lesson", "days", "day", "technique", "estas", "reading",
   "repertoire", "roadmap", "journal", "progress", "settings", "about", "menu", "hero", "duel", "practice", "sync"];
 // #practice/<tool>: the practice room's tools, each drawn by its tool-*.js into the screen's [data-tool] card.
-export const practiceTools = ["session", "metronome", "tuner", "ear", "chords", "compas"];
+export const practiceTools = ["session", "metronome", "rhythm", "tuner", "ear", "chords", "compas"];
+// Lessons that teach a rhythm the rhythm trainer has a level for: #practice/rhythm/<level> opens it
+// there (check_guitar.mjs checks the names against tool-rhythm.js).
+export const rhythmLessons = { L18: [3, "Eighth notes"], L19: [5, "Dotted quarter and eighth"], L28: [7, "Rumba"], L32: [9, "Tangos"] };
 // #reading/notes, #reading/open-melody and #reading/assessment open the trainer on a set exercise;
 // #reading/guided is the step-by-step fretboard lesson.
 export const readingPresets = ["assessment", "notes", "open-melody"];
@@ -626,7 +629,7 @@ function home() {
     </div>
   </div>
   <nav class="explore" aria-label="More to practise">
-    <a href="#practice"><span class="explore-art">${scene("guitar", { emblem: true })}</span><span><strong>Practice room</strong><small>Guided session, metronome, tuner, chords and compás.</small></span>${arrow}</a>
+    <a href="#practice"><span class="explore-art">${scene("guitar", { emblem: true })}</span><span><strong>Practice room</strong><small>Guided session, metronome, rhythm, tuner, chords and compás.</small></span>${arrow}</a>
     <a href="#reading"><span class="explore-art">${scene("stand", { emblem: true })}</span><span><strong>Music Reading Academy</strong><small>Note names, frets, rhythm and sight-reading on a staff.</small></span>${arrow}</a>
     <a href="#technique"><span class="explore-art">${scene("feather", { emblem: true })}</span><span><strong>Playing Without Nails</strong><small>Each stroke, adapted for fingertip pads.</small></span>${arrow}</a>
     <a href="#hero"><span class="explore-art">${scene("laurel", { emblem: true })}</span><span><strong>Your hero</strong><small>Level, rank, skills, quests, bosses and badges.</small></span>${arrow}</a>
@@ -764,7 +767,7 @@ function lessonView(lesson) {
   const dayPlan = ["L01", "L02"].includes(id) ? `<p>${link("#day/" + Number(id.slice(1)), `Open the Day ${Number(id.slice(1))} plan`)}</p>` : "";
   const practice = card("Practise", `${lesson.steps ? stepsList(lesson.steps, lessonStepVideos[id]) : ""}<p>${escape(lesson.drill)}</p>${videoResources(lessonPracticeVideos[id], "Video for this drill")}${dayPlan}
     ${lesson.mistake ? callout("Common mistake", rich(lesson.mistake)) : ""}
-    <ul class="link-list"><li>${ext(lesson.material, lesson.materialLabel ?? "Lesson materials")}</li>${lesson.steps ? "" : `<li>${pdf}</li>`}</ul>`);
+    <ul class="link-list"><li>${ext(lesson.material, lesson.materialLabel ?? "Lesson materials")}</li>${lesson.steps ? "" : `<li>${pdf}</li>`}${rhythmLessons[id] ? `<li>${link(`#practice/rhythm/${rhythmLessons[id][0]}`, `Tap it in the rhythm trainer: level ${rhythmLessons[id][0]}, ${rhythmLessons[id][1]}`)}</li>` : ""}</ul>`);
   const media = lesson.watch
     ? card(lesson.mediaLabel ?? "Video lesson", `<p>${escape(lesson.watch)}</p>${video(lesson)}`, "card--media")
     : `<section class="card card--media" aria-label="Video lesson">${video(lesson)}</section>`;
@@ -1085,7 +1088,7 @@ function menuView() {
     `<nav class="explore explore--menu" aria-label="All sections">
       ${item("#home", "metronome", "Today", "Your session and where you left off.")}
       ${item("#course", "book", "Curriculum", "Twelve modules, the first 28 days and months 7–12.")}
-      ${item("#practice", "timer", "Practice room", "Guided session, metronome, tuner, chord trainer and compás trainer.")}
+      ${item("#practice", "timer", "Practice room", "Guided session, metronome, rhythm trainer, tuner, chord trainer and compás trainer.")}
       ${item("#hero", "crown", "Your hero", "Level, rank, six skills, quests, bosses and badges.")}
       ${item("#reading", "note", "Music Reading Academy", "Note names, frets, rhythm and sight-reading on a staff.")}
       ${item("note-reading/", "star", "Note-reading quiz", "Eighteen quiz levels on the staff and the fretboard, rhythm, dynamics, scales and chords, with sound and stars.")}
@@ -1326,7 +1329,7 @@ function heroView(id) {
             <li>A day of the first four weeks ${rewards.day}; each step of the daily session ${rewards.activity} (up to ${rewards.activitiesPerDay} a day).</li>
             <li>A journal entry ${rewards.journal}, plus 1 for every two minutes logged (up to two hours).</li>
             <li>Note quiz points count half: 50 points are 25 XP.</li>
-            <li>Practice tools: a minute of metronome 1, a chord change 1, a compás round up to 20, tuning all six strings 10.</li>
+            <li>Practice tools: a minute of metronome 1, a chord change 1, a compás round up to 20, a rhythm round up to 10 and 10 more for each new star, tuning all six strings 10.</li>
             <li>Daily quests 20 each and 30 more for all three; weekly quests 100 and 60; badges as listed.</li>
           </ul></details>
       </section>
@@ -1399,6 +1402,7 @@ function duelView(id) {
 const toolCards = [
   ["session", "Guided session", "Today’s plan one step at a time, with a countdown, a bell and the screen kept awake."],
   ["metronome", "Metronome", "Tap tempo, subdivisions, three sounds and a speed trainer that raises the tempo for you."],
+  ["rhythm", "Rhythm trainer", "Read a rhythm and tap it in time, or hear it and tap it back: ten levels from quarter notes to tangos."],
   ["tuner", "Tuner", "Tune through the microphone, string by string, or by ear from reference notes."],
   ["ear", "Ear trainer", "Name intervals and chords by ear, play phrases back on the guitar, and sing notes in tune."],
   ["chords", "Chord trainer", "One-minute chord changes, naming chords from their boxes, and a library to hear."],
@@ -1422,6 +1426,10 @@ function toolNote(id) {
   if (id === "ear") {
     const passed = earLevels(state.progress);
     return passed ? `${passed} of ${earLevelCount} levels passed` : todayTotal("n.ear") ? `${todayTotal("n.ear")} right today` : "No level passed yet";
+  }
+  if (id === "rhythm") {
+    const passed = rhythmLevels(state.progress);
+    return passed ? `${passed} of ${rhythmLevelCount} levels passed` : todayTotal("n.rhythm") ? `${plural(todayTotal("n.rhythm"), "round")} today` : "No level passed yet";
   }
   if (id === "chords") return best("changes.") ? `Best: ${best("changes.")} changes in a minute` : "No changes counted yet";
   if (id === "compas") return best("compas.") ? `Best tap round: ${best("compas.")}%` : "No tap round yet";
@@ -1448,6 +1456,12 @@ const toolPages = {
     side: () => card("Practising with it", `<ul class="plain-list"><li>Start where every note is easy and even. The course gives a tempo for most drills, often 45–60 bpm.</li><li>Speed comes from relaxed repetitions, not from forcing: raise the tempo by 2–4 bpm only when four clean repetitions in a row feel easy.</li><li>For eighth notes, set each beat as eighth notes and count “1 and 2 and”.</li></ul>
       <details class="disclosure"><summary>Keyboard</summary><p>Space starts and stops. The arrow keys change the tempo by 1, Page Up and Page Down by 5. T taps the tempo.</p></details>
       ${link("#technique/speed-control", "Speed and control without nails")}`)
+  },
+  rhythm: {
+    art: "drum", title: "Rhythm trainer", lede: "Read a rhythm, count in, and tap every note in time, or hear it and tap it back. Ten levels follow the course, from Module 1’s quarter notes to the rumba and tangos.",
+    side: () => card("Counting and tapping", `<ul class="plain-list"><li>Count out loud: “1 2 3 4” for quarter notes, “1 and 2 and” once there are eighths. The counts under the notes show where each one falls.</li><li>Tap the big pad with a fingertip, or press any key. Each tap is graded as it lands: perfect, good, early or late, and a run of good taps builds your combo.</li><li>Headphones, Bluetooth speakers and slow screens add a steady delay. The trainer measures it and does not count it; tapping along with the count-in helps it.</li><li>Start slowly. A level passed at 50 bpm is passed; raise the tempo once it feels easy.</li></ul>
+      <p>Lessons: ${["L18", "L19", "L28", "L32"].map(id => `<a href="#lesson/${id}">${id}</a>`).join(", ")} (eighths, dotted rhythm, rumba and tangos).</p>
+      ${link("#practice/compas", "The compás trainer")}`)
   },
   tuner: {
     art: "fork", title: "Tuner", lede: "Play one open string at a time and turn its peg until the needle rests in the middle.",

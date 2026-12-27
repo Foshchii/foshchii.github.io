@@ -43,6 +43,7 @@ const glyphs = {
     const angle = Math.PI / 6 * i - Math.PI / 2, accent = [2, 5, 7, 9, 11].includes(i);
     return `<circle cx="${(12 + Math.cos(angle) * 8.6).toFixed(2)}" cy="${(12 + Math.sin(angle) * 8.6).toFixed(2)}" r="${accent ? 2 : 1.1}" fill="${ink}"/>`;
   }).join("") + `<path d="M12 12L12 5.5" ${line(ink)}/><circle cx="12" cy="12" r="1.5" fill="${ink}"/>`,
+  beamed: ink => `<ellipse cx="7" cy="18.4" rx="3.5" ry="2.6" transform="rotate(-20 7 18.4)" fill="${ink}"/><ellipse cx="17.6" cy="16.4" rx="3.5" ry="2.6" transform="rotate(-20 17.6 16.4)" fill="${ink}"/><path d="M10.2 17.8V6.2M20.8 15.8V4.2" ${line(ink)}/><path d="M9.35 4.9L21.65 2.7V6.3L9.35 8.5Z" fill="${ink}"/>`,
   bird: ink => `<path d="M3.5 14.5C6 14 7.5 12.4 8.4 10C9.6 6.8 12 5.2 14.6 5.6C16.4 5.9 17.6 7 18 8.4L21 9.2L18.2 10.4C18 15.2 14.4 18.6 9.6 18.6C7.4 18.6 5.4 17.2 3.5 14.5Z" fill="${ink}" opacity=".85"/><circle cx="15.4" cy="8.2" r=".9" fill="#f6dc8c"/><path d="M9 19L7.5 22M12 18.6L11.2 22" ${line(ink)}/>`,
   devices: ink => `<rect x="2.5" y="4.5" width="14" height="10" rx="1.2" ${line(ink)}/><path d="M1 17.5H13" ${line(ink)}/><rect x="15" y="8.5" width="6.5" height="12" rx="1.4" fill="none" stroke="${ink}" stroke-width="1.7"/><path d="M17.6 18.2H18.9" ${line(ink)}/>`,
   phone: ink => `<rect x="6.5" y="2.5" width="11" height="19" rx="2" ${line(ink)}/>${[[9, 6], [12.8, 6], [9, 9.8], [12.8, 9.8]].map(([x, y]) => `<rect x="${x}" y="${y}" width="2.6" height="2.6" rx=".6" fill="${ink}"/>`).join("")}<path d="M11 18.5H13" ${line(ink)}/>`
@@ -58,7 +59,7 @@ const insignia = {
   "master-1": ["laurel"], "master-10": ["laurel", "10"], "quiz-stars": ["note", "12"], "quiz-exam": ["fret", "XII"],
   "quiz-all": ["allstars", "54"], polyglot: ["globe", "3"],
   "steady-clock": ["metronome", "60′"], "speed-goal": ["gauge"], "in-tune": ["fork", "7"], "quick-hands": ["chord", "30"],
-  "en-compas": ["compas", "90%"], "good-ear": ["bird"], "all-ears": ["bird", "25"], "two-devices": ["devices", "2"], "home-screen": ["phone"]
+  "en-compas": ["compas", "90%"], "on-the-beat": ["beamed"], "perfect-time": ["beamed", "95%"], "rhythm-reader": ["beamed", "10"], "good-ear": ["bird"], "all-ears": ["bird", "25"], "two-devices": ["devices", "2"], "home-screen": ["phone"]
 };
 export const medalGlyphs = Object.keys(glyphs);
 export const medalIds = Object.keys(insignia);

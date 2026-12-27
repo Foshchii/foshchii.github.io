@@ -251,7 +251,8 @@ function onDate(progress, quiz, date) {
     quiz: quizToday, journal: journal.length, ear: metric("n.ear"),
     minutes: Math.max(sum(journal.map(entry => entry.minutes)), Math.floor(metric("sec") / 60)),
     metronome: Math.floor(metric("sec.metronome") / 60), tuned: metric("n.tuneup"), reading: metric("n.reading"),
-    changes: metric("n.changes"), cycles: metric("n.cycles"), session: metric("n.session"), duels: metric("n.duelwin"), lessons: practisedToday
+    changes: metric("n.changes"), cycles: metric("n.cycles"), session: metric("n.session"), duels: metric("n.duelwin"), lessons: practisedToday,
+    rhythm: metric("n.rhythm")
   };
 }
 
@@ -273,7 +274,8 @@ const dailyPool = [
   { id: "ear", title: "Get five answers right in the ear trainer", target: 5, value: t => t.ear, href: "#practice/ear", from: "M02" },
   { id: "changes", title: "Play a one-minute chord change round", target: 1, value: t => t.changes, href: "#practice/chords", from: "M07" },
   { id: "compas", title: "Keep compás for eight cycles", target: 8, value: t => t.cycles, href: "#practice/compas", from: "M09" },
-  { id: "duel", title: "Win a duel against your chapter’s boss", target: 1, value: t => t.duels, href: "#duel", since: "2026-12-15" }
+  { id: "duel", title: "Win a duel against your chapter’s boss", target: 1, value: t => t.duels, href: "#duel", since: "2026-12-15" },
+  { id: "rhythm", title: "Play two rounds in the rhythm trainer", target: 2, value: t => t.rhythm, href: "#practice/rhythm", since: "2026-12-29" }
 ];
 const dailyReward = 20, allThreeReward = 30, weeklyReward = 100, weeklyExtraReward = 60;
 
@@ -391,6 +393,15 @@ const devices = (progress, quiz) => new Set([...Object.keys(progress.counters), 
 export const earLevelCount = 25;
 export const earLevels = progress => Object.entries(progress.records).filter(([id, record]) => /^ear\.[a-z]+\.L\d+$/.test(id) && record.v >= 9).length;
 
+// The rhythm trainer (tool-rhythm.js) has ten levels, each played by reading (read) or by ear
+// (echo). A round's score is a percentage, 70 passes, and a level's best is rhythm.<mode>.L<n>.
+export const rhythmLevelCount = 10;
+const rhythmRecord = /^rhythm\.(read|echo)\.L(\d+)$/;
+export const rhythmLevels = (progress, mode = "read") => Object.entries(progress.records)
+  .filter(([id, record]) => rhythmRecord.exec(id)?.[1] === mode && record.v >= 70).length;
+const rhythmPassed = progress => new Set(Object.entries(progress.records)
+  .filter(([id, record]) => rhythmRecord.test(id) && record.v >= 70).map(([id]) => rhythmRecord.exec(id)[2])).size;
+
 // Each: [id, group, name, what to do, experience, test(facts) -> [value, target]]
 const badgeList = [
   ["first-steps", "Journey", "First steps", "Complete Day 1.", 25, f => [f.days(1) ? 1 : 0, 1]],
@@ -422,6 +433,9 @@ const badgeList = [
   ["in-tune", "Tools", "Always in tune", "Tune all six strings on seven different days.", 50, f => [Math.min(7, f.tuned), 7]],
   ["quick-hands", "Tools", "Quick hands", "Make thirty chord changes in one minute.", 75, f => [Math.min(30, f.changes), 30]],
   ["en-compas", "Tools", "En compás", "Score 90% or more in a compás tap round.", 75, f => [Math.min(90, f.compas), 90]],
+  ["on-the-beat", "Tools", "On the beat", "Pass a level of the rhythm trainer.", 25, f => [Math.min(1, f.rhythmPassed), 1]],
+  ["perfect-time", "Tools", "Perfect time", "Score 95% or more in a rhythm round: three stars.", 75, f => [Math.min(95, f.rhythmBest), 95]],
+  ["rhythm-reader", "Tools", "Rhythm reader", "Pass all ten levels of the rhythm trainer by reading.", 150, f => [Math.min(rhythmLevelCount, f.rhythmRead), rhythmLevelCount]],
   ["good-ear", "Tools", "Good ear", "Pass a level test in the ear trainer.", 25, f => [Math.min(1, f.earLevels), 1]],
   ["all-ears", "Tools", "All ears", "Pass all twenty-five levels of the ear trainer.", 150, f => [Math.min(earLevelCount, f.earLevels), earLevelCount]],
   ["two-devices", "Tools", "Everywhere you play", "Practise on two devices with sync on.", 25, f => [Math.min(2, f.devices), 2]],
@@ -439,6 +453,7 @@ function facts(progress, quiz, best) {
     exam: (quiz?.levels?.exam?.s ?? 0) >= 1, languages: languages(progress),
     metronome: total(progress, "sec.metronome"), speedGoals: total(progress, "n.speedgoal"), tuned: tunedDays(progress),
     changes: bestOf(progress, "changes."), compas: bestOf(progress, "compas."), earLevels: earLevels(progress), devices: devices(progress, quiz),
+    rhythmPassed: rhythmPassed(progress), rhythmRead: rhythmLevels(progress), rhythmBest: bestOf(progress, "rhythm."),
     app: total(progress, "n.app"), duels: total(progress, "n.duelwin"), duelStars: starsTotal(progress),
     threeStars: Object.entries(progress.records).some(([id, record]) => /^duel\./.test(id) && record.v >= 3)
   };

@@ -103,6 +103,22 @@ const scenes = {
       <rect x="96" y="66" width="8" height="6" rx="2" fill="#5a3220"/>${candle(34, 204)}${sparkle(160, 70, 3, .8)}${sparkle(150, 40, 2.2, 2)}`
   },
 
+  // The rhythm trainer: a cajón by candlelight, the count-in lighting up above it, one beat at a time.
+  drum: {
+    sky: "candle", emblem: "36 64 128 128",
+    draw: `${glow(100, 140, 92, "#ffcf8a", .07)}${floor(206)}
+      <ellipse cx="100" cy="222" rx="80" ry="12" fill="#6e2a22"/><ellipse cx="100" cy="222" rx="70" ry="8.6" fill="none" stroke="#c99a2e" stroke-width="1.2" stroke-dasharray="3 2.4"/>
+      <ellipse cx="108" cy="211" rx="48" ry="4.5" fill="#000" opacity=".3"/>
+      <path d="M128 112L146 103V200L128 210Z" fill="#8a4f2a"/><path d="M68 112L86 103H146L128 112Z" fill="#c4804a"/>
+      <rect x="68" y="112" width="60" height="98" rx="2" fill="#d9a35a"/><rect x="72.5" y="116.5" width="51" height="89" rx="1.5" fill="none" stroke="#b07a3e" stroke-width="1.2"/>
+      ${[[75, 119], [121, 119], [75, 203], [121, 203]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.7" fill="#5a3220"/>`).join("")}
+      <path d="M80 142C92 138 104 146 116 140M78 174C90 170 106 178 118 172" fill="none" stroke="#e8bb74" stroke-width="1.1" opacity=".7"/>
+      <path d="M137 116V196" stroke="#6e3a1e" stroke-width="1" opacity=".6"/>
+      ${[0, 1, 2].map(i => `<path class="sc-wave" style="--d:${f(i * .45)}s" d="M${f(62 - i * 8)} ${f(124 - i * 4)}C${f(54 - i * 10)} 134 ${f(54 - i * 10)} 148 ${f(62 - i * 8)} ${f(158 + i * 4)}" fill="none" stroke="#ffd77a" stroke-width="1.8" stroke-linecap="round" opacity="${f(.9 - i * .25)}"/>`).join("")}
+      ${[0, 1, 2, 3].map(i => { const x = 70 + i * 20; return `<g class="sc-beat${i ? "" : " is-accent"}" style="--d:${f(i * .75)}s">${i ? `<circle cx="${x}" cy="84" r="3.4" fill="#f7e9bd"/>` : `<path d="${star5(x, 84, 7.5)}" fill="#ffd77a"/>`}</g>`; }).join("")}
+      ${candle(36, 204)}${rising([[158, 134, 0], [170, 110, 1.4, .9], [154, 92, 2.8, .8]])}${sparkle(162, 56, 3.2, .6)}${sparkle(44, 66, 2.4, 1.8)}`
+  },
+
   // The tuner: a tuning fork ringing under the moon.
   fork: {
     sky: "night", emblem: "40 60 120 120",
