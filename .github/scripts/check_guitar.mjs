@@ -255,6 +255,40 @@ for (const [exercise, levels] of [["intervals", 10], ["chords", 5], ["echo", 5],
 }
 if (rpg.earLevels(earRecords) !== rpg.earLevelCount) error("rpg.js", `earLevelCount is ${rpg.earLevelCount}, but the ear trainer has ${rpg.earLevels(earRecords)} levels`);
 
+// The rhythm trainer (tool-rhythm.js): every bar of every level must fill its bar, every level's
+// phrases must keep the level's own rule and draw, its records rhythm.<read|echo>.L<n> must be
+// saved, and rpg.js must count as many levels as it has.
+try {
+  const rhythm = await import(new URL("tool-rhythm.js", guitar));
+  if (rhythm.levels.length !== rpg.rhythmLevelCount) error("rpg.js", `rhythmLevelCount is ${rpg.rhythmLevelCount}, but the rhythm trainer has ${rhythm.levels.length} levels`);
+  rhythm.levels.forEach((level, index) => {
+    if (!course.modules.some(module => module.id === level.module)) error("tool-rhythm.js", `level ${index + 1} names module ${level.module}, which does not exist`);
+    for (const [meter, bars] of Object.entries(level.bars)) {
+      for (const bar of bars) {
+        try { rhythm.makePhrase([bar, bar], Number(meter)); } catch (failure) { error("tool-rhythm.js", `level ${index + 1}: ${failure.message}`); }
+      }
+      for (let i = 0; i < 40 && bars.length; i++) {
+        const phrase = rhythm.phraseFor(level, Number(meter));
+        if (level.must && !level.must(phrase)) { error("tool-rhythm.js", `level ${index + 1} cannot make a phrase that keeps its own rule (${phrase.src})`); break; }
+        const svg = rhythm.staffSvg(phrase, { rows: 1 + i % 2 });
+        if (/NaN|undefined/.test(svg)) { error("tool-rhythm.js", `level ${index + 1} draws ${phrase.src} badly`); break; }
+      }
+    }
+    for (const id of Object.values(level.band ?? {}).flat()) if (!chordData.chordIndex.has(id)) error("tool-rhythm.js", `level ${index + 1}'s band plays ${id}, which chords.js does not have`);
+  });
+  for (const [lesson, [n, title]] of Object.entries(views.rhythmLessons)) {
+    if (!course.lessons.some(item => item.id === lesson)) error("views.js", `rhythmLessons names ${lesson}, which is not a lesson`);
+    if (rhythm.levels[n - 1]?.title !== title) error("views.js", `rhythmLessons sends ${lesson} to level ${n}, “${title}”, but that level is “${rhythm.levels[n - 1]?.title}”`);
+  }
+  const rhythmRecords = progressApi.emptyProgress();
+  for (const mode of ["read", "echo"]) {
+    for (let n = 1; n <= rhythm.levels.length; n++) if (!progressApi.setRecord(rhythmRecords, `rhythm.${mode}.L${n}`, 90)) error("tool-rhythm.js", `its record rhythm.${mode}.L${n} cannot be saved`);
+  }
+  if (rpg.rhythmLevels(rhythmRecords) !== rhythm.levels.length) error("rpg.js", `rhythmLevels counts ${rpg.rhythmLevels(rhythmRecords)} of the rhythm trainer's ${rhythm.levels.length} levels`);
+} catch (failure) {
+  error("tool-rhythm.js", `cannot be loaded: ${failure.message}`);
+}
+
 // A record full of everything the hero counts, to draw its screens and to test merging.
 const rich = progressApi.emptyProgress();
 progressApi.setMark(rich, "days/1", true, 1767225600000);
@@ -390,8 +424,10 @@ for (const mode of readingModes) {
 const shell = readFileSync(new URL("index.html", guitar), "utf8");
 const icons = new Set([...shell.matchAll(/<symbol id="i-([\w-]+)"/g)].map(match => match[1]));
 const leadsSomewhere = href => {
-  const [page, id, extra] = href.slice(1).split("/");
+  const [page, id, extra, ...more] = href.slice(1).split("/");
   if (page === "main" && !id) return true;
+  // #practice/rhythm/<n> opens the rhythm trainer on level n (tool-rhythm.js reads it).
+  if (page === "practice" && id === "rhythm" && extra !== undefined) return !more.length && /^[1-9]\d?$/.test(extra) && Number(extra) <= rpg.rhythmLevelCount;
   if (extra !== undefined || !views.routes.includes(page)) return false;
   if (page === "reading") return !id || views.readingScreens.includes(id);
   if (page === "technique" && id) return ["hand-position", "speed-control", ...course.techniques.map(technique => technique.id)].includes(id);
