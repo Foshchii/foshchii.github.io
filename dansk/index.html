@@ -325,7 +325,7 @@ if(!local){db={...readDB('danskdag.empty'),...data?.progress,draft:db.draft};dir
 conflict=false;localStorage.setItem(localKey+'.rev',revision);state('Synced');dialog.close();if(local)save();home()
 }
 function account(){
-dialog.innerHTML=exitBtn+(user?`<h2>Your account</h2><p class=gap>${esc(user.email)}</p><p id=state class=tag>${status}</p><p class="small gap">Answers, mistakes, XP and results sync to your Mindgarden account. Writing drafts stay on this device.</p>${conflict?'<p>Choose the progress to keep. This replaces the other copy.</p>'+btn('Load cloud progress','resolveSync(false)','primary')+btn('Use this device instead','resolveSync(true)','soft gap'):btn('Sync now','manualSync()','primary')}${btn('Log out','logout()','soft gap')}<div id=err></div>`:`<h2>Log in to Danskdag</h2><form method="post" onsubmit="authenticateLearner(event)"><p>Use your existing Mindgarden account to sync your answers, results and XP. Writing drafts stay on this device.</p><label for=email>Email</label><input id=email type=email autocomplete=username required><label for=pw>Password</label><input id=pw type=password autocomplete=current-password required><label><input type=checkbox id=import> Import guest progress if this is my first sync</label><p id=err role=alert></p><button class="action primary" id=signButton>Log in</button></form>`)
+dialog.innerHTML=exitBtn+(user?`<h2>Your account</h2><p class=gap>${esc(user.email)}</p><p id=state class=tag>${status}</p><p class="small gap">Answers, mistakes, XP and results sync to your Mindgarden account. Writing drafts stay on this device.</p>${conflict?'<p>Choose the progress to keep. This replaces the other copy.</p>'+btn('Load cloud progress','resolveSync(false)','primary')+btn('Use this device instead','resolveSync(true)','soft gap'):btn('Sync now','manualSync()','primary')}${btn('Log out','logout()','soft gap')}<div id=err></div>`:`<h2>Log in to Danskdag</h2><form method="post" onsubmit="authenticateLearner(event)"><p>Use your existing Mindgarden account to sync your answers, results and XP. Writing drafts stay on this device.</p><label for=email>Email</label><input id=email name=email autocapitalize=none spellcheck=false type=email autocomplete=username required><label for=pw>Password</label><input id=pw name=password type=password autocomplete=current-password required><label><input type=checkbox onchange="document.getElementById('pw').type=this.checked?'text':'password'"> Show password</label><label><input type=checkbox id=import checked> Import guest progress if this is my first sync</label><p id=err role=alert></p><button class="action primary" id=signButton>Log in</button></form><details class="gap"><summary style="cursor:pointer;font-weight:700">Forgot password or need an account?</summary><p>Open Mindgarden and select Sign in, then Forgot password or Register. Return here with the same email and password. Your browser may have saved your password under mindgarden.foshchii.com.</p><a class="action soft" href="https://mindgarden.foshchii.com/" rel="noopener noreferrer" target="_blank">Open Mindgarden ↗</a></details>`)
 dialog.showModal()
 }
 async function manualSync(){if(dirty){state('Saving…');await push()}else{dialog.close();await refreshProgress(true);if(!dialog.open)account()}if(conflict)account()}
@@ -333,8 +333,8 @@ async function authenticateLearner(ev){
 ev.preventDefault();let out=$('#err'),submit=$('#signButton'),inc=$('#import').checked
 if(!client){out.textContent='Sign-in service unavailable. Reload to try again.';return}
 submit.disabled=true;submit.textContent='Connecting…'
-try{let {data,error}=await client.auth.signInWithPassword({email:$('#email').value.trim(),password:$('#pw').value});if(error){out.textContent=error.message;return}await connect(data.user,inc)}
-catch{out.textContent='Could not load cloud progress. Please retry.'}
+try{let {data,error}=await client.auth.signInWithPassword({email:$('#email').value.trim().toLowerCase(),password:$('#pw').value.trim()});if(error){if(error.code==='invalid_credentials'||error.message==='Invalid login credentials'){out.textContent='Email or password didn’t match Mindgarden. Check the saved account or reset your password below.';dialog.querySelector('details').open=true}else out.textContent=error.message;return}await connect(data.user,inc)}
+catch{out.textContent='Could not finish connecting to cloud progress. Check your connection and retry.'}
 finally{submit.disabled=false;submit.textContent='Log in'}
 }
 function guest(){epoch++;clearTimeout(syncTimer);busy=dirty=conflict=connecting=false;user=null;localKey=guestKey;db=readDB(guestKey);state('Guest');dialog.close();home()}
@@ -675,5 +675,6 @@ sdk.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/sup
 sdk.crossOrigin='anonymous'
 sdk.integrity='sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p'
 sdk.onload=initAuth
+sdk.onerror=()=>{state('Login service unavailable');if($('#signButton'))$('#err').textContent='Sign-in library blocked. Allow cdn.jsdelivr.net and reload.'}
 document.head.append(sdk)
 </script></body></html>
