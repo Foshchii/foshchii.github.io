@@ -59,6 +59,23 @@ dialog{background:var(--surface);color:var(--fg);padding:26px;box-shadow:0 20px 
 .study summary{color:var(--accent);font-weight:700;cursor:pointer;padding:9px 0}.study #placed{min-height:84px}.study .focusBox{background:linear-gradient(115deg,var(--surface),var(--soft))}.study .reading b{color:inherit;text-decoration:underline;text-underline-offset:3px}.study h1,.study h2{overflow-wrap:anywhere}
 @media(min-width:850px){.study .levels{grid-template-columns:repeat(4,1fr)}.study .levels button{padding:10px;font-size:14px}}
 @media(max-width:650px){.study .units{grid-template-columns:1fr}.study .levels button{font-size:14px;padding:8px}.study .action{white-space:normal}}
+.labTitle{margin:18px 0}.labLayout{display:grid;grid-template-columns: minmax(0, .87fr) minmax(0,1.3fr);gap:20px;align-items:start;margin-top:18px}
+.labLayout .panel{margin:0;min-width:0;overflow-wrap:anywhere}
+.lab .labNav{gap:9px}.lab .action,.coach .action{white-space:normal;width:auto;margin:0}
+.lab summary{cursor:pointer;font-weight:700;color:var(--accent)}
+.labPoint{display:flex;align-items:flex-start;gap:12px;padding:13px 0;border-bottom:1px solid var(--line);font-size:15px;cursor:pointer;font-weight:500}
+.labPoint input{flex:none;accent-color:#6545df;width:19px;height:19px;margin:2px 0}
+.labPoint:has(:checked){color:var(--sub)}
+.lab small,.coach small{color:var(--sub)}
+#labText{background:var(--faint);color:var(--fg);font:17px/1.76 system-ui;min-height:320px;height:41vh;margin:16px 0 10px;padding:18px;border:1px solid var(--line)}
+.labChart,.coach{background:var(--faint);border-radius:16px;padding:18px;margin:18px 0;overflow-wrap:anywhere}
+.labChart figcaption{font-weight:700;font-size:15px;margin-bottom:16px}.labChart div{display:grid;grid-template-columns:62px 1fr 38px;align-items:center;gap:10px;font-size:14px;margin:9px 0}.labChart i,.labChart b{display:block;height:12px;border-radius:4px;background:var(--line)}.labChart b{background:#7854e8}.labChart div:last-of-type b{background:#129683}
+.danishKey{color:var(--accent);border-radius:8px;background:var(--soft);min-width:32px;min-height:36px;font-size:16px}
+.coach section{border-top:1px solid var(--line);padding:16px 0 4px;margin-top:14px}.coach strong{color:var(--accent)}.coach p{font-size:15px}.coach del{text-decoration-color:#ec6652}
+@media(max-width:850px){.labLayout{grid-template-columns: minmax(0,1fr)}.lab .action{font-size:14px;padding:10px 12px}.labLayout .panel{padding:18px}.lab .labNav{gap:7px}.labChart{padding:12px}.lab .row{gap:7px}}
+.focusIntro{background:linear-gradient(112deg,var(--surface),var(--soft));margin:22px 0}.focusIntro h2{margin:4px 0}.focusIntro small{color:var(--sub)}
+.labNav+p.small{margin-top:14px}.labJump{display:none}.lab .labPoint{margin:0}.lab .labPoint span{line-height:1.55}.lab .coach small{display:block;margin:8px 0}
+@media(max-width:850px){.lab .labJump{display:inline-flex;margin-bottom:12px}.lab #labText{scroll-margin:135px}.lab .labNav{display:grid;grid-template-columns:repeat(6,1fr)}.lab .labNav button{padding:10px 4px;grid-column:span 2;font-size:13px}.lab .labNav button:nth-child(n+4){grid-column:span 3}.labTitle{margin:14px 0}}
 </style>
 <body><header></header><main></main><dialog></dialog>
 <script>
@@ -391,6 +408,39 @@ let total=0,j=db.activity[dateKey()]?0:1
 while(db.activity[dateKey(-j)]){j++;total++}
 return total
 }
+const focusTopics=['History & society','Danish values','Current affairs','PD3 reading','Words in context','Residence test','Mixed practice']
+function focusKeys(topic){
+return keys.filter(key=>{let [g,i]=key.split(':').map(Number);return topic===6||topic===(g===2?5:g===3?i<8?3:4:i<35?0:i<40?2:1)})
+}
+function focusIntro(){
+let n=Object.keys(db.errors).length,d=keys.filter(k=>db.due[k]?.date<=dateKey()&&!db.errors[k]).length,s=db.focus
+return `<section class="panel body focusIntro row between wrap"><div><div class=eyebrow>Targeted practice</div><h2>${s&&s.done.length<s.keys.length?focusTopics[s.topic]+' · '+s.done.length+' / '+s.keys.length:'Build a practice set'}</h2><small>${n} missed · ${d} due for review · 6 topics</small></div>${btn(icon('repeat')+' Choose practice','focusHub()','primary')}</section>`
+}
+function focusHub(){
+clearInterval(timer);dialog.close();profile();daily=false;r=reviewKey=id=null;view='exams';nav();scrollTo(0,0)
+let run=db.focus
+main.innerHTML=`<div class="page study">${btn('← Exam room',"route('exams')")}<h1 class=gap>Targeted practice</h1><p>Questions from adapted papers. Missed answers come first, then reviews due today and questions you haven’t solved. Each set contains up to 10 questions.</p>
+${run?`<section class="panel body focusBox"><div class=eyebrow>Latest set · ${run.done.length} / ${run.keys.length}</div><h2>${focusTopics[run.topic]}</h2>${meter(run.done.length,run.keys.length)}${btn(run.done.length===run.keys.length?'See results':'Continue set','focusNext()','primary gap')}</section>`:''}
+<div class=units>${focusTopics.map((topic,i)=>{let pool=focusKeys(i),n=pool.filter(x=>db.mastered[x]).length,m=pool.filter(x=>db.errors[x]).length
+return `<section class="panel body"><div class=eyebrow>${n} / ${pool.length} solved · ${m} missed</div><h2>${topic}</h2>${meter(n,pool.length)}${btn('Practise '+Math.min(pool.length,10),'focusStart('+i+')','soft gap')}</section>`}).join('')}</div></div>`
+}
+function focusStart(topic,missOnly=false){
+let last=db.focus
+if(last&&last.done.length<last.keys.length&&!confirm('Replace the unfinished set? Your recorded answers and XP will stay saved.'))return
+let rank=x=>db.errors[x]?0:db.due[x]?.date<=dateKey()?1:!db.mastered[x]?2:3
+let pool=missOnly?last.keys.filter((x,j)=>{let [g,i]=x.split(':');return last.done[j]!==exams[g][3][i]}):mixWords(focusKeys(topic)).sort((x,y)=>rank(x)-rank(y))
+if(!pool.length)return focusHub()
+db.focus={topic,keys:pool.slice(0,10),done:[]};save();focusNext()
+}
+function focusNext(){
+let s=db.focus
+if(s.done.length<s.keys.length)return retry(s.keys[s.done.length],'set')
+clearInterval(timer);daily=false;view='exams';reviewKey=null;nav();scrollTo(0,0)
+let correct=0,rows=s.keys.map((x,j)=>{let [g,i]=x.split(':').map(Number),q=bank[g][i],choice=s.done[j],answer=exams[g][3][i],yes=answer===choice;correct+=Number(yes)
+return `<details class=details><summary>${yes?'✓':'×'} · ${q.text}</summary><small>${exams[g][0]} · ${exams[g][1]}</small><p>You chose · ${q.choices[letters.indexOf(choice)]}</p><p><b>Answer · ${q.choices[letters.indexOf(answer)]}</b></p><p>${q.why}</p></details>`}).join('')
+main.innerHTML=`<div class=page><div class="panel body"><div class=eyebrow>${focusTopics[s.topic]} · Practice</div><h1>${correct} / ${s.keys.length} correct</h1><p>Open any answer to see the explanation.</p><div class="row wrap gap">${correct<s.keys.length?btn('Retry missed','focusStart('+s.topic+',true)','primary'):''}${btn('Choose topic','focusHub()')}</div>${rows}</div></div>`
+}
+
 function dailySet(){
 let today=dateKey(), byDate=(x,y)=>(db.due[x]?.date||'').localeCompare(db.due[y]?.date||'')
 let missed=keys.filter(key=>db.errors[key]).sort(byDate),due=keys.filter(key=>db.due[key]?.date<=today).sort(byDate)
@@ -430,7 +480,7 @@ return db.wins[n]&&!db.runs[n]?(trails.find(j=>!db.wins[j])??n):n
 function dashboard(){
 clearInterval(timer);dialog.close();profile();daily=false;reviewKey=null;r=null;id=null;view='map';nav();scrollTo(0,0)
 selected=nextTrail()
-let done=oneDay()?.done.length||0,won=trails.filter(i=>db.wins[i]).length,missed=Object.keys(db.errors).length
+let done=oneDay()?.done.length||0,won=trails.filter(i=>db.wins[i]).length,missed=Object.keys(db.errors).length+Object.keys(study().missed||{}).length
 let count=Object.keys(db.cards).filter(x=>db.cards[x].level>0).length
 main.innerHTML=`<div class="row between wrap intro"><div><div class=eyebrow>Danish citizenship</div><h1>Quest map</h1></div>${btn(icon('book')+' Written course · '+Object.keys(study().done).length+'/72','courses()','primary')}<div class="row statline"><span>${icon('cup',18)} ${won} / 7 badges</span><span>${icon('check',19)} ${Object.keys(db.mastered).length} / 131 solved</span></div></div>
 <div class="islands"><section class="panel adventure"><div class=map>
@@ -439,10 +489,11 @@ ${trails.map((n,j)=>`<button class="pin ${db.wins[n]?'gold':''}" data-id="${n}" 
 </div><div id=stop aria-live=polite></div></section>
 <div class=rail><section class="panel mini daily"><div class="row between"><div class=eyebrow>Daily challenge</div><span class=flame><svg width=16 height=19 viewBox="0 0 20 24"><path fill="#f46826" d="M10 0Q18 7 15 11L18 8C27 26 0 29 1 15Q1 10 5 7L6 12Q11 7 10 0Z"/><path fill="#ffcc57" d="M11 12C9 16 6 16 7 20Q11 26 14 19Z"/></svg>${streak()} day streak</span></div><h2>${done===5?'Daily goal reached':'Five for today'}</h2><p class=small>${done===5?oneDay().right+' correct. Come back tomorrow for a fresh set.':missed?'Revisit missed answers first, then practise new material.':'A short mix of citizenship and Danish reading questions.'}</p>${week()}<button class="action primary" onclick="dailyStart()">${done===5?'See results':done?'Continue challenge':'Start challenge'}<span>${done} / 5</span></button></section>
 <section class="panel mini"> <h3>Study tools</h3>
+<button class=tool onclick="play(5)"><span class=toolicon>${icon('pen')}</span><span>Writing studio<small>PD3 · Check a draft</small></span>${icon('list',18)}</button>
 <button class=tool onclick="wordsOpen()"><span class=toolicon>${icon('book')}</span><span>Word cards<small>${count} / 131 learned</small></span>${icon('list',18)}</button>
 <button class=tool onclick="route('review')"><span class=toolicon>${icon('repeat')}</span><span>Mistakes<small>${missed?missed+' to retry':'All caught up'}</small></span>${missed?'<b class=tag>'+missed+'</b>':''}</button>
 <button class=tool onclick="route('exams')"><span class=toolicon>${icon('clock')}</span><span>Exam room<small>4 practice papers</small></span></button></section></div></div>
-<div class="row between wrap below"><h2>All quests</h2><small>Choose any topic to begin</small></div><div class=directory>${trails.map(trail).join('')}</div>
+${focusIntro()}<div class="row between wrap below"><h2>All quests</h2><small>Choose any topic to begin</small></div><div class=directory>${trails.map(trail).join('')}</div>
 <p class=foot>Independent study tool · Questions adapted from ${link(files[12],'citizenship')} and ${link(files[13],'language')} papers · ${user?'Progress linked to your account':'Guest progress saved on this device'}</p>`
 selectStop(selected)
 }
@@ -606,10 +657,10 @@ controls.querySelector('form').onsubmit=e=>{e.preventDefault();check(e.target.qu
 }
 function composeLesson(i){
 let c=study(),l=lessons[i],k='lesson-'+i,ready=c.steps[i]===12
-coursePage(lessonHead(i)+`<section class="panel body"><div class=eyebrow>Writing · Self-review</div><h2>${l[10]}</h2><p>Draft saved only on this device. Compare meaning, word order and endings with the example.</p><textarea lang=da id=composition aria-label="Write in Danish" rows=6></textarea><p id=countDA></p><details id=modelDA><summary>Compare with an example</summary><div class=reading lang=da>${l[11]}</div><p>${l[2]}</p><label><input id=checkedDA type=checkbox> I reviewed my answer</label></details>${ready?btn(c.done[i]?'Finish review':'Finish lesson · +30 XP','','primary gap','id=finishDA disabled'):btn('Continue activities','drill('+i+')','primary gap')}</section>`)
+coursePage(lessonHead(i)+`<section class="panel body"><div class=eyebrow>Writing · Self-review</div><h2>${l[10]}</h2><p>Draft saved only on this device. Compare meaning, word order and endings with the example.</p><textarea lang=da id=composition aria-label="Write in Danish" rows=6></textarea><p id=countDA></p>${btn('Check writing',"mountCoach($('#composition'),$('#courseEdits') )",'soft gap')}<div id=courseEdits aria-live=polite></div><details class=gap id=modelDA><summary>Compare with an example</summary><div class=reading lang=da>${l[11]}</div><p>${l[2]}</p><label><input id=checkedDA type=checkbox> I reviewed my answer</label></details>${ready?btn(c.done[i]?'Finish review':'Finish lesson · +30 XP','','primary gap','id=finishDA disabled'):btn('Continue activities','drill('+i+')','primary gap')}</section>`)
 let t=$('#composition'),review=$('#checkedDA'),f=$('#finishDA');t.value=db.draft[k]||''
 function count(){let n=words(t.value);$('#countDA').textContent=n+' words · '+(i===71?'200 words required':'Check your text for punctuation and capital letters.');if(f)f.disabled=!review.checked||n<(i===71?200:2)}
-t.oninput=()=>{db.draft[k]=t.value;localStorage.setItem(localKey,JSON.stringify(db));review.checked=false;count()};review.onchange=count;count()
+t.oninput=()=>{$('#courseEdits').innerHTML='';db.draft[k]=t.value;localStorage.setItem(localKey,JSON.stringify(db));review.checked=false;count()};review.onchange=count;count()
 if(f)f.onclick=()=>{c.done[i]=true;delete c.steps[i];eventDay('lesson:'+i);save();coursePage(lessonHead(i)+'<div class="panel body"><h2>✓ Lesson complete</h2><p>12 activities and a writing review completed.</p>'+(i%3===2?btn('Chapter test','chapterTest('+Math.floor(i/3)+')','primary'):btn('Next lesson','learn('+(i+1)+')','primary'))+'</div>')}
 }
 function chapterTest(h){
@@ -641,13 +692,25 @@ $('#suggestion').scrollIntoView()
 }
 
 function home(){dashboard()}
+function openStudyLink(){
+switch(location.hash){
+case '#writing':play(5);break
+case '#practice':focusHub();break
+case '#course':courses();break
+case '#exams':route('exams');break
+case '#grammar':referenceOpen();break
+default:return
+}
+history.replaceState(null,'',location.pathname+location.search)
+}
+window.addEventListener('hashchange',openStudyLink)
 function route(v){dialog.close();daily=false
 if(v==='map')return home()
 if(v==='words')return wordsOpen()
 if(v==='practice')return courses()
 clearInterval(timer);view=v;reviewKey=null;nav();scrollTo(0,0)
 let html=''
-if(v==='exams')html=`<h1>Exam room</h1><p>Choose an adapted paper. Timed attempts reveal solutions after submission.</p><div class="panel body"><h2>Indfødsretsprøven</h2><p>Pass with 36 of 45, including 4 of the 5 values questions. Answer as of the date of the exam.</p>${[10,9].map(trail).join('')}</div><div class="panel body"><h2>PD3 & residence</h2>${[7,8].map(trail).join('')}<p class=small>The residence test is separate from citizenship. PD3 here covers reading sections 2A, 2B and 3. Writing and oral preparation are in Practice.</p></div><div class="panel body"><h2>Official resources</h2><p>${link(files[12],'Citizenship syllabus')} · ${link(files[13],'PD3 requirements')} · ${link('https://uim.dk/arbejdsomraader/statsborgerskab/udenlandske-statsborgere/betingelser/danskkundskaber','Language rules and PD2 exceptions')}</p>Practice scores are for study only. Check current eligibility separately.</div>`
+if(v==='exams')html=`<h1>Exam room</h1><p>Choose an adapted paper. Timed attempts reveal solutions after submission.</p>${focusIntro()}<div class="panel body"><h2>Indfødsretsprøven</h2><p>Pass with 36 of 45, including 4 of the 5 values questions. Answer as of the date of the exam.</p>${[10,9].map(trail).join('')}</div><div class="panel body"><h2>PD3 & residence</h2>${[7,8].map(trail).join('')}<p class=small>The residence test is separate from citizenship. PD3 here covers reading sections 2A, 2B and 3. Open the writing studio below for an email and essay.</p></div><div class="panel body"><h2>PD3 · Writing</h2><p>Summer 2022 and extra tasks from 2023 · 150-minute practice timer, a chart and draft feedback.</p>${btn('Open writing studio','play(5)','primary')}</div><div class="panel body"><h2>Official resources</h2><p>${link(files[12],'Citizenship syllabus')} · ${link(files[13],'PD3 requirements')} · ${link('https://uim.dk/arbejdsomraader/statsborgerskab/udenlandske-statsborgere/betingelser/danskkundskaber','Language rules and PD2 exceptions')}</p>Practice scores are for study only. Check current eligibility separately.</div>`
 if(v==='review'){let keys=Object.keys(db.errors);html=`<h1>Review mistakes</h1>${courseReview()}<div class="panel body"><h2>Exam practice</h2>${keys.length?keys.map(key=>{let [g,i]=key.split(':');return `<button class=item onclick="retry('${key}')"><span><small>${exams[g][1]} · ${qno(+g,+i)}</small>${bank[g][i].text}</span><strong class=link>Retry</strong></button>`}).join(''):'<h2>No exam mistakes to review</h2><p>Missed questions appear here until you answer them correctly.</p>'+btn('Practise now','resumePractice()','primary')}</div>`}
 if(v==='progress')html=`<h1>Your progress</h1><div class="panel body"><h2>Level ${1+Math.floor(xp()/200)} · ${xp()} XP</h2>${meter(xp()%200,200)}<div class=resultbox><div class=metric><strong>${200-xp()%200}</strong><small>XP to level ${2+Math.floor(xp()/200)}</small></div><div class=metric><strong>${Object.keys(db.mastered).length}</strong><small>Solved</small></div><div class=metric><strong>${Object.keys(db.wins).length}</strong><small>Badges</small></div></div>${Object.keys(db.wins).map(n=>`<div class="row gap">${icon('cup')} ${names[n]}</div>`).join('')}</div><div class="panel body"><h2>Written course</h2><p>${Object.keys(study().done).length} / 72 lessons · ${Object.values(study().tests).filter(t=>t>=5).length} / 24 tests passed</p>${meter(Object.keys(study().done).length,72)}${btn('Open course','courses()','soft gap')}</div>${progressDetail()}<div class="panel body"><h2>Attempts</h2>${db.history.map(h=>`<div class=item><span>${names[h.id]}<small>${esc(h.msg)}</small></span><small>${esc(h.date)}</small></div>`).join('')||'Complete a quest to save your first score.'}</div><p class=small>${user?'Cloud progress · drafts stay on this device':'Log in to sync progress across devices.'}</p>`
 let heading=html.match(/<h1>(.*?)<\/h1>/)[1]
@@ -664,25 +727,26 @@ if(n<7)db.last=n
 r=db.runs[n]??={answers:{},pos:a};r.locked??={};if(n===6)r.pos=0;if(timed)r.end=Date.now()+exams[k][2]*60000
 pos=r.pos;if(id===5)delete r.end;save();if(r.end)timer=setInterval(clock,500);render()
 }
-function retry(key,isDaily=false){daily=isDaily;profile();clearInterval(timer);reviewKey=key;[k,pos]=key.split(':').map(Number);a=pos;b=pos+1;id=k===0?(pos<35?1:pos<40?2:0):k===1?9:k===2?8:pos<8?4:3;r={answers:{},locked:{}};view=daily?'map':'review';render()}
+function retry(key,isDaily=false){daily=isDaily;profile();clearInterval(timer);reviewKey=key;[k,pos]=key.split(':').map(Number);a=pos;b=pos+1;id=k===0?(pos<35?1:pos<40?2:0):k===1?9:k===2?8:pos<8?4:3;r={answers:{},locked:{}};view=daily==='set'?'exams':daily?'map':'review';render()}
 function clock(){let d=Math.ceil((r.end-Date.now())/1000);if(d<=0){clearInterval(timer);if(dialog.open)dialog.close();finish();return}if($('#time'))$('#time').textContent=Math.floor(d/60)+':'+String(d%60).padStart(2,'0')}
 function shell(content){
 nav()
-let title=daily?'Five for today':reviewKey?'Review mistake':names[id],sub=daily?'Daily challenge':reviewKey?'Review':id<3?'Citizenship':id<7?'Prøve i Dansk 3':'Exam room'
+let title=daily==='set'?focusTopics[db.focus.topic]:daily?'Five for today':reviewKey?'Review mistake':names[id],sub=daily==='set'?'Targeted practice':daily?'Daily challenge':reviewKey?'Review':id<3?'Citizenship':id<7?'Prøve i Dansk 3':'Exam room'
 let page=k<3?3+Math.floor(pos/5):k===3?(pos<3?2:pos<8?3:4):k===4?pos+3:1
-main.innerHTML=`<div class=layout><section><div class="mobile between"><button class="row link" onclick="showMenu()">${icon('list')} Quest trail</button><small>${sub}</small></div><div class=panel><div class=scene>${scene}<div class=eyebrow>${sub} &nbsp; / &nbsp; ${exams[k][1]}</div><h1>${title}</h1><div class="row small">${daily?names[id]:reviewKey?'One more try':r.end&&id!==5?icon('clock',18)+'<span id=time>Timed exam</span>':id===5?'Email and essay':id===6?'Plan a response':(b-a)+' questions &nbsp; · &nbsp; '+reward(id)+' XP badge'}</div></div><div class=body>${content}</div></div><div class=foot>Adapted from ${exams[k][0]} · ${link(files[k]+'#page='+page,'Original paper')}${k===3?' · '+link(files[10],'Reading text'):''}${k===5?' · '+link(files[11]+'#page=8','Examiner prompts'):''} · ${user?"Account progress":"Guest progress on this device"}</div></section><aside class="panel side">${id>=7&&!reviewKey?examNav():menu()}</aside></div>`
+main.innerHTML=`<div class=layout><section><div class="mobile between"><button class="row link" onclick="showMenu()">${icon('list')} Quest trail</button><small>${sub}</small></div><div class=panel><div class=scene>${scene}<div class=eyebrow>${sub} &nbsp; / &nbsp; ${exams[k][1]}</div><h1>${title}</h1><div class="row small">${daily?names[id]:reviewKey?'One more try':r.end&&id!==5?icon('clock',18)+'<span id=time>Timed exam</span>':id===5?'Email and essay':id===6?'Plan a response':(b-a)+' questions &nbsp; · &nbsp; '+reward(id)+' XP badge'}</div></div><div class=body>${content}</div></div><div class=foot>Adapted from ${exams[k][0]} · ${link(files[k]+'#page='+page,'Original paper')}${k===3?' · '+link(files[10],'Reading text'):''}${k===5?' · '+link(files[11]+'#page=8','Examiner prompts'):''} · ${user?"Account progress":"Guest progress on this device"}</div></section><aside class="panel side">${daily==='set'?btn('Return to sets','focusHub()'):id>=7&&!reviewKey?examNav():menu()}</aside></div>`
 }
 function examNav(){return '<h2>Answer sheet</h2><div class="row wrap gap">'+Array.from({length:b-a},(_,j)=>`<button class="num ${j+a===pos?'primary':r.answers[j+a]?'good':''}" onclick="jump(${j+a})">${j+1}</button>`).join('')+'</div><p class=small>'+Object.keys(r.answers).length+' of '+(b-a)+' answered</p>'+btn('Back to exams',"route('exams')",'soft gap')}
 function render(){
 profile();
 shown=false;scrollTo(0,0)
 if(k>3)return writeTask()
+let batch=daily==='set'?db.focus:db.day
 chosen=r.answers[pos];let item=bank[k][pos],locked=r.locked[pos],key=exams[k][3][pos],first=pos===a,final=pos+1===b
-shell(`<div class="row step">Question ${daily?db.day.done.length+(locked?0:1):pos-a+1} of ${daily?5:b-a}${daily?meter(db.day.done.length,5):meter(pos-a+(locked?1:0),b-a)}<span class=tag>${r.end?'Timed':daily?'Daily':reviewKey?'Review':'Practice'}</span></div>
+shell(`<div class="row step">Question ${daily?batch.done.length+(locked?0:1):pos-a+1} of ${daily?batch.keys.length:b-a}${daily?meter(batch.done.length,batch.keys.length):meter(pos-a+(locked?1:0),b-a)}<span class=tag>${r.end?'Timed':daily==='set'?'Practice set':daily?'Daily':reviewKey?'Review':'Practice'}</span></div>
 ${item.reading?'<div class=reading lang=da>'+item.reading+'</div>':''}<h2 class=question lang=da>${item.text}</h2><div id=options lang=da>${item.choices.map((t,i)=>{let l=letters[i],selected=l===chosen,state=locked?(l===key?'good':selected?'bad':''):selected?'pick':''
 return `<button class="answer ${state}" aria-pressed="${selected}" onclick="pick('${l}')" ${locked?'disabled':''}><span class=num>${l}</span><span>${t}</span>${locked?state?'<span class=spacer>'+icon(state==='good'?'check':'cross')+'</span>':'':'<span class=radio></span>'}</button>`}).join('')}</div>
 <div id=hints aria-live=polite></div><div aria-live=polite id=feedback>${locked?feedback():''}</div>
-<div class="row actions">${!first?btn('Previous','jump(pos-1)','soft compact'):''}${!r.end?btn(icon('book',18)+' Word help','hint()','soft compact'):''}${locked||r.end?btn(daily?(db.day.done.length===5?'See results':'Next question'):reviewKey?'Back to review':final?(r.end?'Submit exam':'Finish quest'):'Next question','advance()','primary check'):btn('Check answer','check()','primary check',chosen?'':'disabled')}${id>=7&&r.end?btn('Answer sheet','mobileNav()','soft mobile'):''}</div>`)
+<div class="row actions">${!first?btn('Previous','jump(pos-1)','soft compact'):''}${!r.end?btn(icon('book',18)+' Word help','hint()','soft compact'):''}${locked||r.end?btn(daily?(batch.done.length===batch.keys.length?'See results':'Next question'):reviewKey?'Back to review':final?(r.end?'Submit exam':'Finish quest'):'Next question','advance()','primary check'):btn('Check answer','check()','primary check',chosen?'':'disabled')}${id>=7&&r.end?btn('Answer sheet','mobileNav()','soft mobile'):''}</div>`)
 if(r.end&&$('#time'))clock()
 }
 function mobileNav(){dialog.innerHTML=btn('Close','dialog.close()','link compact')+examNav();dialog.showModal()}
@@ -711,10 +775,11 @@ return `<div class="note ${ok?'good':'bad'}"><div class="row between wrap"><stro
 function explain(el){let panel=el.parentNode.nextElementSibling;panel.hidden=!panel.hidden;el.setAttribute('aria-expanded',!panel.hidden);if(!panel.hidden)panel.scrollIntoView({block:'nearest'})}
 function check(){
 if(!chosen||r.locked[pos]||r.end)return
-r.locked[pos]=track(k,pos,chosen)||1;if(daily){db.day.done.push(chosen);if(chosen===exams[k][3][pos])db.day.right++}save();let y=scrollY;render();scrollTo(0,y);$('.check').focus({preventScroll:true});$('.actions').scrollIntoView({block:'nearest'})
+r.locked[pos]=track(k,pos,chosen)||1;if(daily==='set')db.focus.done.push(chosen);else if(daily){db.day.done.push(chosen);if(chosen===exams[k][3][pos])db.day.right++}save();let y=scrollY;render();scrollTo(0,y);$('.check').focus({preventScroll:true});$('.actions').scrollIntoView({block:'nearest'})
 }
 function jump(i){dialog.close();r.pos=pos=i;save();render()}
 function advance(){
+if(daily==='set')return focusNext()
 if(daily)return dailyStep()
 if(reviewKey)return route('review')
 if(pos+1<b)return jump(pos+1)
@@ -740,7 +805,164 @@ const prompts=[
 ['Klima og alder','Se diagrammet på side 4 i den officielle opgave. Sammenlign aldersgrupperne og forklar forskellene. Diskutér, hvordan unges klimabekymring kan gavne eller skade samfundet.','Use the graph for evidence, then distinguish data from your interpretation. Reserve about half the essay for your discussion of benefits and drawbacks.'],
 ['En god arbejdsplads','Beskriv en arbejdsplads, du finder attraktiv. Kommentér fx løn eller efteruddannelse. Vurdér, om chefens faglige eller personlige egenskaber betyder mest.','Start with a concrete example. Spend roughly half the essay comparing the two leadership qualities and defending your conclusion.'],
 ['Mangel på arbejdskraft','Vælg sundhedsvæsenet eller byggeriet. Hvad kan forklare manglen på ansatte, og hvilke følger kan det få?','Outline a cause, a concrete example and a consequence. Practise speaking from your short notes afterwards.']]
+const labTasks=[
+['Svar til Mia','Mia vender hjem til Odense efter tre år i New York. Skriv en personlig mail til hende.',[
+'Tak for beskeden, og fortæl om din køreprøve.',
+'Giv Mia råd om den første tid med nye kolleger.',
+'Hvordan kan børnene holde kontakten til vennerne i USA?',
+'Ville du vælge toget eller bilen til en tur på 30 km? Hvorfor?',
+'Invitér Mia til at mødes, når hun kommer hjem.'],
+'Respond as a friend. Give a reason for your advice and suggest a specific day.',
+'Kære Mia\nTak for din mail! Jeg bestod faktisk i tirsdags, selvom jeg var ret nervøs. Hvor bliver det dejligt at få jer hjem igen!\n\nHvis jeg var dig, ville jeg spørge en kollega, om I skulle spise frokost sammen den første dag. Så får du mulighed for at lære en fra holdet lidt bedre at kende. Børnene kunne måske aftale et fast tidspunkt i weekenden, hvor de spiller online med vennerne i New York.\n\nJeg ville selv tage toget, hvis stationen ligger tæt på jobbet. Så kan du læse undervejs. Skal vi mødes ved åen lørdag eftermiddag, når I er tilbage?\n\nKnus fra Sofie'],
+['Klima og alder','Hvad betyder unges bekymring for klimaet for samfundet?',[
+'Sammenlign de vigtigste tal på tværs af aldersgrupper.',
+'Giv mulige forklaringer på forskellene.',
+'Diskutér positive og negative følger for samfundet. Begrund dit synspunkt.'],
+'Compare the two extremes in percentage points. Separate possible causes from the data. Use about half your response for the discussion.',
+'Blandt de yngste deltagere er cirka 27 procent meget bekymrede for klimaforandringerne. I den ældste gruppe gælder det omkring 22 procent. Forskellen er altså fem procentpoint. Den mellemste gruppe ligger tæt på gennemsnittet for alle deltagerne.\n\nEn mulig forklaring er, at unge forventer at skulle leve med følgerne af nutidens beslutninger i mange år. Desuden kan undervisningen i skolen gøre emnet mere nærværende. Vi ved dog ikke, om det er alderen i sig selv, der forklarer forskellen. Undersøgelsen fortæller for eksempel ikke, hvilke erfaringer deltagerne har med ekstremt vejr.\n\nEfter min mening kan bekymring føre til værdifulde forandringer, hvis unge får mulighed for at handle i fællesskab. En gruppe elever kan eksempelvis undersøge, hvor meget mad skolens kantine smider ud. Hvis de derefter får lov til at afprøve mindre portioner, kan både skolen og eleverne se, om indsatsen virker. Den slags erfaringer kan også få andre til at deltage.\n\nOmvendt kan det være belastende at føle, at man personligt skal løse et globalt problem. Hvis debatten kun handler om, hvad den enkelte gør forkert, risikerer vi, at nogle helt mister lysten til at engagere sig. Derfor mener jeg, at kommuner og virksomheder bør tage ansvar sammen med de unge. Så kan bekymringen blive til konkrete forbedringer i stedet for dårlig samvittighed.'],
+['En god arbejdsplads','Hvad får medarbejdere til at blive på en arbejdsplads?',[
+'Fortæl om en attraktiv arbejdsplads, du kender til.',
+'Kommentér en eller to faktorer, fx fleksibilitet, løn, medbestemmelse eller kurser.',
+'Vurdér betydningen af en leders faglige og personlige egenskaber. Hvad vejer tungest, og hvorfor?'],
+'Give a concrete example and explain its effect. Use about half the text to weigh the two qualities and defend a choice.',
+'På mit tidligere arbejde begyndte vi hver mandag med at fordele ugens opgaver. Vores leder satte en klar frist, men vi aftalte selv, hvem der skulle løse de enkelte opgaver. Det var en af grundene til, at jeg var glad for at arbejde der.\n\nFor mig betyder indflydelse mere end en lille lønforhøjelse. Da jeg gerne ville lære at præsentere vores resultater, kunne jeg for eksempel bytte en opgave med en erfaren kollega. Hun hjalp mig med den første præsentation, og kort efter kunne jeg selv stå for den næste. På den måde fik vi begge glæde af ordningen.\n\nEn fagligt dygtig leder kan vurdere, hvor lang tid en opgave tager, og gribe ind, hvis en løsning er urealistisk. Det er især vigtigt, når en fejl kan få alvorlige følger. Jeg ville derfor være utryg ved en leder, der aldrig forstod de problemer, vi forsøgte at forklare.\n\nAlligevel lægger jeg størst vægt på evnen til at lytte. Hvis medarbejderne er bange for at fortælle om fejl, opdager selv den dygtigste specialist dem måske for sent. En leder, der spørger åbent og indrømmer sin egen tvivl, gør det lettere at bede om hjælp. Efter min mening er det netop den tryghed, der får folk til at blive, selv når andre arbejdspladser tilbyder en højere løn.'],
+['Sommerferie med venner','En ven venter barn til vinter og inviterer dig i sommerhus i juli. Svar personligt.',[
+'Tak for mailen, og fortæl, hvordan det går med at finde en bolig.',
+'Vil du anbefale at få barnets køn at vide inden fødslen?',
+'Hvad synes du om en fælles rejse med en baby under orloven?',
+'Svar på invitationen til sommerhuset sidst i juli.',
+'Foreslå et møde snart, så I kan tale om ferien.'],
+'Give a direct answer to the invitation even if you are unsure. Distinguish your own preference from advice to your friend.',
+'Hej Alex\nTak for din mail, og tillykke med den store nyhed! Jeg har lige været ude at se en lejlighed, men jeg venter stadig på svar.\n\nJeg ville nok selv lade mig overraske til fødslen. Hvis det gør jer mere trygge at kende kønnet, synes jeg dog, I skal spørge. En rejse sammen lyder dejlig. Måske kunne I leje et hus ét sted, så I slipper for at pakke hver dag med en lille baby.\n\nJeg vil meget gerne med i sommerhus. Jeg har fri den sidste uge i juli. Har du tid til en kop kaffe på torsdag, så vi kan planlægge turen?\n\nMange hilsner\nJulie'],
+['Sundhed på jobbet','Hvor meget skal en arbejdsplads blande sig i de ansattes livsstil?',[
+'Beskriv et sundhedstilbud fra en arbejdsplads, du kender til.',
+'Kommentér fx bevægelsespauser, sundhedstjek eller en løbeklub efter arbejde.',
+'Diskutér, hvad medarbejdere kan vinde og tabe, når arbejdspladsen interesserer sig for deres vaner.'],
+'Contrast an activity during paid hours with one after work. Use about half the essay to weigh benefits against privacy and social pressure.',
+'På min søsters arbejdsplads kan medarbejderne to gange om ugen deltage i en kort gåtur efter frokost. Turen ligger i arbejdstiden, og man behøver ikke at tilmelde sig. Nogle går hurtigt, mens andre vælger en kortere rute i nærheden af kontoret.\n\nJeg synes, at en fælles pause er mere tilgængelig end en løbeklub efter arbejde. Hvis man skal hente børn eller har langt hjem, kan det være svært at blive en ekstra time. På den anden side passer det måske bedre for nogle at løbe, når de er helt færdige med deres opgaver. Derfor er det godt at kunne vælge.\n\nEn fordel ved at mødes uden for kontoret er, at man kommer til at tale med kolleger, som man ellers sjældent ser. Det kan gøre det lettere at samarbejde på tværs af afdelinger. En arbejdsgiver kan desuden vise, at der er plads til pauser, også i travle perioder.\n\nDer er dog en risiko for, at et frivilligt tilbud i praksis bliver en forventning. Hvis chefen hver fredag spørger, hvorfor en bestemt medarbejder ikke deltager, kan vedkommende føle sig nødt til at forklare private forhold. Efter min mening bør arbejdspladsen derfor tilbyde flere muligheder og lade folk vælge helt frit. Den bør heller ikke registrere, hvem der deltager, eller spørge, hvorfor nogen bliver på kontoret.']
+]
+function draftFindings(text){
+let results=[]
+function add(re,fix,why){
+ for(let m of text.matchAll(re)){
+ if(why.startsWith('If this')&&/\b(kan|skal|vil|må|bør|kunne|skulle|ville|burde|måtte|lad|lader|så|hørte) +$/iu.test(text.slice(0,m.index)))continue
+ let replacement=fix(m),start=m.index,end=start+m[0].length
+ if(results.some(x=>x.start<end&&x.end>start))continue
+ results.push({start,end,source:m[0],replacement,why})
+ }}
+add(/\b(kan|kunne|skal|skulle|vil|ville|bør|burde|må|måtte)\s+at\s+(\p{L}+)/giu,m=>m[1]+' '+m[2],'A modal verb takes the bare infinitive. Drop at here.')
+add(/\b(fordi|selvom|hvis|når|mens|da) +(jeg|du|han|hun|vi|de|man|det|den) +(kan|vil|har|er|skal|var|havde|kunne|ville|må|bør|kommer|arbejder|tror|synes) +(ikke|aldrig|altid|ofte)(?!\p{L})/giu,m=>[m[1],m[2],m[4],m[3]].join(' '),'In this subordinate clause the adverb normally comes before the finite verb.')
+add(/(?<![\p{L}\p{N}])(i dag|i morgen|i går|derfor|bagefter|desuden|alligevel|på den anden side|omvendt|først og fremmest) +(jeg|du|han|hun|vi|de|man|det|den) +(skal|er|var|har|havde|kan|må|vil|ville|bør|arbejder|kommer|går|mener|synes|tror|tager|bliver|ser|ønsker|vælger)(?!\p{L})/giu,m=>[m[1],m[3],m[2]].join(' '),'A fronted phrase fills position one in a main clause. Put the finite verb next, then the subject. Check that this is a main clause.')
+add(/\b(jeg|vi|han|hun|det|der|og|men|ikke|til|på|med|en|et|den|de|kan|er|har) +\1(?!\p{L})/giu,m=>m[1],'This word appears twice. Remove one if the repetition is accidental.')
+add(/\b(for at|skal|kan|vil|bør|må|ville|kunne) +(skrive|arbejde|komme|diskutere|tænke|købe|hjælpe|spise|vælge|forklare|sige|lære|bruge|være|gøre)r(?!\p{L})/giu,m=>m[1]+' '+m[2],'Use the infinitive here. The present tense ending -r belongs on a finite verb.')
+add(/\b(jeg|du|vi|han|hun|de|man) +(skrive|arbejde|komme|diskutere|tænke|købe|hjælpe|spise|vælge|forklare|sige|lære|bruge|mene|blive)(?!\p{L})/giu,m=>m[0]+'r','If this is a present tense statement, the verb needs -r. Keep the infinitive if a modal comes before the subject.')
+add(/\b(et +god|et +stor|et +ny|et +vigtig|et +dansk) +(job|hus|barn|liv|arbejde|tilbud|problem|eksempel|møde|spørgsmål|valg|område|sprog)(?!\p{L})/giu,m=>m[1]+'t '+m[2],'The adjective agrees with the neuter noun. Add -t after et in this example.')
+add(/\b(en) +(barn|hus|job|problem|eksempel|spørgsmål|møde|tilbud|valg)(?!\p{L})/giu,m=>(m[1]==='En'?'Et ':'et ')+m[2],'This noun takes et in the indefinite singular.')
+add(/\b(et) +(dag|ven|uge|måned|arbejdsplads|fordel|ulempe|mulighed|grund|løsning)(?!\p{L})/giu,m=>(m[1]==='Et'?'En ':'en ')+m[2],'Use en with this common-gender noun.')
+return results.sort((a,b)=>a.start-b.start)
+}
+function mountCoach(t,out){
+let history=[]
+function update(){
+let text=t.value,found=draftFindings(text)
+out.innerHTML='<div class="coach"><div class="row between wrap"><b>'+(!text.trim()?'Write a few sentences first':found.length?found.length+' possible edits':'No matches in the grammar checks')+'</b>'+(history.length?'<button type=button class=link id=undoFix>Undo edit</button>':'')+'</div><small>Local rules can miss errors or suggest an unnecessary edit. Check the context before accepting.</small>'+found.slice(0,8).map((f,i)=>`<section><div lang=da><del>${esc(f.source)}</del> → <strong>${esc(f.replacement)}</strong></div><p>${f.why}</p><div class="row wrap"><button type=button class="action soft compact" data-find="${i}">Locate</button><button type=button class="action primary compact" data-fix="${i}">Apply edit</button></div></section>`).join('')+'</div>'
+out.querySelectorAll('[data-find]').forEach(el=>el.onclick=()=>{let f=found[+el.dataset.find];t.focus();t.setSelectionRange(f.start,f.end)})
+out.querySelectorAll('[data-fix]').forEach(el=>el.onclick=()=>{if(t.value!==text)return update();let f=found[+el.dataset.fix];history.push(text);t.setRangeText(f.replacement,f.start,f.end,'end');t.dispatchEvent(new Event('input'));update()})
+let undo=out.querySelector('#undoFix');if(undo)undo.onclick=()=>{t.value=history.pop();t.dispatchEvent(new Event('input'));update()}
+}
+update()
+}
+const labKey=n=>'5-'+n
+const labWords=n=>words(db.draft[labKey(n)]||'')
+const labLabels=['1 · Email','2A · Data','2B · Opinion','Email · 2023','2B · 2023']
+function labChart(){
+return '<figure class=labChart><figcaption>Meget bekymrede for klimaforandringer</figcaption>'+['18–34 år','35–49 år','50–70 år','Alle'].map((g,j)=>{let v=[27,24,22,24][j];return `<div><span>${g}</span><i><b style="width:${v/30*100}%"></b></i><strong>${v}%</strong></div>`}).join('')+'<small>Approximate values from the 2022 paper · 2,000 respondents aged 18–70 · IDA</small></figure>'
+}
+function labClock(){
+let el=$('#labClock');if(!el)return
+let remaining=Math.max(0,Math.ceil(((db.draft.labTime||0)-Date.now())/1000))
+el.textContent=!db.draft.labTime?'Start 150 min':remaining?Math.floor(remaining/60)+':'+String(remaining%60).padStart(2,'0')+' · Stop':'Time up · Reset'
+if(!remaining)clearInterval(timer)
+}
+function labTime(){
+if(db.draft.labTime){if(db.draft.labTime>Date.now()&&!confirm('Stop the practice timer? Your drafts will stay saved.'))return;delete db.draft.labTime}
+else db.draft.labTime=Date.now()+9000000
+localStorage.setItem(localKey,JSON.stringify(db));clearInterval(timer);timer=setInterval(labClock,1000);labClock()
+}
+function labOpen(){
+view="exams";if(pos>4)pos=r.pos=0
+let n=pos,task=labTasks[n],essay=[1,2,4].includes(n),extra=n>2,key=labKey(n),checks=key+'-parts'
+db.draft[checks]??=[]
+nav()
+main.innerHTML=`<div class=lab><div class="row wrap between"><button class=link onclick="home()">← Quest map</button><button class="action soft compact" title="Optional timer keeps running when you leave. You can keep editing after time expires." onclick="labTime()">${icon('clock',18)}<span id=labClock></span></button></div>
+<div class="labTitle row between wrap"><div><div class=eyebrow>Prøve i Dansk 3 · Writing</div><h1>Writing studio</h1></div><div class="row wrap"><span class=tag>${labWords(0)?'✓ ':''}Email</span><span class=tag id=labGoal>Essay · 200 words</span></div></div>
+<div class="labNav row wrap">${labLabels.map((s,i)=>btn(s,'jump('+i+')',(n===i?'primary':'soft')+' compact','aria-pressed="'+(n===i)+'"')).join('')}</div>
+<p class=small>${extra?'Extra practice adapted from summer 2023. These drafts are separate from the 2022 quest.':'Summer 2022 · Complete the email and either essay. The optional timer keeps running when you leave.'}</p>
+<button class="action soft labJump" onclick="document.getElementById('labText').scrollIntoView();document.getElementById('labText').focus({preventScroll:true})">Jump to draft ↓</button><div class=labLayout><section class="panel body"><div class=eyebrow>${extra?'Extra practice':'Your brief'} · ${essay?'Essay':'Email'}</div><h2 lang=da>${task[0]}</h2><p lang=da>${task[1]}</p>${n===1?labChart():''}<div class="row between"><b>Task checklist</b><small id=partCount></small></div>
+${task[2].map((s,j)=>`<label class=labPoint lang=da><input type=checkbox data-point=${j} ${db.draft[checks][j]?'checked':''}><span>${s}</span></label>`).join('')}
+<p class=small>Tick each point after you cover it. ${essay?'Spend about half the essay on the final point.':''}</p>
+${!extra?link(files[4]+'#page='+(n+3),'Original paper ↗'):link(files[13],'Official PD3 format ↗')}
+<details class=gap><summary>Planning advice</summary><p>${task[3]}</p></details>
+<details class=gap><summary>Example response · ${words(task[4])} words</summary><p class=small>Original model for comparison. Other answers can work.</p><div lang=da style="white-space:pre-line">${task[4]}</div></details></section>
+<section class="panel body"><div class="row between wrap"><h2>Your draft</h2><small>Saved on this device</small></div>
+<textarea lang=da id=labText aria-label="Your Danish response" placeholder="${essay?'Skriv dit indlæg her …':'Kære …'}"></textarea>
+<div class="row between wrap"><div class=row>${['æ','ø','å','Æ','Ø','Å'].map(v=>`<button class=danishKey data-letter="${v}">${v}</button>`).join('')}</div><b id=labCount></b></div>
+<div id=labMeter></div>
+<div class="row wrap gap">${btn('Check writing','labCheck()','primary')}${btn('Save version','labSnapshot()')}${btn('Copy text','copyDraft(this)')}</div>
+<div id=labFeedback aria-live=polite></div><div id=labRules></div><div id=versions></div></section></div>
+<section class="panel body gap"><div class="row between wrap"><div><h2>Summer 2022 · Self-review</h2><p id=labNeed></p></div>${btn('Complete self-review','labFinish()','primary','id=labDone disabled')}</div><small>Self-assessed practice. Checklist completion and word counts do not predict your exam grade.</small></section></div>`
+let t=$('#labText');t.value=db.draft[key]||''
+function refresh(){
+let w=words(t.value),m=Math.max(labWords(1),labWords(2)),parts=i=>(db.draft[labKey(i)+'-parts']||[]).filter(Boolean).length
+$('#labCount').textContent=w+(essay?' / 200':'')+' words'
+$('#labMeter').innerHTML=essay?meter(Math.min(w,200),200):''
+$('#labGoal').textContent=(m>=200?'✓ ':'')+'Essay · '+m+'/200'
+$('.labTitle .tag').textContent=(labWords(0)?'✓ ':'')+'Email'
+$('#partCount').textContent=parts(n)+' / '+task[2].length
+let mail=labWords(0)>0&&parts(0)===5,long=[1,2].some(i=>labWords(i)>=200&&parts(i)===3)
+$('#labNeed').textContent=[mail?'✓ Email reviewed':'Write the email and tick its five points.',long?'✓ Essay reviewed':'Write 200+ words in 2A or 2B and tick its three points.'].join('  ')
+$('#labDone').disabled=!(mail&&long)
+localStorage.setItem(localKey,JSON.stringify(db))
+}
+t.oninput=()=>{db.draft[key]=t.value;$('#labFeedback').innerHTML=$('#labRules').innerHTML='';refresh()}
+document.querySelectorAll('[data-point]').forEach(x=>x.onchange=()=>{db.draft[checks][+x.dataset.point]=x.checked;refresh()})
+document.querySelectorAll('[data-letter]').forEach(x=>x.onclick=()=>{t.setRangeText(x.dataset.letter,t.selectionStart,t.selectionEnd,'end');t.focus();t.oninput()})
+refresh();labVersions();clearInterval(timer);timer=setInterval(labClock,1000);labClock()
+}
+function labCheck(){
+let t=$('#labText'),s=t.value.trim(),n=words(s),essay=[1,2,4].includes(pos),p=s.split(/\n+/).filter(x=>x.trim()).map(words),advice=[]
+if(n){
+if(essay&&n<200)advice.push('Add '+(200-n)+' more words to reach 200. Try supporting a claim with a specific example.')
+if(essay&&p.length<3)advice.push('Separate the description, explanation and discussion into paragraphs.')
+if(pos===1&&!/\d|procent/i.test(s))advice.push('Give a figure for each group you compare. Use procentpoint for the gap.')
+if(essay&&!/(dog|derimod|alligevel|omvendt|på den anden side|\bmen\b|selvom|hvorimod)/iu.test(s))advice.push('Check that you consider another perspective. Try “Omvendt kan …”.')
+if(!essay&&!/^(hej|kære|goddag)/iu.test(s))advice.push('Open with a personal greeting, for example “Kære Mia”.')
+if(!essay&&!/mød|ses|kaffe|besøg|komme forbi/iu.test(s))advice.push('Check that you propose a specific time or place to meet.')
+if(!/[.?!…]$/.test(s)&&essay)advice.push('Check the punctuation at the end.')
+if(s.split(/[.!?]/).some(v=>words(v)>35))advice.push('One sentence exceeds 35 words. Consider splitting it where the main idea changes.')
+if(!/fordi|derfor|eftersom|skyldes|grund|eksempel|nemlig|blandt andet/iu.test(s))advice.push('Check that the reader can see why you hold your view. Add a reason or an example.')
+}
+$('#labFeedback').innerHTML=n?`<div class=reading><b>Structure · ${p.length} paragraphs</b><p>Words per paragraph · ${p.join(' / ')}</p>${advice.map(x=>'<p>'+x+'</p>').join('')||'<p>Compare your argument and coverage with the task checklist.</p>'}</div>`:''
+mountCoach(t,$('#labRules'))
+$('#labRules').scrollIntoView({block:'nearest'})
+}
+function labSnapshot(){
+let t=$('#labText'),key=labKey(pos)+'-versions'
+if(!t.value.trim()){t.focus();return}
+let list=db.draft[key]??=[]
+if(list[0]?.body!==t.value)list.unshift({date:new Date().toLocaleString(),body:t.value})
+db.draft[key]=list.slice(0,5);localStorage.setItem(localKey,JSON.stringify(db));labVersions()
+}
+function labVersions(){
+let list=db.draft[labKey(pos)+'-versions']||[]
+$('#versions').innerHTML=list.length?'<h3 class=gap>Saved versions</h3><small>Latest five on this device</small>'+list.map((v,i)=>`<details class=gap><summary>${esc(v.date)} · ${words(v.body)} words</summary><p style="white-space:pre-line" lang=da>${esc(v.body)}</p>${btn('Restore version','restoreLab('+i+')')}</details>`).join(''):''
+}
+function restoreLab(i){let v=db.draft[labKey(pos)+'-versions'][i];labSnapshot();let t=$('#labText');t.value=v.body;t.oninput();t.focus()}
+async function copyDraft(el){let t=$('#labText');try{await navigator.clipboard.writeText(t.value);el.textContent='Copied';setTimeout(()=>el.textContent='Copy text',1800)}catch{t.focus();t.select();el.textContent='Text selected'}}
+function labFinish(){delete db.draft.labTime;finish()}
+
 function writeTask(){
+if(id===5)return labOpen()
 let idx=id===6?3:pos,task=prompts[idx],name=id+'-'+pos
 shell(`<div class="row wrap">${id===5?['Email','Essay A','Essay B'].map((t,i)=>btn(t,'jump('+i+')',(pos===i?'primary':'soft')+' compact')).join(''):''}</div><h2 class=question>${task[0]}</h2><p lang=da>${task[1]}</p><p class=small>${idx===3?'Written rehearsal only.':idx?'Write at least 200 words for either A or B.':'Complete the email and one essay. The full writing paper allows 150 minutes.'} ${link(files[k]+'#page='+(pos+3),'View task'+(idx===1?' and graph':''))}</p><textarea lang=da aria-label="Your Danish response" placeholder="Skriv på dansk …" class=gap></textarea><div class="row between small"><span id=wc></span>Saved locally</div><div class="row wrap gap">${btn('Check writing','inspectDraft()','primary')}${btn('Explain task','showTask()')}</div><div id=tips aria-live=polite></div><div id=assist></div>${aiButton(true)}<div class="row actions">${btn('Complete self-review','finish()','soft','id=done disabled')}<small id=need></small></div>`)
 let t=$('textarea');t.value=db.draft[name]||''
@@ -789,12 +1011,14 @@ if(ev.key==='Enter'&&ev.target===document.body){ev.preventDefault();$('.check')?
 let l=ev.key.toUpperCase();if(l.length===1&&letters.includes(l)&&letters.indexOf(l)<bank[k][pos].choices.length)pick(l)
 })
 home()
+const studyHash=location.hash
+if(!sessionStorage.getItem(sessionKey))openStudyLink()
 
 const sdk=document.createElement('script')
 sdk.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js'
 sdk.crossOrigin='anonymous'
 sdk.integrity='sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p'
-sdk.onload=initAuth
-sdk.onerror=()=>{state('Login service unavailable');if($('#signButton'))$('#err').textContent='Sign-in library blocked. Allow cdn.jsdelivr.net and reload.'}
+sdk.onload=async()=>{await initAuth();if(studyHash&&location.hash===studyHash&&!dialog.open)openStudyLink()}
+sdk.onerror=()=>{if(studyHash&&location.hash===studyHash)openStudyLink();state('Login service unavailable');if($('#signButton'))$('#err').textContent='Sign-in library blocked. Allow cdn.jsdelivr.net and reload.'}
 document.head.append(sdk)
 </script></body></html>
