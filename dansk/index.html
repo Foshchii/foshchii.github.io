@@ -748,10 +748,13 @@ function count(){let n=words(t.value);$('#countDA').textContent=n+' words · '+(
 t.oninput=()=>{$('#courseEdits').innerHTML='';db.draft[k]=t.value;localStorage.setItem(localKey,JSON.stringify(db));review.checked=false;count()};review.onchange=count;count()
 if(f)f.onclick=()=>{c.done[i]=true;delete c.steps[i];eventDay('lesson:'+i);save();coursePage(lessonHead(i)+'<div class="panel body"><h2>✓ Lesson complete</h2><p>12 activities and a writing review completed.</p>'+(i%3===2?btn('Chapter test','chapterTest('+Math.floor(i/3)+')','primary'):btn('Next lesson','learn('+(i+1)+')','primary'))+'</div>')}
 }
+function taskMeaning(q){
+return ({'use der':'who','use desto':'the more','before using inden':'before','is processed using -s':'is processed'})[q.cue]||q.cue||'Write in Danish'
+}
 function chapterTest(h,sim=false){
 let c=study(),list=[]
 for(let j=0;j<3;j++){let i=h*3+j;list.push({...cloze(lessons[i][9]),rule:lessons[i][2],i},{...exercise(i,9+j),i})}
-coursePage(btn('← Course','courses('+Math.floor(h/6)+')')+`<h1 class=gap>${chapters[h]}</h1><p>Chapter test · Use the exact terms from the lessons. ${sim?'':'Initial letters and length are given.'} Pass with 5 of 6 for 50 XP once.</p>${modePicker('chapterTest('+h+',true)',0,sim)}<form id=unitTest>${list.map((q,j)=>`<div class="panel body"><label>${j+1}. ${q.prompt}<small>${q.cue||'Write in Danish'}${sim?'':' · '+cueWord(q.key)}</small><input required autocomplete=off spellcheck=false lang=da></label><div class=correction></div></div>`).join('')}${btn('Submit test','','primary gap')}</form><div id=grade role=status></div>`)
+coursePage(btn('← Course','courses('+Math.floor(h/6)+')')+`<h1 class=gap>${chapters[h]}</h1><p>Chapter test · Use the exact terms from the lessons. ${sim?'':'Initial letters and length are given.'} Pass with 5 of 6 for 50 XP once.</p>${modePicker('chapterTest('+h+',true)',0,sim)}<form id=unitTest>${list.map((q,j)=>`<div class="panel body"><label>${j+1}. ${q.prompt}<small>${sim?taskMeaning(q):q.cue||'Write in Danish'}${sim?'':' · '+cueWord(q.key)}</small><input required autocomplete=off spellcheck=false lang=da></label><div class=correction></div></div>`).join('')}${btn('Submit test','','primary gap')}</form><div id=grade role=status></div>`)
 if(!sim)$('#unitTest').querySelectorAll('input').forEach((el,j)=>addAI(el.closest('.panel'),()=>list[j].prompt+'\n'+(list[j].cue||'')+'\nMy answer: '+el.value,'Danish grammar'))
 $('#unitTest').onsubmit=e=>{
 e.preventDefault();let score=0
@@ -767,7 +770,7 @@ return keys.length?`<section class="panel body"><h2>Course practice · ${keys.le
 }
 function placement(sim=false){
 let list=[3,7,9,16,19,24,28,34,36,39,45,50,54,60,63,69].map(i=>({...cloze(lessons[i][9]),i}))
-coursePage(btn('← Course','courses()')+`<h1 class=gap>Find your starting point</h1><p>16 short grammar gaps. ${sim?'':'Use the first letters and lengths to recall the target forms.'} Skip any you don’t know. This is a study suggestion, not a language certificate.</p>${modePicker('placement(true)',0,sim)}<form id=placement>${list.map((q,j)=>`<div class="panel body"><label>${j+1}. ${q.prompt}<small>${q.cue}${sim?'':' · '+cueWord(q.key)}</small><input autocomplete=off spellcheck=false lang=da></label><div></div></div>`).join('')}${btn('See recommendation','','primary gap')}</form><div id=suggestion></div>`)
+coursePage(btn('← Course','courses()')+`<h1 class=gap>Find your starting point</h1><p>16 short grammar gaps. ${sim?'':'Use the first letters and lengths to recall the target forms.'} Skip any you don’t know. This is a study suggestion, not a language certificate.</p>${modePicker('placement(true)',0,sim)}<form id=placement>${list.map((q,j)=>`<div class="panel body"><label>${j+1}. ${q.prompt}<small>${sim?taskMeaning(q):q.cue}${sim?'':' · '+cueWord(q.key)}</small><input autocomplete=off spellcheck=false lang=da></label><div></div></div>`).join('')}${btn('See recommendation','','primary gap')}</form><div id=suggestion></div>`)
 if(!sim)$('#placement').querySelectorAll('input').forEach((el,j)=>addAI(el.closest('.panel'),()=>list[j].prompt+'\n'+(list[j].cue||'')+'\nMy answer: '+el.value,'Danish grammar'))
 $('#placement').onsubmit=e=>{
 e.preventDefault();let scores=[0,0,0,0]
@@ -1430,7 +1433,7 @@ let result=score(id,r.answers),{won,msg,miss}=result,g=k,n=id
 if(r.end&&k<=3)for(let i=a;i<b;i++)if(r.answers[i])track(k,i,r.answers[i])
 let bonus=won&&!db.wins[n]?reward(n):0
 if(won)db.wins[n]=true
-db.history.unshift({id,date:new Date().toLocaleDateString(),msg,miss:miss.map(i=>qno(g,i))})
+db.history.unshift({id,date:new Date().toLocaleDateString(),msg:(r.end?'Test simulation':'Practice')+' · '+msg,miss:miss.map(i=>qno(g,i))})
 delete db.runs[r.end?'test'+id:id];save();nav();scrollTo(0,0)
 main.innerHTML=`<div class=page><div class="panel body"><div class=eyebrow>${names[n]} · ${exams[g][1]}</div><h1 class=gap>${won?'Godt gået!':'Keep practising'} ${bonus?'+'+bonus+' XP':''}</h1><p>${msg}</p>${breakdown(n,miss)}
 <div class="row wrap gap">${Object.keys(db.errors).length?btn('Review mistakes',"route('review')",'primary'):''}${btn('All results',"route('progress')")}${btn('Try again',n>=7?'exam('+n+')':'play('+n+')')}</div>
