@@ -156,6 +156,7 @@ dialog{background:var(--surface);color:var(--fg);padding:26px;box-shadow:0 20px 
 .simItem label{display:flex;align-items:center;gap:10px;padding:12px;background:var(--faint);border-radius:12px;margin:6px 0}
 .study .simItem input[type=radio]{width:auto;margin:0;accent-color:var(--accent)}
 @media(max-width:520px){.modeBar{font-size:13px}.modeBar>*{padding:9px 8px;gap:5px}.modeBar svg{display:none}.modeBar button{white-space:normal}.askWrap .aiTutor{padding:10px}}
+.invRow{border-top:1px solid var(--line);padding:14px 0;overflow-wrap:anywhere}.invRow small{display:block;color:var(--sub);margin:5px 0 12px}dialog:has(#inviteForm){max-height:88dvh;overflow-y:auto;width:min(94vw,480px)}#inviteStatus{font-size:14px;color:var(--accent);overflow-wrap:anywhere}
 </style>
 <body><header></header><main></main><dialog></dialog>
 <script>
@@ -407,7 +408,11 @@ if(!dirty){localStorage.removeItem(localKey+'.dirty');state('Synced')}
 }
 async function pull(uid){let {data,error}=await client.from('danskdag_progress').select('progress,revision').eq('user_id',uid).maybeSingle();if(error)throw error;return data}
 async function connect(u,importGuest=false){
+let permission=await membership()
+if(!permission.member)return denyMembership()
 let data=await pull(u.id)
+isInviteOwner=permission.owner===true;activeTutor=null;accessTask=null
+sessionStorage.removeItem('danskdag.profile.'+u.id+'.tutor')
 epoch++;user=u;localKey='danskdag.profile.'+u.id;let local=readDB(localKey),unsaved=!!localStorage.getItem(localKey+'.dirty')
 revision=data?.revision||0
 dirty=unsaved;conflict=unsaved&&Number(localStorage.getItem(localKey+'.rev')||0)!==revision
@@ -416,12 +421,12 @@ if(!data&&!unsaved&&importGuest){db={...readDB(guestKey),draft:local.draft};dirt
 localStorage.setItem(localKey,JSON.stringify(db))
 if(!conflict)localStorage.setItem(localKey+'.rev',revision)
 connecting=false;state(conflict?'Newer cloud progress found':'Synced')
-dialog.close();home();if(dirty&&!conflict)save()
+dialog.close();home();if(dirty&&!conflict)save();if(inviteRequested&&isInviteOwner)showInvites();inviteRequested=false
 }
 async function refreshProgress(force=false){
 if(!user||busy||dirty||conflict||dialog.open||(!force&&($('textarea')||r?.end)))return
 let uid=user.id,rev=revision,here=epoch
-try{let data=await pull(uid);if(here!==epoch||dirty||busy||revision!==rev)return;if(!data||data.revision===rev){state('Synced');return}
+try{let access=await membership();if(here!==epoch)return;if(!access.member)return denyMembership();let data=await pull(uid);if(here!==epoch||dirty||busy||revision!==rev)return;if(!data||data.revision===rev){state('Synced');return}
 conflict=true;state('Newer cloud progress found');account()
 }catch{state('Offline · saved on device')}
 }
@@ -431,7 +436,7 @@ if(!local){db={...readDB('danskdag.empty'),...data?.progress,draft:db.draft};dir
 conflict=false;localStorage.setItem(localKey+'.rev',revision);state('Synced');dialog.close();if(local)save();home()
 }
 function account(){
-dialog.innerHTML=exitBtn+(user?`<h2>Your account</h2><p class=gap>${esc(user.email)}</p><p id=state class=tag>${status}</p><p class="small gap">Answers, mistakes, XP and results sync to your Mindgarden account. Writing drafts stay on this device.</p>${conflict?'<p>Choose the progress to keep. This replaces the other copy.</p>'+btn('Load cloud progress','resolveSync(false)','primary')+btn('Use this device instead','resolveSync(true)','soft gap'):btn('Sync now','manualSync()','primary')}${btn('Log out','logout()','soft gap')}<div id=err></div>`:`<h2>Log in to Danskdag</h2><form method="post" onsubmit="authenticateLearner(event)"><p>Enter the email you registered with Mindgarden and your Mindgarden password. Check which account your browser filled in.</p><label for=email>Email</label><input id=email name=email autocapitalize=none spellcheck=false type=email autocomplete=username required><label for=pw>Password</label><input id=pw name=password type=password autocomplete=current-password required><label><input type=checkbox onchange="document.getElementById('pw').type=this.checked?'text':'password'"> Show password</label><label><input type=checkbox id=import checked> Import guest progress if this is my first sync</label><p id=err role=alert></p><button class="action primary" id=signButton>Log in</button></form><details class="gap" open><summary style="cursor:pointer;font-weight:700">Forgot password or need an account?</summary><p>Open Mindgarden and select Sign in, then Forgot password or Register. Return here with the same email and password. Your browser may have saved your password under mindgarden.foshchii.com.</p><a class="action soft" href="https://mindgarden.foshchii.com/" rel="noopener noreferrer" target="_blank">Open Mindgarden ↗</a></details>`)
+dialog.innerHTML=exitBtn+(user?`<h2>Your account</h2>${isInviteOwner?btn('Manage invitations','showInvites()','primary gap'):''}<p class=small>AI is included with your approved account. No separate code is needed.</p><p class=gap>${esc(user.email)}</p><p id=state class=tag>${status}</p><p class="small gap">Answers, mistakes, XP and results sync to your Mindgarden account. Writing drafts stay on this device.</p>${conflict?'<p>Choose the progress to keep. This replaces the other copy.</p>'+btn('Load cloud progress','resolveSync(false)','primary')+btn('Use this device instead','resolveSync(true)','soft gap'):btn('Sync now','manualSync()','primary')}${btn('Log out','logout()','soft gap')}<div id=err></div>`:`<h2>Log in to Danskdag</h2><form method="post" onsubmit="authenticateLearner(event)"><p>Membership is invite-only. Sign in with the verified Mindgarden email that received your invitation. Guest practice stays available without AI.</p><label for=email>Email</label><input id=email name=email autocapitalize=none spellcheck=false type=email autocomplete=username required><label for=pw>Password</label><input id=pw name=password type=password autocomplete=current-password required><label><input type=checkbox onchange="document.getElementById('pw').type=this.checked?'text':'password'"> Show password</label><label><input type=checkbox id=import checked> Import guest progress if this is my first sync</label><p id=err role=alert></p><button class="action primary" id=signButton>Log in</button></form><details class="gap" open><summary style="cursor:pointer;font-weight:700">Invited for the first time or forgot your password?</summary><p>For a new invitation, register in Mindgarden with the invited email, confirm it and sign in here within seven days. Existing users can choose Forgot password in Mindgarden.</p><a class="action soft" href="https://mindgarden.foshchii.com/" rel="noopener noreferrer" target="_blank">Open Mindgarden ↗</a></details>`)
 dialog.showModal()
 }
 async function manualSync(){if(dirty){state('Saving…');await push()}else{dialog.close();await refreshProgress(true);if(!dialog.open)account()}if(conflict)account()}
@@ -443,7 +448,7 @@ try{let {data,error}=await client.auth.signInWithPassword({email:$('#email').val
 catch{out.textContent='Could not finish connecting to cloud progress. Check your connection and retry.'}
 finally{submit.disabled=false;submit.textContent='Log in'}
 }
-function guest(){sessionStorage.removeItem(tutorKey());epoch++;clearTimeout(syncTimer);busy=dirty=conflict=connecting=false;user=null;localKey=guestKey;db=readDB(guestKey);state('Guest');dialog.close();home()}
+function guest(){activeTutor=null;accessTask=null;isInviteOwner=false;epoch++;clearTimeout(syncTimer);busy=dirty=conflict=connecting=false;user=null;localKey=guestKey;db=readDB(guestKey);state('Guest');dialog.close();home()}
 async function logout(){
 if(busy){$('#err').textContent='Saving changes. Try again in a moment.';return}
 if(dirty&&!conflict)await push();if(dirty){$('#err').textContent='Your unsynced work will stay on this device for your next login.'}
@@ -1156,49 +1161,100 @@ coursePage(`<section class="panel body"><div class=eyebrow>Conversation complete
 }
 
 const tutorLive=true
-const tutorKey=()=>localKey+'.tutor'
-function tutorToken(){return sessionStorage.getItem(tutorKey())||''}
-function aiSettings(){return tutorLive?btn(tutorToken()?'AI connected':'Connect AI','aiConnect()','soft compact','data-ai-button'):''}
-function refreshTutor(){
-document.querySelectorAll('[data-ai-button]').forEach(b=>b.textContent=tutorToken()?'AI connected':'Connect AI')
-document.querySelectorAll('[data-send-ai]').forEach(b=>b.textContent=tutorToken()?'Send to tutor':'Connect AI')
+if(typeof sessionStorage!=='undefined')sessionStorage.removeItem(guestKey+'.tutor')
+let isInviteOwner=false,activeTutor=null,accessTask=null,inviteRequested=false
+async function membership(action='join',email=null){
+ const {data,error}=await client.rpc('danskdag_access',{p_action:action,p_email:email})
+ if(error||!data)throw Error('Could not verify access. Try again in a moment.')
+ return data
+}
+async function denyMembership(){
+ await client.auth.signOut({scope:'local'}).catch(()=>{})
+ guest();account()
+ $('#err').textContent='This account has no active Danskdag invitation. Use the exact email your invitation was sent to, or ask the owner to invite you.'
+}
+async function showInvites(message=''){
+ if(!isInviteOwner||!user)return
+ let owner=user.id
+ dialog.innerHTML=exitBtn+`<div class=eyebrow>Owner only</div><h2>Invitations</h2><p class=small>Invitations expire in seven days. Only the verified Mindgarden account with the invited email can join. Members share your AI budget.</p>
+ <form id=inviteForm><label for=invAddress>Email address</label><input id=invAddress type=email autocomplete=off autocapitalize=none required maxlength=254 placeholder="name@example.com"><button class="action primary gap">Send invitation</button></form>
+ <p id=inviteStatus role=status></p><div id=inviteList></div>${btn('← Account','account()','soft gap')}`
+ if(!dialog.open)dialog.showModal()
+ let list=$('#inviteList'),status=$('#inviteStatus'),form=$('#inviteForm')
+ status.textContent=message||'Loading invitations…'
+ function display(people){
+ list.replaceChildren()
+ if(!people.length){list.textContent='No invitations yet.';return}
+ for(let person of people){
+ let row=document.createElement('section'),title=document.createElement('strong'),meta=document.createElement('small'),buttons=document.createElement('div')
+ row.className='invRow';buttons.className='row wrap';title.textContent=person.email;meta.textContent=person.state+(person.state==='Pending'?' · Expires '+new Date(person.deadline).toLocaleDateString():'')
+ let action=(label,kind)=>{let b=document.createElement('button');b.type='button';b.className='action soft compact';b.textContent=label;b.onclick=()=>change(kind,person.email);buttons.append(b)}
+ if(person.state!=='Joined')action('Resend','invite')
+ action('Revoke','revoke')
+ row.append(title,meta,buttons);list.append(row)
+ }
+ }
+ let pending=false
+ async function change(action,email){
+ if(pending||!isInviteOwner||user?.id!==owner)return
+ if(action==='revoke'&&!confirm('Revoke Danskdag and account AI access for '+email+'? This keeps their saved progress.'))return
+ pending=true
+ dialog.querySelectorAll('button:not(.exit)').forEach(b=>b.disabled=true)
+ status.textContent=action==='invite'?'Preparing invitation…':'Updating access…'
+ let saved=false
+ try{
+ let record=await membership(action,email)
+ if(!record.owner||user?.id!==owner)throw Error()
+ display(record.people)
+ if(action==='revoke'){status.textContent='Access revoked for '+email;return}
+ let person=record.people.find(p=>p.email===email)
+ if(person?.state==='Joined'){status.textContent='This person has already joined.';return}
+ if(person?.state!=='Pending')throw Error()
+ saved=true;status.textContent='Sending invitation…'
+ let session=(await client.auth.getSession()).data.session
+ if(session?.user.id!==owner)throw Error()
+ let response=await tutorRequest('ai-code?action=send-invite',{email},{Authorization:'Bearer '+session.access_token})
+ if(!(await response.json()).sent)throw Error()
+ status.textContent='Invitation sent to '+email
+ form.reset()
+ }catch{status.textContent=saved?'Invitation saved. Email delivery was not confirmed. Resend or share https://foshchii.com/dansk/#join directly.':'Could not update access. Check the email and try again.'}
+ finally{pending=false;if(list.isConnected)dialog.querySelectorAll('button').forEach(b=>b.disabled=false)}
+ }
+ form.onsubmit=e=>{e.preventDefault();change('invite',form.querySelector('input').value.trim().toLowerCase())}
+ try{
+ let record=await membership('list')
+ if(!record.owner)throw Error()
+ if(!pending&&list.isConnected){display(record.people);status.textContent=message}
+ }catch{if(!pending)status.textContent='Could not load invitations. Reopen this panel to try again.'}
+}
+function aiSettings(){return user?'<span class=tag>Member · AI included</span>':btn('Member sign-in','account()','soft compact')}
+async function memberTutor(){
+ if(!user)throw Error('Sign in with an invited account.')
+ let uid=user.id
+ if(activeTutor?.uid===uid&&activeTutor.until>Date.now())return activeTutor.value
+ if(accessTask?.uid===uid)return accessTask.promise
+ const request=async()=>{
+ let grant=await membership('ticket')
+ if(user?.id!==uid)throw Error('Sign in again.')
+ if(!grant.member){await denyMembership();throw Error('Invitation required.')}
+ if(!grant.ticket)throw Error('AI access has expired or been revoked. Contact the owner.')
+ let response=await tutorRequest('access',{code:grant.ticket})
+ let data=await response.json()
+ if(!data.token||user?.id!==uid)throw Error('Could not connect your AI session.')
+ activeTutor={uid,value:data.token,until:Date.now()+Math.min(data.expiresIn||3600,21600)*1000}
+ return data.token
+ }
+ const task={uid,promise:request()};accessTask=task
+ try{return await task.promise}finally{if(accessTask===task)accessTask=null}
 }
 async function tutorRequest(route,body,headers={}){
 const res=await fetch('https://mindgarden.foshchii.com/api/'+route,{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',headers:{'Content-Type':'application/json',...headers},body:JSON.stringify(body),signal:AbortSignal.timeout(45000)})
 if(!res.ok){
 await res.body?.cancel()
-if(route==='chat'&&res.status===401&&headers['X-Access-Token']===tutorToken()){sessionStorage.removeItem(tutorKey());refreshTutor()}
-throw Error(({401:route==='chat'?'Reconnect AI. Your access has expired or is invalid.':'Check your Mindgarden AI code or sign in again.',403:'AI access is unavailable for this account.',429:'Usage limit reached. Try again later.',502:'The provider could not finish. This request may count toward your allowance.',503:'Mindgarden AI is currently unavailable.'})[res.status]||'Request failed. Check your text and try again.')
+if(route==='chat'&&[401,403].includes(res.status))activeTutor=null
+throw Error(({401:'Could not verify access. Try again or sign back in.',403:'AI access is unavailable for this account.',429:'Usage limit reached. Try again later.',502:'The provider could not finish. This request may count toward your allowance.',503:'Mindgarden AI is currently unavailable.'})[res.status]||'Request failed. Check your text and try again.')
 }
 return res
-}
-function aiConnect(){
-if(!tutorLive)return
-let connected=!!tutorToken(),storage=tutorKey()
-dialog.innerHTML=exitBtn+'<h2>Mindgarden AI</h2><p>Uses your Mindgarden AI allowance. Access stays in this tab, separate from your saved study progress.</p>'+(connected?btn('Disconnect this tab','','soft','id=disconnectAI'):`<form id=accessAI><label for=inviteAI>Mindgarden AI code</label><input id=inviteAI type=password autocomplete=off required minlength=12 maxlength=200 placeholder="Enter your AI code"><button class="action primary gap">Connect</button></form><p>${link('https://mindgarden.foshchii.com/','Get a code in Mindgarden ↗')}</p>${user?'<details><summary>Replace my account AI code</summary><p>Generating a new code replaces your previous Mindgarden AI code. Keep the new one somewhere safe.</p>'+btn('Generate replacement code','','soft','id=issueAI')+'</details>':''}`)+ '<p id=aiStatus role=status></p>'
-dialog.showModal()
-if(connected){$('#disconnectAI').onclick=()=>{sessionStorage.removeItem(storage);refreshTutor();dialog.close()};return}
-let status=$('#aiStatus'),form=$('#accessAI'),issue=$('#issueAI')
-async function connectAI(generate){
-if(generate&&!confirm('Replace the existing Mindgarden AI code for this account?'))return
-let buttons=dialog.querySelectorAll('button:not(.exit)');buttons.forEach(b=>b.disabled=true);status.textContent='Connecting…'
-try{
-let response
-if(generate){
-let session=(await client.auth.getSession()).data.session
-if(!session||session.user.id!==user?.id)throw Error('Sign in again.')
-response=await tutorRequest('ai-code',{}, {Authorization:'Bearer '+session.access_token})
-}else response=await tutorRequest('access',{code:$('#inviteAI').value.trim()})
-let data=await response.json()
-if(!data.token||!status.isConnected||storage!==tutorKey())return
-sessionStorage.setItem(storage,data.token);refreshTutor();form.remove();if(issue)issue.closest('details').remove()
-status.textContent='Connected. '+(generate?'Save this replacement code now. It is shown only once.':'Close this window to continue.')
-if(generate){let field=document.createElement('input');field.readOnly=true;field.value=data.code;field.setAttribute('aria-label','New AI code');status.after(field);field.select()}
-}catch(e){status.textContent=e.name==='Error'?e.message:'Could not connect. Check your connection and try again.'}
-finally{buttons.forEach(b=>b.disabled=false)}
-}
-form.onsubmit=e=>{e.preventDefault();connectAI(false)}
-if(issue)issue.onclick=()=>connectAI(true)
 }
 function tutorPanel(host,source,title,writing=false){
 host.innerHTML=`<details class=aiTutor><summary>${tutorLive?'Ask AI':'Prepare a tutor question'}</summary>
@@ -1207,7 +1263,7 @@ host.innerHTML=`<details class=aiTutor><summary>${tutorLive?'Ask AI':'Prepare a 
 <button type=button class=link data-refresh>Use latest text</button>
 <label>Feedback language<select><option value=en>English</option><option value=uk>Українська</option><option value=da>Dansk</option><option value=ru>Русский</option></select></label>
 <label>Your question<input maxlength=720></label>
-<div class="row wrap gap">${tutorLive?btn(tutorToken()?'Send to tutor':'Connect AI','','primary','data-send-ai'):''}${btn('Copy prompt','','soft','data-copy')}</div><p role=status></p></details>`
+<div class="row wrap gap">${tutorLive?btn(user?'Send to tutor':'Sign in · Invite required','','primary','data-send-ai'):''}${btn('Copy prompt','','soft','data-copy')}</div><p role=status></p></details>`
 let get=s=>host.querySelector(s),box=get('textarea'),lang=get('select'),ask=get('input'),out=get('[role=status]'),send=get('[data-send-ai]'),copy=get('[data-copy]')
 ask.value=writing?'Correct my Danish, explain the two most important edits and suggest one natural alternative.':/values|citizenship|history|current affairs|residence|medborgerskabs|indfødsrets|civic/i.test(title)?'Explain what the Danish question is asking and give a historical or civic hint. Consider the paper date. Only explain the correct answer if I have already answered.':'Explain the key Danish words and grammar. Give a hint first, then a different example.'
 function fill(){let s=source();box.value=s.slice(0,1200);out.textContent=s.length>1200?'Only the first 1,200 characters are included. Edit the excerpt before sending.':''}
@@ -1215,11 +1271,12 @@ get('details').ontoggle=e=>{if(e.target.open&&!box.value)fill()};get('[data-refr
 copy.onclick=async()=>{let prompt='Act as a Danish tutor. Reply in '+lang.selectedOptions[0].textContent+'. '+ask.value+'\n'+box.value
 try{await navigator.clipboard.writeText(prompt);out.textContent='Prompt copied.'}catch{out.textContent=prompt}}
 if(send)send.onclick=async()=>{
-let token=tutorToken();if(!token)return aiConnect()
+if(!user)return account()
 if(box.value.trim().endsWith('Paste the question from the PDF here:')){out.textContent='Paste the question text from the official PDF into the field above first.';return}
 if(!box.value.trim()||ask.value.trim().length<3){out.textContent='Include a text and a question.';return}
 send.disabled=true;out.textContent='Thinking…'
 try{
+let token=await memberTutor()
 let r=await tutorRequest('chat',{language:lang.value,idea:{title:'Danish language practice · '+title.slice(0,65),body:box.value},question:'Act as my Danish language tutor. '+ask.value,history:[]},{'X-Access-Token':token})
 let result=parseTutor(await r.text());out.textContent=result||'No answer received.'
 }catch(e){out.textContent=e.name==='Error'?e.message:'Connection interrupted. Your local exercises still work.'}
@@ -1238,7 +1295,8 @@ case '#residence':residence();break
 case '#citizenship':nationality();break
 case '#papers':paperList();break
 case '#oral':rehearsal();break
-case '#login':account();break
+case '#invites':if(isInviteOwner)showInvites();else{inviteRequested=!user;account()}break
+case '#join':case '#login':account();break
 case '#writing':play(5);break
 case '#practice':focusHub();break
 case '#course':courses();break
