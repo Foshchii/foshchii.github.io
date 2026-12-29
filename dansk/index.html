@@ -104,6 +104,37 @@ dialog{background:var(--surface);color:var(--fg);padding:26px;box-shadow:0 20px 
 .challenge button.primary:disabled{opacity:1}
 .guide .challenge [role=status]{font-weight:650}
 @media(max-width:680px){.guideNav,.topicTiles,.guideNav.quick{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.guideNav .action{padding:9px 5px;font-size:13px}.guide .topicTiles button{padding:12px}.topicTiles h3{font-size:16px}.sheetBar{top:116px}}
+.talkBanner{width:100%;display:flex;align-items:center;text-align:left;gap:15px;background:linear-gradient(112deg,#302965,#5536b6 68%,#7046ce);color:white;border-radius:20px;padding:17px 22px;margin:12px 0 18px;box-shadow:0 6px 16px #39258219;transition:transform .18s}
+.talkBanner:hover{transform:translateY(-2px)}
+.talkBanner strong{font-size:20px;letter-spacing:-.4px}
+.talkBanner small,.study .talkBanner small{display:block;color:#ede8ff;margin:2px 0 0}
+.talkBanner b{background:#fff;color:#40279c;border-radius:14px;padding:10px 18px;white-space:nowrap;margin-left:auto}
+.talkStamp,.talkAvatar,.talkChoice b{display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:16px;background:#ffffff20}
+.study .talkStage{max-width:740px;margin:18px auto}
+.talkCard{text-align:left;display:flex;flex-direction:column;align-items:stretch}
+.talkCard p{flex:1}
+.talkCard:hover,.talkChoice:hover{border-color:var(--accent);box-shadow:0 6px 20px #3c268510}
+.talkFrom{display:flex;align-items:flex-start;gap:12px;margin:22px 0}
+.talkAvatar{background:#f9c578;color:#592704;font-weight:850;border-radius:50%}
+.talkFrom>div,.talkMine{background:var(--faint);padding:14px 18px;border-radius:0 20px 20px 20px;max-width:90%}
+.talkFrom h2{margin:4px 0;font-size:21px;line-height:1.35}
+.talkFrom small{margin:0;color:var(--accent);font-weight:bold}
+.talkMine{background:#5940c5;color:#fff;border-radius:20px 0 20px 20px;width:fit-content;margin:14px 0 14px auto}
+.talkChoice{display:flex;align-items:center;text-align:left;width:100%;background:var(--surface);border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;gap:14px;margin:10px 0;line-height:1.45}
+.talkChoice b{background:var(--faint);color:var(--accent);width:32px;height:32px;border-radius:10px}
+.talkChoice:disabled{opacity:.52;text-decoration:line-through}
+.talkLine{min-height:72px;background:var(--faint);border:1px dashed var(--accent);border-radius:15px;padding:12px}
+.talkPool{margin:16px 0;min-height:45px}
+.talkLine.row,.talkPool.row{gap:7px}
+.talkPool .action,.talkLine .action{border:1px solid var(--line);box-shadow:0 2px var(--line);font-size:16px;background:var(--surface);color:var(--fg)}
+.talkLine .action{color:var(--accent)}
+.talkNote,.aiTutor{background:var(--faint);border-radius:16px;padding:15px;margin-top:16px;overflow-wrap:anywhere}
+.talkNote p{margin:6px 0}
+.aiTutor textarea,.aiTutor select,.aiTutor input{width:100%;color:var(--fg);background:var(--surface);padding:10px;border:1px solid var(--line);border-radius:12px;margin:6px 0;font-size:16px}
+.aiTutor [role=status]{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}
+.aiTutor label{display:block;font-weight:650;font-size:14px;margin-top:10px}
+.aiTutor .action{white-space:normal;height:auto}
+@media(max-width:600px){.talkStamp{display:none}.talkBanner{gap:8px;padding:14px}.talkBanner strong{font-size:17px}.talkBanner small{font-size:12px}.talkBanner b{padding:9px 10px;font-size:14px}.talkAvatar{width:32px;height:32px}.talkFrom h2{font-size:18px}.talkFrom>div{min-width:0;padding:12px}.talkStage.panel{padding:16px}.talkStage .row{gap:7px}}
 </style>
 <body><header></header><main></main><dialog></dialog>
 <script>
@@ -391,7 +422,7 @@ try{let {data,error}=await client.auth.signInWithPassword({email:$('#email').val
 catch{out.textContent='Could not finish connecting to cloud progress. Check your connection and retry.'}
 finally{submit.disabled=false;submit.textContent='Log in'}
 }
-function guest(){epoch++;clearTimeout(syncTimer);busy=dirty=conflict=connecting=false;user=null;localKey=guestKey;db=readDB(guestKey);state('Guest');dialog.close();home()}
+function guest(){sessionStorage.removeItem(tutorKey());epoch++;clearTimeout(syncTimer);busy=dirty=conflict=connecting=false;user=null;localKey=guestKey;db=readDB(guestKey);state('Guest');dialog.close();home()}
 async function logout(){
 if(busy){$('#err').textContent='Saving changes. Try again in a moment.';return}
 if(dirty&&!conflict)await push();if(dirty){$('#err').textContent='Your unsynced work will stay on this device for your next login.'}
@@ -410,7 +441,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)push();else
 const letters='ABCDEFG',order=[1,0,2,3,4,5,6,10,9,7,8],names=['Danish values','History & society','Current affairs','Words in context','Reading','Writing studio','Oral preparation','PD3 reading','Residence test','Citizenship · June','Citizenship · Nov']
 const glyphs=['shield','castle','news','book','map','pen','flag','cup','cup','cup','cup']
 const colors=[['#eee8ff','#6845cd'],['#dcf4ec','#12856b'],['#ffecd9','#c56a22'],['#e3efff','#346fbe'],['#ffe8ef','#be416d']]
-const reward=n=>n>=9?200:n>=7?120:60,xp=()=>Object.keys(db.wins).reduce((a,k)=>a+reward(+k),0)+Object.keys(db.mastered).length*5+courseXP()
+const reward=n=>n>=9?200:n>=7?120:60,xp=()=>Object.keys(db.wins).reduce((a,k)=>a+reward(+k),0)+Object.keys(db.mastered).length*5+courseXP()+convoXP()
 const coords=[[23,76],[46,81],[72,74],[75,46],[48,55],[26,40],[54,25]]
 const lexicon=[["ledede", "led, was in charge of", "очолював"], ["sad i regeringen", "was in the government", "входив до складу уряду"], ["fysisk afstraffelse", "corporal punishment", "тілесне покарання"], ["råvare", "raw material", "сировина"], ["besættelse", "occupation", "окупація"], ["stod i spidsen for", "headed, led", "очолював"], ["landskamp", "international match", "матч збірних"], ["forbindes med", "is associated with", "асоціюється з"], ["bøgerne", "the books", "книжки"], ["står bag", "is behind, created", "є автором"], ["kommunalreformen", "the municipal reform", "муніципальна реформа"], ["dagpenge", "unemployment benefits", "допомога з безробіття"], ["efterkommere", "descendants", "нащадки"], ["statens indtægter", "state revenue", "доходи держави"], ["seværdighed", "tourist attraction", "визначна пам’ятка"], ["rundkirker", "round churches", "круглі церкви"], ["ændrede", "changed", "змінила"], ["hører til", "belong to", "належать до"], ["født", "born", "народилася"], ["begge", "both", "обидва"], ["rigsfællesskabet", "the Danish Realm", "Співдружність Королівства Данія"], ["tilsluttede sig", "joined", "приєдналася"], ["mødes", "meet", "зустрічаються"], ["forbehold", "opt-out, reservation", "виняток з умов угоди"], ["knyttet til", "linked to", "пов’язана з"], ["nuværende placering", "current location", "нинішнє розташування"], ["jernbanetrafikken", "rail traffic", "залізничний рух"], ["nye parti", "new political party", "нова політична партія"], ["stemmerne", "the votes", "голоси виборців"], ["et fast loft", "a fixed upper limit", "фіксована верхня межа"], ["driver", "runs, operates", "керує"], ["anke", "appeal against a ruling", "апеляція"], ["sagsbehandling", "handling of a case", "розгляд справи"], ["varetægtsfængsling", "pretrial detention", "тримання під вартою до суду"], ["dyrket jord", "cultivated land", "оброблювана земля"], ["tiltrak flest", "attracted the most", "привабив найбільше"], ["vedtaget", "passed, adopted", "ухвалений"], ["begravelse", "funeral", "похорон"], ["læseresultater", "reading scores", "результати з читання"], ["drejede sig om", "was about", "стосувалася"], ["som hovedregel", "as a general rule", "за загальним правилом"], ["aflytte", "intercept, listen in on", "прослуховувати"], ["i sig selv", "in itself", "саме по собі"], ["forskelsbehandling", "discrimination", "дискримінація"], ["mindst korruption", "least corruption", "найменше корупції"], ["ramte", "hit, affected", "вразили"], ["flere eller færre", "more or fewer", "більше чи менше"], ["grundlæggelse", "founding", "заснування"], ["medlemskab", "membership", "членство"], ["værnepligten", "compulsory military service", "військова повинність"], ["beskytter", "protects", "захищає"], ["inden for hvilken frist", "within what time limit", "у який строк"], ["kunstnerparret", "the artist couple", "подружжя митців"], ["berømt", "famous", "відомий"], ["at have skrevet", "to have written", "написати в минулому"], ["salmer", "hymns", "гімни, псалми"], ["handlede om", "was about", "йшлося про"], ["fejres", "is celebrated", "відзначається"], ["kvindelige minister", "female minister", "міністерка"], ["beskæftigede flest", "employed the most people", "давав роботу найбільшій кількості людей"], ["besættelsesmagten", "the occupying power", "окупаційна влада"], ["isdække", "ice cover", "льодовий покрив"], ["ligger nærmest", "comes closest to", "є найближчим до"], ["slot", "castle", "замок"], ["hvor kan man se", "where can one see", "де можна побачити"], ["spor af", "traces of", "сліди"], ["indbyggertal", "population count", "кількість жителів"], ["i arbejde", "employed", "працевлаштовані"], ["samarbejder", "cooperate", "співпрацюють"], ["hvilken linje", "which policy", "якого курсу"], ["på prøvedagen", "on the day of the exam", "у день іспиту"], ["asatroen", "Norse pagan faith", "давньоскандинавська віра"], ["ved freden", "at the peace settlement", "під час укладання миру"], ["den sorte død", "the Black Death", "Чорна смерть"], ["grundlov", "constitution", "конституція"], ["kommunalbestyrelsen", "the municipal council", "муніципальна рада"], ["ældreplejen", "care for older people", "догляд за літніми людьми"], ["landbrugsjorden", "the farmland", "сільськогосподарські угіддя"], ["tilsammen", "in total", "загалом"], ["grundlagde", "founded", "заснувала"], ["prisstigning", "price increase", "зростання цін"], ["deltog", "participated", "брали участь"], ["fremgang", "increase, gain", "приріст"], ["sluttede", "ended", "завершив"], ["vinteren", "the winter", "зима"], ["juridiske køn", "legal gender", "юридично визнана стать"], ["stadig er gyldigt", "is still valid", "досі є чинним"], ["kan kræve", "can demand", "може вимагати"], ["bestikkelse", "bribery", "хабарництво"], ["lå Danmark", "Denmark ranked", "Данія посіла місце"], ["lovgivende magt", "legislative power", "законодавча влада"], ["frihed", "freedom", "свобода"], ["udskrive valg", "call an election", "оголосити вибори"], ["fyring", "dismissal", "звільнення"], ["fastsætter", "determines, sets", "встановлює"], ["antallet af", "the number of", "кількість"], ["længst", "for the longest time", "найдовше"], ["deltog i regeringen", "was in the government", "входила до уряду"], ["tandpleje", "dental care", "стоматологічна допомога"], ["fireårig", "four-year-old", "чотирирічна дитина"], ["varer", "lasts", "триває"], ["låne", "borrow", "позичати"], ["fagområde", "field of expertise", "галузь знань"], ["skrevet af", "written by", "написано автором"], ["samme alliance", "the same alliance", "той самий союз"], ["direkte valg", "direct election", "прямі вибори"], ["står uden for", "is outside", "не входить до"], ["ordinære", "regular, scheduled", "чергові"], ["bevægelse", "movement", "рух"], ["folkepensionsalder", "state pension age", "вік виходу на державну пенсію"], ["folkekirken", "the national church", "державна церква"], ["prægede", "characterised", "визначало"], ["momssats", "VAT rate", "ставка ПДВ"], ["mistede", "lost", "втратила"], ["forbinder", "connects", "з’єднує"], ["indblik i", "insight into", "розуміння"], ["overskud", "energy to spare", "запас сил"], ["derimod", "by contrast", "натомість"], ["visse job", "certain jobs", "певні види роботи"], ["økonomisk hjælp", "financial support", "фінансова допомога"], ["inden for et år", "within a year", "протягом року"], ["præge", "influence, shape", "впливати"], ["nyuddannede", "recent graduates", "нещодавні випускники"], ["den grønne omstilling", "the green transition", "зелений перехід"], ["satser på", "invests in, bets on", "робить ставку на"], ["klager over", "complain about", "скаржаться на"], ["mindskes", "be reduced", "зменшуватися"], ["faldende huspriser", "falling house prices", "падіння цін на житло"], ["ventetiden", "the waiting time", "час очікування"], ["at tøve", "to hesitate", "вагатися"], ["mistanken", "the suspicion", "підозра"]]
 const trails=order.slice(0,7)
@@ -512,7 +543,7 @@ selected=nextTrail()
 let done=oneDay()?.done.length||0,won=trails.filter(i=>db.wins[i]).length,missed=Object.keys(db.errors).length+Object.keys(study().missed||{}).length
 let count=Object.keys(db.cards).filter(x=>db.cards[x].level>0).length
 main.innerHTML=`<div class="row between wrap intro"><div><div class=eyebrow>Danish citizenship</div><h1>Quest map</h1></div>${btn(icon('book')+' Written course · '+Object.keys(study().done).length+'/72','courses()','primary')}<div class="row statline"><span>${icon('cup',18)} ${won} / 7 badges</span><span>${icon('check',19)} ${Object.keys(db.mastered).length} / 131 solved</span></div></div>
-${guideShortcuts()}<div class="islands"><section class="panel adventure"><div class=map>
+${convoTile()}${guideShortcuts()}<div class="islands"><section class="panel adventure"><div class=map>
 <img src="./quest-island.webp" alt="Danish island with a lighthouse, a harbour, a windmill and a castle" fetchpriority="high">
 ${trails.map((n,j)=>`<button class="pin ${db.wins[n]?'gold':''}" data-id="${n}" onclick="selectStop(${n})" aria-label="Quest ${j+1}, ${names[n]}" style="left:${coords[j][0]}%;top:${coords[j][1]}%"><span>${db.wins[n]?icon('check',18):j+1}</span><em>${names[n]}</em></button>`).join('')}
 </div><div id=stop aria-live=polite></div></section>
@@ -622,7 +653,7 @@ function courses(stage=Math.floor(study().last/18)){
 let c=study(),n=Object.keys(c.done).length,start=stage*18,next=Array.from({length:18},(_,j)=>start+j).find(i=>!c.done[i])
 if(Math.floor(c.last/18)===stage&&!c.done[c.last])next=c.last
 coursePage(`<div class="row between wrap"><div><div class=eyebrow>Written Danish · ${n} / 72 lessons</div><h1>Learning path</h1></div>${btn(icon('book')+' Grammar & words','referenceOpen()')}</div>
-${guideShortcuts()}<p>Original practice with approximate levels. Choose any starting point. For adapted past papers, open Exams.</p><button class="link" style="margin-bottom:18px" onclick="placement()">Find your starting point · 16 questions →</button>
+${convoTile()}${guideShortcuts()}<p>Original practice with approximate levels. Choose any starting point. For adapted past papers, open Exams.</p><button class="link" style="margin-bottom:18px" onclick="placement()">Find your starting point · 16 questions →</button>
 <div class=levels>${stages.map((s,j)=>btn(s,'courses('+j+')',j===stage?'primary':'soft')).join('')}</div>
 <div class="panel body focusBox"><div class=eyebrow>${next==null?'Stage complete':'Up next · Lesson '+(next+1)}</div><h2>${next==null?stages[stage]:lessons[next][0]}</h2><p>${next==null?'Revisit a chapter or choose another stage.':lessons[next][1]}</p>${next==null?'':btn(c.steps[next]?'Continue lesson':'Start lesson','learn('+next+')','primary')}${meter(lessons.slice(start,start+18).filter((_,j)=>c.done[start+j]).length,18)}</div>
 <div class=units>${chapters.slice(stage*6,stage*6+6).map((title,j)=>{
@@ -959,9 +990,209 @@ fields.forEach(f=>f.onchange=()=>{let [a,b,c]=fields.map(x=>+x.value),mean=(a+b+
 }
 function guideShortcuts(){return '<div class="guideNav quick">'+planLabels.map((s,i)=>btn(s,'guide('+i+')','soft compact')).join('')+'</div>'}
 
+const dialogues=[
+['At the bakery','A1','Freja','Order breakfast and pay','01',
+['Godmorgen! Hvad skulle det være?','Ask for two rolls.','Jeg vil gerne have to rundstykker.','Vil gerne have is a friendly way to order.','Jeg har to rundstykker.','Har means you already have them.','Jeg vil gerne have et rundstykke.','Et rundstykke is just one roll.'],
+['Skal det være med eller uden birkes?','Build “I’d like them without poppy seeds.”','Jeg vil gerne have dem uden birkes.','After have, use the object form dem for the two rolls.'],
+['Vil du også have kaffe?','Complete “No thanks, just the bread.”','Nej tak, [bare] brødet.','Bare limits the order to one thing.','just · b…'],
+['Det bliver 28 kroner.','Ask if you can pay by card.','Kan jeg betale med kort?','Use med for a means of payment.','Har du et kort?','This asks whether the seller has a card.','Kan jeg betale kontant?','Kontant means in cash.']],
+['A delayed train','A2','Emil','Rearrange a meeting','02',
+['Hej, er du på vej?','Say that your train is delayed.','Ja, men mit tog er forsinket.','Tog is an et-word, so use mit.','Ja, men min tog er forsinket.','Min belongs with an en-word.','Ja, men jeg har glemt min taske.','This says you forgot your bag.'],
+['Hvornår er du her?','Start with “Om ti minutter” and say you’ll be there.','Om ti minutter er jeg der.','The time phrase takes first position. Put er before jeg.'],
+['Skal jeg vente på perronen?','Say you’d rather meet at the exit.','Jeg vil [hellere] mødes ved udgangen.','Use hellere to express a preference between options.','rather · h…'],
+['Mener du udgangen mod Tivoli?','Confirm that this is exactly what you mean.','Ja, lige præcis.','Lige præcis is an emphatic confirmation.','Nej, det gør jeg ikke.','This contradicts the suggestion.','Det ved jeg ikke endnu.','This says you are still unsure.']],
+['A shift swap','A2','Malik','Negotiate a favour','03',
+['Kan du tage min vagt på fredag?','Decline politely because you have an appointment.','Desværre, jeg har allerede en aftale.','Desværre softens a refusal.','Selvfølgelig, det gør jeg gerne.','This accepts the shift.','Jeg har ingen planer på fredag.','This says you have no plans.'],
+['Hvad med lørdag?','Begin with Lørdag and offer to work instead.','Lørdag kan jeg arbejde i stedet.','After a fronted day, kan comes before the subject. I stedet means instead.'],
+['Fint! Så tager jeg din vagt på mandag.','Say it suits you well.','Det [passer] mig godt.','Det passer mig godt means that works well for me.','suits · p…'],
+['Vil du skrive til chefen?','Say that you’ve already done it.','Det har jeg allerede gjort.','Har gjort connects a completed action to now.','Det skal jeg gøre i morgen.','This promises to do it tomorrow.','Det har jeg ikke gjort endnu.','Ikke endnu means not yet.']],
+['Learning for life','B1','Sofie','Plan a study group','04',
+['Hvordan lærer du nye udtryk?','Say that you write them down as you read.','Jeg skriver dem ned, når jeg læser.','Skrive noget ned means to write something down. Når fits a repeated action.','Jeg skriver dem op, da jeg læste.','Da jeg læste points to a specific past occasion.','Jeg læser dem aldrig.','Aldrig means never.'],
+['Hvorfor bruger du en notesbog?','Start with Jeg and say you write to remember the words.','Jeg skriver for at huske ordene.','For at plus an infinitive expresses purpose.'],
+['Skal vi øve os sammen?','Accept and say you look forward to it.','Ja, jeg [glæder mig til] det.','The reflexive expression is glæde sig til. With jeg it becomes glæder mig til.','look forward to · g… m… t…'],
+['Ved du, hvornår biblioteket åbner?','Ask the same question indirectly.','Kan du huske, hvornår biblioteket åbner?','An indirect question keeps the subject before the verb.','Kan du huske, hvornår åbner biblioteket?','That last part has direct question word order.','Åbner biblioteket klokken ni?','This is a direct yes or no question.']],
+['A repair request','B1','Asta','Describe a leak and arrange access','05',
+['Hvor er problemet i lejligheden?','Explain that water is coming from beneath the sink.','Der kommer vand ud under vasken.','Der introduces the new information, vand.','Der står en spand under vasken.','This only describes a bucket.','Vasken virker igen.','This says the sink is working again.'],
+['Kan vi komme ind i morgen?','Start with I morgen and say you are working from home.','I morgen arbejder jeg hjemme.','Hjemme describes a location. Hjem describes movement.'],
+['Vi kommer mellem otte og ti.','Ask for a call in advance.','Kan I ringe [på forhånd]?','På forhånd means beforehand. The capital I addresses several people.','in advance · p… f…'],
+['Selvfølgelig. Skal vi tage skoene af?','Say it is unnecessary.','Nej, det behøver I ikke.','Behøver ikke removes an obligation.','Ja, det skal I.','Skal makes it a requirement.','Nej, det må I ikke.','Må ikke forbids it rather than making it optional.']],
+['At the residents’ meeting','B1+','Noah','Make a compromise','06',
+['Skal vi lukke gården for cykler?','Disagree politely while acknowledging the concern.','Jeg forstår problemet, men jeg er uenig.','Acknowledge the issue before introducing a different view with men.','Ja, jeg er helt enig.','Helt enig signals full agreement.','Det er helt ligegyldigt.','This dismisses the issue.'],
+['Hvorfor vil du beholde cyklerne i gården?','Begin with Jeg and say you think we need them.','Jeg synes, at vi har brug for dem.','Have brug for means need. The clause following at gives the opinion.'],
+['Hvad foreslår du så?','Suggest racks instead of a ban.','Vi kan sætte stativer op [i stedet for] et forbud.','I stedet for introduces the alternative you are replacing.','instead of · i s… f…'],
+['Kan vi prøve det i tre måneder?','Agree on condition that everyone gets a say.','Ja, hvis alle får lov til at sige noget.','Hvis marks the condition. Få lov til means to be allowed to.','Ja, selvom alle siger noget.','Selvom introduces a concession.','Ja, fordi alle har sagt noget.','Fordi gives a reason, not a condition.']],
+['Interpreting a graph','B2','Alma','Explain a change without overstating it','07',
+['Andelen steg fra 20 % til 30 %. Hvor stor var ændringen?','State the difference in percentage points.','Den steg med ti procentpoint.','Subtract 20 from 30 to get ten percentage points.','Den steg med ti procent.','A relative rise of 10% would take 20% to 22%.','Den steg til ti procentpoint.','Til gives an endpoint. Here the endpoint is 30%.'],
+['Og hvor stor var den relative stigning?','Start with Den and say it rose by 50 percent.','Den steg med halvtreds procent.','The increase of 10 divided by the original 20 is 0.5.'],
+['Skyldes det den nye ordning?','Say that it is difficult to determine.','Det er svært [at afgøre].','Svært is followed by an infinitive with at. Afgøre means determine.','to determine · a… a…'],
+['Hvad kan vi så konkludere?','Choose the most cautious conclusion.','Tallene viser en stigning, men årsagen er uklar.','Distinguish what the graph documents from a possible explanation.','Ordningen er helt sikkert årsagen.','Helt sikkert claims certainty without evidence.','Der er slet ingen ændring.','The measured share changed from 20% to 30%.']],
+['Debating AI in schools','B2','Ida','Build a balanced argument','08',
+['Bør elever bruge kunstig intelligens?','Introduce a benefit and a drawback.','På den ene side kan det hjælpe, på den anden side kan det svække selvstændigheden.','På den ene side and på den anden side frame two perspectives.','Det har kun fordele.','Kun excludes drawbacks.','Det kommer an på eleverne.','This expresses a condition without giving both sides.'],
+['Hvad bekymrer dig mest?','Begin with Jeg and say you think students do not always check the answer.','Jeg tror, at eleverne ikke altid tjekker svaret.','In the at-clause, place ikke altid before tjekker.'],
+['Betyder det, at du ønsker et forbud?','Say “Not necessarily.”','Ikke [nødvendigvis].','Ikke nødvendigvis leaves room for other options.','necessarily · n…'],
+['Hvad vil du anbefale?','Allow the tools subject to a clear condition.','Elever må bruge dem, forudsat at de angiver kilden.','Forudsat at means provided that. It sets an explicit condition.','Elever må bruge dem, selvom de ikke angiver kilden.','Selvom allows the exception instead.','Elever må aldrig bruge dem.','Aldrig is an absolute ban.']]
+]
+function convoState(){return db.convo??={solved:{},retry:{},steps:{},last:3}}
+function convoXP(){return Object.keys(db.convo?.solved||{}).length*5}
+function convoTile(){
+let s=convoState(),n=Object.keys(s.retry).length
+return `<button class="talkBanner" onclick="talkHub()"><span class=talkStamp>${icon('pen',25)}</span><span><strong>Conversation quests</strong><small>Build replies in Danish · ${n?n+' to retry':Object.keys(s.solved).length+' / 32 solved'}</small></span><b>Play →</b></button>`
+}
+function talkHub(){
+let s=convoState(),miss=Object.keys(s.retry),start=s.last
+coursePage(`<div class="row wrap between"><div class=eyebrow>Written role-play · ${convoXP()} XP</div>${btn('← Map','home()')}</div><h1>Conversation quests</h1><p>Choose a reply, arrange the words and type the missing expression. Each new correct reply earns 5 XP. Answer without help to clear a retry.</p>
+<div class="row wrap">${btn((s.steps[start]?'Resume':'Start')+' · '+dialogues[start][0],'talkPlay('+start+')','primary')}${miss.length?btn('Retry missed · '+miss.length,'talkRetry()'):''}${aiSettings()}</div>
+<div class="units gap">${dialogues.map(([name,level,who,goal,num],i)=>{
+let count=[0,1,2,3].filter(j=>s.solved[i+'-'+j]).length
+return `<button class="panel body talkCard" onclick="talkPlay(${i})"><span class=eyebrow>${num} · ${level} · ${who}</span><h2>${name}</h2><p>${goal}</p>${meter(count,4)}<small>${count}/4 solved · ${s.steps[i]?'Continue':count===4?'Replay':'Play'} →</small></button>`
+}).join('')}</div>`)
+}
+function talkRetry(){let k=Object.keys(convoState().retry)[0];if(!k)return talkHub();let [i,j]=k.split('-').map(Number);talkPlay(i,j,true)}
+function talkAnswer(row){return row[2].replace(/[\[\]]/g,'')}
+function talkKey(row){return row[2].match(/\[(.*?)\]/)?.[1]||row[2]}
+function talkNorm(v){return normDA(v).replace(/[,.:;!?]/g,'').replace(/\s+/g,' ').trim()}
+function talkPlay(i,j=convoState().steps[i]||0,retry=false){
+let s=convoState(),d=dialogues[i],row=d[5+j],key=i+'-'+j,[question,task,line,rule]=row,answer=talkAnswer(row),target=talkKey(row),typed=line.includes('['),choice=row.length===8,helped=false,finished=false
+if(!retry){s.last=i;s.steps[i]=j;save()}
+let history=d.slice(5,5+j).map(q=>'<p><b>'+d[2]+'</b> · '+q[0]+'</p><p><b>Dig</b> · '+talkAnswer(q)+'</p>').join('')
+coursePage(`<div class="row between wrap">${btn('← Quests','talkHub()','soft compact')}<b>${retry?'Retry':d[1]+' · '+(j+1)+' / 4'}</b><span id=talkXP class=tag>${convoXP()} XP</span></div>
+<section class="panel body talkStage"><div class=eyebrow>${d[0]}</div>${meter(j,4)}
+${history?'<details><summary>Earlier messages</summary><div lang=da>'+history+'</div></details>':''}
+<div class=talkFrom><span class=talkAvatar>${d[2][0]}</span><div><small>${d[2]}</small><h2 lang=da>${question}</h2></div></div>
+<p><strong>${task}</strong></p><div id=talkInput lang=da></div>
+<div id=talkFeedback role=status></div><div class="row wrap gap" id=talkActions>${btn('Hint','','soft compact','id=talkHint')}${btn('Show answer','','soft compact','id=talkReveal')}</div>
+<div id=talkAI></div></section>`)
+let input=$('#talkInput'),feedback=$('#talkFeedback'),actions=$('#talkActions'),draft='',chosen=[],pool=mixWords(target.split(' ')),hintLevel=0
+if(pool.join(' ')===target)pool.reverse()
+function retryLater(){helped=true;delete s.retry[key];s.retry[key]=true;save()}
+function respond(v,reason=''){
+if(finished||!v.trim())return
+draft=v
+if(talkNorm(v)!==talkNorm(target)){
+retryLater()
+let entered=talkNorm(v).split(' '),expected=talkNorm(target).split(' '),pos=expected.findIndex((w,n)=>entered[n]!==w)
+feedback.innerHTML='<div class="talkNote"><b>Try again</b><br>'+esc(reason||(pos<0?'Check for an extra word.':(pos?'The first '+pos+' word'+(pos===1?' is':'s are')+' right. ':'')+'Check word '+(pos+1)+' · '+cueWord(expected[pos])))+'</div>'
+return}
+finish(false)
+}
+function finish(reveal){
+finished=true
+let gain=!reveal&&!s.solved[key]?5:0
+if(reveal)retryLater()
+else{s.solved[key]=true;if(!helped)delete s.retry[key];eventDay('dialogue:'+key)}
+if(!retry)s.steps[i]=(j+1)%4
+save()
+$('#talkXP').textContent=convoXP()+' XP'
+input.innerHTML='<div class=talkMine>'+answer+'</div>'
+feedback.innerHTML='<div class="talkNote"><b>'+(reveal?'Model reply':gain?'✓ Correct · +5 XP':'✓ Correct')+'</b><p>'+rule+'</p>'+(helped?'<small>Saved for another try without help.</small>':'')+'</div>'
+actions.innerHTML=btn(retry?'Back to quests':j===3?'See results':'Continue →','','primary','id=talkNext')
+if(retry&&Object.keys(s.retry).length)actions.insertAdjacentHTML('beforeend',btn('Next retry','talkRetry()'))
+$('#talkNext').onclick=()=>retry?talkHub():j===3?talkResult(i):talkPlay(i,j+1)
+$('#talkNext').focus({preventScroll:true})
+}
+$('#talkHint').onclick=()=>{retryLater();hintLevel++;feedback.innerHTML='<div class=talkNote>'+esc(hintLevel===1?(typed?row[4]:choice?rule:'Start with “'+target.split(' ')[0]+'”. '+rule):cueWord(target))+'</div>'}
+$('#talkReveal').onclick=()=>finish(true)
+if(choice){
+mixWords([2,4,6]).forEach((n,j)=>{let b=document.createElement('button');b.className='talkChoice';b.innerHTML='<b>'+letters[j]+'</b><span>'+row[n]+'</span>';input.append(b);b.onclick=()=>{if(n!==2)b.disabled=true;respond(row[n],row[n+1])}})
+}else if(typed){
+input.innerHTML='<p class=reading>'+line.replace(/\[.*?\]/,' ______ ')+'</p><form id=talkForm><input id=talkText autocomplete=off autocapitalize=none spellcheck=false maxlength=90 required aria-label="Missing Danish expression" placeholder="Skriv udtrykket …"><div class="row wrap gap">'+['æ','ø','å'].map(a=>'<button type=button class="action compact soft">'+a+'</button>').join('')+'<button class="action primary" lang=en>Check</button></div></form>'
+let t=$('#talkText');t.oninput=()=>draft=t.value
+input.querySelectorAll('button[type=button]').forEach(b=>b.onclick=()=>{t.setRangeText(b.textContent,t.selectionStart,t.selectionEnd,'end');draft=t.value;t.focus()})
+$('#talkForm').onsubmit=e=>{e.preventDefault();respond(t.value)}
+}else{
+function tiles(){
+draft=chosen.map(n=>pool[n]).join(' ')
+let tile=n=>'<button class="action soft compact" data-word="'+n+'">'+esc(pool[n])+'</button>'
+input.innerHTML='<div class="talkLine row wrap">'+(chosen.map(tile).join('')||'<small lang=en>Tap words below to build your reply</small>')+'</div><div class="row wrap talkPool">'+pool.map((w,n)=>chosen.includes(n)?'':tile(n)).join('')+'</div><div class="row wrap" lang=en>'+btn('Undo','','soft compact','id=talkUndo')+btn('Clear','','soft compact','id=talkClear')+btn('Check','','primary','id=talkCheck')+'</div>'
+input.querySelectorAll('[data-word]').forEach(b=>b.onclick=()=>{let n=+b.dataset.word;if(chosen.includes(n))chosen.splice(chosen.indexOf(n),1);else chosen.push(n);tiles()})
+$('#talkUndo').onclick=()=>{chosen.pop();tiles()};$('#talkClear').onclick=()=>{chosen=[];tiles()}
+$('#talkCheck').disabled=chosen.length!==pool.length;$('#talkCheck').onclick=()=>respond(draft)
+}
+tiles()
+}
+tutorPanel($('#talkAI'),()=>question+'\nTask: '+task+'\n'+(typed?line.replace(/\[.*?\]/,'___'):'')+'\nAttempt: '+draft+(finished?'\nExample: '+answer:''),d[0])
+}
+function talkResult(i){
+let s=convoState(),d=dialogues[i],n=[0,1,2,3].filter(j=>s.solved[i+'-'+j]).length
+coursePage(`<section class="panel body"><div class=eyebrow>Conversation complete · ${d[0]}</div><h1>${n} / 4 replies solved</h1><p>Best progress across attempts · ${5*n} XP earned</p><div class="row wrap">${btn('Next quest →','talkPlay('+((i+1)%dialogues.length)+')','primary')}${Object.keys(s.retry).length?btn('Retry missed','talkRetry()'):''}${btn('All quests','talkHub()')}</div><h2 class=gap>Model conversation</h2>${d.slice(5).map(q=>'<div class=talkNote lang=da><b>'+d[2]+'</b> · '+q[0]+'<div class=talkMine>'+talkAnswer(q)+'</div><small lang=en>'+q[3]+'</small></div>').join('')}</section>`)
+}
+
+const tutorLive=false
+const tutorKey=()=>localKey+'.tutor'
+function tutorToken(){return sessionStorage.getItem(tutorKey())||''}
+function aiSettings(){return tutorLive?btn(tutorToken()?'AI connected':'Connect AI','aiConnect()','soft compact','data-ai-button'):''}
+function refreshTutor(){
+document.querySelectorAll('[data-ai-button]').forEach(b=>b.textContent=tutorToken()?'AI connected':'Connect AI')
+document.querySelectorAll('[data-send-ai]').forEach(b=>b.textContent=tutorToken()?'Send to tutor':'Connect AI')
+}
+async function tutorRequest(route,body,headers={}){
+const res=await fetch('https://mindgarden.foshchii.com/api/'+route,{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',headers:{'Content-Type':'application/json',...headers},body:JSON.stringify(body),signal:AbortSignal.timeout(45000)})
+if(!res.ok){
+let info=await res.json().catch(()=>({}))
+if(route==='chat'&&res.status===401&&headers['X-Access-Token']===tutorToken()){sessionStorage.removeItem(tutorKey());refreshTutor()}
+throw Error(({401:route==='chat'?'Reconnect AI. Your access has expired or is invalid.':'Check your Mindgarden AI code or sign in again.',403:'AI access is unavailable for this account.',429:'Usage limit reached. Try again later.',502:'The provider could not finish. This request may count toward your allowance.',503:'Mindgarden AI is currently unavailable.'})[res.status]||'Request failed. Check your text and try again.')
+}
+return res
+}
+function aiConnect(){
+if(!tutorLive)return
+let connected=!!tutorToken(),storage=tutorKey()
+dialog.innerHTML=exitBtn+'<h2>Mindgarden AI</h2><p>Uses your Mindgarden AI allowance. Access stays in this tab, separate from your saved study progress.</p>'+(connected?btn('Disconnect this tab','','soft','id=disconnectAI'):`<form id=accessAI><label for=inviteAI>Mindgarden AI code</label><input id=inviteAI type=password autocomplete=off required minlength=12 maxlength=200 placeholder="AI code, not your password"><button class="action primary gap">Connect</button></form><p>${link('https://mindgarden.foshchii.com/','Get a code in Mindgarden ↗')}</p>${user?'<details><summary>Replace my account AI code</summary><p>Generating a new code replaces your previous Mindgarden AI code. Keep the new one somewhere safe.</p>'+btn('Generate replacement code','','soft','id=issueAI')+'</details>':''}`)+ '<p id=aiStatus role=status></p>'
+dialog.showModal()
+if(connected){$('#disconnectAI').onclick=()=>{sessionStorage.removeItem(storage);refreshTutor();dialog.close()};return}
+let status=$('#aiStatus'),form=$('#accessAI'),issue=$('#issueAI')
+async function connectAI(generate){
+if(generate&&!confirm('Replace the existing Mindgarden AI code for this account?'))return
+let buttons=dialog.querySelectorAll('button:not(.exit)');buttons.forEach(b=>b.disabled=true);status.textContent='Connecting…'
+try{
+let response
+if(generate){
+let session=(await client.auth.getSession()).data.session
+if(!session||session.user.id!==user?.id)throw Error('Sign in again.')
+response=await tutorRequest('ai-code',{}, {Authorization:'Bearer '+session.access_token})
+}else response=await tutorRequest('access',{code:$('#inviteAI').value.trim()})
+let data=await response.json()
+if(!data.token||!status.isConnected||storage!==tutorKey())return
+sessionStorage.setItem(storage,data.token);refreshTutor();form.remove();if(issue)issue.closest('details').remove()
+status.textContent='Connected. '+(generate?'Save this replacement code now. It is shown only once.':'Close this window to continue.')
+if(generate){let field=document.createElement('input');field.readOnly=true;field.value=data.code;field.setAttribute('aria-label','New AI code');status.after(field);field.select()}
+}catch(e){status.textContent=e.name==='Error'?e.message:'Could not connect. Check your connection and try again.'}
+finally{buttons.forEach(b=>b.disabled=false)}
+}
+form.onsubmit=e=>{e.preventDefault();connectAI(false)}
+if(issue)issue.onclick=()=>connectAI(true)
+}
+function tutorPanel(host,source,title,writing=false){
+host.innerHTML=`<details class=aiTutor><summary>${tutorLive?'Ask the AI tutor':'Prepare a tutor question'}</summary>
+<small>${tutorLive?'Only send text you’re comfortable sharing with Mindgarden and its AI provider. One request uses your AI allowance. Feedback can be wrong.':'Copy the prompt for your preferred AI chat. Nothing is sent automatically.'}</small>
+<label>Text to review · up to 1,200 characters<textarea rows=4 maxlength=1200></textarea></label>
+<button type=button class=link data-refresh>Use latest text</button>
+<label>Feedback language<select><option value=en>English</option><option value=uk>Українська</option><option value=da>Dansk</option><option value=ru>Русский</option></select></label>
+<label>Your question<input maxlength=720></label>
+<div class="row wrap gap">${tutorLive?btn(tutorToken()?'Send to tutor':'Connect AI','','primary','data-send-ai'):''}${btn('Copy prompt','','soft','data-copy')}</div><p role=status></p></details>`
+let get=s=>host.querySelector(s),box=get('textarea'),lang=get('select'),ask=get('input'),out=get('[role=status]'),send=get('[data-send-ai]'),copy=get('[data-copy]')
+ask.value=writing?'Correct my Danish, explain the two most important edits and suggest one natural alternative.':'Explain the Danish expression and word order. Give a hint first, then a different example.'
+function fill(){let s=source();box.value=s.slice(0,1200);out.textContent=s.length>1200?'Only the first 1,200 characters are included. Edit the excerpt before sending.':''}
+get('details').ontoggle=e=>{if(e.target.open&&!box.value)fill()};get('[data-refresh]').onclick=fill
+copy.onclick=async()=>{let prompt='Act as a Danish tutor. Reply in '+lang.selectedOptions[0].textContent+'. '+ask.value+'\n'+box.value
+try{await navigator.clipboard.writeText(prompt);out.textContent='Prompt copied.'}catch{out.textContent=prompt}}
+if(send)send.onclick=async()=>{
+let token=tutorToken();if(!token)return aiConnect()
+if(!box.value.trim()||ask.value.trim().length<3){out.textContent='Include a text and a question.';return}
+send.disabled=true;out.textContent='Thinking…'
+try{
+let r=await tutorRequest('chat',{language:lang.value,idea:{title:'Danish language practice · '+title.slice(0,65),body:box.value},question:'Act as my Danish language tutor. '+ask.value,history:[]},{'X-Access-Token':token})
+let result=parseTutor(await r.text());out.textContent=result||'No answer received.'
+}catch(e){out.textContent=e.name==='Error'?e.message:'Connection interrupted. Your local exercises still work.'}
+finally{send.disabled=false}
+}
+}
+function parseTutor(s){return s.split(/\r?\n/).filter(l=>l.startsWith('data: ')).map(l=>JSON.parse(l.slice(6)).text||'').join('')}
+
 function home(){dashboard()}
 function openStudyLink(){
 switch(location.hash){
+case '#conversations':talkHub();break
 case '#resources':faq();break
 case '#topics':themes();break
 case '#residence':residence();break
@@ -1143,6 +1374,7 @@ let text=t.value,found=draftFindings(text)
 out.innerHTML='<div class="coach"><div class="row between wrap"><b>'+(!text.trim()?'Write a few sentences first':found.length?found.length+' possible edit'+(found.length===1?'':'s'):'No matches in the grammar checks')+'</b>'+(history.length?'<button type=button class=link id=undoFix>Undo edit</button>':'')+'</div><small>Local rules can miss errors or suggest an unnecessary edit. Check the context before accepting.</small>'+found.slice(0,8).map((f,i)=>`<section><div lang=da><del>${esc(f.source)}</del> → <strong>${esc(f.replacement)}</strong></div><p>${f.why}</p><div class="row wrap"><button type=button class="action soft compact" data-find="${i}">Locate</button><button type=button class="action primary compact" data-fix="${i}">Apply edit</button></div></section>`).join('')+'</div>'
 out.querySelectorAll('[data-find]').forEach(el=>el.onclick=()=>{let f=found[+el.dataset.find];t.focus();t.setSelectionRange(f.start,f.end)})
 out.querySelectorAll('[data-fix]').forEach(el=>el.onclick=()=>{if(t.value!==text)return update();let f=found[+el.dataset.fix];history.push(text);t.setRangeText(f.replacement,f.start,f.end,'end');t.dispatchEvent(new Event('input'));update()})
+let aiBox=document.createElement('div');out.append(aiBox);tutorPanel(aiBox,()=>t.value,'Danish writing',true)
 let undo=out.querySelector('#undoFix');if(undo)undo.onclick=()=>{t.value=history.pop();t.dispatchEvent(new Event('input'));update()}
 }
 update()
