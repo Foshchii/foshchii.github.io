@@ -182,6 +182,21 @@ dialog{background:var(--surface);color:var(--fg);padding:26px;box-shadow:0 20px 
 .vStudy .row{justify-content:center}
 .vStudy progress{accent-color:var(--accent);width:100%;height:8px}
 @media(pointer:coarse){.answer,.talkChoice{-webkit-touch-callout:none;user-select:none}}
+.chartCoach{max-width:760px;margin:auto;overflow-wrap:anywhere}
+.chartCoach .labChart div{grid-template-columns:86px minmax(0,1fr) 44px}
+.chartCoach .simItem label{min-height:44px;cursor:pointer}
+.chartCoach .simItem input[type=radio]{flex-shrink:0}
+.chartCoach .reading{margin-block:16px}
+#chartDraft{width:100%;font-size:16px;background:var(--faint);color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:12px}
+@media(max-width:550px){.chartCoach .panel{padding:14px}.chartCoach .labChart{padding:10px}.chartCoach .labChart div{gap:5px}}
+.aiTutor .tutorThread p{white-space:pre-wrap;margin:4px 0;overflow-wrap:anywhere;line-height:1.55}
+.aiTutor .tutorThread>div>div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0}
+.aiTutor .tutorThread>div>div:first-child{margin-left:8%;background:var(--soft)}
+.aiTutor [data-context]{margin:12px 0}
+.aiTutor [data-context] summary{cursor:pointer;color:var(--accent);font-weight:650}
+.aiTutor [data-query]{font:400 16px/1.5 system-ui;min-height:9em;resize:vertical}
+.aiTutor [data-clear][hidden]{display:none}
+.aiTutor small{display:block;margin:8px 0;color:var(--sub)}
 </style>
 <body><header></header><main></main><dialog></dialog>
 <script>
@@ -1283,31 +1298,68 @@ throw Error(({401:'Could not verify access. Try again or sign back in.',403:'AI 
 return res
 }
 function tutorPanel(host,source,title,writing=false){
-host.innerHTML=`<details class=aiTutor><summary>${tutorLive?'Ask AI':'Prepare a tutor question'}</summary>
-<small>${tutorLive?'Only send text you’re comfortable sharing with Mindgarden and its AI provider. Each request uses your shared Mindgarden allowance. Feedback can be wrong.':'Copy the prompt for your preferred AI chat. Nothing is sent automatically.'}</small>
-<label>Text to review · up to 1,200 characters<textarea rows=4 maxlength=1200></textarea></label>
-<button type=button class=link data-refresh>Use latest text</button>
-<label>Feedback language<select><option value=en>English</option><option value=uk>Українська</option><option value=da>Dansk</option><option value=ru>Русский</option></select></label>
-<label>Your question<input maxlength=720></label>
-<div class="row wrap gap">${tutorLive?btn(user?'Send to tutor':'Sign in · Invite required','','primary','data-send-ai'):''}${btn('Copy prompt','','soft','data-copy')}</div><p role=status></p></details>`
-let get=s=>host.querySelector(s),box=get('textarea'),lang=get('select'),ask=get('input'),out=get('[role=status]'),send=get('[data-send-ai]'),copy=get('[data-copy]')
-ask.value=writing?'Correct my Danish, explain the two most important edits and suggest one natural alternative.':/values|citizenship|history|current affairs|residence|medborgerskabs|indfødsrets|civic/i.test(title)?'Explain what the Danish question is asking and give a historical or civic hint. Consider the paper date. Only explain the correct answer if I have already answered.':'Explain the key Danish words and grammar. Give a hint first, then a different example.'
-function fill(){let s=source();box.value=s.slice(0,1200);out.textContent=s.length>1200?'Only the first 1,200 characters are included. Edit the excerpt before sending.':''}
-get('details').ontoggle=e=>{if(e.target.open&&!box.value)fill()};get('[data-refresh]').onclick=fill
-copy.onclick=async()=>{let prompt='Act as a Danish tutor. Reply in '+lang.selectedOptions[0].textContent+'. '+ask.value+'\n'+box.value
-try{await navigator.clipboard.writeText(prompt);out.textContent='Prompt copied.'}catch{out.textContent=prompt}}
-if(send)send.onclick=async()=>{
-if(!user)return account()
-if(box.value.trim().endsWith('Paste the question from the PDF here:')){out.textContent='Paste the question text from the official PDF into the field above first.';return}
-if(!box.value.trim()||ask.value.trim().length<3){out.textContent='Include a text and a question.';return}
-send.disabled=true;out.textContent='Thinking…'
-try{
-let token=await memberTutor()
-let r=await tutorRequest('chat',{language:lang.value,idea:{title:'Danish language practice · '+title.slice(0,65),body:box.value},question:'Act as my Danish language tutor. '+ask.value,history:[]},{'X-Access-Token':token})
-let result=parseTutor(await r.text());out.textContent=result||'No answer received.'
-}catch(e){out.textContent=e.name==='Error'?e.message:'Connection interrupted. Your local exercises still work.'}
-finally{send.disabled=false}
-}
+ const initial=source(),pdf=initial.trim().endsWith('Paste the question from the PDF here:'),owner=epoch
+ host.innerHTML=`<details class=aiTutor><summary>Ask AI</summary>
+ <div role=log aria-label="Tutor conversation" aria-live=polite class=tutorThread></div>
+ <label><span data-label>Your question</span><textarea rows=5 maxlength=720 data-query placeholder="What would you like to understand?"></textarea></label>
+ <div class="row wrap between"><label>Reply in <select><option value=en>English</option><option value=uk>Українська</option><option value=da>Dansk</option><option value=ru>Русский</option></select></label>
+ <button type=button class=link data-clear hidden>New thread</button></div>
+ <details data-context ${pdf?'open':''}><summary>${pdf?'Paste PDF question':'Attached exercise · View or edit'}</summary>
+ <label>Text shared with the tutor<textarea rows=4 maxlength=1200 data-body></textarea></label>
+ <button type=button class=link data-refresh>Use latest text</button></details>
+ <small data-limit></small>
+ <small>${tutorLive?'Sending shares the attached text, your question and up to four previous exchanges with Mindgarden and its AI provider. Each message uses your allowance. AI can make mistakes.':'Copy the prompt for your preferred AI chat.'}</small>
+ <div class="row wrap gap">${tutorLive?btn(user?'Send to tutor':'Sign in · Invite required','','primary','data-send-ai'):''}${btn('Copy prompt','','soft','data-copy')}</div><p role=status></p></details>`
+ const get=s=>host.querySelector(s),box=get('[data-body]'),lang=get('select'),ask=get('[data-query]'),out=get('[role=status]'),send=get('[data-send-ai]'),copy=get('[data-copy]'),log=get('[role=log]'),clear=get('[data-clear]'),refresh=get('[data-refresh]'),context=get('[data-context]')
+ let turns=[],custom=false
+ ask.value=writing?'Correct my Danish, explain the two most important edits and suggest one natural alternative.':/values|citizenship|history|current affairs|residence|medborgerskabs|indfødsrets|civic/i.test(title)?'Explain what the Danish question is asking and give a historical or civic hint. Consider the paper date. Only explain the correct answer if I have already answered.':'Explain the key Danish words and grammar. Give a hint first, then a different example.'
+ const suggestion=ask.value
+ function fill(){
+  let s=source()
+  box.value=s.slice(0,1200)
+  get('[data-limit]').textContent=s.length>1200?'Only the first 1,200 characters fit. Edit the attached excerpt if needed.':''
+ }
+ fill()
+ box.oninput=()=>{custom=true}
+ refresh.onclick=()=>{custom=false;fill()}
+ host.refreshSource=()=>{if(!custom)fill()}
+ const recent=()=>turns.slice(-4).map(({question,answer})=>({question,answer:answer.slice(0,1500)}))
+ clear.onclick=()=>{
+  turns=[];log.replaceChildren();out.textContent='';clear.hidden=true
+  ask.value=suggestion;get('[data-label]').textContent='Your question';send.textContent='Send to tutor'
+  ask.focus();ask.select()
+ }
+ copy.onclick=async()=>{
+  host.refreshSource()
+  let prompt=['Act as a Danish tutor. Reply in '+lang.selectedOptions[0].textContent+'.',box.value,...recent().map(t=>'Me: '+t.question+'\nTutor: '+t.answer),ask.value].join('\n')
+  try{await navigator.clipboard.writeText(prompt);out.textContent='Prompt copied.'}catch{out.textContent=prompt}
+ }
+ if(send)send.onclick=async()=>{
+  if(!user)return account()
+  if(send.disabled||epoch!==owner)return
+  host.refreshSource()
+  const question=ask.value.trim(),body=box.value.trim(),language=lang.value
+  if(!body||body.endsWith('Paste the question from the PDF here:')){context.open=true;out.textContent='Add the exercise text first.';box.focus();return}
+  if(!question){out.textContent='Enter your question.';ask.focus();return}
+  const controls=[ask,box,lang,send,clear,refresh,copy]
+  controls.forEach(el=>el.disabled=true);out.textContent='Thinking…'
+  try{
+   let token=await memberTutor()
+   if(!host.isConnected||owner!==epoch)return
+   let r=await tutorRequest('chat',{language,idea:{title:'Danish language practice · '+title.slice(0,65),body},question:'Act as my Danish language tutor. '+question,history:recent()},{'X-Access-Token':token})
+   let answer=parseTutor(await r.text()).trim()
+   if(!host.isConnected||owner!==epoch)return
+   if(!answer){out.textContent='No answer received. Your question is still here.';return}
+   turns.push({question,answer})
+   let pair=document.createElement('div')
+   pair.innerHTML='<div><b>You</b><p>'+esc(question)+'</p></div><div><b>AI tutor</b><p>'+esc(answer)+'</p></div>'
+   log.append(pair);out.textContent='';ask.value='';clear.hidden=false
+   get('[data-label]').textContent='Ask a follow-up';send.textContent='Send follow-up'
+   ask.placeholder='Ask about the reply or request another example…'
+   if(!host.hidden)pair.scrollIntoView({block:'nearest'})
+  }catch(e){out.textContent=e.name==='Error'?e.message:'Connection interrupted. Your question is still here.'}
+  finally{controls.forEach(el=>el.disabled=false)}
+ }
 }
 function parseTutor(s){return s.split(/\r?\n/).filter(l=>l.startsWith('data: ')).map(l=>JSON.parse(l.slice(6)).text||'').join('')}
 
@@ -1324,6 +1376,7 @@ case '#papers':paperList();break
 case '#oral':rehearsal();break
 case '#invites':if(isInviteOwner)showInvites();else{inviteRequested=!user;account()}break
 case '#join':case '#login':account();break
+case '#chart':chartCoach();break
 case '#writing':play(5);break
 case '#practice':focusHub();break
 case '#course':courses();break
@@ -1356,13 +1409,11 @@ if(!el)return
 let wrap=document.createElement('div'),button=document.createElement('button'),host=document.createElement('div')
 wrap.className='askWrap';button.className='askNow';button.type='button';button.innerHTML='<span aria-hidden=true>✦</span> Ask AI';button.setAttribute('aria-expanded','false')
 button.onclick=()=>{
-if(host.childNodes.length){host.hidden=!host.hidden;if(!host.hidden&&!host.querySelector('textarea').dataset.edited)host.querySelector('[data-refresh]').click()}
+if(host.childNodes.length){host.hidden=!host.hidden;if(!host.hidden)host.refreshSource()}
 else{
 if(used)used()
 tutorPanel(host,read,title,writing)
 host.querySelectorAll('button').forEach(b=>b.type='button')
-host.querySelector('textarea').oninput=e=>e.target.dataset.edited='true'
-host.querySelector('input').onkeydown=e=>{if(e.key==='Enter')e.preventDefault()}
 let details=host.querySelector('details');details.open=true;details.querySelector('summary').hidden=true
 }
 button.setAttribute('aria-expanded',String(!host.hidden))
@@ -1391,7 +1442,72 @@ function bankRow(key){
 let [g,i]=key.split(':').map(Number),q=bank[g][i]
 return {...q,prompt:q.text,key:q.choices[letters.indexOf(exams[g][3][i])]}
 }
+const chartData='Andel, der cykler på arbejde mindst tre dage om ugen, fordelt efter afstand til jobbet. Under 5 km: 60 %. Fra 5 til 10 km: 40 %. Over 10 km: 15 %.'
+const chartSteps=['Describe the figures','Explain a difference','Weigh both sides']
+const chartItems=[
+['Hvilken konklusion kan man drage ud fra tallene alene?','Andelen er lavest blandt dem med længst til arbejde.','Andelen er faldet i alle grupper siden sidste år.','De fleste deltagere bor tæt på deres arbejde.','The chart compares groups at one point in time. It gives neither earlier figures nor group sizes.'],
+['Blandt dem med under 5 km til arbejde cykler ___ mindst tre dage om ugen.','tre ud af fem','hver tredje','fire ud af fem','Three out of five is 60 %. Hver tredje means one in three.'],
+['Andelen er 20 ___ højere i gruppen under 5 km end i gruppen fra 5 til 10 km. Skriv enheden.','procentpoint',null,null,'60 minus 40 gives 20 percentage points. The relative increase would be 20 divided by 40, or 50 %. Write procentpoint as one word.'],
+['Hvilken sætning sammenligner ydergrupperne korrekt?','Andelen er fire gange så stor i gruppen med kortest afstand som i gruppen med længst afstand.','Der er præcis fire gange så mange cyklister i gruppen med kortest afstand.','Andelen er dobbelt så stor i gruppen med kortest afstand.','60 divided by 15 is four. Compare the shares with så stor som. Counts would require the number of people in each group.'],
+['Hvordan kan du foreslå en årsag uden at påstå, at den er bevist?','En mulig forklaring er, at lange cykelture tager for meget tid.','Tallene beviser, at alle med langt til arbejde har bil.','Den eneste årsag er, at det ofte regner.','En mulig forklaring er, at introduces a hypothesis. The chart measures bicycle use, without asking why.'],
+['Nogle vælger bilen, fordi ___ nå at hente børnene på cykel.','de ikke kan','de kan ikke','kan de ikke','Fordi introduces a subordinate clause. Place ikke before the finite verb kan.'],
+['Turen tager længere tid. Derfor ___ nogle bilen.','vælger','vælge','valgt','Derfor fills the first position. The finite verb vælger comes next, before the subject nogle.'],
+['Hvilken forklaring viser, hvorfor afstanden kan gøre en forskel?','Jo længere turen er, desto mere tid skal man typisk sætte af til at cykle.','Afstanden betyder noget, fordi den har betydning.','Mange har en cykel, og nogle har to.','Jo … desto links two changes. The second answer is circular and the third does not connect distance to the choice.'],
+['Kommunen overvejer at bygge flere cykelstier. Hvilket argument forklarer en fordel?','Adskilte stier kan gøre turen tryggere, så flere tør cykle.','Flere stier er en fordel, fordi de er en god idé.','Kommunen har drøftet forslaget to gange.','Explain the mechanism. Separation can increase confidence, which may change behaviour.'],
+['På den ene side kan nye stier øge sikkerheden. På den ___ side kan de koste parkeringspladser. Skriv det manglende ord.','anden',null,null,'På den ene side … på den anden side is a fixed pair for balancing two considerations.'],
+['Selv om projektet er dyrt, ___ prioritere de farligste kryds.','bør kommunen','kommunen bør','at kommunen bør','The entire selv om clause takes the first position. Start the main clause with bør, followed by kommunen.'],
+['Hvilken afslutning tager højde for både sikkerhed og økonomi?','Jeg foreslår at starte ved farlige kryds, så kommunen kan forbedre sikkerheden uden at betale for hele nettet på én gang.','Sikkerhed er det eneste, der betyder noget.','Vi bør vente, for det er dyrt.','The first answer gives a position and a concrete compromise. It addresses both criteria instead of dropping one.']
+]
+function chartQuestions(){
+ return chartItems.map(([prompt,key,b,c,why])=>({prompt,reading:chartData,key,choices:b?mixWords([key,b,c]):null,why}))
+}
+function chartCoach(missedOnly=false){
+ let progress=db.chartPractice||{},list=chartQuestions().map((q,i)=>({...q,i})).filter(q=>!missedOnly||progress[q.i]===false)
+ if(!list.length)return chartCoach()
+ let current=0,score=0
+ function show(){
+  let q=list[current],wrong=Object.values(progress).filter(x=>x===false).length
+  coursePage(`<div class="chartCoach"><div class="row wrap between">${btn('← Writing studio','play(5)','soft compact')}${modePicker("miniTest('chart')")}</div>
+  <div class=eyebrow>PD3 · Writing 2A · Original skills practice</div><h1>From chart to argument</h1>
+  <p class=small>Fictional figures · Short exercises for the ${link('https://danskogproever.dk/borger/danskproever/om-proeve-i-dansk-3-indhold-og-bedoemmelse/','official writing format ↗')}. No exam grade.</p>
+  ${current===0&&wrong&&!missedOnly?btn("Retry mistakes · "+wrong,"chartCoach(true)","soft compact"):""}
+  ${q?`<section class="panel body"><div class="row between wrap"><strong>${chartSteps[Math.floor(q.i/4)]}</strong><span>${current+1} / ${list.length}</span></div>
+  ${meter(current+1,list.length)}
+  <figure class=labChart lang=da><figcaption>Andel, der cykler på arbejde mindst tre dage om ugen, fordelt efter afstand til jobbet</figcaption>${['Under 5 km','5–10 km','Over 10 km'].map((label,i)=>{let pct=[60,40,15][i];return '<div><span>'+label+'</span><i aria-hidden=true><b style="width:'+pct+'%"></b></i><strong>'+pct+' %</strong></div>'}).join('')}</figure>
+  <form id=chartForm><fieldset class=simItem lang=da><legend>${esc(q.prompt)}</legend>${q.choices?q.choices.map((v,j)=>'<label><input required type=radio name=reply value="'+j+'"><span>'+esc(v)+'</span></label>').join(''):'<input name=reply aria-label="Dit svar" autocomplete=off spellcheck=false required placeholder="Skriv ét ord">'}</fieldset><button class="action primary">Check answer</button></form>
+  <div id=chartFeedback role=status></div><div id=chartAsk></div></section>`:
+  `<section class="panel body"><h2>${score} / ${list.length} correct</h2><p>${wrong?wrong+' to revisit':'All questions in this round answered correctly.'}</p>
+  <div class="row wrap gap">${wrong?btn('Retry mistakes','chartCoach(true)','primary'):''}${btn('Try all 12','chartCoach()')}</div>
+  <h3>Now write a paragraph</h3><p lang=da>${chartData}</p><p lang=da>Beskriv forskellen mellem to grupper, giv en mulig forklaring, og diskutér, om kommunen bør bygge flere cykelstier.</p>
+  <textarea id=chartDraft lang=da rows=6 aria-label="Your practice paragraph"></textarea><small>Saved on this device</small>
+  <details><summary>Compare with an original example</summary><p lang=da>Andelen af cyklister er 60 procent blandt dem med under fem kilometer til arbejde mod 15 procent blandt dem med over ti kilometer. Forskellen kan skyldes, at en lang cykeltur er svær at få tid til. Flere cykelstier kan gøre turen tryggere, men de er dyre at anlægge. Derfor ville jeg prioritere de farligste strækninger først.</p></details><div id=chartAsk></div></section>`}
+  </div>`)
+  if(!q){
+   let draft=$('#chartDraft');draft.value=db.draft.chartParagraph||''
+   draft.oninput=()=>{db.draft.chartParagraph=draft.value;localStorage.setItem(localKey,JSON.stringify(db))}
+   addAI($('#chartAsk'),()=>chartData+'\n'+draft.value,'PD3 paragraph',true);return
+  }
+  let form=$('#chartForm')
+  addAI($('#chartAsk'),()=>chartData+'\n'+q.prompt+'\n'+(q.choices||[]).join('\n'),'PD3 chart practice')
+  form.onsubmit=e=>{
+   e.preventDefault()
+   if(form.querySelector('fieldset').disabled)return
+   let value=new FormData(form).get('reply')
+   if(!value?.trim())return
+   let ok=normDA(q.choices?q.choices[value]:value)===normDA(q.key)
+   if(ok)score++
+   progress[q.i]=ok;db.chartPractice=progress;eventDay('chart:'+q.i);save()
+   form.querySelector('fieldset').disabled=true;form.querySelector('button').remove()
+   let out=$('#chartFeedback')
+   out.innerHTML='<div class=reading><strong>'+(ok?'✓ Correct':'Review this answer')+'</strong><p lang=da>'+esc(q.key)+'</p>'+esc(q.why)+'</div><button class="action primary">'+(current+1===list.length?'See results':'Next question')+'</button>'
+   let next=out.querySelector('button');next.onclick=()=>{current++;show()};next.focus()
+  }
+ }
+ show()
+}
+
 function buildTest(type,index){
+if(type==='chart')return chartQuestions()
 if(type==='set')return (daily==='set'?db.focus:db.day).keys.map(bankRow)
 if(type==='talk')return dialogues[index].slice(5).map(row=>({prompt:row[0]+' · '+row[1]+(row[2].includes('[')?' '+row[2].replace(/\[.*?\]/,'___'):''),choices:row.length===8?mixWords([row[2],row[4],row[6]]):null,key:talkKey(row),why:row[3],tiles:row.length===4?mixWords(row[2].split(' ')):null}))
 if(type==='lesson')return Array.from({length:12},(_,j)=>{let q=exercise(index,j);return {...q,choices:q.choices?mixWords(q.choices):null,tiles:q.tiles?mixWords(q.tiles):null}})
@@ -1402,7 +1518,7 @@ if(type==='words')return [...new Set(deck)].slice(0,20).map(key=>{let [da,en,uk]
 function miniTest(type,index=0){
 let list=buildTest(type,index)
 if(!list?.length||!confirm('Start a separate '+list.length+'-question simulation? You can edit answers until submission. Help and results stay hidden. Leaving ends this short attempt.'))return
-coursePage(`<div class="panel body simPage">${modePicker('',0,true)}<h1>${list.length} questions</h1><p>Untimed skills check. Submit once to see your results.</p><form id=simForm>${list.map((q,j)=>`<fieldset class=simItem><legend>${j+1}. ${esc(q.prompt)}</legend>${q.reading||q.passage?'<div class=reading>'+esc(q.reading||q.passage)+'</div>':''}${q.choices?q.choices.map((v,n)=>'<label><input type=radio name=q'+j+' value='+n+'> '+esc(v)+'</label>').join(''):(q.tiles?'<p>'+esc(q.tiles.join(' · '))+'</p>':'')+'<input autocomplete=off autocorrect=off autocapitalize=none spellcheck=false aria-label="Answer '+(j+1)+'" name=q'+j+'>'}<div class=simReview></div></fieldset>`).join('')}<button class="action primary">Submit test</button></form><div id=simResult role=status></div></div>`)
+coursePage(`<div class="panel body simPage">${modePicker('',0,true)}<h1>${list.length} questions</h1>${type==='chart'?'<p>Original writing skills check · Fictional figures</p>':''}<p>Untimed skills check. Submit once to see your results.</p><form id=simForm>${list.map((q,j)=>`<fieldset class=simItem><legend>${j+1}. ${esc(q.prompt)}</legend>${q.reading||q.passage?'<div class=reading>'+esc(q.reading||q.passage)+'</div>':''}${q.choices?q.choices.map((v,n)=>'<label><input type=radio name=q'+j+' value='+n+'> '+esc(v)+'</label>').join(''):(q.tiles?'<p>'+esc(q.tiles.join(' · '))+'</p>':'')+'<input autocomplete=off autocorrect=off autocapitalize=none spellcheck=false aria-label="Answer '+(j+1)+'" name=q'+j+'>'}<div class=simReview></div></fieldset>`).join('')}<button class="action primary">Submit test</button></form><div id=simResult role=status></div></div>`)
 $('#simForm').onsubmit=e=>{
 e.preventDefault()
 let form=e.target,data=new FormData(form),score=0,answers=list.map((q,j)=>{let v=data.get('q'+j);return q.choices?q.choices[v]||'':v.trim()})
@@ -1413,7 +1529,7 @@ score+=Number(correct);el.disabled=true
 el.querySelector('.simReview').innerHTML='<div class=reading><b>'+(correct?'✓ Correct':'Answer · '+esc(q.key))+'</b><p>'+esc(q.why||q.rule||'')+'</p></div>'
 })
 form.querySelector('button').remove();form.onsubmit=e=>e.preventDefault()
-$('#simResult').innerHTML='<h2>'+score+' / '+list.length+' correct</h2><p>Review the answers above.</p>'+btn('Back to practice','home()')
+$('#simResult').innerHTML='<h2>'+score+' / '+list.length+' correct</h2><p>Review the answers above.</p>'+btn('Back to practice',type==='chart'?'chartCoach()':'home()')
 $('#simResult').scrollIntoView();eventDay('simulation:'+type+index);save()
 }
 }
@@ -1622,7 +1738,7 @@ db.draft[checks]??=[]
 nav()
 main.innerHTML=`<div class=lab>${modePicker('writingTest()',150)}<div class="row wrap between"><button class=link onclick="home()">← Quest map</button><button class="action soft compact" title="Optional timer keeps running when you leave. You can keep editing after time expires." onclick="labTime()">${icon('clock',18)}<span id=labClock></span></button></div>
 <div class="labTitle row between wrap"><div><div class=eyebrow>Prøve i Dansk 3 · Writing</div><h1>Writing studio</h1></div><div class="row wrap"><span class=tag>${labWords(0)?'✓ ':''}Email</span><span class=tag id=labGoal>Essay · 200 words</span></div></div>
-<div class="labNav row wrap">${labLabels.map((s,i)=>btn(s,'jump('+i+')',(n===i?'primary':'soft')+' compact','aria-pressed="'+(n===i)+'"')).join('')}</div>
+<div class="labNav row wrap">${btn("Chart to argument · 12 drills","chartCoach()","soft compact")}${labLabels.map((s,i)=>btn(s,'jump('+i+')',(n===i?'primary':'soft')+' compact','aria-pressed="'+(n===i)+'"')).join('')}</div>
 <p class=small>${extra?'Extra practice adapted from summer 2023. These drafts are separate from the 2022 quest.':'Summer 2022 · Complete the email and either essay. The optional timer keeps running when you leave.'}</p>
 <button class="action soft labJump" onclick="document.getElementById('labText').scrollIntoView();document.getElementById('labText').focus({preventScroll:true})">Jump to draft ↓</button><div class=labLayout><section class="panel body"><div class=eyebrow>${extra?'Extra practice':'Your brief'} · ${essay?'Essay':'Email'}</div><h2 lang=da>${task[0]}</h2><p lang=da>${task[1]}</p>${n===1?labChart():''}<div class="row between"><b>Task checklist</b><small id=partCount></small></div>
 ${task[2].map((s,j)=>`<label class=labPoint lang=da><input type=checkbox data-point=${j} ${db.draft[checks][j]?'checked':''}><span>${s}</span></label>`).join('')}
