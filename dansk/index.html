@@ -1117,7 +1117,7 @@ let s=convoState(),d=dialogues[i],n=[0,1,2,3].filter(j=>s.solved[i+'-'+j]).lengt
 coursePage(`<section class="panel body"><div class=eyebrow>Conversation complete · ${d[0]}</div><h1>${n} / 4 replies solved</h1><p>Best progress across attempts · ${5*n} XP earned</p><div class="row wrap">${btn('Next quest →','talkPlay('+((i+1)%dialogues.length)+')','primary')}${Object.keys(s.retry).length?btn('Retry missed','talkRetry()'):''}${btn('All quests','talkHub()')}</div><h2 class=gap>Model conversation</h2>${d.slice(5).map(q=>'<div class=talkNote lang=da><b>'+d[2]+'</b> · '+q[0]+'<div class=talkMine>'+talkAnswer(q)+'</div><small lang=en>'+q[3]+'</small></div>').join('')}</section>`)
 }
 
-const tutorLive=false
+const tutorLive=true
 const tutorKey=()=>localKey+'.tutor'
 function tutorToken(){return sessionStorage.getItem(tutorKey())||''}
 function aiSettings(){return tutorLive?btn(tutorToken()?'AI connected':'Connect AI','aiConnect()','soft compact','data-ai-button'):''}
@@ -1128,7 +1128,7 @@ document.querySelectorAll('[data-send-ai]').forEach(b=>b.textContent=tutorToken(
 async function tutorRequest(route,body,headers={}){
 const res=await fetch('https://mindgarden.foshchii.com/api/'+route,{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',headers:{'Content-Type':'application/json',...headers},body:JSON.stringify(body),signal:AbortSignal.timeout(45000)})
 if(!res.ok){
-let info=await res.json().catch(()=>({}))
+await res.body?.cancel()
 if(route==='chat'&&res.status===401&&headers['X-Access-Token']===tutorToken()){sessionStorage.removeItem(tutorKey());refreshTutor()}
 throw Error(({401:route==='chat'?'Reconnect AI. Your access has expired or is invalid.':'Check your Mindgarden AI code or sign in again.',403:'AI access is unavailable for this account.',429:'Usage limit reached. Try again later.',502:'The provider could not finish. This request may count toward your allowance.',503:'Mindgarden AI is currently unavailable.'})[res.status]||'Request failed. Check your text and try again.')
 }
@@ -1137,7 +1137,7 @@ return res
 function aiConnect(){
 if(!tutorLive)return
 let connected=!!tutorToken(),storage=tutorKey()
-dialog.innerHTML=exitBtn+'<h2>Mindgarden AI</h2><p>Uses your Mindgarden AI allowance. Access stays in this tab, separate from your saved study progress.</p>'+(connected?btn('Disconnect this tab','','soft','id=disconnectAI'):`<form id=accessAI><label for=inviteAI>Mindgarden AI code</label><input id=inviteAI type=password autocomplete=off required minlength=12 maxlength=200 placeholder="AI code, not your password"><button class="action primary gap">Connect</button></form><p>${link('https://mindgarden.foshchii.com/','Get a code in Mindgarden ↗')}</p>${user?'<details><summary>Replace my account AI code</summary><p>Generating a new code replaces your previous Mindgarden AI code. Keep the new one somewhere safe.</p>'+btn('Generate replacement code','','soft','id=issueAI')+'</details>':''}`)+ '<p id=aiStatus role=status></p>'
+dialog.innerHTML=exitBtn+'<h2>Mindgarden AI</h2><p>Uses your Mindgarden AI allowance. Access stays in this tab, separate from your saved study progress.</p>'+(connected?btn('Disconnect this tab','','soft','id=disconnectAI'):`<form id=accessAI><label for=inviteAI>Mindgarden AI code</label><input id=inviteAI type=password autocomplete=off required minlength=12 maxlength=200 placeholder="Enter your AI code"><button class="action primary gap">Connect</button></form><p>${link('https://mindgarden.foshchii.com/','Get a code in Mindgarden ↗')}</p>${user?'<details><summary>Replace my account AI code</summary><p>Generating a new code replaces your previous Mindgarden AI code. Keep the new one somewhere safe.</p>'+btn('Generate replacement code','','soft','id=issueAI')+'</details>':''}`)+ '<p id=aiStatus role=status></p>'
 dialog.showModal()
 if(connected){$('#disconnectAI').onclick=()=>{sessionStorage.removeItem(storage);refreshTutor();dialog.close()};return}
 let status=$('#aiStatus'),form=$('#accessAI'),issue=$('#issueAI')
@@ -1164,7 +1164,7 @@ if(issue)issue.onclick=()=>connectAI(true)
 }
 function tutorPanel(host,source,title,writing=false){
 host.innerHTML=`<details class=aiTutor><summary>${tutorLive?'Ask the AI tutor':'Prepare a tutor question'}</summary>
-<small>${tutorLive?'Only send text you’re comfortable sharing with Mindgarden and its AI provider. One request uses your AI allowance. Feedback can be wrong.':'Copy the prompt for your preferred AI chat. Nothing is sent automatically.'}</small>
+<small>${tutorLive?'Only send text you’re comfortable sharing with Mindgarden and its AI provider. Each request uses your shared Mindgarden allowance. Feedback can be wrong.':'Copy the prompt for your preferred AI chat. Nothing is sent automatically.'}</small>
 <label>Text to review · up to 1,200 characters<textarea rows=4 maxlength=1200></textarea></label>
 <button type=button class=link data-refresh>Use latest text</button>
 <label>Feedback language<select><option value=en>English</option><option value=uk>Українська</option><option value=da>Dansk</option><option value=ru>Русский</option></select></label>
