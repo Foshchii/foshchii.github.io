@@ -135,6 +135,27 @@ dialog{background:var(--surface);color:var(--fg);padding:26px;box-shadow:0 20px 
 .aiTutor label{display:block;font-weight:650;font-size:14px;margin-top:10px}
 .aiTutor .action{white-space:normal;height:auto}
 @media(max-width:600px){.talkStamp{display:none}.talkBanner{gap:8px;padding:14px}.talkBanner strong{font-size:17px}.talkBanner small{font-size:12px}.talkBanner b{padding:9px 10px;font-size:14px}.talkAvatar{width:32px;height:32px}.talkFrom h2{font-size:18px}.talkFrom>div{min-width:0;padding:12px}.talkStage.panel{padding:16px}.talkStage .row{gap:7px}}
+.modeBar,.simLabel{display:flex;align-items:center;gap:4px;padding:5px;border:1px solid var(--line);border-radius:16px;background:var(--faint);width:fit-content;margin:12px 0 20px;max-width:100%;font-size:14px;font-weight:700}
+.modeBar>*,.simLabel,.askNow{display:inline-flex;align-items:center;justify-content:center;gap:7px;line-height:1.35;padding:10px 14px;border-radius:12px}
+.modeNow{background:var(--surface);color:var(--accent);box-shadow:0 2px 6px #32336312}
+.modeBar button:hover,.askNow:hover{background:var(--soft);color:var(--accent)}
+.askNow{font-size:14px;font-weight:750;background:var(--soft);color:var(--accent);border:1px solid var(--line);margin:8px 0}
+.askNow span{font-size:17px}
+.askWrap .aiTutor{border:1px solid var(--line);text-align:left;margin:2px 0 16px}
+.askWrap .aiTutor summary[hidden]{display:none}
+.askWrap .aiTutor textarea{min-height:110px}
+.modeCard{display:block;width:100%;margin:12px 0;text-align:left;background:var(--faint);color:var(--fg);border:1px solid var(--line);border-radius:16px;padding:18px}
+.modeCard small{display:block;margin-top:6px;color:var(--sub)}
+.modeCard:hover,.modeDefault{border-color:var(--accent);background:var(--soft)}
+.modeDefault strong{color:var(--accent)}
+.sheetItem:has(.aiTutor:not([hidden])):has([aria-expanded=true]){grid-column:1/-1}
+.sheetItem .askNow{font-size:13px;padding:6px;gap:4px}
+.sheetGrid:has([data-q]) .sheetItem{min-width:0}
+.simItem{border:0;border-bottom:1px solid var(--line);padding:10px 0 20px;margin:18px 0;min-width:0}
+.simItem legend{font-weight:700}
+.simItem label{display:flex;align-items:center;gap:10px;padding:12px;background:var(--faint);border-radius:12px;margin:6px 0}
+.study .simItem input[type=radio]{width:auto;margin:0;accent-color:var(--accent)}
+@media(max-width:520px){.modeBar{font-size:13px}.modeBar>*{padding:9px 8px;gap:5px}.modeBar svg{display:none}.modeBar button{white-space:normal}.askWrap .aiTutor{padding:10px}}
 </style>
 <body><header></header><main></main><dialog></dialog>
 <script>
@@ -527,7 +548,7 @@ retry(d.keys[index],true)
 function recap(){
 clearInterval(timer);daily=false;view='map';nav();scrollTo(0,0)
 let d=db.day
-main.innerHTML=`<div class=page><div class="scene panel">${scene}<div class=eyebrow>Daily challenge</div><h1>Godt gået!</h1><div class=small>${d.right} of 5 correct · ${streak()} day streak</div></div><div class="panel body"><h2>Today’s results</h2><p class=small>Open any answer for the explanation.</p>${d.keys.map((key,j)=>{let [g,i]=key.split(':').map(Number),item=bank[g][i],l=exams[g][3][i];return `<details class=details><summary>${d.done[j]===l?'✓':'×'} &nbsp; ${item.text}</summary><p><strong>${item.choices[letters.indexOf(l)]}</strong></p><p>${item.why}</p></details>`}).join('')}<div class="row wrap gap">${btn('Quest map','home()','primary')}${btn('Practise these words',"wordsOpen('today')")}</div></div></div>`
+main.innerHTML=`<div class=page><div class="scene panel">${scene}<div class=eyebrow>Daily challenge</div><h1>Godt gået!</h1><div class=small>${d.right} of 5 correct · ${streak()} day streak</div></div><div class="panel body"><h2>Today’s results</h2><p class=small>Open any answer for the explanation.</p>${d.keys.map((key,j)=>{let [g,i]=key.split(':').map(Number),item=bank[g][i],l=exams[g][3][i];return `<details class=details><summary>${d.done[j]===l?'✓':'×'} &nbsp; ${item.text}</summary><p><strong>${item.choices[letters.indexOf(l)]}</strong></p><p>${item.why}</p><div data-postreview=${i}></div></details>`}).join('')}<div class="row wrap gap">${btn('Quest map','home()','primary')}${btn('Practise these words',"wordsOpen('today')")}</div></div></div>`
 }
 function week(){
 let first=-((new Date().getDay()+6)%7)
@@ -585,9 +606,10 @@ if(key){
 let [da,en,uk]=term(key),[g,i]=key.split(':').map(Number),item=bank[g][i]
 body=`<div class="row between small"><span>Card ${deckIndex+1} of ${deck.length}</span><button class=link onclick="bookmark('${key}',this)">${db.saved[key]?'Saved ✓':'Save word'}</button></div><div class=cardface><div class=eyebrow>Dansk</div><h1 lang=da>${da}</h1><p lang=da>${item.reading||item.text}</p>
 <div id=meaning hidden><h2>${en}</h2><p lang=uk>${uk}</p></div></div>
-<div class="row wrap center" id=flip style="flex-wrap:wrap">${btn('Reveal meaning','flip()','primary')+btn('Type the Danish','recallWord()')}</div>`
+<div class="row wrap center" id=flip style="flex-wrap:wrap">${btn('Reveal meaning','flip()','primary')+btn('Type the Danish','recallWord()')}</div>${modePicker("miniTest('words')")}`
 }else body=`<h2>${deck.length?'Deck complete':deckMode==='saved'?'No saved words yet':'Nothing due today'}</h2><p>${deck.length?'Cards you know return after a longer interval.':deckMode==='saved'?'Select Save word in a question or on a card.':'Keep learning with the full deck.'}</p>${btn('Quest map','home()','primary gap')}`
 main.innerHTML=`<div class=page><div class="row between wrap"><h1>Word cards</h1>${btn('Quest map','home()','soft compact')}</div><div class="row wrap gap">${actions.map(([key,title])=>btn(title,"wordsOpen('"+key+"')",key===deckMode?'primary compact':'soft compact')).join('')}</div><div class="panel body">${body}</div><p class="foot">Recall the English or Ukrainian meaning before you flip. Choose Again for another look this session.</p></div>`
+if($('.cardface'))addAI($('.cardface'),()=>term(deck[deckIndex])[0],'Word card')
 }
 function flip(){
 $('#meaning').hidden=false
@@ -602,7 +624,7 @@ eventDay('card:'+key);save();deckIndex++;flash()
 function recallWord(){
 let [da,en,uk]=term(deck[deckIndex])
 $('.cardface').innerHTML=`<div class=eyebrow>Write in Danish</div><h2 class=gap>${en}</h2><p lang=uk>${uk}</p><form onsubmit="testWord(event)"><input id=recall lang=da placeholder="Skriv på dansk …" aria-label="Danish word or phrase" required spellcheck=false autocomplete=off autocapitalize=none><div class="row wrap center gap">${['æ','ø','å'].map(c=>btn(c,"insertLetter('"+c+"')","soft compact",'type=button')).join('')}<button class="action primary">Check</button></div></form><div id=wordResult aria-live=polite></div>`
-$('#flip').innerHTML=btn('Show flashcard','flash()','link')
+addAI($('.cardface'),()=>en+' · '+uk+'\n'+$('#recall').value,'Danish vocabulary');$('#flip').innerHTML=btn('Show flashcard','flash()','link')
 $('#recall').focus()
 }
 function insertLetter(c){let input=$('#recall');input.setRangeText(c,input.selectionStart,input.selectionEnd,'end');input.focus()}
@@ -634,8 +656,8 @@ $('header').innerHTML=`<nav><button class=logo onclick="home()">${crest}Danskdag
 state(status)
 }
 function trail(n){
-let [bg,ink]=colors[n%5],count=quests[n][2]-quests[n][1],run=db.runs[n]
-return `<button class="trail ${id===n&&!reviewKey?'selected':''}" onclick="dialog.close();${n>=7?'exam':'play'}(${n})"><span class=med style="--t:${bg};--c:${ink}">${icon(glyphs[n])}</span><span>${names[n]}<small>${run&&n!==id?'Resume · ':''}${n===5?'Email & essay':n===6?'Written notes':count+' questions'}</small></span>${db.wins[n]?'<span class=won>'+icon('check')+'</span>':'<span class=ring></span>'}</button>`
+let [bg,ink]=colors[n%5],count=quests[n][2]-quests[n][1],run=db.runs['test'+n]||db.runs[n]
+return `<button class="trail ${id===n&&!reviewKey?'selected':''}" onclick="dialog.close();${n>=7?'exam':'play'}(${n})"><span class=med style="--t:${bg};--c:${ink}">${icon(glyphs[n])}</span><span>${names[n]}<small>${run?.end?'Resume simulation · ':run&&n!==id?'Resume practice · ':''}${n===5?'Email & essay':n===6?'Written notes':count+' questions'}</small></span>${db.wins[n]?'<span class=won>'+icon('check')+'</span>':'<span class=ring></span>'}</button>`
 }
 function menu(){return `<div class="row between"><h2>Quest trail</h2><span class=small>${order.slice(0,7).filter(n=>db.wins[n]).length} / 7</span></div><div class=eyebrow>Citizenship</div>${order.slice(0,3).map(trail).join('')}<div class=eyebrow>Prøve i Dansk 3</div>${order.slice(3,7).map(trail).join('')}<div class=gap>${btn(icon('cup')+' Full exams',"dialog.close();route('exams')",'soft','style="width:100%"')}</div>`}
 function showMenu(){dialog.innerHTML='<button class=link style="float:right;margin-left:12px" onclick="dialog.close()">Close</button>'+menu();dialog.showModal()}
@@ -692,6 +714,8 @@ let c=study(),j=again??(c.steps[i]||0);if(j>=12)return composeLesson(i)
 c.missed??={};let key=i+':'+j,usedHint=false;let q=exercise(i,j),items=mixWords(q.choices||q.tiles||[]),picked=[]
 if(q.tiles&&items.join(' ')===q.key)items.reverse()
 coursePage(lessonHead(i)+`<section class="panel body"><div class=eyebrow>${j+1} / 12 · ${q.type}</div>${meter(j,12)}${q.passage?'<div class=reading lang=da>'+q.passage+'</div>':''}<h2 class=gap>${q.prompt}</h2><p>${q.cue||''}</p><div id=controls></div><div id=reply role=status></div><details class=gap id=hintStudy><summary>Hint & explanation</summary><p>${q.rule|| (q.passage?'Look for the sentence that answers the question.':'Use the term from this lesson.')} ${!q.choices?cueWord(q.key):''}</p><details><summary>Show model answer</summary><div class=reading>${q.full}</div></details></details></section>`)
+$('#controls').insertAdjacentHTML('beforebegin',modePicker("miniTest('lesson',"+i+")")+'<div id=drillAsk></div>')
+addAI($('#drillAsk'),()=>aiQuestion(q,$('#controls input')?.value||$('#placed')?.innerText||'')+'\n'+(q.cue||''),lessons[i][0],false,()=>usedHint=true)
 let controls=$('#controls'),reply=$('#reply')
 $('#hintStudy').ontoggle=e=>{if(e.target.open)usedHint=true}
 function check(s){
@@ -718,19 +742,21 @@ controls.querySelector('form').onsubmit=e=>{e.preventDefault();check(e.target.qu
 function composeLesson(i){
 let c=study(),l=lessons[i],k='lesson-'+i,ready=c.steps[i]===12
 coursePage(lessonHead(i)+`<section class="panel body"><div class=eyebrow>Writing · Self-review</div><h2>${l[10]}</h2><p>Draft saved only on this device. Compare meaning, word order and endings with the example.</p><textarea lang=da id=composition aria-label="Write in Danish" rows=6></textarea><p id=countDA></p>${btn('Check writing',"mountCoach($('#composition'),$('#courseEdits') )",'soft gap')}<div id=courseEdits aria-live=polite></div><details class=gap id=modelDA><summary>Compare with an example</summary><div class=reading lang=da>${l[11]}</div><p>${l[2]}</p><label><input id=checkedDA type=checkbox> I reviewed my answer</label></details>${ready?btn(c.done[i]?'Finish review':'Finish lesson · +30 XP','','primary gap','id=finishDA disabled'):btn('Continue activities','drill('+i+')','primary gap')}</section>`)
+addAI($('#composition').parentElement,()=>l[10]+'\n'+$('#composition').value,l[0],true)
 let t=$('#composition'),review=$('#checkedDA'),f=$('#finishDA');t.value=db.draft[k]||''
 function count(){let n=words(t.value);$('#countDA').textContent=n+' words · '+(i===71?'200 words required':'Check your text for punctuation and capital letters.');if(f)f.disabled=!review.checked||n<(i===71?200:2)}
 t.oninput=()=>{$('#courseEdits').innerHTML='';db.draft[k]=t.value;localStorage.setItem(localKey,JSON.stringify(db));review.checked=false;count()};review.onchange=count;count()
 if(f)f.onclick=()=>{c.done[i]=true;delete c.steps[i];eventDay('lesson:'+i);save();coursePage(lessonHead(i)+'<div class="panel body"><h2>✓ Lesson complete</h2><p>12 activities and a writing review completed.</p>'+(i%3===2?btn('Chapter test','chapterTest('+Math.floor(i/3)+')','primary'):btn('Next lesson','learn('+(i+1)+')','primary'))+'</div>')}
 }
-function chapterTest(h){
+function chapterTest(h,sim=false){
 let c=study(),list=[]
 for(let j=0;j<3;j++){let i=h*3+j;list.push({...cloze(lessons[i][9]),rule:lessons[i][2],i},{...exercise(i,9+j),i})}
-coursePage(btn('← Course','courses('+Math.floor(h/6)+')')+`<h1 class=gap>${chapters[h]}</h1><p>Chapter test · Use the exact terms from the lessons. Initial letters and length are given. Pass with 5 of 6 for 50 XP once.</p><form id=unitTest>${list.map((q,j)=>`<div class="panel body"><label>${j+1}. ${q.prompt}<small>${q.cue||'Write in Danish'} · ${cueWord(q.key)}</small><input required autocomplete=off spellcheck=false lang=da></label><div class=correction></div></div>`).join('')}${btn('Submit test','','primary gap')}</form><div id=grade role=status></div>`)
+coursePage(btn('← Course','courses('+Math.floor(h/6)+')')+`<h1 class=gap>${chapters[h]}</h1><p>Chapter test · Use the exact terms from the lessons. ${sim?'':'Initial letters and length are given.'} Pass with 5 of 6 for 50 XP once.</p>${modePicker('chapterTest('+h+',true)',0,sim)}<form id=unitTest>${list.map((q,j)=>`<div class="panel body"><label>${j+1}. ${q.prompt}<small>${q.cue||'Write in Danish'}${sim?'':' · '+cueWord(q.key)}</small><input required autocomplete=off spellcheck=false lang=da></label><div class=correction></div></div>`).join('')}${btn('Submit test','','primary gap')}</form><div id=grade role=status></div>`)
+if(!sim)$('#unitTest').querySelectorAll('input').forEach((el,j)=>addAI(el.closest('.panel'),()=>list[j].prompt+'\n'+(list[j].cue||'')+'\nMy answer: '+el.value,'Danish grammar'))
 $('#unitTest').onsubmit=e=>{
 e.preventDefault();let score=0
-e.target.querySelectorAll('input').forEach((el,j)=>{el.disabled=true;let q=list[j],yes=normDA(el.value)===normDA(q.key);score+=Number(yes);el.parentNode.nextElementSibling.innerHTML='<div class=reading>'+(yes?'✓ Correct':'Review · '+q.key)+'<br>'+q.full+(q.rule?'<br>'+q.rule:'')+'</div>'})
-c.tests[h]=Math.max(c.tests[h]||0,score);eventDay('test:'+h);save();nav();e.target.querySelector('button').remove()
+e.target.querySelectorAll(':scope > .panel > label > input').forEach((el,j)=>{el.disabled=true;let q=list[j],yes=normDA(el.value)===normDA(q.key);score+=Number(yes);el.parentNode.nextElementSibling.innerHTML='<div class=reading>'+(yes?'✓ Correct':'Review · '+q.key)+'<br>'+q.full+(q.rule?'<br>'+q.rule:'')+'</div>'})
+c.tests[h]=Math.max(c.tests[h]||0,score);eventDay('test:'+h);save();nav();e.target.querySelector(':scope > button').remove()
 $('#grade').innerHTML='<h2 class=gap>'+score+'/6 · '+(score>=5?'Passed':'Review the corrections')+'</h2>'+btn('Retake','chapterTest('+h+')')+' '+(score>=5&&h<23?btn('Next chapter','learn('+(h*3+3)+')','primary'):btn('Course','courses('+Math.floor(h/6)+')','primary'))
 $('#grade').scrollIntoView()
 }
@@ -739,12 +765,13 @@ function courseReview(){
 let keys=Object.keys(study().missed||{})
 return keys.length?`<section class="panel body"><h2>Course practice · ${keys.length}</h2><p>Retry these without hints to clear them. Your lesson position stays the same.</p>${keys.map(k=>{let [i,j]=k.split(':').map(Number);return `<button class=item onclick="drill(${i},${j})"><span><small>Lesson ${i+1} · ${lessons[i][0]}</small>${exercise(i,j).prompt}</span><strong class=link>Retry</strong></button>`}).join('')}</section>`:''
 }
-function placement(){
+function placement(sim=false){
 let list=[3,7,9,16,19,24,28,34,36,39,45,50,54,60,63,69].map(i=>({...cloze(lessons[i][9]),i}))
-coursePage(btn('← Course','courses()')+`<h1 class=gap>Find your starting point</h1><p>16 short grammar gaps. Use the first letters and lengths to recall the target forms. Skip any you don’t know. This is a study suggestion, not a language certificate.</p><form id=placement>${list.map((q,j)=>`<div class="panel body"><label>${j+1}. ${q.prompt}<small>${q.cue} · ${cueWord(q.key)}</small><input autocomplete=off spellcheck=false lang=da></label><div></div></div>`).join('')}${btn('See recommendation','','primary gap')}</form><div id=suggestion></div>`)
+coursePage(btn('← Course','courses()')+`<h1 class=gap>Find your starting point</h1><p>16 short grammar gaps. ${sim?'':'Use the first letters and lengths to recall the target forms.'} Skip any you don’t know. This is a study suggestion, not a language certificate.</p>${modePicker('placement(true)',0,sim)}<form id=placement>${list.map((q,j)=>`<div class="panel body"><label>${j+1}. ${q.prompt}<small>${q.cue}${sim?'':' · '+cueWord(q.key)}</small><input autocomplete=off spellcheck=false lang=da></label><div></div></div>`).join('')}${btn('See recommendation','','primary gap')}</form><div id=suggestion></div>`)
+if(!sim)$('#placement').querySelectorAll('input').forEach((el,j)=>addAI(el.closest('.panel'),()=>list[j].prompt+'\n'+(list[j].cue||'')+'\nMy answer: '+el.value,'Danish grammar'))
 $('#placement').onsubmit=e=>{
 e.preventDefault();let scores=[0,0,0,0]
-e.target.querySelectorAll('input').forEach((el,j)=>{let q=list[j],yes=normDA(el.value)===normDA(q.key);scores[Math.floor(j/4)]+=Number(yes);el.parentNode.nextElementSibling.innerHTML='<div class=reading>'+(yes?'✓ ':'')+q.full+'<br>'+lessons[q.i][2]+'</div>'})
+e.target.querySelectorAll(':scope > .panel > label > input').forEach((el,j)=>{let q=list[j],yes=normDA(el.value)===normDA(q.key);scores[Math.floor(j/4)]+=Number(yes);el.parentNode.nextElementSibling.innerHTML='<div class=reading>'+(yes?'✓ ':'')+q.full+'<br>'+lessons[q.i][2]+'</div>'})
 let level=scores.findIndex(n=>n<3);if(level<0)level=3
 $('#suggestion').innerHTML='<div class="panel body"><h2>Try '+stages[level]+'</h2><p>'+scores.map((n,j)=>stages[j].split(' ')[0]+' '+n+'/4').join(' · ')+'</p><p>Start with the first stage below 3/4, or the final stage if you passed all four. Scroll up for solutions.</p>'+btn('Open stage','courses('+level+')','primary')+'</div>'
 $('#suggestion').scrollIntoView()
@@ -797,6 +824,7 @@ const planLabels=['Resources & FAQ','Danish topics','Residence','Citizenship','P
 function guidePage(section,body){
 clearInterval(timer);daily=false;profile();dialog.close();id=r=reviewKey=null;view='exams';nav();scrollTo(0,0)
 main.innerHTML=`<div class="page guide"><div class="row wrap between"><div class=eyebrow>Denmark · Study plan</div>${btn('← Map','home()','soft compact')}</div><h1>${planLabels[section]}</h1><div class="guideNav">${planLabels.map((s,i)=>btn(s,'guide('+i+')',(section===i?'primary':'soft')+' compact')).join('')}</div>${body}</div>`
+document.querySelectorAll('.challenge').forEach(el=>addAI(el,()=>el.querySelector('h3').textContent+'\n'+[...el.querySelectorAll('button:not(.askNow)')].slice(0,3).map(b=>b.textContent).join(' / '),section===2?'Danish civic facts':'Danish topic'))
 }
 function guide(i=0){
 if(i===0)return faq()
@@ -839,35 +867,41 @@ let key=archive[n][6],ok=key.map((v,j)=>v.split('|').some(x=>paperText(x)===pape
 return {ok,total,values,passed:n>=5?total>=36&&values>=4:n>=3?total>=20:null}
 }
 function paperList(){
-guidePage(4,`<div class="panel body focusBox"><h2>Official papers · interactive answers</h2><p>Open the authority’s original PDF beside the answer sheet. Use an optional timer. Answers stay on this device. Only summary scores can sync.</p>${btn('Adapted exams in Danskdag',"route('exams')")}</div>${archive.map(([name,date,min,,,__,ans],i)=>{
-let state=db.draft['archive'+i],result=db.paperScores?.[i]
-return `<div class="panel body row between wrap"><div><div class=eyebrow>${date} · ${min} min</div><h2>${name}</h2><small>${ans.length} questions ${result?'· Last score '+result.total+'/'+ans.length+(i>4?' · Values '+result.values+'/5':''):''}</small></div>${btn(state?.finished?'Review':state?'Resume':'Open paper','paper('+i+')','primary')}</div>`}).join('')}`)
+guidePage(4,`<div class="panel body focusBox"><h2>Official papers · interactive answers</h2><p>Open the authority’s original PDF beside the answer sheet. Practice includes Ask AI. Test simulation starts the clock immediately and hides help until submission. Answers stay on this device. Only summary scores can sync.</p>${btn('Adapted exams in Danskdag',"route('exams')")}</div>${archive.map(([name,date,min,,,__,ans],i)=>{
+let state=db.draft['archive'+i],test=db.draft['archive'+i+'test']||(state?.end&&!state.finished?state:null),result=db.paperScores?.[i];if(test===state)state=null
+return `<div class="panel body row between wrap"><div><div class=eyebrow>${date} · ${min} min</div><h2>${name}</h2><small>${ans.length} questions ${result?'· Last score '+result.total+'/'+ans.length+(i>4?' · Values '+result.values+'/5':''):''}</small></div>${btn(state?.finished?'Review practice':state?'Resume practice':'Practice','paper('+i+')','primary')}${btn(test?.finished?'Review simulation':test?'Resume simulation':'Test simulation','sheetMode('+i+',true)')}</div>`}).join('')}`)
 }
-function paper(n){
-let [name,date,minutes,booklet,reading,key,answers]=archive[n],keyName='archive'+n,state=db.draft[keyName]??={answers:{}},a=state.answers,finished=!!state.finished,result=gradePaper(n,a)
+function paper(n,testing=false){
+let base='archive'+n
+if(db.draft[base]?.end&&!db.draft[base].finished){db.draft[base+'test']??=db.draft[base];delete db.draft[base]}
+
+let [name,date,minutes,booklet,reading,key,answers]=archive[n],keyName=base+(testing?'test':''),state=db.draft[keyName]??={answers:{}},a=state.answers,finished=!!state.finished,result=gradePaper(n,a)
 let num=j=>j+1+(n===2?12:0)
-guidePage(4,`<section class="panel body"><div class=eyebrow>${date} · ${minutes} minutes</div><h2>${name}</h2><p>Read the official questions in a new tab and answer here. ${n>=3?'Choose only letters shown in the paper. Answer as of the original date.':'Use short answers or the indicated letters. Compare any unmatched wording with the official key.'}</p>
+guidePage(4,`<section class="panel body">${finished?'':modePicker('sheetMode('+n+',true)',minutes,testing)}<div class=eyebrow>${date} · ${minutes} minutes</div><h2>${name}</h2><p>Read the official questions in a new tab and answer here. ${n>=3?'Choose only letters shown in the paper. Answer as of the original date.':'Use short answers or the indicated letters. Compare any unmatched wording with the official key.'}</p>
 <div class="row wrap">${link(paperUrl(booklet),'Questions ↗')}${reading?link(paperUrl(reading),'Reading booklet ↗'):''}${finished?link(paperUrl(key),'Official key ↗'):''}</div>
-${finished?`<div class=reading><h2>${result.total} / ${answers.length} ${result.passed==null?'matched':result.passed?'· Practice pass':'· Keep practising'}</h2>${n>=5?'Values '+result.values+'/5 · Need 36 overall and 4 values.':n>=3?'Target 20/25.':'Short answers use exact variants. This score is not a Danish grade.'}<p>${state.expired?'Timer ended. ':''}Review the answers below.</p>${btn('New attempt','newPaper('+n+')','primary')} ${btn('All papers','paperList()')}</div>`:`<div class="sheetBar row between wrap"><b id=sheetCount></b><button class="action soft compact" id=sheetClock>Start timer</button></div>`}
+${finished?`<div class=reading><h2>${result.total} / ${answers.length} ${result.passed==null?'matched':result.passed?'· Practice pass':'· Keep practising'}</h2>${n>=5?'Values '+result.values+'/5 · Need 36 overall and 4 values.':n>=3?'Target 20/25.':'Short answers use exact variants. This score is not a Danish grade.'}<p>${state.expired?'Timer ended. ':''}Review the answers below.</p>${btn('New attempt','newPaper('+n+','+testing+')','primary')} ${btn('All papers','paperList()')}</div>`:`<div class="sheetBar row between wrap"><b id=sheetCount></b>${testing?'<b id=sheetClock></b>':''}</div>`}
 <div class="sheetGrid ${n<3?'longAnswer':''}">${answers.map((answer,j)=>`<div class=sheetItem><label>${num(j)}. ${finished?(result.ok[j]?'✓':'×'):''}${n<3?`<input type=text lang=da maxlength=180 autocomplete=off spellcheck=false aria-label="Answer ${num(j)}" data-q=${j} value="${esc(a[j]||'')}" placeholder="${n===1&&j>=6||n===2&&j>=8?'Letter':'Kort svar'}" ${finished?'disabled':''}>`:`<select data-q=${j} aria-label="Answer ${num(j)}" ${finished?'disabled':''}><option value="">–</option>${['A','B','C'].map(l=>'<option '+(a[j]===l?'selected':'')+'>'+l+'</option>').join('')}</select>`}</label>${finished&&!result.ok[j]?'<small>Key · '+answer.split('|').slice(0,3).join(' / ')+'</small>':''}</div>`).join('')}</div>
 ${finished?'':btn('Check answers','', 'primary gap','id=gradeSheet')} ${btn('Back to papers','paperList()','soft gap')}</section>`)
 function persist(){localStorage.setItem(localKey,JSON.stringify(db))}
 function count(){let c=Object.values(a).filter(s=>s.trim()).length;$('#sheetCount').textContent=c+' / '+answers.length+' answered';return c}
-function end(expired){if(state.finished)return;state.finished=true;state.expired=expired;let {total,values}=gradePaper(n,a);db.paperScores??={};db.paperScores[n]={total,values};eventDay('archive:'+n);save();paper(n)}
+function end(expired){if(state.finished)return;state.finished=true;state.expired=expired;let {total,values}=gradePaper(n,a);db.paperScores??={};db.paperScores[n]={total,values};eventDay('archive:'+n);save();paper(n,testing)}
 function tick(){
 let left=Math.ceil((state.end-Date.now())/1000)
 if(left<=0)return end(true)
 $('#sheetClock').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0')+' left'
 }
+if(!testing||finished)document.querySelectorAll('[data-q]').forEach(el=>{
+let j=+el.dataset.q
+addAI(el.closest('.sheetItem'),()=>name+' · '+date+' · Question '+num(j)+'\nMy answer: '+el.value+'\nPaste the question from the PDF here: ',name)
+})
 if(finished)return
 persist();count()
-document.querySelectorAll('[data-q]').forEach(x=>x.oninput=()=>{a[x.dataset.q]=x.value;persist();count()})
-$('#gradeSheet').onclick=()=>{let gap=answers.length-count();if(!gap||confirm(gap+' unanswered. Submit this attempt?'))end(false)}
+document.querySelectorAll('[data-q]').forEach(x=>x.oninput=()=>{if(state.end&&Date.now()>=state.end)return end(true);a[x.dataset.q]=x.value;persist();count()})
+$('#gradeSheet').onclick=()=>{if(state.end&&Date.now()>=state.end)return end(true);let gap=answers.length-count();if(!gap||confirm(gap+' unanswered. Submit this attempt?'))end(false)}
 function start(){if(!state.end)state.end=Date.now()+minutes*60000;persist();$('#sheetClock').disabled=true;timer=setInterval(tick,500);tick()}
-$('#sheetClock').onclick=()=>{if(confirm('The clock keeps running if you leave. Unanswered questions score zero when time expires. Start now?'))start()}
-if(state.end)start()
+if(testing)start()
 }
-function newPaper(n){if(confirm('Replace the saved answers for this paper? Your latest score stays until you submit again.')){delete db.draft['archive'+n];paper(n)}}
+function newPaper(n,testing){if(confirm('Replace the saved answers for this paper? Your latest score stays until you submit again.')){delete db.draft['archive'+n+(testing?'test':'')];paper(n,testing)}}
 
 const themeData=`Introductions & contact details|1,5,7,8,28|snabel-a|@|&|#|Min fødselsdag er den ___ maj.|første|en|ét|Use an ordinal for dates. Read 1. maj as første maj.|Stav et navn med æ, ø eller å. Skriv en fiktiv adresse, en ugedag, en dato og et klokkeslæt.
 People & homes|4,5,6|en lænestol|an armchair|a bedroom|a cupboard|Vi bor her. Det er ___ stue.|vores|os|vi|Vores expresses possession. Os is an object and vi is a subject.|Beskriv din familie, to rum og tre møbler.
@@ -900,12 +934,12 @@ return `<button class="panel body" onclick="themeLesson(${i})"><small>${i+1} · 
 }
 function themeLesson(i){
 let [title,ids,v,x,y,z,q,a,b,c,why,prompt]=themeData[i]
-guidePage(1,`<section class="panel body"><div class=eyebrow>Stage ${Math.floor(i/6)+1} · Theme ${i+1} / 24</div><h2>${title}</h2>${challenge('v'+i,v,[x,y,z],v+' means '+x+' in this context.')}${challenge('g'+i,q,[a,b,c],why)}<h3>Go deeper</h3><div class="row wrap">${ids.split(',').map(n=>btn(lessons[n-1][1],'learn('+(n-1)+')','soft compact')).join('')}</div></section><div id=notePad class="panel body"></div><div class="row between wrap">${btn('All topics','themes()')}${i<23?btn('Next theme →','themeLesson('+(i+1)+')','primary'):btn('Exam room',"route('exams')",'primary')}</div>`)
+guidePage(1,`<section class="panel body"><div class=eyebrow>Stage ${Math.floor(i/6)+1} · Theme ${i+1} / 24</div><h2>${title}</h2>${modePicker("miniTest('themes',"+Math.floor(i/6)+")")}${challenge('v'+i,v,[x,y,z],v+' means '+x+' in this context.')}${challenge('g'+i,q,[a,b,c],why)}<h3>Go deeper</h3><div class="row wrap">${ids.split(',').map(n=>btn(lessons[n-1][1],'learn('+(n-1)+')','soft compact')).join('')}</div></section><div id=notePad class="panel body"></div><div class="row between wrap">${btn('All topics','themes()')}${i<23?btn('Next theme →','themeLesson('+(i+1)+')','primary'):btn('Exam room',"route('exams')",'primary')}</div>`)
 notePad('t'+i,prompt)
 }
 function notePad(k,prompt){
 $('#notePad').innerHTML=`<label for=noteText lang=da><strong>${prompt}</strong></label><textarea lang=da id=noteText maxlength=16000 placeholder="Skriv her …">${esc(db.draft[k]||'')}</textarea><div class="row between wrap"><small id=wordTotal></small>${btn('Check grammar',"mountCoach($('#noteText'),$('#coachResults'))")}</div><div id=coachResults></div>`
-let t=$('#noteText')
+let t=$('#noteText');addAI($('#notePad'),()=> (k.startsWith('oral')?$('.guide section')?.innerText.slice(0,540)+'\n':'')+prompt+'\n'+t.value,'Danish writing',true)
 function count(){$('#wordTotal').textContent=words(t.value)+' words · Device only'}
 t.oninput=()=>{db.draft[k]=t.value;localStorage.setItem(localKey,JSON.stringify(db));count();$('#coachResults').innerHTML=''}
 count()
@@ -954,7 +988,7 @@ return `<section class="panel body"><div class=eyebrow>${i<6?'Chapter '+(i+1):'B
 }
 function residence(){
 let n=sheets.filter((_,i)=>db.checks?.['fact'+i]).length
-guidePage(2,`<section class="panel body focusBox"><div class=eyebrow>Medborgerskabsprøven · 30 minutes</div><h2>20 correct out of 25</h2><p>One original knowledge check per official fact sheet. Read each section before testing yourself. This exam is one possible supplementary condition for permanent residence.</p><div class="row wrap">${btn('Timed mock','exam(8)','primary')}${btn('Original papers','paperList()')}${link(authority.res,'Official materials ↗')}</div></section><h2 id=factTotal>${n} / 26 topics checked</h2>`+sheets.map(([p,t,q,a,b,c,why],i)=>`<details class="panel guideQ"><summary>${i+1}. ${t} <small id=fact${i}>${db.checks?.['fact'+i]?'✓':''}</small></summary>${link(authority.facts+'#page='+p,'Read from page '+p+' ↗')}${challenge('fact'+i,q,[a,b,c],why)}</details>`).join(''))
+guidePage(2,`<section class="panel body focusBox"><div class=eyebrow>Medborgerskabsprøven · 30 minutes</div><h2>20 correct out of 25</h2><p>One original knowledge check per official fact sheet. Read each section before testing yourself. This exam is one possible supplementary condition for permanent residence.</p><div class="row wrap">${btn('Timed mock','exam(8)','primary')}${btn('Original papers','paperList()')}${link(authority.res,'Official materials ↗')}</div></section>${modePicker("miniTest('facts')")}<h2 id=factTotal>${n} / 26 topics checked</h2>`+sheets.map(([p,t,q,a,b,c,why],i)=>`<details class="panel guideQ"><summary>${i+1}. ${t} <small id=fact${i}>${db.checks?.['fact'+i]?'✓':''}</small></summary>${link(authority.facts+'#page='+p,'Read from page '+p+' ↗')}${challenge('fact'+i,q,[a,b,c],why)}</details>`).join(''))
 }
 function challenge(k,q,choices,why){
 return `<div class=challenge><h3 lang=da>${q}</h3><div class="row wrap" lang=da>${mixWords(choices).map(a=>btn(a,'markChoice(this,\''+k+'\','+(a===choices[0])+')','soft compact')).join('')}</div><p role=status></p><details><summary>Explain</summary><p>${why}</p></details></div>`
@@ -964,7 +998,7 @@ let box=el.closest('.challenge')
 box.querySelector('[role=status]').textContent=ok?'✓ Correct · '+el.textContent:'Try again. Open the explanation for a hint.'
 el.disabled=true
 if(!ok)return
-box.querySelectorAll('button').forEach(b=>b.disabled=true)
+box.querySelectorAll(':scope > .row button').forEach(b=>b.disabled=true)
 el.classList.replace('soft','primary')
 db.checks??={};db.checks[k]=true;eventDay(k);save()
 if($('#factTotal')){$('#'+k).textContent='✓';$('#factTotal').textContent=sheets.filter((_,i)=>db.checks['fact'+i]).length+' / 26 topics checked'}
@@ -1062,6 +1096,7 @@ ${history?'<details><summary>Earlier messages</summary><div lang=da>'+history+'<
 <p><strong>${task}</strong></p><div id=talkInput lang=da></div>
 <div id=talkFeedback role=status></div><div class="row wrap gap" id=talkActions>${btn('Hint','','soft compact','id=talkHint')}${btn('Show answer','','soft compact','id=talkReveal')}</div>
 <div id=talkAI></div></section>`)
+$('#talkInput').insertAdjacentHTML('beforebegin',modePicker("miniTest('talk',"+i+")"))
 let input=$('#talkInput'),feedback=$('#talkFeedback'),actions=$('#talkActions'),draft='',chosen=[],pool=mixWords(target.split(' ')),hintLevel=0
 if(pool.join(' ')===target)pool.reverse()
 function retryLater(){helped=true;delete s.retry[key];s.retry[key]=true;save()}
@@ -1110,7 +1145,7 @@ $('#talkCheck').disabled=chosen.length!==pool.length;$('#talkCheck').onclick=()=
 }
 tiles()
 }
-tutorPanel($('#talkAI'),()=>question+'\nTask: '+task+'\n'+(typed?line.replace(/\[.*?\]/,'___'):'')+'\nAttempt: '+draft+(finished?'\nExample: '+answer:''),d[0])
+addAI($('#talkAI'),()=>question+'\nTask: '+task+'\n'+(typed?line.replace(/\[.*?\]/,'___'):'')+'\nAttempt: '+draft+(finished?'\nExample: '+answer:''),d[0],false,()=>{if(!finished)retryLater()})
 }
 function talkResult(i){
 let s=convoState(),d=dialogues[i],n=[0,1,2,3].filter(j=>s.solved[i+'-'+j]).length
@@ -1163,7 +1198,7 @@ form.onsubmit=e=>{e.preventDefault();connectAI(false)}
 if(issue)issue.onclick=()=>connectAI(true)
 }
 function tutorPanel(host,source,title,writing=false){
-host.innerHTML=`<details class=aiTutor><summary>${tutorLive?'Ask the AI tutor':'Prepare a tutor question'}</summary>
+host.innerHTML=`<details class=aiTutor><summary>${tutorLive?'Ask AI':'Prepare a tutor question'}</summary>
 <small>${tutorLive?'Only send text you’re comfortable sharing with Mindgarden and its AI provider. Each request uses your shared Mindgarden allowance. Feedback can be wrong.':'Copy the prompt for your preferred AI chat. Nothing is sent automatically.'}</small>
 <label>Text to review · up to 1,200 characters<textarea rows=4 maxlength=1200></textarea></label>
 <button type=button class=link data-refresh>Use latest text</button>
@@ -1171,13 +1206,14 @@ host.innerHTML=`<details class=aiTutor><summary>${tutorLive?'Ask the AI tutor':'
 <label>Your question<input maxlength=720></label>
 <div class="row wrap gap">${tutorLive?btn(tutorToken()?'Send to tutor':'Connect AI','','primary','data-send-ai'):''}${btn('Copy prompt','','soft','data-copy')}</div><p role=status></p></details>`
 let get=s=>host.querySelector(s),box=get('textarea'),lang=get('select'),ask=get('input'),out=get('[role=status]'),send=get('[data-send-ai]'),copy=get('[data-copy]')
-ask.value=writing?'Correct my Danish, explain the two most important edits and suggest one natural alternative.':'Explain the Danish expression and word order. Give a hint first, then a different example.'
+ask.value=writing?'Correct my Danish, explain the two most important edits and suggest one natural alternative.':/values|citizenship|history|current affairs|residence|medborgerskabs|indfødsrets|civic/i.test(title)?'Explain what the Danish question is asking and give a historical or civic hint. Consider the paper date. Only explain the correct answer if I have already answered.':'Explain the key Danish words and grammar. Give a hint first, then a different example.'
 function fill(){let s=source();box.value=s.slice(0,1200);out.textContent=s.length>1200?'Only the first 1,200 characters are included. Edit the excerpt before sending.':''}
 get('details').ontoggle=e=>{if(e.target.open&&!box.value)fill()};get('[data-refresh]').onclick=fill
 copy.onclick=async()=>{let prompt='Act as a Danish tutor. Reply in '+lang.selectedOptions[0].textContent+'. '+ask.value+'\n'+box.value
 try{await navigator.clipboard.writeText(prompt);out.textContent='Prompt copied.'}catch{out.textContent=prompt}}
 if(send)send.onclick=async()=>{
 let token=tutorToken();if(!token)return aiConnect()
+if(box.value.trim().endsWith('Paste the question from the PDF here:')){out.textContent='Paste the question text from the official PDF into the field above first.';return}
 if(!box.value.trim()||ask.value.trim().length<3){out.textContent='Include a text and a question.';return}
 send.disabled=true;out.textContent='Thinking…'
 try{
@@ -1216,21 +1252,112 @@ if(v==='words')return wordsOpen()
 if(v==='practice')return courses()
 clearInterval(timer);view=v;reviewKey=null;nav();scrollTo(0,0)
 let html=''
-if(v==='exams')html=`${guideShortcuts()}<h1>Exam room</h1><p>Choose an adapted paper. Timed attempts reveal solutions after submission.</p>${focusIntro()}<div class="panel body"><h2>Indfødsretsprøven</h2><p>Pass with 36 of 45, including 4 of the 5 values questions. Answer as of the date of the exam.</p>${[10,9].map(trail).join('')}</div><div class="panel body"><h2>PD3 & residence</h2>${[7,8].map(trail).join('')}<p class=small>The residence test is separate from citizenship. PD3 here covers reading sections 2A, 2B and 3. Open the writing studio below for an email and essay.</p></div><div class="panel body"><h2>PD3 · Writing</h2><p>Summer 2022 and extra tasks from 2023 · 150-minute practice timer, a chart and draft feedback.</p>${btn('Open writing studio','play(5)','primary')}</div><div class="panel body"><h2>Official resources</h2><p>${link(files[12],'Citizenship syllabus')} · ${link(files[13],'PD3 requirements')} · ${link('https://uim.dk/arbejdsomraader/statsborgerskab/udenlandske-statsborgere/betingelser/danskkundskaber','Language rules and PD2 exceptions')}</p>Practice scores are for study only. Check current eligibility separately.</div>`
+if(v==='exams')html=`${guideShortcuts()}<h1>Exam room</h1><p>Choose an adapted paper. Timed attempts reveal solutions after submission.</p>${focusIntro()}<div class="panel body"><h2>Indfødsretsprøven</h2><p>Pass with 36 of 45, including 4 of the 5 values questions. Answer as of the date of the exam.</p>${[10,9].map(trail).join('')}</div><div class="panel body"><h2>PD3 & residence</h2>${[7,8].map(trail).join('')}<p class=small>The residence test is separate from citizenship. PD3 here covers reading sections 2A, 2B and 3. Open the writing studio below for an email and essay.</p></div><div class="panel body"><h2>PD3 · Writing</h2><p>Summer 2022 and extra tasks from 2023 · 150-minute practice timer, a chart and draft feedback.</p>${btn('Open writing studio','play(5)','primary')}${btn('Test simulation · 150 min','writingTest()','soft gap')}</div><div class="panel body"><h2>Official resources</h2><p>${link(files[12],'Citizenship syllabus')} · ${link(files[13],'PD3 requirements')} · ${link('https://uim.dk/arbejdsomraader/statsborgerskab/udenlandske-statsborgere/betingelser/danskkundskaber','Language rules and PD2 exceptions')}</p>Practice scores are for study only. Check current eligibility separately.</div>`
 if(v==='review'){let keys=Object.keys(db.errors);html=`<h1>Review mistakes</h1>${courseReview()}<div class="panel body"><h2>Exam practice</h2>${keys.length?keys.map(key=>{let [g,i]=key.split(':');return `<button class=item onclick="retry('${key}')"><span><small>${exams[g][1]} · ${qno(+g,+i)}</small>${bank[g][i].text}</span><strong class=link>Retry</strong></button>`}).join(''):'<h2>No exam mistakes to review</h2><p>Missed questions appear here until you answer them correctly.</p>'+btn('Practise now','resumePractice()','primary')}</div>`}
 if(v==='progress')html=`<h1>Your progress</h1><div class="panel body"><h2>Level ${1+Math.floor(xp()/200)} · ${xp()} XP</h2>${meter(xp()%200,200)}<div class=resultbox><div class=metric><strong>${200-xp()%200}</strong><small>XP to level ${2+Math.floor(xp()/200)}</small></div><div class=metric><strong>${Object.keys(db.mastered).length}</strong><small>Solved</small></div><div class=metric><strong>${Object.keys(db.wins).length}</strong><small>Badges</small></div></div>${Object.keys(db.wins).map(n=>`<div class="row gap">${icon('cup')} ${names[n]}</div>`).join('')}</div><div class="panel body"><h2>Written course</h2><p>${Object.keys(study().done).length} / 72 lessons · ${Object.values(study().tests).filter(t=>t>=5).length} / 24 tests passed</p>${meter(Object.keys(study().done).length,72)}${btn('Open course','courses()','soft gap')}</div>${progressDetail()}<div class="panel body"><h2>Attempts</h2>${db.history.map(h=>`<div class=item><span>${names[h.id]}<small>${esc(h.msg)}</small></span><small>${esc(h.date)}</small></div>`).join('')||'Complete a quest to save your first score.'}</div><p class=small>${user?'Cloud progress · drafts stay on this device':'Log in to sync progress across devices.'}</p>`
 let heading=html.match(/<h1>(.*?)<\/h1>/)[1]
 let tagline={review:'Revisit a question until it clicks.',exams:'Choose an exam and practise at your own pace or against the clock.',progress:'5 XP per new correct answer, plus quest bonuses.'}
 main.innerHTML='<div class=page><div class="scene panel">'+scene+'<div class=eyebrow>Danskdag</div><h1>'+heading+'</h1><div class=small style="max-width:62%">'+tagline[v]+'</div></div>'+html.replace(/<h1>.*?<\/h1>/,'').replace('<p>Choose an adapted paper. Timed attempts reveal solutions after submission.</p>','')+'</div>'
 }
+function modePicker(test,minutes,active=false){
+return active?'<div class="simLabel">'+icon('clock',17)+' Test simulation · Help off</div>':
+`<div class="modeBar"><span class=modeNow>${icon('book',17)} Practice</span><button type=button onclick="${test}">${icon('clock',17)} Test simulation${minutes?' · '+minutes+' min':''}</button></div>`
+}
+function addAI(el,read,title='Danish practice',writing=false,used=null){
+if(!el)return
+let wrap=document.createElement('div'),button=document.createElement('button'),host=document.createElement('div')
+wrap.className='askWrap';button.className='askNow';button.type='button';button.innerHTML='<span aria-hidden=true>✦</span> Ask AI';button.setAttribute('aria-expanded','false')
+button.onclick=()=>{
+if(host.childNodes.length){host.hidden=!host.hidden;if(!host.hidden&&!host.querySelector('textarea').dataset.edited)host.querySelector('[data-refresh]').click()}
+else{
+if(used)used()
+tutorPanel(host,read,title,writing)
+host.querySelectorAll('button').forEach(b=>b.type='button')
+host.querySelector('textarea').oninput=e=>e.target.dataset.edited='true'
+host.querySelector('input').onkeydown=e=>{if(e.key==='Enter')e.preventDefault()}
+let details=host.querySelector('details');details.open=true;details.querySelector('summary').hidden=true
+}
+button.setAttribute('aria-expanded',String(!host.hidden))
+if(!host.hidden)wrap.scrollIntoView({block:'nearest'})
+}
+wrap.append(button,host);el.append(wrap)
+}
+function aiQuestion(q,answer=''){
+return [q.text||q.prompt,(q.choices||[]).map((v,i)=>letters[i]+'. '+v).join('\n'),answer?'My answer: '+answer:'',q.reading||q.passage||''].filter(Boolean).join('\n')
+}
 function exam(n){
-if(db.runs[n])return play(n)
-let [g,start,end]=quests[n];dialog.innerHTML=`<h2>${names[n]}</h2><p class=gap>${exams[g][1]} · ${end-start} questions · ${exams[g][2]} minutes</p><p>Timed mode keeps running when you leave. Unanswered questions count as incorrect when time expires. Practice mode gives immediate feedback.</p><div class="row wrap gap">${btn('Start timed','dialog.close();play('+n+',true)','primary')}${btn('Practice mode','dialog.close();play('+n+')')}${btn('Cancel','dialog.close()')}</div>`;dialog.showModal()
+let [g,start,end]=quests[n],practice=db.runs[n],sim=db.runs['test'+n]||(practice?.end?practice:null)
+dialog.innerHTML=exitBtn+`<div class=eyebrow>${exams[g][1]} · ${end-start} questions</div><h2>${names[n]}</h2>
+<button class="modeCard modeDefault" onclick="dialog.close();play(${n})"><strong>${practice&&!practice.end?'Resume practice':'Practice'} →</strong><small>Default · Ask AI, word help and instant feedback</small></button>
+<button class=modeCard onclick="dialog.close();play(${n},true)"><strong>${sim?'Resume test simulation':'Test simulation'} →</strong><small>${exams[g][2]} minutes · No AI or hints. Results after submission.</small></button>
+<p class=small>Attempts are saved separately. The test clock keeps running if you leave. Unanswered questions count as incorrect.</p>`
+dialog.showModal()
+}
+function runFor(n,timed,start,minutes){
+let saved=db.runs
+if(saved[n]?.end){saved['test'+n]??=saved[n];delete saved[n]}
+let key=timed?'test'+n:n
+return saved[key]??={answers:{},pos:start,locked:{},...(timed?{end:Date.now()+minutes*60000}:{})}
+}
+function bankRow(key){
+let [g,i]=key.split(':').map(Number),q=bank[g][i]
+return {...q,prompt:q.text,key:q.choices[letters.indexOf(exams[g][3][i])]}
+}
+function buildTest(type,index){
+if(type==='set')return (daily==='set'?db.focus:db.day).keys.map(bankRow)
+if(type==='talk')return dialogues[index].slice(5).map(row=>({prompt:row[0]+' · '+row[1]+(row[2].includes('[')?' '+row[2].replace(/\[.*?\]/,'___'):''),choices:row.length===8?mixWords([row[2],row[4],row[6]]):null,key:talkKey(row),why:row[3],tiles:row.length===4?mixWords(row[2].split(' ')):null}))
+if(type==='lesson')return Array.from({length:12},(_,j)=>{let q=exercise(index,j);return {...q,choices:q.choices?mixWords(q.choices):null,tiles:q.tiles?mixWords(q.tiles):null}})
+if(type==='facts')return sheets.map(([p,t,prompt,key,b,c,why])=>({prompt,key,choices:mixWords([key,b,c]),why}))
+if(type==='themes')return themeData.slice(index*6,index*6+6).flatMap(([title,ids,v,x,y,z,q,a,b,c,why])=>[{prompt:v,key:x,choices:mixWords([x,y,z])},{prompt:q,key:a,choices:mixWords([a,b,c]),why}])
+if(type==='words')return [...new Set(deck)].slice(0,20).map(key=>{let [da,en,uk]=term(key);return {prompt:en+' · '+uk,key:da}})
+}
+function miniTest(type,index=0){
+let list=buildTest(type,index)
+if(!list?.length||!confirm('Start a separate '+list.length+'-question simulation? You can edit answers until submission. Help and results stay hidden. Leaving ends this short attempt.'))return
+coursePage(`<div class="panel body simPage">${modePicker('',0,true)}<h1>${list.length} questions</h1><p>Untimed skills check. Submit once to see your results.</p><form id=simForm>${list.map((q,j)=>`<fieldset class=simItem><legend>${j+1}. ${esc(q.prompt)}</legend>${q.reading||q.passage?'<div class=reading>'+esc(q.reading||q.passage)+'</div>':''}${q.choices?q.choices.map((v,n)=>'<label><input type=radio name=q'+j+' value='+n+'> '+esc(v)+'</label>').join(''):(q.tiles?'<p>'+esc(q.tiles.join(' · '))+'</p>':'')+'<input autocomplete=off autocorrect=off autocapitalize=none spellcheck=false aria-label="Answer '+(j+1)+'" name=q'+j+'>'}<div class=simReview></div></fieldset>`).join('')}<button class="action primary">Submit test</button></form><div id=simResult role=status></div></div>`)
+$('#simForm').onsubmit=e=>{
+e.preventDefault()
+let form=e.target,data=new FormData(form),score=0,answers=list.map((q,j)=>{let v=data.get('q'+j);return q.choices?q.choices[v]||'':v.trim()})
+if(answers.some(s=>!s)&&!confirm('Submit with unanswered questions?'))return
+form.querySelectorAll('fieldset').forEach((el,j)=>{
+let q=list[j],correct=(type==='talk'?talkNorm:normDA)(answers[j])===(type==='talk'?talkNorm:normDA)(q.key)
+score+=Number(correct);el.disabled=true
+el.querySelector('.simReview').innerHTML='<div class=reading><b>'+(correct?'✓ Correct':'Answer · '+esc(q.key))+'</b><p>'+esc(q.why||q.rule||'')+'</p></div>'
+})
+form.querySelector('button').remove();form.onsubmit=e=>e.preventDefault()
+$('#simResult').innerHTML='<h2>'+score+' / '+list.length+' correct</h2><p>Review the answers above.</p>'+btn('Back to practice','home()')
+$('#simResult').scrollIntoView();eventDay('simulation:'+type+index);save()
+}
+}
+function sheetMode(n,testing){
+let key='archive'+n
+if(testing&&!db.draft[key+'test']&&!db.draft[key]?.end&&!confirm('Start the timed simulation? The timer keeps running when you leave. Your practice sheet stays separate.'))return
+paper(n,testing)
+}
+function writingTest(restart=false){
+let data=db.draft.writtenTest
+if(!data&&!restart&&!confirm('Start a separate 150-minute writing simulation? Complete the email and one essay. No coaching or spellcheck. The clock continues if you leave.'))return
+if(!data)data=db.draft.writtenTest={end:Date.now()+150*60000,answers:['','',''],part:0}
+function keep(){localStorage.setItem(localKey,JSON.stringify(db))}
+function show(){
+let n=data.part,q=labTasks[n]
+coursePage(`<section class="panel body">${modePicker('',0,true)}<h2>PD3 · Writing</h2><b id=writeTime></b><div class="row wrap gap">${['Email','Essay A','Essay B'].map((l,j)=>btn(l,'',j===n?'primary':'soft','data-part='+j)).join('')}</div>
+<p>Complete the email and one essay of at least 200 words. Saved on this device.</p><h2>${q[0]}</h2><p>${q[1]}</p>${n===1?labChart():''}<ul>${q[2].map(p=>'<li>'+p+'</li>').join('')}</ul><textarea id=writeExam lang=da rows=12 spellcheck=false autocomplete=off autocorrect=off autocapitalize=none aria-label="Test response"></textarea><p id=writeCount></p>${btn('Submit writing','','primary','id=writeSubmit')}</section>`)
+let t=$('#writeExam');t.value=data.answers[n];$('#writeCount').textContent=words(t.value)+' words'
+t.oninput=()=>{if(Date.now()>=data.end)return done();data.answers[n]=t.value;$('#writeCount').textContent=words(t.value)+' words';keep()}
+document.querySelectorAll('[data-part]').forEach(b=>b.onclick=()=>{data.part=+b.dataset.part;keep();show()})
+$('#writeSubmit').onclick=()=>{if(confirm('Submit these drafts and finish the simulation?'))done()}
+function tick(){let secs=Math.ceil((data.end-Date.now())/1000);if(secs<=0)return done();$('#writeTime').textContent=Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0')+' left'}
+timer=setInterval(tick,500);tick()
+}
+function done(){data.finished=true;keep();coursePage('<h1>Writing submitted</h1><p>Self-review · No official grade</p>'+data.answers.map((v,j)=>'<section class="panel body"><h2>'+labTasks[j][0]+' · '+words(v)+' words</h2><p style="white-space:pre-wrap">'+esc(v)+'</p><div id=writeReview'+j+'></div></section>').join('')+btn('New simulation',"if(confirm(\'Replace this submitted writing test?\')){delete db.draft.writtenTest;writingTest(true)}")+btn('Writing studio','play(5)'))
+data.answers.forEach((v,j)=>{if(v)addAI($('#writeReview'+j),()=>v,'Writing review',true)})}
+keep();if(data.finished)done();else show()
 }
 function play(n,timed=false){daily=false;profile();
 clearInterval(timer);reviewKey=null;id=n;[k,a,b]=quests[n];view=n>=7?'exams':'practice'
 if(n<7)db.last=n
-r=db.runs[n]??={answers:{},pos:a};r.locked??={};if(n===6)r.pos=0;if(timed)r.end=Date.now()+exams[k][2]*60000
+r=runFor(n,timed,a,exams[k][2]);r.locked??={};if(n===6)r.pos=0
 pos=r.pos;if(id===5)delete r.end;save();if(r.end)timer=setInterval(clock,500);render()
 }
 function retry(key,isDaily=false){daily=isDaily;profile();clearInterval(timer);reviewKey=key;[k,pos]=key.split(':').map(Number);a=pos;b=pos+1;id=k===0?(pos<35?1:pos<40?2:0):k===1?9:k===2?8:pos<8?4:3;r={answers:{},locked:{}};view=daily==='set'?'exams':daily?'map':'review';render()}
@@ -1239,7 +1366,7 @@ function shell(content){
 nav()
 let title=daily==='set'?focusTopics[db.focus.topic]:daily?'Five for today':reviewKey?'Review mistake':names[id],sub=daily==='set'?'Targeted practice':daily?'Daily challenge':reviewKey?'Review':id<3?'Citizenship':id<7?'Prøve i Dansk 3':'Exam room'
 let page=k<3?3+Math.floor(pos/5):k===3?(pos<3?2:pos<8?3:4):k===4?pos+3:1
-main.innerHTML=`<div class=layout><section><div class="mobile between"><button class="row link" onclick="showMenu()">${icon('list')} Quest trail</button><small>${sub}</small></div><div class=panel><div class=scene>${scene}<div class=eyebrow>${sub} &nbsp; / &nbsp; ${exams[k][1]}</div><h1>${title}</h1><div class="row small">${daily?names[id]:reviewKey?'One more try':r.end&&id!==5?icon('clock',18)+'<span id=time>Timed exam</span>':id===5?'Email and essay':id===6?'Plan a response':(b-a)+' questions &nbsp; · &nbsp; '+reward(id)+' XP badge'}</div></div><div class=body>${content}</div></div><div class=foot>Adapted from ${exams[k][0]} · ${link(files[k]+'#page='+page,'Original paper')}${k===3?' · '+link(files[10],'Reading text'):''}${k===5?' · '+link(files[11]+'#page=8','Examiner prompts'):''} · ${user?"Account progress":"Guest progress on this device"}</div></section><aside class="panel side">${daily==='set'?btn('Return to sets','focusHub()'):id>=7&&!reviewKey?examNav():menu()}</aside></div>`
+main.innerHTML=`<div class=layout><section><div class="mobile between"><button class="row link" onclick="showMenu()">${icon('list')} Quest trail</button><small>${sub}</small></div><div class=panel><div class=scene>${scene}<div class=eyebrow>${sub} &nbsp; / &nbsp; ${exams[k][1]}</div><h1>${title}</h1><div class="row small">${daily?names[id]:reviewKey?'One more try':r.end&&id!==5?icon('clock',18)+'<span id=time>Timed exam</span>':id===5?'Email and essay':id===6?'Plan a response':(b-a)+' questions &nbsp; · &nbsp; '+reward(id)+' XP badge'}</div></div><div class=body>${content}</div></div><div class=foot>Adapted from ${exams[k][0]} · ${r.end?'Test simulation':link(files[k]+'#page='+page,'Original paper')}${k===3?' · '+link(files[10],'Reading text'):''}${k===5?' · '+link(files[11]+'#page=8','Examiner prompts'):''} · ${user?"Account progress":"Guest progress on this device"}</div></section><aside class="panel side">${daily==='set'?btn('Return to sets','focusHub()'):(id>=7||r.end)&&!reviewKey?examNav():menu()}</aside></div>`
 }
 function examNav(){return '<h2>Answer sheet</h2><div class="row wrap gap">'+Array.from({length:b-a},(_,j)=>`<button class="num ${j+a===pos?'primary':r.answers[j+a]?'good':''}" onclick="jump(${j+a})">${j+1}</button>`).join('')+'</div><p class=small>'+Object.keys(r.answers).length+' of '+(b-a)+' answered</p>'+btn('Back to exams',"route('exams')",'soft gap')}
 function render(){
@@ -1248,15 +1375,17 @@ shown=false;scrollTo(0,0)
 if(k>3)return writeTask()
 let batch=daily==='set'?db.focus:db.day
 chosen=r.answers[pos];let item=bank[k][pos],locked=r.locked[pos],key=exams[k][3][pos],first=pos===a,final=pos+1===b
-shell(`<div class="row step">Question ${daily?batch.done.length+(locked?0:1):pos-a+1} of ${daily?batch.keys.length:b-a}${daily?meter(batch.done.length,batch.keys.length):meter(pos-a+(locked?1:0),b-a)}<span class=tag>${r.end?'Timed':daily==='set'?'Practice set':daily?'Daily':reviewKey?'Review':'Practice'}</span></div>
+shell(`${r.end?modePicker('',0,true):daily?modePicker("miniTest('set')"):reviewKey?'':modePicker('exam('+id+')')}<div class="row step">Question ${daily?batch.done.length+(locked?0:1):pos-a+1} of ${daily?batch.keys.length:b-a}${daily?meter(batch.done.length,batch.keys.length):meter(pos-a+(locked?1:0),b-a)}<span class=tag>${r.end?'Timed':daily==='set'?'Practice set':daily?'Daily':reviewKey?'Review':'Practice'}</span></div>
 ${item.reading?'<div class=reading lang=da>'+item.reading+'</div>':''}<h2 class=question lang=da>${item.text}</h2><div id=options lang=da>${item.choices.map((t,i)=>{let l=letters[i],selected=l===chosen,state=locked?(l===key?'good':selected?'bad':''):selected?'pick':''
 return `<button class="answer ${state}" aria-pressed="${selected}" onclick="pick('${l}')" ${locked?'disabled':''}><span class=num>${l}</span><span>${t}</span>${locked?state?'<span class=spacer>'+icon(state==='good'?'check':'cross')+'</span>':'':'<span class=radio></span>'}</button>`}).join('')}</div>
-<div id=hints aria-live=polite></div><div aria-live=polite id=feedback>${locked?feedback():''}</div>
-<div class="row actions">${!first?btn('Previous','jump(pos-1)','soft compact'):''}${!r.end?btn(icon('book',18)+' Word help','hint()','soft compact'):''}${locked||r.end?btn(daily?(batch.done.length===batch.keys.length?'See results':'Next question'):reviewKey?'Back to review':final?(r.end?'Submit exam':'Finish quest'):'Next question','advance()','primary check'):btn('Check answer','check()','primary check',chosen?'':'disabled')}${id>=7&&r.end?btn('Answer sheet','mobileNav()','soft mobile'):''}</div>`)
+${r.end?'':'<div id=askQuestion></div>'}<div id=hints aria-live=polite></div><div aria-live=polite id=feedback>${locked?feedback():''}</div>
+<div class="row actions">${!first?btn('Previous','jump(pos-1)','soft compact'):''}${!r.end?btn(icon('book',18)+' Word help','hint()','soft compact'):''}${locked||r.end?btn(daily?(batch.done.length===batch.keys.length?'See results':'Next question'):reviewKey?'Back to review':final?(r.end?'Submit exam':'Finish quest'):'Next question','advance()','primary check'):btn('Check answer','check()','primary check',chosen?'':'disabled')}${r.end?btn('Answer sheet','mobileNav()','soft mobile'):''}</div>`)
+if(!r.end)addAI($('#askQuestion'),()=>exams[k][1]+'\n'+aiQuestion(item,item.choices[letters.indexOf(chosen)])+(locked?'\nExplanation: '+item.why:''),names[id])
 if(r.end&&$('#time'))clock()
 }
 function mobileNav(){dialog.innerHTML=btn('Close','dialog.close()','link compact')+examNav();dialog.showModal()}
 function hint(){
+if(r?.end)return
 let box=$('#hints');if(box.innerHTML){box.innerHTML='';return}
 box.innerHTML=wordHelp();box.scrollIntoView({block:'nearest'})
 }
@@ -1266,7 +1395,7 @@ if(r.locked[pos])return
 chosen=l;r.answers[pos]=l;save()
 document.querySelectorAll('.answer').forEach((el,i)=>{el.classList.toggle('pick',letters[i]===l);el.setAttribute('aria-pressed',letters[i]===l)})
 $('.check').disabled=false
-if(id>=7&&!reviewKey){$('aside').innerHTML=examNav()}
+if((id>=7||r.end)&&!reviewKey){$('aside').innerHTML=examNav()}
 }
 function track(g,i,answer){
 if(answer)record(g,i,answer===exams[g][3][i]);
@@ -1276,23 +1405,24 @@ return 0
 }
 function feedback(){
 let expected=exams[k][3][pos],ok=chosen===expected
-return `<div class="note ${ok?'good':'bad'}"><div class="row between wrap"><strong>${ok?'Correct'+(r.locked[pos]===5?' · +5 XP':''):'Incorrect · '+expected+' is correct'}</strong><button onclick="explain(this)" aria-expanded=false class=row>${icon('bulb',18)} Explain</button></div><div hidden><p>${bank[k][pos].why}</p>${aiButton()}</div></div>`
+return `<div class="note ${ok?'good':'bad'}"><div class="row between wrap"><strong>${ok?'Correct'+(r.locked[pos]===5?' · +5 XP':''):'Incorrect · '+expected+' is correct'}</strong><button onclick="explain(this)" aria-expanded=false class=row>${icon('bulb',18)} Explain</button></div><div hidden><p>${bank[k][pos].why}</p></div></div>`
 }
 function explain(el){let panel=el.parentNode.nextElementSibling;panel.hidden=!panel.hidden;el.setAttribute('aria-expanded',!panel.hidden);if(!panel.hidden)panel.scrollIntoView({block:'nearest'})}
 function check(){
 if(!chosen||r.locked[pos]||r.end)return
 r.locked[pos]=track(k,pos,chosen)||1;if(daily==='set')db.focus.done.push(chosen);else if(daily){db.day.done.push(chosen);if(chosen===exams[k][3][pos])db.day.right++}save();let y=scrollY;render();scrollTo(0,y);$('.check').focus({preventScroll:true});$('.actions').scrollIntoView({block:'nearest'})
 }
-function jump(i){dialog.close();r.pos=pos=i;save();render()}
+function jump(i){if(r?.end&&Date.now()>=r.end)return clock();dialog.close();r.pos=pos=i;save();render()}
 function advance(){
+if(r?.end&&Date.now()>=r.end)return clock()
 if(daily==='set')return focusNext()
 if(daily)return dailyStep()
 if(reviewKey)return route('review')
 if(pos+1<b)return jump(pos+1)
 let missing=Array.from({length:b-a},(_,j)=>a+j).find(i=>r.end?!r.answers[i]:!r.locked[i])
-if(missing!==undefined)return jump(missing)
+if(missing!==undefined&&!r.end)return jump(missing)
 if(!r.end)return finish()
-dialog.innerHTML='<h2>Submit your answers?</h2><div class="row gap">'+btn('Submit exam','dialog.close();finish()','primary')+btn('Keep reviewing','dialog.close()')+'</div>';dialog.showModal()
+dialog.innerHTML='<h2>Submit your answers?</h2><p>'+(b-a-Object.keys(r.answers).length)+' unanswered. Unanswered questions count as incorrect.</p><div class="row gap">'+btn('Submit exam','dialog.close();finish()','primary')+btn('Keep reviewing','dialog.close()'+(missing!==undefined?';jump('+missing+')':''))+'</div>';dialog.showModal()
 }
 function finish(){
 clearInterval(timer);if(id===5||id===6)eventDay('writing:'+id)
@@ -1301,10 +1431,11 @@ if(r.end&&k<=3)for(let i=a;i<b;i++)if(r.answers[i])track(k,i,r.answers[i])
 let bonus=won&&!db.wins[n]?reward(n):0
 if(won)db.wins[n]=true
 db.history.unshift({id,date:new Date().toLocaleDateString(),msg,miss:miss.map(i=>qno(g,i))})
-delete db.runs[id];save();nav();scrollTo(0,0)
+delete db.runs[r.end?'test'+id:id];save();nav();scrollTo(0,0)
 main.innerHTML=`<div class=page><div class="panel body"><div class=eyebrow>${names[n]} · ${exams[g][1]}</div><h1 class=gap>${won?'Godt gået!':'Keep practising'} ${bonus?'+'+bonus+' XP':''}</h1><p>${msg}</p>${breakdown(n,miss)}
 <div class="row wrap gap">${Object.keys(db.errors).length?btn('Review mistakes',"route('review')",'primary'):''}${btn('All results',"route('progress')")}${btn('Try again',n>=7?'exam('+n+')':'play('+n+')')}</div>
-${miss.map(i=>{let item=bank[g][i];return `<details class=details><summary>${qno(g,i)} · ${item.text}</summary><p>You chose · ${item.choices[letters.indexOf(r.answers[i])]||'No answer'}</p><p><b>Correct · ${item.choices[letters.indexOf(exams[g][3][i])]}</b></p><p>${item.why}</p></details>`}).join('')}${g<=3?link(files[g+6],'Official answer key'):''}</div></div>`
+${miss.map(i=>{let item=bank[g][i];return `<details class=details><summary>${qno(g,i)} · ${item.text}</summary><p>You chose · ${item.choices[letters.indexOf(r.answers[i])]||'No answer'}</p><p><b>Correct · ${item.choices[letters.indexOf(exams[g][3][i])]}</b></p><p>${item.why}</p><div data-postreview=${i}></div></details>`}).join('')}${g<=3?link(files[g+6],'Official answer key'):''}</div></div>`
+document.querySelectorAll('[data-postreview]').forEach(el=>{let i=+el.dataset.postreview,q=bank[g][i];addAI(el,()=>aiQuestion(q,q.choices[letters.indexOf(r.answers[i])])+'\n'+q.why,names[n])})
 }
 const prompts=[
 ['Svar til Mia','Mia flytter tilbage til Odense. Tak hende for hendes mail, fortæl om din køreprøve og giv råd om nye kolleger, børnenes kontakt med venner i USA og valget mellem tog og bil. Foreslå et møde.','Answer each concern separately. Give a reason with fordi, then propose a specific time or place to meet.'],
@@ -1374,7 +1505,7 @@ let text=t.value,found=draftFindings(text)
 out.innerHTML='<div class="coach"><div class="row between wrap"><b>'+(!text.trim()?'Write a few sentences first':found.length?found.length+' possible edit'+(found.length===1?'':'s'):'No matches in the grammar checks')+'</b>'+(history.length?'<button type=button class=link id=undoFix>Undo edit</button>':'')+'</div><small>Local rules can miss errors or suggest an unnecessary edit. Check the context before accepting.</small>'+found.slice(0,8).map((f,i)=>`<section><div lang=da><del>${esc(f.source)}</del> → <strong>${esc(f.replacement)}</strong></div><p>${f.why}</p><div class="row wrap"><button type=button class="action soft compact" data-find="${i}">Locate</button><button type=button class="action primary compact" data-fix="${i}">Apply edit</button></div></section>`).join('')+'</div>'
 out.querySelectorAll('[data-find]').forEach(el=>el.onclick=()=>{let f=found[+el.dataset.find];t.focus();t.setSelectionRange(f.start,f.end)})
 out.querySelectorAll('[data-fix]').forEach(el=>el.onclick=()=>{if(t.value!==text)return update();let f=found[+el.dataset.fix];history.push(text);t.setRangeText(f.replacement,f.start,f.end,'end');t.dispatchEvent(new Event('input'));update()})
-let aiBox=document.createElement('div');out.append(aiBox);tutorPanel(aiBox,()=>t.value,'Danish writing',true)
+
 let undo=out.querySelector('#undoFix');if(undo)undo.onclick=()=>{t.value=history.pop();t.dispatchEvent(new Event('input'));update()}
 }
 update()
@@ -1401,7 +1532,7 @@ view="exams";if(pos>4)pos=r.pos=0
 let n=pos,task=labTasks[n],essay=[1,2,4].includes(n),extra=n>2,key=labKey(n),checks=key+'-parts'
 db.draft[checks]??=[]
 nav()
-main.innerHTML=`<div class=lab><div class="row wrap between"><button class=link onclick="home()">← Quest map</button><button class="action soft compact" title="Optional timer keeps running when you leave. You can keep editing after time expires." onclick="labTime()">${icon('clock',18)}<span id=labClock></span></button></div>
+main.innerHTML=`<div class=lab>${modePicker('writingTest()',150)}<div class="row wrap between"><button class=link onclick="home()">← Quest map</button><button class="action soft compact" title="Optional timer keeps running when you leave. You can keep editing after time expires." onclick="labTime()">${icon('clock',18)}<span id=labClock></span></button></div>
 <div class="labTitle row between wrap"><div><div class=eyebrow>Prøve i Dansk 3 · Writing</div><h1>Writing studio</h1></div><div class="row wrap"><span class=tag>${labWords(0)?'✓ ':''}Email</span><span class=tag id=labGoal>Essay · 200 words</span></div></div>
 <div class="labNav row wrap">${labLabels.map((s,i)=>btn(s,'jump('+i+')',(n===i?'primary':'soft')+' compact','aria-pressed="'+(n===i)+'"')).join('')}</div>
 <p class=small>${extra?'Extra practice adapted from summer 2023. These drafts are separate from the 2022 quest.':'Summer 2022 · Complete the email and either essay. The optional timer keeps running when you leave.'}</p>
@@ -1414,11 +1545,12 @@ ${!extra?link(files[4]+'#page='+(n+3),'Original paper ↗'):link(files[13],'Offi
 <section class="panel body"><div class="row between wrap"><h2>Your draft</h2><small>Saved on this device</small></div>
 <textarea lang=da id=labText aria-label="Your Danish response" placeholder="${essay?'Skriv dit indlæg her …':'Kære …'}"></textarea>
 <div class="row between wrap"><div class=row>${['æ','ø','å','Æ','Ø','Å'].map(v=>`<button class=danishKey data-letter="${v}">${v}</button>`).join('')}</div><b id=labCount></b></div>
-<div id=labMeter></div>
+<div id=labMeter></div><div id=labAsk></div>
 <div class="row wrap gap">${btn('Check writing','labCheck()','primary')}${btn('Save version','labSnapshot()')}${btn('Copy text','copyDraft(this)')}</div>
 <div id=labFeedback aria-live=polite></div><div id=labRules></div><div id=versions></div></section></div>
 <section class="panel body gap"><div class="row between wrap"><div><h2>Summer 2022 · Self-review</h2><p id=labNeed></p></div>${btn('Complete self-review','labFinish()','primary','id=labDone disabled')}</div><small>Self-assessed practice. Checklist completion and word counts do not predict your exam grade.</small></section></div>`
 let t=$('#labText');t.value=db.draft[key]||''
+addAI($('#labAsk'),()=>task[0]+'\n'+task[1]+'\n'+t.value,'PD3 writing',true)
 function refresh(){
 let w=words(t.value),m=Math.max(labWords(1),labWords(2)),parts=i=>(db.draft[labKey(i)+'-parts']||[]).filter(Boolean).length
 $('#labCount').textContent=w+(essay?' / 200':'')+' words'
@@ -1471,8 +1603,8 @@ function labFinish(){delete db.draft.labTime;finish()}
 function writeTask(){
 if(id===5)return labOpen()
 let idx=id===6?3:pos,task=prompts[idx],name=id+'-'+pos
-shell(`<div class="row wrap">${id===5?['Email','Essay A','Essay B'].map((t,i)=>btn(t,'jump('+i+')',(pos===i?'primary':'soft')+' compact')).join(''):''}</div><h2 class=question>${task[0]}</h2><p lang=da>${task[1]}</p><p class=small>${idx===3?'Written rehearsal only.':idx?'Write at least 200 words for either A or B.':'Complete the email and one essay. The full writing paper allows 150 minutes.'} ${link(files[k]+'#page='+(pos+3),'View task'+(idx===1?' and graph':''))}</p><textarea lang=da aria-label="Your Danish response" placeholder="Skriv på dansk …" class=gap></textarea><div class="row between small"><span id=wc></span>Saved locally</div><div class="row wrap gap">${btn('Check writing','inspectDraft()','primary')}${btn('Explain task','showTask()')}</div><div id=tips aria-live=polite></div><div id=assist></div>${aiButton(true)}<div class="row actions">${btn('Complete self-review','finish()','soft','id=done disabled')}<small id=need></small></div>`)
-let t=$('textarea');t.value=db.draft[name]||''
+shell(`<div class="row wrap">${id===5?['Email','Essay A','Essay B'].map((t,i)=>btn(t,'jump('+i+')',(pos===i?'primary':'soft')+' compact')).join(''):''}</div><h2 class=question>${task[0]}</h2><p lang=da>${task[1]}</p><p class=small>${idx===3?'Written rehearsal only.':idx?'Write at least 200 words for either A or B.':'Complete the email and one essay. The full writing paper allows 150 minutes.'} ${link(files[k]+'#page='+(pos+3),'View task'+(idx===1?' and graph':''))}</p><textarea lang=da aria-label="Your Danish response" placeholder="Skriv på dansk …" class=gap></textarea><div class="row between small"><span id=wc></span>Saved locally</div><div class="row wrap gap">${btn('Check writing','inspectDraft()','primary')}${btn('Explain task','showTask()')}</div><div id=tips aria-live=polite></div><div id=assist></div><div id=oralHelp></div><div class="row actions">${btn('Complete self-review','finish()','soft','id=done disabled')}<small id=need></small></div>`)
+let t=$('textarea');t.value=db.draft[name]||'';addAI($('#oralHelp'),()=>task[1]+'\n'+t.value,task[0],true)
 t.oninput=()=>{db.draft[name]=t.value;localStorage.setItem(localKey,JSON.stringify(db));$('#tips').innerHTML='';$('#wc').textContent=words(t.value)+' words';let ok=idx===3?words(t.value)>0:words(db.draft['5-0']||'')>0&&[1,2].some(j=>words(db.draft['5-'+j]||'')>=200);$('#done').disabled=!ok;$('#need').textContent=ok?'Self-assessed · no official grade':idx===3?'Add notes to complete this quest.':'Requires an email and one essay of 200+ words.'};t.oninput()
 }
 const words=t=>t.trim().split(/\s+/).filter(Boolean).length
@@ -1495,25 +1627,8 @@ if(pos&&!/(derimod|dog|fordi|selvom|derfor|mens|alligevel|på den|men\b)/iu.test
 }
 $('#tips').innerHTML='<div class=reading><b>Writing checks</b><p>'+ (h.join('</p><p>')||'No issues caught by the basic checks.')+'</p><p class=small>Rule-based suggestions only. Review meaning, accuracy and task coverage yourself.</p></div>'
 }
-// Configure an HTTPS server that calls Gemini using a server-side secret.
-// POST JSON {kind,task,answer,correctAnswer,context,language}. Return {feedback:string}.
-// Require user authentication and rate limits on the server. Never place keys here.
-const tutorEndpoint=''
-function aiButton(draft=false){return tutorEndpoint?`<div class=gap>${btn(draft?'Send draft to tutor':'Ask tutor','askTutor(this)','soft')}<div aria-live=polite></div></div>`:''}
-async function askTutor(el){
-let draft=k>3,answer=draft?$('textarea').value:bank[k][pos].choices[letters.indexOf(chosen)],out=el.nextElementSibling
-if(!answer?.trim())return out.textContent='Please add an answer.'
-let item=draft?prompts[id===6?3:pos]:bank[k][pos]
-el.disabled=true;out.textContent='Getting feedback…'
-try{
-if(new URL(tutorEndpoint).protocol!=='https:')throw Error()
-let resp=await fetch(tutorEndpoint,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'include',signal:AbortSignal.timeout(25000),body:JSON.stringify({kind:draft?'writing':'explanation',task:draft?item[1]:item.text,answer,correctAnswer:draft?null:item.choices[letters.indexOf(exams[k][3][pos])],context:draft?item[2]:[item.reading,item.why,exams[k][1]].filter(Boolean).join(' '),language:'English'})})
-if(!resp.ok)throw Error()
-let result=await resp.json();if(typeof result.feedback!=='string')throw Error();out.textContent=result.feedback
-}catch{out.textContent='Tutor unavailable. Your local checks still work.'}finally{el.disabled=false}
-}
 document.addEventListener('keydown',ev=>{
-if(dialog.open||ev.ctrlKey||ev.altKey||ev.metaKey||!$('#options')||ev.target.tagName==='TEXTAREA'||ev.repeat)return
+if(ev.target.closest?.('.askWrap')||dialog.open||ev.ctrlKey||ev.altKey||ev.metaKey||!$('#options')||ev.target.tagName==='TEXTAREA'||ev.repeat)return
 if(ev.key==='Enter'&&ev.target===document.body){ev.preventDefault();$('.check')?.click();return}
 let l=ev.key.toUpperCase();if(l.length===1&&letters.includes(l)&&letters.indexOf(l)<bank[k][pos].choices.length)pick(l)
 })
