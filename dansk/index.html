@@ -1,4 +1,5 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Danskdag · Danish citizenship practice · Sviatoslav Foshchii</title>
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Danskdag · Danish &amp; citizenship</title>
+<link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2264%22%20height%3D%2264%22%20viewBox%3D%220%200%2038%2044%22%3E%3Cpath%20fill%3D%22%23ad2849%22%20d%3D%22M1%204L19%200l18%204v19q-1%2012-18%2020Q2%2035%201%2023Z%22%2F%3E%3Cpath%20fill%3D%22%23ee4758%22%20d%3D%22M3%205L19%201l16%204v17Q34%2032%2019%2039Q4%2032%203%2022Z%22%2F%3E%3Cpath%20fill%3D%22%23fff%22%20d%3D%22M13%203l5-1v36l-5-3zM3%2014h32v5H3z%22%2F%3E%3C%2Fsvg%3E">
 <link rel="canonical" href="https://foshchii.com/dansk/">
 <meta property="og:url" content="https://foshchii.com/dansk/">
 <meta name="description" content="Study for Danish citizenship and PD3 with interactive quests, daily practice, word cards and timed quizzes based on official papers.">
@@ -76,6 +77,33 @@ dialog{background:var(--surface);color:var(--fg);padding:26px;box-shadow:0 20px 
 .focusIntro{background:linear-gradient(112deg,var(--surface),var(--soft));margin:22px 0}.focusIntro h2{margin:4px 0}.focusIntro small{color:var(--sub)}
 .labNav+p.small{margin-top:14px}.labJump{display:none}.lab .labPoint{margin:0}.lab .labPoint span{line-height:1.55}.lab .coach small{display:block;margin:8px 0}
 @media(max-width:850px){.lab .labJump{display:inline-flex;margin-bottom:12px}.lab #labText{scroll-margin:135px}.lab .labNav{display:grid;grid-template-columns:repeat(6,1fr)}.lab .labNav button{padding:10px 4px;grid-column:span 2;font-size:13px}.lab .labNav button:nth-child(n+4){grid-column:span 3}.labTitle{margin:14px 0}}
+.guideNav,.topicTiles,.sheetGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
+.guideNav.quick{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.guideNav .action,.challenge .action{justify-content:center;white-space:normal;height:auto;min-height:44px;line-height:1.35}
+.guideNav.quick .action{border:1px solid var(--line);background:var(--surface);color:var(--accent)}
+.guideNav.quick .action:hover,.topicTiles button:hover{border-color:var(--accent);transform:translateY(-1px)}
+.guide .panel{margin:14px 0;overflow-wrap:anywhere}
+.guide .topicTiles button{margin:0;text-align:left;display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:18px}
+.guide .topicTiles span{color:var(--accent);font-weight:620}
+.guide .topicTiles h3{margin:0;flex:1}
+.guideQ{padding:16px 20px}
+.guide summary{cursor:pointer;font-weight:650;padding:5px 0}
+.guide details[open]>summary{margin-bottom:10px;color:var(--accent)}
+.guide a{color:var(--accent);font-weight:650;text-underline-offset:3px}
+.guide :is(input:not([type=checkbox]),textarea,select){background:var(--faint);border:1px solid var(--line);border-radius:11px;color:var(--fg);padding:11px;max-width:100%;font-size:16px}
+.guide input:not([type=checkbox]),.guide textarea{width:100%;margin:12px 0}
+.guide textarea{min-height:165px}
+.guide .sheetGrid{grid-template-columns:repeat(auto-fit,minmax(94px,1fr))}
+.guide .longAnswer{grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr))}
+.sheetItem{padding:8px;border:1px solid var(--line);border-radius:12px}
+.sheetItem label{display:flex;gap:4px;align-items:center;justify-content:space-between}
+.sheetItem input{min-width:0}
+.sheetBar{position:sticky;top:80px;background:var(--surface);padding:12px 0;z-index:2}
+.challenge{border-top:1px solid var(--line);margin-top:16px;padding:10px 0}
+.challenge button:disabled{opacity:.63}
+.challenge button.primary:disabled{opacity:1}
+.guide .challenge [role=status]{font-weight:650}
+@media(max-width:680px){.guideNav,.topicTiles,.guideNav.quick{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.guideNav .action{padding:9px 5px;font-size:13px}.guide .topicTiles button{padding:12px}.topicTiles h3{font-size:16px}.sheetBar{top:116px}}
 </style>
 <body><header></header><main></main><dialog></dialog>
 <script>
@@ -351,7 +379,7 @@ if(!local){db={...readDB('danskdag.empty'),...data?.progress,draft:db.draft};dir
 conflict=false;localStorage.setItem(localKey+'.rev',revision);state('Synced');dialog.close();if(local)save();home()
 }
 function account(){
-dialog.innerHTML=exitBtn+(user?`<h2>Your account</h2><p class=gap>${esc(user.email)}</p><p id=state class=tag>${status}</p><p class="small gap">Answers, mistakes, XP and results sync to your Mindgarden account. Writing drafts stay on this device.</p>${conflict?'<p>Choose the progress to keep. This replaces the other copy.</p>'+btn('Load cloud progress','resolveSync(false)','primary')+btn('Use this device instead','resolveSync(true)','soft gap'):btn('Sync now','manualSync()','primary')}${btn('Log out','logout()','soft gap')}<div id=err></div>`:`<h2>Log in to Danskdag</h2><form method="post" onsubmit="authenticateLearner(event)"><p>Use your existing Mindgarden account to sync your answers, results and XP. Writing drafts stay on this device.</p><label for=email>Email</label><input id=email name=email autocapitalize=none spellcheck=false type=email autocomplete=username required><label for=pw>Password</label><input id=pw name=password type=password autocomplete=current-password required><label><input type=checkbox onchange="document.getElementById('pw').type=this.checked?'text':'password'"> Show password</label><label><input type=checkbox id=import checked> Import guest progress if this is my first sync</label><p id=err role=alert></p><button class="action primary" id=signButton>Log in</button></form><details class="gap"><summary style="cursor:pointer;font-weight:700">Forgot password or need an account?</summary><p>Open Mindgarden and select Sign in, then Forgot password or Register. Return here with the same email and password. Your browser may have saved your password under mindgarden.foshchii.com.</p><a class="action soft" href="https://mindgarden.foshchii.com/" rel="noopener noreferrer" target="_blank">Open Mindgarden ↗</a></details>`)
+dialog.innerHTML=exitBtn+(user?`<h2>Your account</h2><p class=gap>${esc(user.email)}</p><p id=state class=tag>${status}</p><p class="small gap">Answers, mistakes, XP and results sync to your Mindgarden account. Writing drafts stay on this device.</p>${conflict?'<p>Choose the progress to keep. This replaces the other copy.</p>'+btn('Load cloud progress','resolveSync(false)','primary')+btn('Use this device instead','resolveSync(true)','soft gap'):btn('Sync now','manualSync()','primary')}${btn('Log out','logout()','soft gap')}<div id=err></div>`:`<h2>Log in to Danskdag</h2><form method="post" onsubmit="authenticateLearner(event)"><p>Enter the email you registered with Mindgarden and your Mindgarden password. Check which account your browser filled in.</p><label for=email>Email</label><input id=email name=email autocapitalize=none spellcheck=false type=email autocomplete=username required><label for=pw>Password</label><input id=pw name=password type=password autocomplete=current-password required><label><input type=checkbox onchange="document.getElementById('pw').type=this.checked?'text':'password'"> Show password</label><label><input type=checkbox id=import checked> Import guest progress if this is my first sync</label><p id=err role=alert></p><button class="action primary" id=signButton>Log in</button></form><details class="gap" open><summary style="cursor:pointer;font-weight:700">Forgot password or need an account?</summary><p>Open Mindgarden and select Sign in, then Forgot password or Register. Return here with the same email and password. Your browser may have saved your password under mindgarden.foshchii.com.</p><a class="action soft" href="https://mindgarden.foshchii.com/" rel="noopener noreferrer" target="_blank">Open Mindgarden ↗</a></details>`)
 dialog.showModal()
 }
 async function manualSync(){if(dirty){state('Saving…');await push()}else{dialog.close();await refreshProgress(true);if(!dialog.open)account()}if(conflict)account()}
@@ -410,6 +438,7 @@ return total
 }
 const focusTopics=['History & society','Danish values','Current affairs','PD3 reading','Words in context','Residence test','Mixed practice']
 function focusKeys(topic){
+if(topic>=7)return chapterKeys(topic-7)
 return keys.filter(key=>{let [g,i]=key.split(':').map(Number);return topic===6||topic===(g===2?5:g===3?i<8?3:4:i<35?0:i<40?2:1)})
 }
 function focusIntro(){
@@ -421,7 +450,7 @@ clearInterval(timer);dialog.close();profile();daily=false;r=reviewKey=id=null;vi
 let run=db.focus
 main.innerHTML=`<div class="page study">${btn('← Exam room',"route('exams')")}<h1 class=gap>Targeted practice</h1><p>Questions from adapted papers. Missed answers come first, then reviews due today and questions you haven’t solved. Each set contains up to 10 questions.</p>
 ${run?`<section class="panel body focusBox"><div class=eyebrow>Latest set · ${run.done.length} / ${run.keys.length}</div><h2>${focusTopics[run.topic]}</h2>${meter(run.done.length,run.keys.length)}${btn(run.done.length===run.keys.length?'See results':'Continue set','focusNext()','primary gap')}</section>`:''}
-<div class=units>${focusTopics.map((topic,i)=>{let pool=focusKeys(i),n=pool.filter(x=>db.mastered[x]).length,m=pool.filter(x=>db.errors[x]).length
+<div class=units>${focusTopics.slice(0,7).map((topic,i)=>{let pool=focusKeys(i),n=pool.filter(x=>db.mastered[x]).length,m=pool.filter(x=>db.errors[x]).length
 return `<section class="panel body"><div class=eyebrow>${n} / ${pool.length} solved · ${m} missed</div><h2>${topic}</h2>${meter(n,pool.length)}${btn('Practise '+Math.min(pool.length,10),'focusStart('+i+')','soft gap')}</section>`}).join('')}</div></div>`
 }
 function focusStart(topic,missOnly=false){
@@ -483,7 +512,7 @@ selected=nextTrail()
 let done=oneDay()?.done.length||0,won=trails.filter(i=>db.wins[i]).length,missed=Object.keys(db.errors).length+Object.keys(study().missed||{}).length
 let count=Object.keys(db.cards).filter(x=>db.cards[x].level>0).length
 main.innerHTML=`<div class="row between wrap intro"><div><div class=eyebrow>Danish citizenship</div><h1>Quest map</h1></div>${btn(icon('book')+' Written course · '+Object.keys(study().done).length+'/72','courses()','primary')}<div class="row statline"><span>${icon('cup',18)} ${won} / 7 badges</span><span>${icon('check',19)} ${Object.keys(db.mastered).length} / 131 solved</span></div></div>
-<div class="islands"><section class="panel adventure"><div class=map>
+${guideShortcuts()}<div class="islands"><section class="panel adventure"><div class=map>
 <img src="./quest-island.webp" alt="Danish island with a lighthouse, a harbour, a windmill and a castle" fetchpriority="high">
 ${trails.map((n,j)=>`<button class="pin ${db.wins[n]?'gold':''}" data-id="${n}" onclick="selectStop(${n})" aria-label="Quest ${j+1}, ${names[n]}" style="left:${coords[j][0]}%;top:${coords[j][1]}%"><span>${db.wins[n]?icon('check',18):j+1}</span><em>${names[n]}</em></button>`).join('')}
 </div><div id=stop aria-live=polite></div></section>
@@ -593,7 +622,7 @@ function courses(stage=Math.floor(study().last/18)){
 let c=study(),n=Object.keys(c.done).length,start=stage*18,next=Array.from({length:18},(_,j)=>start+j).find(i=>!c.done[i])
 if(Math.floor(c.last/18)===stage&&!c.done[c.last])next=c.last
 coursePage(`<div class="row between wrap"><div><div class=eyebrow>Written Danish · ${n} / 72 lessons</div><h1>Learning path</h1></div>${btn(icon('book')+' Grammar & words','referenceOpen()')}</div>
-<p>Original practice with approximate levels. Choose any starting point. For adapted past papers, open Exams.</p><button class="link" style="margin-bottom:18px" onclick="placement()">Find your starting point · 16 questions →</button>
+${guideShortcuts()}<p>Original practice with approximate levels. Choose any starting point. For adapted past papers, open Exams.</p><button class="link" style="margin-bottom:18px" onclick="placement()">Find your starting point · 16 questions →</button>
 <div class=levels>${stages.map((s,j)=>btn(s,'courses('+j+')',j===stage?'primary':'soft')).join('')}</div>
 <div class="panel body focusBox"><div class=eyebrow>${next==null?'Stage complete':'Up next · Lesson '+(next+1)}</div><h2>${next==null?stages[stage]:lessons[next][0]}</h2><p>${next==null?'Revisit a chapter or choose another stage.':lessons[next][1]}</p>${next==null?'':btn(c.steps[next]?'Continue lesson':'Start lesson','learn('+next+')','primary')}${meter(lessons.slice(start,start+18).filter((_,j)=>c.done[start+j]).length,18)}</div>
 <div class=units>${chapters.slice(stage*6,stage*6+6).map((title,j)=>{
@@ -691,9 +720,255 @@ $('#suggestion').scrollIntoView()
 }
 }
 
+const authority={
+pr:'https://www.nyidanmark.dk/en-GB/You-want-to-apply/Permanent%20residence%20permit/Permanent%20residence',
+cit:'https://uim.dk/statsborgerskab/udenlandske-statsborgere/betingelser/',
+res:'https://danskogproever.dk/borger/medborgerskabsproeve-permanent-ophold/forberedelse-til-medborgerskabsproeven/',
+nat:'https://danskogproever.dk/borger/indfoedsretsproeve-statsborgerskab/forberedelse-til-indfoedsretsproeven/',
+facts:'https://danskogproever.dk/media/4vbfd0ac/laeremateriale-til-medborgerskabsproeven.pdf',
+pd2:'https://danskogproever.dk/sprogcenter/danskproever/om-proeve-i-dansk-2-pd2-indhold-og-niveau/',
+pd3:'https://danskogproever.dk/borger/danskproever/om-proeve-i-dansk-3-indhold-og-bedoemmelse/',
+apply:'https://uim.dk/statsborgerskab/udenlandske-statsborgere/indgivelse-af-ansoegningen/',
+ceremony:'https://uim.dk/statsborgerskab/udenlandske-statsborgere/deltagelse-i-en-kommunal-grundlovsceremoni/'
+}
+const faqGroups=['Residence FAQ','Citizenship FAQ','Exams & study']
+const guideItems=[
+[0,'Which residence route is this?','This guide follows the ordinary adult non-EU route for people with a Danish residence permit, including work permits. EU residence rights, special schemes and exemptions can follow different rules. Check the legal basis on your permit. You must still meet its conditions.','pr'],
+[0,'When can I qualify?','The usual route requires eight years of qualifying uninterrupted legal residence, all basic requirements and at least two of four supplementary requirements. Four years can suffice if you meet all four plus the basic conditions. Check interruptions, time abroad and qualifying periods. Do not let your current permit expire while planning.','pr'],
+[0,'What are the basic checks?','Review age, current permit, residence history, criminal record, overdue public debt, benefits, Danish language, the residence and self-support declaration, work history, current employment and cooperation in establishing identity. Exemptions are individual.','pr'],
+[0,'What counts as work?','Normally you need at least three years and six months of qualifying full-time work in the previous four years, and employment at the time of the decision. Check rules for self-employment, hours, leave, subsidies and work abroad in the official guidance.','pr'],
+[0,'Which four supplementary conditions can I combine?','1. PD3 or accepted equivalent. 2. Four years of qualifying employment in the last four and a half years. 3. Medborgerskabsprøven or documented qualifying active citizenship for at least one year. 4. Meeting the indexed average annual taxable income requirement over the previous two years. Check the current amount before applying.','pr'],
+[0,'I already passed PD2. What next?','A passed PD2 or an accepted equivalent normally meets the basic language condition. PD3 can also count as one supplementary condition. The active citizen exam is a separate option. Passing Indfødsretsprøven does not replace it. Keep your original exam certificates.','pr'],
+[0,'Do benefits or debts matter?','Check the four-year period for certain benefits under the Active Social Policy Act or Integration Act. The legal basis of the payment matters. Review the listed exceptions and the authority’s specific categories of overdue public debt. Ask the municipality which law covered any payment you are unsure about.','pr'],
+[0,'Which documents should I gather?','For work-based residence, prepare a copy of every passport page including covers, the fee receipt, language certificate, employment records and supporting evidence for your supplementary conditions. Examples include tax statements, payslips and the active citizen certificate. Other routes may need housing or family evidence. Use the form’s personal checklist.','pr'],
+[0,'How do I submit and finish?','Follow New to Denmark to create a case order ID, pay the applicable fee and complete the appropriate application, normally TU1-4 online. Save the receipt. Follow the biometric instructions promptly and book an appointment for fingerprints and a photo. Monitor Digital Post.','pr'],
+[1,'How long must I have lived in Denmark?','Ordinary naturalisation normally requires nine years of uninterrupted residence. Separate rules apply to some groups. Check how travel and longer stays abroad affect continuity.','ophold'],
+[1,'How long must I have held permanent residence?','Normally you must live in Denmark and have held permanent residence for two years by the end of the month in which the naturalisation bill is expected to pass. Timing and exceptions depend on the route.','tidsubegraenset-opholdstilladelse-og-bopael-i-danmark'],
+[1,'Which language certificate counts?','The general rule is PD3 or accepted equivalent. PD2 or an accepted alternative may suffice if you received no qualifying assistance under the Active Social Policy Act or Integration Act in the last two years and no more than three months in total in the last nine years. Check the ministry’s exact evidence rules.','danskkundskaber'],
+[1,'What knowledge test do I need?','The standard test is Indfødsretsprøven af 2021. Older certificates and exemptions have specific rules. The residence test is a different exam. Danish values are tested within the citizenship paper.','indfoedsretsproeven-af-2021'],
+[1,'What is the work requirement?','Normally you need three years and six months of qualifying ordinary full-time work or equivalent self-employment in the four years before the bill is introduced. You must also meet the labour-market attachment requirement at introduction. Report relevant changes after applying.','beskaeftigelse'],
+[1,'How does self-support differ from the language rule?','Ordinarily, no covered assistance in the previous two years and no more than four months in total in the last five years. This is separate from the longer lookback for using PD2. Check exactly which payments count.','selvforsoergelse'],
+[1,'What about fines or convictions?','Certain offences can exclude applicants or trigger waiting periods. Check fines and pending cases too. Disclose relevant matters in Denmark and abroad as instructed.','strafbare-forhold'],
+[1,'Which debts should I check?','Review overdue amounts owed to the public sector. The ministry lists affected debt types and exceptions. Check your records and retain evidence of payment.','gaeld-til-det-offentlige'],
+[1,'What declaration will I sign?','Read the commitments concerning allegiance to Denmark, respect for Danish law, democracy and fundamental legal principles before applying.','afgivelse-af-erklaering-om-troskab-og-loyalitet'],
+[1,'What documents go with the application?','Usually the passport identity page, permanent residence evidence, language diploma and citizenship test certificate. Check additional evidence for employment, children, exceptions or special circumstances. Follow the ministry’s digital application and current fee instructions. Keep the receipt and monitor Digital Post.','apply'],
+[1,'What happens after applying?','Naturalisation normally involves inclusion in a bill passed by Parliament. Check your notification and the bill for a municipal constitution ceremony requirement. Contact your municipality about dates, deadlines and identification. Follow the instructions for your citizenship certificate before applying for a passport.','ceremony'],
+[2,'How do I prepare for the active citizen exam?','Medborgerskabsprøven has 25 multiple-choice questions in 30 minutes. At least 20 must be correct. Read all 26 fact sheets and use past papers. The official preparation page links to each exam and its key.','res'],
+[2,'Can I pass citizenship with 40 out of 45?','Only if at least four of the five values answers are correct. You need both 36 out of 45 overall and 4 out of 5 on values in 45 minutes. Study 35 syllabus questions, five current events and five values questions. Follow Danish news through exam day. Past news questions reflect their original dates.','nat'],
+[2,'Which edition should I use?','The winter 2026 study materials also cover summer 2027. Check the authority’s preparation pages for the edition for your own sitting. Use the official books alongside these drills.','nat'],
+[2,'What does PD2 cover?','Reading includes finding specific facts, matching notices, choosing missing words and sentences, and locating answers in paragraphs. Writing combines one practical formal or semi-formal message with a personal email of at least 100 words. Oral work includes a presentation, questions and an everyday picture-based exchange.','pd2'],
+[2,'What does PD3 cover?','B2 reading includes 15 short answers in 25 minutes, followed by multiple choice, missing paragraphs and word gaps in 65 minutes. Writing gives 150 minutes for a personal email and a 200-word minimum essay. Oral assessment includes a prepared presentation, follow-ups and discussion of an unseen topic.','pd3'],
+[2,'How is PD3 graded?','Reading, writing and speaking receive separate grades. Speaking counts twice. The weighted average must be at least 2.0. Add reading, writing and twice the oral grade, then divide by four. Practice scores here are not official grades.','pd3'],
+[2,'Where do I find registration dates?','Check your test provider for the current date, deadline, fee and accepted identification. Register separately for each exam. For the citizenship test the authority says to register directly with the provider at least five weeks before the test.','https://danskogproever.dk/borger/indfoedsretsproeve-statsborgerskab/om-indfoedsretsproeven/']
+]
+function guideUrl(k){return authority[k]||(k.startsWith('https://')?k:authority.cit+k+'/')}
+const planLabels=['Resources & FAQ','Danish topics','Residence','Citizenship','Past papers','Oral prep']
+function guidePage(section,body){
+clearInterval(timer);daily=false;profile();dialog.close();id=r=reviewKey=null;view='exams';nav();scrollTo(0,0)
+main.innerHTML=`<div class="page guide"><div class="row wrap between"><div class=eyebrow>Denmark · Study plan</div>${btn('← Map','home()','soft compact')}</div><h1>${planLabels[section]}</h1><div class="guideNav">${planLabels.map((s,i)=>btn(s,'guide('+i+')',(section===i?'primary':'soft')+' compact')).join('')}</div>${body}</div>`
+}
+function guide(i=0){
+if(i===0)return faq()
+if(i===1)return themes()
+if(i===2)return residence()
+if(i===3)return nationality()
+if(i===4)return paperList()
+if(i===5)return rehearsal()
+}
+function faq(group=0){
+guidePage(0,`<div class="panel body focusBox"><h2>Which test belongs to which route?</h2><p><b>Permanent residence</b> · PD2 is the usual language baseline. PD3 and the active citizen exam can each meet a separate supplementary condition.</p><p><b>Citizenship</b> · Generally PD3 and the citizenship test, with exceptions. Check the language rule below if you already have PD2.</p><div class="row wrap">${link(authority.pr,'New to Denmark ↗')}${link(authority.cit,'Ministry rules ↗')}</div></div>
+<p class=small>General adult routes · Checked 29 December 2026. Individual rules and exceptions vary. Confirm current requirements before applying. No documents are collected here.</p>
+<input id=guideSearch type=search aria-label="Search all questions" placeholder="Search all topics, e.g. PD2, income or passport">
+<div class="row wrap gap" id=guideFilter>${faqGroups.map((s,i)=>btn(s,'faq('+i+')',group===i?'primary compact':'soft compact')).join('')}</div><div id=guideResults></div><div id=docList class="panel body"></div>`)
+function filter(){
+let q=$('#guideSearch').value.toLowerCase().trim()
+$('#guideResults').innerHTML=guideItems.filter(([g,h,t])=>q?(faqGroups[g]+' '+h+' '+t).toLowerCase().includes(q):group===g).map(([g,h,t,k])=>`<details class="panel guideQ"><summary>${h}</summary><p>${t}</p>${link(guideUrl(k),'Official guidance ↗')}</details>`).join('')||'<p>No results. Try a shorter search.</p>'
+}
+$('#guideSearch').oninput=filter;filter()
+let items=[['Passport including covers and blank pages for work-based route','Current permit and residence timeline','Language diploma','Employment proof and tax records','Evidence for supplementary criteria','Fee receipt and application copy','Biometrics and Digital Post follow-up'],['Passport identity page','Permanent residence evidence','Language certificate','Indfødsretsprøven certificate','Work evidence and any extra attachments','Application receipt and Digital Post follow-up','Ceremony instructions if applicable'],['Confirm the correct handbook edition','Confirm provider, date and ID','Save registration confirmation','Keep proof of passing']][group]
+let localDocs=localKey+'.guideChecks',checks=JSON.parse(localStorage.getItem(localDocs)||'{}')
+$('#docList').innerHTML='<h2>My checklist</h2><p class=small>Saved on this device only. This is a reminder list, not an eligibility decision.</p>'+items.map((s,j)=>`<label class=labPoint><input type=checkbox data-doc="${group}-${j}" ${checks[group+'-'+j]?'checked':''}>${s}</label>`).join('')
+document.querySelectorAll('[data-doc]').forEach(x=>x.onchange=()=>{checks[x.dataset.doc]=x.checked;localStorage.setItem(localDocs,JSON.stringify(checks))})
+}
+
+const mediaRoot='https://danskogproever.dk/media/'
+const archive=[
+['PD3 · Reading 1','Summer 2023',25,'n3iio431/pd3-laeseforstaaelse-1-opgavehaefte-sommer-2023','szzplwje/pd3-tekstsamling-sommer-2023','f5dlnjbt/rettenoegle-dp3-delproeve-1-sommer-2023-pdf',['sten|store sten','kvalitetsvandrevej','græs|høj bevoksning|trampesti','ni|9','krydrede|de er krydrede','deltagerne|deltagerne selv','skrive opslag|twitte|skrive opslag og twitte','ni måneder|9 måneder|ca ni måneder|ca 9 måneder','h6|barak h6|i barak h6','15 juni|15 juni 1920|15/6|15/6/1920','ja','jobsøgning|jobsøgningskurser|kurser i jobsøgning','netværk|at skabe netværk|skabe netværk','færre ansøgere|der er færre ansøgere','billig husleje|huslejen er billig|lav husleje|huslejen er lav']],
+['PD2 · Reading 1','Winter 2021',30,'zy0jfrd3/pd2-laeseforstaaelse-1-opgavehaefte-vinter-2021','l2flsoum/pd2-laeseforstaaelse-1-teksthaefte-vinter-2021','sjgneglh/pd2-rettenoegle-til-laeseforstaaelse-1-vinter-2021',['Øster Dalsgaard','køkkenassistent|plejecenter norahus|norahus|køkkenassistent på plejecenter norahus','køkkenleder|de vilde svaner','ernæringsassistent|ældrecaféen|ældrecafeen','kantinemedarbejder|it consult wwb','samsø og vejlø|vejlø og samsø|samsø ølejr og vejlø ølejr',...'BGFEDI']],
+['PD2 · Reading 2','Winter 2021',60,'4mbbof1d/pd2-laeseforstaaelse-2-vinter-2021','','nj1hv4v2/pd2-rettenoegle-til-laeseforstaaelse-2-vinter-2021',['for','svært','heldigvis','altid','bedst','men','sjovt','besøg',...'ECBDFDFCHG']],
+['Medborgerskabsprøven','June 2026',30,'cj4mragi/medborgerskabsproeven-2026-06','','yrjciiaz/medborgerskabsproeven-2026-06-retteark',[...'AABCBACCBABBCABCABCABACAB']],
+['Medborgerskabsprøven','November 2025',30,'qwglf1ny/medborgerskabsproeven-2025-11','','hxuasrsb/medborgerskabsproeven-2025-11-retteark',[...'CACBACCBABBCBAACCABBCBAAC']],
+['Indfødsretsprøven','November 2025',45,'szvlnl5x/indfoedsretsproeven-2025-11','','5q2l442n/indfoedsretsproeven-2025-11-retteark',[...'BBCBAACABCCBACBABACBCABCAABCABCCABCBACCBAABCC']],
+['Indfødsretsprøven','May 2025',45,'lwxou1oq/indfoedsretsproeven-2025-05','','lruk42s5/indfoedsretsproeven-2025-05-retteark',[...'BACCAACBBACABBCACBCBCBCCABACACBBAACBABACAABBA']]
+]
+const paperUrl=p=>mediaRoot+p+'.pdf'
+const paperText=s=>s.toLowerCase().normalize('NFC').replace(/[.,!?]/g,'').trim().replace(/\s+/g,' ')
+function gradePaper(n,a){
+let key=archive[n][6],ok=key.map((v,j)=>v.split('|').some(x=>paperText(x)===paperText(a[j]||''))),total=ok.filter(Boolean).length,values=ok.slice(40).filter(Boolean).length
+return {ok,total,values,passed:n>=5?total>=36&&values>=4:n>=3?total>=20:null}
+}
+function paperList(){
+guidePage(4,`<div class="panel body focusBox"><h2>Official papers · interactive answers</h2><p>Open the authority’s original PDF beside the answer sheet. Use an optional timer. Answers stay on this device. Only summary scores can sync.</p>${btn('Adapted exams in Danskdag',"route('exams')")}</div>${archive.map(([name,date,min,,,__,ans],i)=>{
+let state=db.draft['archive'+i],result=db.paperScores?.[i]
+return `<div class="panel body row between wrap"><div><div class=eyebrow>${date} · ${min} min</div><h2>${name}</h2><small>${ans.length} questions ${result?'· Last score '+result.total+'/'+ans.length+(i>4?' · Values '+result.values+'/5':''):''}</small></div>${btn(state?.finished?'Review':state?'Resume':'Open paper','paper('+i+')','primary')}</div>`}).join('')}`)
+}
+function paper(n){
+let [name,date,minutes,booklet,reading,key,answers]=archive[n],keyName='archive'+n,state=db.draft[keyName]??={answers:{}},a=state.answers,finished=!!state.finished,result=gradePaper(n,a)
+let num=j=>j+1+(n===2?12:0)
+guidePage(4,`<section class="panel body"><div class=eyebrow>${date} · ${minutes} minutes</div><h2>${name}</h2><p>Read the official questions in a new tab and answer here. ${n>=3?'Choose only letters shown in the paper. Answer as of the original date.':'Use short answers or the indicated letters. Compare any unmatched wording with the official key.'}</p>
+<div class="row wrap">${link(paperUrl(booklet),'Questions ↗')}${reading?link(paperUrl(reading),'Reading booklet ↗'):''}${finished?link(paperUrl(key),'Official key ↗'):''}</div>
+${finished?`<div class=reading><h2>${result.total} / ${answers.length} ${result.passed==null?'matched':result.passed?'· Practice pass':'· Keep practising'}</h2>${n>=5?'Values '+result.values+'/5 · Need 36 overall and 4 values.':n>=3?'Target 20/25.':'Short answers use exact variants. This score is not a Danish grade.'}<p>${state.expired?'Timer ended. ':''}Review the answers below.</p>${btn('New attempt','newPaper('+n+')','primary')} ${btn('All papers','paperList()')}</div>`:`<div class="sheetBar row between wrap"><b id=sheetCount></b><button class="action soft compact" id=sheetClock>Start timer</button></div>`}
+<div class="sheetGrid ${n<3?'longAnswer':''}">${answers.map((answer,j)=>`<div class=sheetItem><label>${num(j)}. ${finished?(result.ok[j]?'✓':'×'):''}${n<3?`<input type=text lang=da maxlength=180 autocomplete=off spellcheck=false aria-label="Answer ${num(j)}" data-q=${j} value="${esc(a[j]||'')}" placeholder="${n===1&&j>=6||n===2&&j>=8?'Letter':'Kort svar'}" ${finished?'disabled':''}>`:`<select data-q=${j} aria-label="Answer ${num(j)}" ${finished?'disabled':''}><option value="">–</option>${['A','B','C'].map(l=>'<option '+(a[j]===l?'selected':'')+'>'+l+'</option>').join('')}</select>`}</label>${finished&&!result.ok[j]?'<small>Key · '+answer.split('|').slice(0,3).join(' / ')+'</small>':''}</div>`).join('')}</div>
+${finished?'':btn('Check answers','', 'primary gap','id=gradeSheet')} ${btn('Back to papers','paperList()','soft gap')}</section>`)
+function persist(){localStorage.setItem(localKey,JSON.stringify(db))}
+function count(){let c=Object.values(a).filter(s=>s.trim()).length;$('#sheetCount').textContent=c+' / '+answers.length+' answered';return c}
+function end(expired){if(state.finished)return;state.finished=true;state.expired=expired;let {total,values}=gradePaper(n,a);db.paperScores??={};db.paperScores[n]={total,values};eventDay('archive:'+n);save();paper(n)}
+function tick(){
+let left=Math.ceil((state.end-Date.now())/1000)
+if(left<=0)return end(true)
+$('#sheetClock').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0')+' left'
+}
+if(finished)return
+persist();count()
+document.querySelectorAll('[data-q]').forEach(x=>x.oninput=()=>{a[x.dataset.q]=x.value;persist();count()})
+$('#gradeSheet').onclick=()=>{let gap=answers.length-count();if(!gap||confirm(gap+' unanswered. Submit this attempt?'))end(false)}
+function start(){if(!state.end)state.end=Date.now()+minutes*60000;persist();$('#sheetClock').disabled=true;timer=setInterval(tick,500);tick()}
+$('#sheetClock').onclick=()=>{if(confirm('The clock keeps running if you leave. Unanswered questions score zero when time expires. Start now?'))start()}
+if(state.end)start()
+}
+function newPaper(n){if(confirm('Replace the saved answers for this paper? Your latest score stays until you submit again.')){delete db.draft['archive'+n];paper(n)}}
+
+const themeData=`Introductions & contact details|1,5,7,8,28|snabel-a|@|&|#|Min fødselsdag er den ___ maj.|første|en|ét|Use an ordinal for dates. Read 1. maj as første maj.|Stav et navn med æ, ø eller å. Skriv en fiktiv adresse, en ugedag, en dato og et klokkeslæt.
+People & homes|4,5,6|en lænestol|an armchair|a bedroom|a cupboard|Vi bor her. Det er ___ stue.|vores|os|vi|Vores expresses possession. Os is an object and vi is a subject.|Beskriv din familie, to rum og tre møbler.
+Jobs & studies|9,23,37|en lærling|an apprentice|a teacher|a manager|Arbejder du ikke? ___, jeg arbejder i en butik.|Jo|Nej|Måske ikke|Jo contradicts a negative question. Use ja to confirm a positive question.|Fortæl om et arbejde og et kursus. Stil to spørgsmål og svar på dem.
+Eating out & shopping|10,11,12,31,33|byttepenge|change in cash|a menu|a bill|Hvor ___ mælk skal vi købe?|meget|mange|få|Use meget or lidt with milk, mange or få with countable items like æbler.|Bestil mad og drikke. Spørg om prisen, og skriv beløbet med bogstaver.
+Free time & transport|13,14,15|et stoppested|a bus stop|a crossing|a bicycle lane|Jeg spiller fodbold ___ Nørrebro.|på|til|af|Use på Nørrebro and på Vesterbro, but i København and i Ørestad.|Beskriv din rute til sport. Hvornår tager du bussen, og hvor skifter du?
+Places & plans|2,3,16,17,18|efterår|autumn|spring|winter|I morgen skal vi ___ til Fyn.|rejse|rejser|rejste|A modal verb like skal takes the infinitive without at.|Vælg en årstid. Beskriv vejret, og fortæl om et land, en nationalitet og et sprog.
+Background & neighbourhood|19,20,21,36|et kvarter|a neighbourhood|a neighbour|a tenant|___ jeg kom til Danmark i 2022, boede jeg i Odense.|Da|Når|Hvornår|Da introduces a single past event. Når covers repeated or future events. Hvornår asks when.|Beskriv dit gamle og dit nye kvarter. Hvad savner du?
+Work & qualifications|22,24,30,42|en ansættelse|employment|an exam|a timetable|Ved du, hvornår ___?|kurset begynder|begynder kurset|begynder det kurset|Use subject before verb inside an indirect question.|Skriv til en skole om dine kvalifikationer. Spørg, hvornår du kan starte.
+Old & new|25,26,32|brugt|second-hand|bright|expensive|Jeg vil gerne prøve ___ røde jakke.|den|det|de|Den is for a singular en-word. Use det with an et-word and de for plurals.|Sammenlign priser og farver på tøj og møbler i to genbrugsbutikker.
+Media & music|38,39,45|handlingen|the plot|the stage|the singer|Jeg ___ ikke, hvordan filmen ender.|ved|kender|laver|Ved introduces a fact or a question clause. Kender takes something familiar, like a band.|Genfortæl handlingen i en bog eller serie. Anbefal også en koncert.
+Travel & holidays|34,35,36|en afbestilling|a cancellation|a departure|a receipt|Toget var aflyst, så ___ en bus.|vi tog|tog vi|tage vi|When så joins a cause to its result, the next clause can start with the subject. Så tog vi means then we took.|Skriv en mail om en campingferie eller en storbyferie. Forklar en ændring i planen.
+Health & feelings|27,29,30|svimmel|dizzy|angry|relaxed|Jeg har haft ondt i ryggen ___ tre dage.|i|siden|om|Use i for duration and siden for a starting point.|Beskriv en persons udseende, humør og symptomer. Skriv en kort sygemelding.
+Lifelong learning|37,38,49|efteruddannelse|continuing education|school holidays|an entrance exam|Jeg læser højt ___ øve min udtale.|for at|fordi|på grund af|For at introduces a purpose with an infinitive. Fordi takes a clause and på grund af a noun phrase.|Forklar, hvordan du lærer nye ord. Giv et eksempel på en strategi, der virker.
+Meeting people|43,44,52|et fællesskab|a community|a disagreement|a responsibility|Vi ___ på caféen hver fredag for at tale sammen.|mødes|møder|mødte|Mødes means meet each other. Møder normally needs an object here, as in jeg møder Lea.|Invitér to nye naboer. Foreslå et sted, og forklar, hvordan I kan lære hinanden at kende.
+Quality of life|45,48,60|trivsel|well-being|income|working hours|___ jeg har travlt, går jeg en tur hver dag.|Selvom|Alligevel|Derfor|Selvom introduces a subordinate clause. After a full stop use Alligevel går jeg with inversion.|Hvad gør dig glad? Hvad laver du i din fritid? Afvej tid og penge.
+Traditions & milestones|36,51,54|en mærkedag|a special occasion|a weekday|a deadline|Vi fejrer ___ jul og nytår sammen.|både|begge|hverken|Både pairs with og. Begge to stands alone. Hverken pairs with eller.|Fortæl om en mærkedag. Sammenlign to traditioner, og forklar, hvad gæsterne gør.
+Housing|25,27,53|et depositum|a security deposit|a rental contract|a notice period|Nøglerne ___ på bordet nu.|ligger|lægger|sætter|Ligger describes a position. Lægger needs an object you put somewhere.|Skriv til udlejeren om en skade. Forklar, hvor den er, og foreslå en tid.
+Dreams & ambitions|48,57,66|et mål|a goal|a wish list|a failure|Jeg ___ på at skifte fag.|tænker|synes|mener|Tænker på means thinking about. Tror expresses belief, synes an evaluation and mener a considered opinion.|Beskriv dit mål om fem år. Hvad ville du gøre, hvis du fik mere tid?
+Technology & AI|37,58,71|en fejlkilde|a source of error|a password|a search result|Hun spørger, om ___ på svaret.|vi kan stole|kan vi stole|vi stole kan|In an indirect question the subject comes before the modal. Stole på means trust.|Bør elever bruge kunstig intelligens? Giv et argument for, en risiko og en løsning.
+Climate & consumption|49,61,62,63|en udledning|an emission|a forecast|an expense|Jo højere prisen er, ___ mindre køber vi.|desto|derfor|fordi|Jo and desto link two changing quantities. Desto mindre comes before the finite verb.|Sammenlign reparation og nykøb. Diskutér både pris og klima.
+School & education|43,52,58|undervisningspligt|compulsory education|school fees|a school board|Læreren forklarer, hvorfor ___ tidligt fri.|eleverne ikke får|eleverne får ikke|får eleverne ikke|In a subordinate clause, ikke normally precedes the finite verb.|Diskutér, om skoledagen skal være kortere. Inddrag elever og forældre.
+Diversity & participation|59,67,69|lige vilkår|equal conditions|shared interests|private rules|Alle kan søge, ___ de har erfaring eller ej.|uanset om|trods|på grund af|Uanset om introduces alternatives. Trods normally takes a noun phrase.|Hvilke barrierer kan nye medlemmer møde i en forening? Foreslå to ændringer.
+Personal finance|46,47,55,56|rådighedsbeløb|money left after fixed costs|an interest rate|gross salary|Huslejen steg fra 8.000 til 8.400 kr. Den steg ___ 400 kr.|med|til|fra|Fra marks the start, til the new total and med the change.|Forklar, hvordan huslejestigningen påvirker et budget. Prioritér to besparelser.
+News & sources|57,64,68,72|en overskrift|a headline|a witness|an editor|___ avisen er tallet faldet.|Ifølge|Der|Fordi|Ifølge attributes a claim to a source. Der er introduces something. Fordi gives a reason.|Sammenlign to overskrifter om samme sag. Skeln mellem fakta og holdninger.`.split('\n').map(s=>s.split('|'))
+function themes(){
+guidePage(1,'<p>24 themes across four stages. Each has a vocabulary check, grammar practice, a writing task and related lessons. Choose a starting point or revisit a gap.</p><div class="row wrap">'+btn('Placement check','placement()')+btn('Grammar guide','referenceOpen()')+'</div>'+[0,1,2,3].map(l=>'<h2 class=gap>Stage '+(l+1)+'</h2><div class=topicTiles>'+themeData.slice(l*6,l*6+6).map(([title,ids,v],j)=>{
+let i=l*6+j,n=Number(!!db.checks?.['v'+i])+Number(!!db.checks?.['g'+i])
+return `<button class="panel body" onclick="themeLesson(${i})"><small>${i+1} · ${n}/2 checks ${db.draft['t'+i]?' · Draft':''}</small><h3>${title}</h3>${meter(n,2)}<span lang=da>${v} →</span></button>`}).join('')+'</div>').join(''))
+}
+function themeLesson(i){
+let [title,ids,v,x,y,z,q,a,b,c,why,prompt]=themeData[i]
+guidePage(1,`<section class="panel body"><div class=eyebrow>Stage ${Math.floor(i/6)+1} · Theme ${i+1} / 24</div><h2>${title}</h2>${challenge('v'+i,v,[x,y,z],v+' means '+x+' in this context.')}${challenge('g'+i,q,[a,b,c],why)}<h3>Go deeper</h3><div class="row wrap">${ids.split(',').map(n=>btn(lessons[n-1][1],'learn('+(n-1)+')','soft compact')).join('')}</div></section><div id=notePad class="panel body"></div><div class="row between wrap">${btn('All topics','themes()')}${i<23?btn('Next theme →','themeLesson('+(i+1)+')','primary'):btn('Exam room',"route('exams')",'primary')}</div>`)
+notePad('t'+i,prompt)
+}
+function notePad(k,prompt){
+$('#notePad').innerHTML=`<label for=noteText lang=da><strong>${prompt}</strong></label><textarea lang=da id=noteText maxlength=16000 placeholder="Skriv her …">${esc(db.draft[k]||'')}</textarea><div class="row between wrap"><small id=wordTotal></small>${btn('Check grammar',"mountCoach($('#noteText'),$('#coachResults'))")}</div><div id=coachResults></div>`
+let t=$('#noteText')
+function count(){$('#wordTotal').textContent=words(t.value)+' words · Device only'}
+t.oninput=()=>{db.draft[k]=t.value;localStorage.setItem(localKey,JSON.stringify(db));count();$('#coachResults').innerHTML=''}
+count()
+}
+
+const sheets=`5|School|Hvad har børn i Danmark som udgangspunkt pligt til?|At modtage undervisning|At gå i en folkeskole|At gå i en privatskole|Undervisningspligt means compulsory education. Families have several ways to meet it.
+11|Education|Hvad står SU for?|Statens Uddannelsesstøtte|Skolernes Undervisningsplan|Studerendes Uddannelsesråd|SU is financial support for eligible students.
+17|Childcare|Hvilket tilbud er typisk for de yngste børn?|Vuggestue|Fritidsklub|Efterskole|A vuggestue is a nursery. Children generally move on to børnehave.
+21|Work|Hvem indgår typisk en kollektiv overenskomst?|Arbejdsgivere og fagforeninger|Folketinget og domstolene|Kommuner og vælgerne|Representatives negotiate pay and working conditions under the Danish labour market model.
+30|Business|Hvilket erhverv leverede smør og bacon til britiske kunder i 1800-tallet?|Landbruget|Fiskeriet|Skovbruget|Dairy and pork exports were central to the development of Danish agriculture.
+34|Welfare|Hvordan finansieres velfærdsstaten i høj grad?|Via skatter og afgifter|Via private donationer|Via medlemskontingenter|Tax revenue pays for shared services and social protection.
+40|Family life|Hvad er barselsorlov knyttet til?|At blive forælder|At skifte arbejde|At gå på pension|Orlov means leave. Barsel concerns becoming a parent.
+46|Associations|Hvad laver en frivillig træner i en idrætsforening typisk?|Træner medlemmer uden løn|Fastsætter kommuneskatten|Udsteder sundhedskort|Foreningsliv relies heavily on voluntary participation.
+52|Health|Hvor betaler en 40-årig normalt selv en del af regningen?|Hos tandlægen|Hos egen læge med sygesikringsgruppe 1|Ved akut indlæggelse på offentligt hospital|Routine adult dental care generally involves egenbetaling, a personal contribution.
+57|Equality|Må en arbejdsgiver normalt afvise en kvalificeret ansøger alene på grund af religion?|Nej|Ja, i private firmaer|Ja, ved deltidsarbejde|The prohibition on discrimination also applies to recruitment.
+61|Democracy|Skal man fortælle andre, hvem man har stemt på?|Nej|Ja, sin chef|Ja, valgstyrerne|A secret ballot protects the voter’s freedom to choose.
+67|Rule of law|Hvem afgør skyld i en straffesag, der kommer for retten?|Domstolene|Politiet|Folketinget|Police investigate. Courts decide guilt.
+71|Parliament|Hvor mange medlemmer har Folketinget inklusive de nordatlantiske mandater?|179|175|181|175 seats plus two for Greenland and two for the Faroe Islands.
+76|Municipalities|Hvem vedtager kommunens budget?|Kommunalbestyrelsen|Statsministeren|Regionsrådet|The elected municipal council sets the local budget.
+81|Elections|Ved hvilket valg vælger man medlemmer af det danske parlament?|Folketingsvalg|Kommunalvalg|Regionsrådsvalg|Folketinget is the national parliament. Local and regional elections choose different councils.
+88|Rights and duties|Hvilket eksempel er en borgerlig frihedsrettighed?|Ytringsfrihed|Skattepligt|Undervisningspligt|Frihed means freedom. Pligt means obligation.
+92|Religion|Kan en borger vælge at stå uden for alle trossamfund?|Ja|Kun med tilladelse fra kommunen|Kun efter pensionsalderen|Freedom of religion includes choosing no faith.
+96|International cooperation|Hvilket fællesskab blev Danmark medlem af i 1973?|EF|FN|NATO|Denmark entered the European Communities in 1973. The EU came later.
+104|Geography|Hvilke områder indgår sammen med Danmark i rigsfællesskabet?|Grønland og Færøerne|Island og Norge|Åland og Svalbard|Greenland and the Faroe Islands each have self-government within the realm.
+107|Early history|Hvilken periode lå omkring år 1000 i Danmark?|Vikingetiden|Reformationen|Industrialiseringen|Around 1000 Denmark was in the Viking Age, centuries before the Reformation of 1536.
+115|Postwar Denmark|Hvilken alliance var Danmark med til at stifte i 1949?|NATO|Warszawapagten|EF|Denmark became a founding member of NATO after the Second World War.
+122|Culture|I hvilken by blev forfatteren Ludvig Holberg født?|Bergen|Odense|Aarhus|Holberg was born in Bergen during the union of Denmark and Norway.
+127|Traditions|Hvad markerer vi den 5. juni?|Grundlovsdag|Befrielsen|Valdemarsdag|Denmark’s first democratic constitution was signed on 5 June 1849.
+132|Security|Hvilken organisation var Danmark med til at grundlægge i 1945?|FN|NATO|EU|FN means De Forenede Nationer, the United Nations. NATO followed in 1949.
+138|Prejudice and extremism|Hvad betyder antisemitisme?|Fjendtlighed mod jøder|Modstand mod demokrati generelt|Forskelsbehandling på grund af alder|Antisemitism specifically describes prejudice or hostility towards Jewish people.
+142|Climate|Hvilken energikilde udleder CO₂ ved afbrænding?|Kul|Vind|Sollys|Coal is a fossil fuel. Burning it releases stored carbon as carbon dioxide.`.split('\n').map(s=>s.split('|'))
+const civicChapters=[
+['History','Viking Age, Reformation, absolutism, 1849, the wars of 1864 and 1939–45, postwar change',[3,5,6,14,17,18,26,27],[14,16,21,27,28,29,30]],
+['Democracy','Constitution, separation of powers, elections, parties, municipalities and rights',[1,2,11,28,29,30,31,32,33,34],[2,3,6,7,31,32,34,35]],
+['Economy','Tax, welfare, collective agreements, trade and employment',[4,12],[1,15,23,33]],
+['Denmark and the world','EU, UN, NATO, Nordic cooperation and foreign policy',[20,21,22,23,24,25],[4,5,24,25,26]],
+['Culture','Literature, visual arts, architecture, design, film and music',[7,8,9,10,15,16],[8,9,10,11,12,13,19,20]],
+['Special topics','The monarchy, geography, population, health, education, climate and the Danish realm',[13,19,35],[17,18,22]]]
+function chapterKeys(i){return civicChapters[i].slice(2).flatMap((ids,g)=>ids.map(n=>g+':'+(n-1)))}
+focusTopics.push(...civicChapters.map(c=>c[0]))
+function nationality(){
+guidePage(3,`<section class="panel body focusBox"><div class=eyebrow>Indfødsretsprøven · 45 minutes</div><h2>36 out of 45, including 4 of 5 on values</h2><p>Study all six handbook chapters for the first 35 questions. The last ten cover news and values. These short sets use adapted June and November 2026 questions, grouped by subject. Read the full handbook for your sitting.</p>${link(authority.nat,'Official handbook and past papers ↗')}<div class="row wrap gap">${btn('Timed mock','exam(10)','primary')}${btn('Original papers','paperList()')}</div></section>`+
+[...civicChapters,['Current affairs','Follow recent Danish politics, society and culture before your test. Record dates, names and outcomes. Past answers apply to their original sitting.'],['Danish values','Individual freedom, equality, religion, free speech and rights. Aim for at least four correct in each paper.']].map(([title,note],i)=>{
+let topic=i<6?7+i:i===6?2:1,ks=focusKeys(topic),n=ks.filter(k=>db.mastered[k]).length
+return `<section class="panel body"><div class=eyebrow>${i<6?'Chapter '+(i+1):'Beyond the handbook'} · ${n}/${ks.length} mastered</div><h2>${title}</h2><p>${note}</p>${meter(n,ks.length)}<div class="row wrap gap">${btn('Practise '+Math.min(10,ks.length),'focusStart('+topic+')')}${i===6?link('https://www.dr.dk/nyheder','DR Nyheder ↗')+' '+link('https://nyheder.tv2.dk/','TV 2 ↗'):''}</div></section>`}).join(''))
+}
+function residence(){
+let n=sheets.filter((_,i)=>db.checks?.['fact'+i]).length
+guidePage(2,`<section class="panel body focusBox"><div class=eyebrow>Medborgerskabsprøven · 30 minutes</div><h2>20 correct out of 25</h2><p>One original knowledge check per official fact sheet. Read each section before testing yourself. This exam is one possible supplementary condition for permanent residence.</p><div class="row wrap">${btn('Timed mock','exam(8)','primary')}${btn('Original papers','paperList()')}${link(authority.res,'Official materials ↗')}</div></section><h2 id=factTotal>${n} / 26 topics checked</h2>`+sheets.map(([p,t,q,a,b,c,why],i)=>`<details class="panel guideQ"><summary>${i+1}. ${t} <small id=fact${i}>${db.checks?.['fact'+i]?'✓':''}</small></summary>${link(authority.facts+'#page='+p,'Read from page '+p+' ↗')}${challenge('fact'+i,q,[a,b,c],why)}</details>`).join(''))
+}
+function challenge(k,q,choices,why){
+return `<div class=challenge><h3 lang=da>${q}</h3><div class="row wrap" lang=da>${mixWords(choices).map(a=>btn(a,'markChoice(this,\''+k+'\','+(a===choices[0])+')','soft compact')).join('')}</div><p role=status></p><details><summary>Explain</summary><p>${why}</p></details></div>`
+}
+function markChoice(el,k,ok){
+let box=el.closest('.challenge')
+box.querySelector('[role=status]').textContent=ok?'✓ Correct · '+el.textContent:'Try again. Open the explanation for a hint.'
+el.disabled=true
+if(!ok)return
+box.querySelectorAll('button').forEach(b=>b.disabled=true)
+el.classList.replace('soft','primary')
+db.checks??={};db.checks[k]=true;eventDay(k);save()
+if($('#factTotal')){$('#'+k).textContent='✓';$('#factTotal').textContent=sheets.filter((_,i)=>db.checks['fact'+i]).length+' / 26 topics checked'}
+}
+
+const oralDraw=[
+['Arbejde hjemmefra','Hvad kan en medarbejder vinde ved at arbejde hjemme?','Hvad sker der med samarbejdet, hvis alle arbejder hjemme? Bør staten regulere det?'],
+['Offentlig transport','Hvorfor vælger nogle bilen frem for bussen?','Hvem bør betale for billigere billetter? Hvilke konsekvenser kan det have for land og by?'],
+['Frivillighed','Hvad kan man lære ved at være frivillig?','Kan frivillige overtage flere opgaver fra kommunen? Hvor går grænsen?']]
+function rehearsal(mode=0,draw=-1){
+let pd3=mode%2===0,prep=mode<2,seconds=prep?(pd3?120:90):300
+guidePage(5,`<div class="row wrap">${['PD3 · Presentation','PD2 · Presentation','PD3 · Draw a topic','PD2 · Picture exchange'].map((l,i)=>btn(l,'rehearsal('+i+')',(mode===i?'primary':'soft')+' compact')).join('')}</div>
+<section class="panel body gap"><div class=eyebrow>Speaking practice · No recording</div><h2>${prep?'Prepare a short talk':pd3?'Discuss a social issue':'Describe and discuss'}</h2>
+${prep?`<p>${pd3?'Use your assigned topic. For practice, try “Unges brug af sociale medier i Danmark”. Present for about two minutes.':'Choose your own topic, such as “Min hverdag på arbejde”. Present for about 90 seconds.'} Give an example, explain why it matters and finish with one main point.</p><details class=guideQ><summary>Follow-up questions</summary><p lang=da>${pd3?'Hvad kan forklare udviklingen? Hvilke ulemper ser du ved dit forslag? Hvem bliver særligt påvirket og hvorfor?':'Hvordan var det før? Kan du fortælle om en særlig dag? Hvad vil du gerne ændre og hvorfor?'}</p></details>`:pd3?`${btn('Draw one of three topics','rehearsal(2,'+mixWords([0,1,2].filter(i=>i!==draw))[0]+')')}${draw<0?'':`<h3>${oralDraw[draw][0]}</h3><p>${oralDraw[draw][1]}</p><details class=guideQ><summary>Go further</summary><p>${oralDraw[draw][2]}</p></details>`}`:`${link(mediaRoot+'ucykomoc/pd2-mundtlig-vinter-2021.pdf','Open the official pictures ↗')}<p>Use picture 1 or 2. Describe the situation and relate it to your experience. Use picture 3 with a partner. Ask for their view, respond to a point and suggest an alternative.</p><p lang=da>Hvad foregår der? Hvad ville du selv gøre? Hvad synes du om den løsning?</p>`}
+<p class=small>${prep?'Start when ready. Save the follow-up for after the talk.':'Try a five-minute practice round. The PD2 picture round takes about ten minutes for two people.'}</p>
+<div class="row wrap">${btn('Start timer','','primary','id=oralTimer')}<b id=timeLabel></b>${link(pd3?authority.pd3:authority.pd2,'Official format ↗')}</div></section><div class="panel body" id=notePad></div>
+<section class="panel body"><h2>PD3 grade calculator</h2><p>Speaking counts twice. Aim for a weighted average of at least 2.0.</p><div class="row wrap">${['Reading','Writing','Speaking'].map(s=>'<label>'+s+' <select data-grade><option value="">–</option>'+['-3','00','02','4','7','10','12'].map(g=>'<option>'+g+'</option>').join('')+'</select></label>').join('')}</div><p role=status id=gradeResult></p></section>`)
+notePad('oral'+mode+'_'+draw,'Skriv stikord. Giv et eksempel, og begrund dit svar.')
+let b=$('#oralTimer')
+b.onclick=()=>{clearInterval(timer);let end=Date.now()+seconds*1000;b.textContent='Restart';function tick(){let s=Math.max(0,Math.ceil((end-Date.now())/1000));$('#timeLabel').textContent=s?Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):'Time is up';if(!s)clearInterval(timer)}tick();timer=setInterval(tick,500)}
+let fields=[...document.querySelectorAll('[data-grade]')]
+fields.forEach(f=>f.onchange=()=>{let [a,b,c]=fields.map(x=>+x.value),mean=(a+b+2*c)/4;$('#gradeResult').textContent=fields.every(x=>x.value)?mean.toFixed(2)+(mean>=2?' · Meets the average':' · Below 2.0'):''})
+}
+function guideShortcuts(){return '<div class="guideNav quick">'+planLabels.map((s,i)=>btn(s,'guide('+i+')','soft compact')).join('')+'</div>'}
+
 function home(){dashboard()}
 function openStudyLink(){
 switch(location.hash){
+case '#resources':faq();break
+case '#topics':themes();break
+case '#residence':residence();break
+case '#citizenship':nationality();break
+case '#papers':paperList();break
+case '#oral':rehearsal();break
+case '#login':account();break
 case '#writing':play(5);break
 case '#practice':focusHub();break
 case '#course':courses();break
@@ -710,7 +985,7 @@ if(v==='words')return wordsOpen()
 if(v==='practice')return courses()
 clearInterval(timer);view=v;reviewKey=null;nav();scrollTo(0,0)
 let html=''
-if(v==='exams')html=`<h1>Exam room</h1><p>Choose an adapted paper. Timed attempts reveal solutions after submission.</p>${focusIntro()}<div class="panel body"><h2>Indfødsretsprøven</h2><p>Pass with 36 of 45, including 4 of the 5 values questions. Answer as of the date of the exam.</p>${[10,9].map(trail).join('')}</div><div class="panel body"><h2>PD3 & residence</h2>${[7,8].map(trail).join('')}<p class=small>The residence test is separate from citizenship. PD3 here covers reading sections 2A, 2B and 3. Open the writing studio below for an email and essay.</p></div><div class="panel body"><h2>PD3 · Writing</h2><p>Summer 2022 and extra tasks from 2023 · 150-minute practice timer, a chart and draft feedback.</p>${btn('Open writing studio','play(5)','primary')}</div><div class="panel body"><h2>Official resources</h2><p>${link(files[12],'Citizenship syllabus')} · ${link(files[13],'PD3 requirements')} · ${link('https://uim.dk/arbejdsomraader/statsborgerskab/udenlandske-statsborgere/betingelser/danskkundskaber','Language rules and PD2 exceptions')}</p>Practice scores are for study only. Check current eligibility separately.</div>`
+if(v==='exams')html=`${guideShortcuts()}<h1>Exam room</h1><p>Choose an adapted paper. Timed attempts reveal solutions after submission.</p>${focusIntro()}<div class="panel body"><h2>Indfødsretsprøven</h2><p>Pass with 36 of 45, including 4 of the 5 values questions. Answer as of the date of the exam.</p>${[10,9].map(trail).join('')}</div><div class="panel body"><h2>PD3 & residence</h2>${[7,8].map(trail).join('')}<p class=small>The residence test is separate from citizenship. PD3 here covers reading sections 2A, 2B and 3. Open the writing studio below for an email and essay.</p></div><div class="panel body"><h2>PD3 · Writing</h2><p>Summer 2022 and extra tasks from 2023 · 150-minute practice timer, a chart and draft feedback.</p>${btn('Open writing studio','play(5)','primary')}</div><div class="panel body"><h2>Official resources</h2><p>${link(files[12],'Citizenship syllabus')} · ${link(files[13],'PD3 requirements')} · ${link('https://uim.dk/arbejdsomraader/statsborgerskab/udenlandske-statsborgere/betingelser/danskkundskaber','Language rules and PD2 exceptions')}</p>Practice scores are for study only. Check current eligibility separately.</div>`
 if(v==='review'){let keys=Object.keys(db.errors);html=`<h1>Review mistakes</h1>${courseReview()}<div class="panel body"><h2>Exam practice</h2>${keys.length?keys.map(key=>{let [g,i]=key.split(':');return `<button class=item onclick="retry('${key}')"><span><small>${exams[g][1]} · ${qno(+g,+i)}</small>${bank[g][i].text}</span><strong class=link>Retry</strong></button>`}).join(''):'<h2>No exam mistakes to review</h2><p>Missed questions appear here until you answer them correctly.</p>'+btn('Practise now','resumePractice()','primary')}</div>`}
 if(v==='progress')html=`<h1>Your progress</h1><div class="panel body"><h2>Level ${1+Math.floor(xp()/200)} · ${xp()} XP</h2>${meter(xp()%200,200)}<div class=resultbox><div class=metric><strong>${200-xp()%200}</strong><small>XP to level ${2+Math.floor(xp()/200)}</small></div><div class=metric><strong>${Object.keys(db.mastered).length}</strong><small>Solved</small></div><div class=metric><strong>${Object.keys(db.wins).length}</strong><small>Badges</small></div></div>${Object.keys(db.wins).map(n=>`<div class="row gap">${icon('cup')} ${names[n]}</div>`).join('')}</div><div class="panel body"><h2>Written course</h2><p>${Object.keys(study().done).length} / 72 lessons · ${Object.values(study().tests).filter(t=>t>=5).length} / 24 tests passed</p>${meter(Object.keys(study().done).length,72)}${btn('Open course','courses()','soft gap')}</div>${progressDetail()}<div class="panel body"><h2>Attempts</h2>${db.history.map(h=>`<div class=item><span>${names[h.id]}<small>${esc(h.msg)}</small></span><small>${esc(h.date)}</small></div>`).join('')||'Complete a quest to save your first score.'}</div><p class=small>${user?'Cloud progress · drafts stay on this device':'Log in to sync progress across devices.'}</p>`
 let heading=html.match(/<h1>(.*?)<\/h1>/)[1]
@@ -865,7 +1140,7 @@ function mountCoach(t,out){
 let history=[]
 function update(){
 let text=t.value,found=draftFindings(text)
-out.innerHTML='<div class="coach"><div class="row between wrap"><b>'+(!text.trim()?'Write a few sentences first':found.length?found.length+' possible edits':'No matches in the grammar checks')+'</b>'+(history.length?'<button type=button class=link id=undoFix>Undo edit</button>':'')+'</div><small>Local rules can miss errors or suggest an unnecessary edit. Check the context before accepting.</small>'+found.slice(0,8).map((f,i)=>`<section><div lang=da><del>${esc(f.source)}</del> → <strong>${esc(f.replacement)}</strong></div><p>${f.why}</p><div class="row wrap"><button type=button class="action soft compact" data-find="${i}">Locate</button><button type=button class="action primary compact" data-fix="${i}">Apply edit</button></div></section>`).join('')+'</div>'
+out.innerHTML='<div class="coach"><div class="row between wrap"><b>'+(!text.trim()?'Write a few sentences first':found.length?found.length+' possible edit'+(found.length===1?'':'s'):'No matches in the grammar checks')+'</b>'+(history.length?'<button type=button class=link id=undoFix>Undo edit</button>':'')+'</div><small>Local rules can miss errors or suggest an unnecessary edit. Check the context before accepting.</small>'+found.slice(0,8).map((f,i)=>`<section><div lang=da><del>${esc(f.source)}</del> → <strong>${esc(f.replacement)}</strong></div><p>${f.why}</p><div class="row wrap"><button type=button class="action soft compact" data-find="${i}">Locate</button><button type=button class="action primary compact" data-fix="${i}">Apply edit</button></div></section>`).join('')+'</div>'
 out.querySelectorAll('[data-find]').forEach(el=>el.onclick=()=>{let f=found[+el.dataset.find];t.focus();t.setSelectionRange(f.start,f.end)})
 out.querySelectorAll('[data-fix]').forEach(el=>el.onclick=()=>{if(t.value!==text)return update();let f=found[+el.dataset.fix];history.push(text);t.setRangeText(f.replacement,f.start,f.end,'end');t.dispatchEvent(new Event('input'));update()})
 let undo=out.querySelector('#undoFix');if(undo)undo.onclick=()=>{t.value=history.pop();t.dispatchEvent(new Event('input'));update()}
