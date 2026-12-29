@@ -157,6 +157,31 @@ dialog{background:var(--surface);color:var(--fg);padding:26px;box-shadow:0 20px 
 .study .simItem input[type=radio]{width:auto;margin:0;accent-color:var(--accent)}
 @media(max-width:520px){.modeBar{font-size:13px}.modeBar>*{padding:9px 8px;gap:5px}.modeBar svg{display:none}.modeBar button{white-space:normal}.askWrap .aiTutor{padding:10px}}
 .invRow{border-top:1px solid var(--line);padding:14px 0;overflow-wrap:anywhere}.invRow small{display:block;color:var(--sub);margin:5px 0 12px}dialog:has(#inviteForm){max-height:88dvh;overflow-y:auto;width:min(94vw,480px)}#inviteStatus{font-size:14px;color:var(--accent);overflow-wrap:anywhere}
+#vocabMark{position:fixed;pointer-events:none;z-index:998;background:#9471ff30;border-bottom:2px solid var(--accent);border-radius:3px}
+#vocabBubble{position:fixed;z-index:999;max-width:calc(100vw - 20px);max-height:80dvh;overflow:auto;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 38px #12173733;font-size:15px;overflow-wrap:anywhere}
+.vQuick{background:var(--surface);color:var(--accent);padding:11px 16px;font-weight:600;border:0}
+.vQuick:hover{background:var(--soft)}
+.vLookup{display:grid;gap:12px;padding:16px;overflow-wrap:anywhere}
+#vocabBubble .vLookup{width:min(310px,calc(100vw - 24px))}
+.vLookup>div>strong{font-size:21px;min-width:0}
+.vLookup label,.vRow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.vLookup select{width:auto;padding:7px}
+.vLookup summary{cursor:pointer;color:var(--accent)}
+.vLookup form,.vocabRoot form{display:flex;gap:8px;align-items:center;margin-top:8px}
+.vLookup input,.vocabRoot input,.vLookup select{border-radius:12px;background:var(--faint);border:1px solid var(--line);color:var(--fg);font-size:16px;min-width:0}
+.vLookup input,.vocabRoot input{padding:12px;width:100%}
+.vLookup small,.vRow small{color:var(--sub)}
+.vMeaning{font-size:19px;color:var(--accent);background:var(--soft);border-radius:12px;padding:12px;font-weight:650}
+.vocabRoot{max-width:780px;overflow-wrap:anywhere}
+.vocabRoot .panel,#vCards input,#vResult:not(:empty){margin-top:16px}
+#vResult:not(:empty){border-top:1px solid var(--line)}
+.vRow{padding:16px 0;border-bottom:1px solid var(--line)}
+.vRow>div{flex:1;min-width:0}
+.vStudy{text-align:center}
+.vStudy h2{font-size:clamp(24px,4vw,36px);margin:24px auto}
+.vStudy .row{justify-content:center}
+.vStudy progress{accent-color:var(--accent);width:100%;height:8px}
+@media(pointer:coarse){.answer,.talkChoice{-webkit-touch-callout:none;user-select:none}}
 </style>
 <body><header></header><main></main><dialog></dialog>
 <script>
@@ -576,6 +601,7 @@ ${trails.map((n,j)=>`<button class="pin ${db.wins[n]?'gold':''}" data-id="${n}" 
 <div class=rail><section class="panel mini daily"><div class="row between"><div class=eyebrow>Daily challenge</div><span class=flame><svg width=16 height=19 viewBox="0 0 20 24"><path fill="#f46826" d="M10 0Q18 7 15 11L18 8C27 26 0 29 1 15Q1 10 5 7L6 12Q11 7 10 0Z"/><path fill="#ffcc57" d="M11 12C9 16 6 16 7 20Q11 26 14 19Z"/></svg>${streak()} day streak</span></div><h2>${done===5?'Daily goal reached':'Five for today'}</h2><p class=small>${done===5?oneDay().right+' correct. Come back tomorrow for a fresh set.':missed?'Revisit missed answers first, then practise new material.':'A short mix of citizenship and Danish reading questions.'}</p>${week()}<button class="action primary" onclick="dailyStart()">${done===5?'See results':done?'Continue challenge':'Start challenge'}<span>${done} / 5</span></button></section>
 <section class="panel mini"> <h3>Study tools</h3>
 <button class=tool onclick="play(5)"><span class=toolicon>${icon('pen')}</span><span>Writing studio<small>PD3 · Check a draft</small></span>${icon('list',18)}</button>
+<button class=tool onclick="vocabHome()"><span class=toolicon>${icon('book')}</span><span>My vocabulary<small>${vocabEntries().length} saved · ${vocabEntries().filter(vocabDue).length} due</small></span>${icon('list',18)}</button>
 <button class=tool onclick="wordsOpen()"><span class=toolicon>${icon('book')}</span><span>Word cards<small>${count} / 131 learned</small></span>${icon('list',18)}</button>
 <button class=tool onclick="route('review')"><span class=toolicon>${icon('repeat')}</span><span>Mistakes<small>${missed?missed+' to retry':'All caught up'}</small></span>${missed?'<b class=tag>'+missed+'</b>':''}</button>
 <button class=tool onclick="route('exams')"><span class=toolicon>${icon('clock')}</span><span>Exam room<small>4 practice papers</small></span></button></section></div></div>
@@ -613,7 +639,7 @@ body=`<div class="row between small"><span>Card ${deckIndex+1} of ${deck.length}
 <div id=meaning hidden><h2>${en}</h2><p lang=uk>${uk}</p></div></div>
 <div class="row wrap center" id=flip style="flex-wrap:wrap">${btn('Reveal meaning','flip()','primary')+btn('Type the Danish','recallWord()')}</div>${modePicker("miniTest('words')")}`
 }else body=`<h2>${deck.length?'Deck complete':deckMode==='saved'?'No saved words yet':'Nothing due today'}</h2><p>${deck.length?'Cards you know return after a longer interval.':deckMode==='saved'?'Select Save word in a question or on a card.':'Keep learning with the full deck.'}</p>${btn('Quest map','home()','primary gap')}`
-main.innerHTML=`<div class=page><div class="row between wrap"><h1>Word cards</h1>${btn('Quest map','home()','soft compact')}</div><div class="row wrap gap">${actions.map(([key,title])=>btn(title,"wordsOpen('"+key+"')",key===deckMode?'primary compact':'soft compact')).join('')}</div><div class="panel body">${body}</div><p class="foot">Recall the English or Ukrainian meaning before you flip. Choose Again for another look this session.</p></div>`
+main.innerHTML=`<div class=page><div class="row between wrap"><h1>Word cards</h1>${btn('My vocabulary · '+vocabEntries().length,'vocabHome()','primary compact')}${btn('Quest map','home()','soft compact')}</div><div class="row wrap gap">${actions.map(([key,title])=>btn(title,"wordsOpen('"+key+"')",key===deckMode?'primary compact':'soft compact')).join('')}</div><div class="panel body">${body}</div><p class="foot">Recall the English or Ukrainian meaning before you flip. Choose Again for another look this session.</p></div>`
 if($('.cardface'))addAI($('.cardface'),()=>term(deck[deckIndex])[0],'Word card')
 }
 function flip(){
@@ -1288,6 +1314,7 @@ function parseTutor(s){return s.split(/\r?\n/).filter(l=>l.startsWith('data: '))
 function home(){dashboard()}
 function openStudyLink(){
 switch(location.hash){
+case '#vocabulary':vocabHome();break
 case '#conversations':talkHub();break
 case '#resources':faq();break
 case '#topics':themes();break
@@ -1689,11 +1716,316 @@ if(pos&&!/(derimod|dog|fordi|selvom|derfor|mens|alligevel|på den|men\b)/iu.test
 $('#tips').innerHTML='<div class=reading><b>Writing checks</b><p>'+ (h.join('</p><p>')||'No issues caught by the basic checks.')+'</p><p class=small>Rule-based suggestions only. Review meaning, accuracy and task coverage yourself.</p></div>'
 }
 document.addEventListener('keydown',ev=>{
-if(ev.target.closest?.('.askWrap')||dialog.open||ev.ctrlKey||ev.altKey||ev.metaKey||!$('#options')||ev.target.tagName==='TEXTAREA'||ev.repeat)return
+if(ev.target.closest?.('.askWrap,#vocabBubble,.vocabRoot')||dialog.open||ev.ctrlKey||ev.altKey||ev.metaKey||!$('#options')||ev.target.tagName==='TEXTAREA'||ev.repeat)return
 if(ev.key==='Enter'&&ev.target===document.body){ev.preventDefault();$('.check')?.click();return}
 let l=ev.key.toUpperCase();if(l.length===1&&letters.includes(l)&&letters.indexOf(l)<bank[k][pos].choices.length)pick(l)
 })
+const vocabLangs={en:'English',uk:'Українська',ru:'Русский'}
+const vocabDict=new Map()
+function vocabNorm(word){return word.normalize('NFC').trim().toLocaleLowerCase('da-DK')}
+const vocabPattern=/[\p{L}\p{M}]+(?:[-’'][\p{L}\p{M}]+)*/gu
+function vocabValid(word){return word.length<=72&&/^[\p{L}][\p{L}\p{M}]*(?:[-’'][\p{L}\p{M}]+)*$/u.test(word)}
+function glossary(word,en,uk,ru){
+ let key=vocabNorm(word)
+ if(!vocabValid(key))return
+ let found=vocabDict.get(key)||{}
+ vocabDict.set(key,{en:en||found.en,uk:uk||found.uk,ru:ru||found.ru})
+}
+for(let lesson of lessons)for(let pair of lesson[3].split(';'))glossary(...pair.split('='))
+for(let row of lexicon)glossary(...row)
+for(let row of themeData)glossary(row[2].replace(/^(en|et) /,''),row[3])
+for(let line of `jeg|I|я|я
+du|you|ти|ты
+han|he|він|он
+hun|she|вона|она
+vi|we|ми|мы
+de|they, the|вони, означений артикль|они, определённый артикль
+mig|me|мене, мені|меня, мне
+dig|you (object)|тебе, тобі|тебя, тебе
+sig|oneself|себе|себя
+os|us|нас, нам|нас, нам
+dem|them|їх, їм|их, им
+den|it, that, the|він, вона, той|он, она, тот
+det|it, that, the|це, воно|это, оно
+en|a, one|один, одна|один, одна
+et|a, one|одне|одно
+er|am, is, are|є|есть
+var|was, were|був, була|был, была
+har|have, has|має|имеет
+havde|had|мав|имел
+være|to be|бути|быть
+blev|became, was|став, був|стал, был
+bliver|becomes, will be|стає, буде|становится, будет
+kan|can|може|может
+skal|must, will|має, повинен|должен, будет
+vil|want to, will|хоче, буде|хочет, будет
+må|may, must|можна, мусить|можно, должен
+bør|should|слід|следует
+ikke|not|не|не
+og|and|і|и
+eller|or|або|или
+men|but|але|но
+at|to, that|щоб, що|чтобы, что
+som|as, who, which|як, який|как, который
+hvis|if, whose|якщо, чий|если, чей
+da|when, since|коли, оскільки|когда, поскольку
+når|when, whenever|коли, щоразу коли|когда, всякий раз когда
+fordi|because|тому що|потому что
+selvom|although|хоча|хотя
+derfor|therefore|тому|поэтому
+der|there, who|там, який|там, который
+her|here|тут|здесь
+så|so, then, saw|так, потім, бачив|так, затем, видел
+af|of, by, off|з, від|из, от
+til|to, for|до, для|к, для
+fra|from|від, з|от, из
+for|for, too|для, занадто|для, слишком
+i|in, you (plural when capitalised)|у, ви|в, вы
+på|on, at|на|на
+med|with|з|с
+uden|without|без|без
+om|about, whether|про, чи|о, ли
+under|under, during|під, протягом|под, во время
+efter|after|після|после
+før|before|до|до
+mellem|between|між|между
+hvor|where, how|де, наскільки|где, насколько
+hvad|what|що|что
+hvem|who|хто|кто
+hvornår|when|коли|когда
+hvordan|how|як|как
+hvorfor|why|чому|почему
+hvilken|which|який, яка|какой, какая
+hvilket|which (neuter)|яке|какое
+hvilke|which (plural)|які|какие
+mange|many|багато|много
+fleste|most|більшість|большинство
+færreste|fewest|найменше|меньше всего
+år|year, years|рік, роки|год, годы
+danmark|Denmark|Данія|Дания
+dansk|Danish|данська мова, данський|датский язык, датский
+danske|Danish (plural or definite)|данські|датские
+parti|political party|політична партія|политическая партия
+ledede|led, headed|очолював|возглавлял
+statsminister|prime minister|прем’єр-міністр|премьер-министр
+folketinget|the Danish parliament|парламент Данії|парламент Дании
+grundloven|the constitution|конституція|конституция
+regeringen|the government|уряд|правительство
+kommuner|municipalities|муніципалітети|муниципалитеты
+demokrati|democracy|демократія|демократия
+rettigheder|rights|права|права
+statsborgerskab|citizenship|громадянство|гражданство
+ophold|stay, residence|перебування|пребывание
+uddannelse|education|освіта|образование
+arbejde|work, to work|робота, працювати|работа, работать
+samfund|society|суспільство|общество
+værdier|values|цінності|ценности
+frihed|freedom|свобода|свобода
+lærer|teacher, learn or teach|вчитель, вчиться або навчає|учитель, учится или учит
+nye|new|нові|новые
+udtryk|expression|вираз|выражение
+glæder|delights, looks forward to (with sig til)|тішить, чекає з радістю|радует, ждёт с радостью
+rigtigt|correct, really|правильно, дійсно|правильно, действительно
+svar|answer, reply|відповідь|ответ
+spørgsmål|question, questions|запитання|вопрос, вопросы`.split('\n'))glossary(...line.split('|'))
+function vocabId(w,l){return l+':'+vocabNorm(w)}
+function vocabEntries(){return Object.values(db.vocabulary||{}).filter(v=>v&&typeof v.word==='string'&&vocabValid(v.word)&&Object.hasOwn(vocabLangs,v.lang)&&typeof v.meaning==='string')}
+function vocabDue(v){return !v.date||v.date<=dateKey()}
+function vocabSave(word,lang,meaning,origin){
+ let id=vocabId(word,lang);db.vocabulary??={}
+ let v=db.vocabulary[id]??={word,lang,level:0,date:dateKey(),added:Date.now()}
+ v.meaning=meaning.trim().slice(0,200);v.source=origin;save()
+ return v
+}
+function vocabBlocked(){return dialog.open||!!main.querySelector('.simLabel')||!!main.querySelector('[data-vocab-training]')}
+function vocabHit(x,y){
+ let point=document.caretPositionFromPoint?.(x,y),fallback=!point&&document.caretRangeFromPoint?.(x,y)
+ let node=point?.offsetNode||fallback?.startContainer,offset=point?.offset??fallback?.startOffset
+ if(!node||node.nodeType!==3||!main.contains(node))return
+ let el=node.parentElement
+ if(el.closest('textarea,input,select,script,style,svg,.askWrap,.modeBar,.guideNav,.vocabRoot,.actions,.labNav,.eyebrow,[hidden],.foot'))return
+ let control=el.closest('button,a,summary,label')
+ if(control&&!control.matches('.answer,.talkChoice,[data-word],.challenge button,#pool button,#placed button,.item,.topicTiles button,[lang=da],label:has([data-point])')&&!el.closest('[lang=da]'))return
+ let range=document.createRange()
+ for(let m of node.data.matchAll(vocabPattern)){
+  if(m.index>offset)break
+  if(m.index+m[0].length<offset||!vocabValid(m[0]))continue
+  range.setStart(node,m.index);range.setEnd(node,m.index+m[0].length)
+  let rect=[...range.getClientRects()].find(b=>x>=b.left-1&&x<=b.right+1&&y>=b.top-1&&y<=b.bottom+1)
+  if(rect)return {word:m[0],node,start:m.index,rect,control}
+ }
+}
+let vocabHover,vocabWait,vocabLeave,vocabTouch,vocabHold,vocabMute=0
+function vocabClose(){
+ clearTimeout(vocabWait);clearTimeout(vocabLeave);clearTimeout(vocabHold)
+ vocabHover=null;document.getElementById('vocabBubble')?.remove();document.getElementById('vocabMark')?.remove()
+}
+function placeVocab(){
+ let box=$('#vocabBubble'),rect=vocabHover?.rect
+ if(!box||!rect)return
+ let margin=10,top=rect.top-box.offsetHeight-7
+ if(top<margin)top=rect.bottom+7
+ box.style.left=Math.max(margin,Math.min(innerWidth-box.offsetWidth-margin,rect.left+rect.width/2-box.offsetWidth/2))+'px'
+ box.style.top=Math.max(margin,Math.min(innerHeight-box.offsetHeight-margin,top))+'px'
+}
+function offerVocab(hit){
+ if(!hit.node.isConnected||vocabBlocked())return
+ vocabClose();vocabHover=hit
+ let mark=document.createElement('span'),box=document.createElement('div'),rect=hit.rect
+ mark.id='vocabMark';Object.assign(mark.style,{left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',height:rect.height+'px'})
+ box.id='vocabBubble';box.setAttribute('role','dialog');box.setAttribute('aria-label','Word translation')
+ box.innerHTML='<button type=button class=vQuick>Translate <strong lang=da>'+esc(hit.word)+'</strong> ↗</button>'
+ box.onpointerenter=()=>{clearTimeout(vocabLeave);clearTimeout(vocabWait)}
+ box.onpointerleave=()=>{if(!hit.pinned)vocabLeave=setTimeout(vocabClose,350)}
+ box.firstChild.onclick=()=>{hit.pinned=true;clearTimeout(vocabLeave);vocabPanel(box,hit.word,true)}
+ document.body.append(mark,box);placeVocab()
+}
+function bindVocab(){
+ main.addEventListener('pointermove',e=>{
+  if(e.pointerType==='touch'){
+   if(vocabTouch&&Math.hypot(e.clientX-vocabTouch.x,e.clientY-vocabTouch.y)>9){clearTimeout(vocabHold);vocabTouch=null}
+   return
+  }
+  if(e.buttons||vocabHover?.pinned||vocabBlocked())return
+  clearTimeout(vocabWait)
+  let {clientX:x,clientY:y}=e
+  vocabWait=setTimeout(()=>{
+   if(vocabHover?.pinned)return
+   let hit=vocabHit(x,y)
+   if(hit&&hit.node===vocabHover?.node&&hit.start===vocabHover.start){clearTimeout(vocabLeave);return}
+   if(hit)offerVocab(hit)
+   else if(vocabHover&&!vocabHover.pinned)vocabLeave=setTimeout(vocabClose,280)
+  },320)
+ })
+ main.addEventListener('pointerleave',()=>{clearTimeout(vocabWait);if(!vocabHover?.pinned)vocabLeave=setTimeout(vocabClose,360)})
+ document.addEventListener('pointerdown',e=>{
+  if(e.target.closest('#vocabBubble'))return
+  vocabClose();vocabTouch=null
+  if(e.pointerType!=='touch'||vocabBlocked())return
+  let hit=vocabHit(e.clientX,e.clientY);if(!hit)return
+  vocabTouch={hit,x:e.clientX,y:e.clientY}
+  if(hit.control)vocabHold=setTimeout(()=>{vocabMute=Date.now()+850;offerVocab(hit);vocabTouch=null},460)
+ },true)
+ document.addEventListener('pointerup',e=>{
+  clearTimeout(vocabHold)
+  if(vocabTouch&&e.pointerType==='touch'&&!vocabTouch.hit.control)offerVocab(vocabTouch.hit)
+  vocabTouch=null
+ },true)
+ document.addEventListener('pointercancel',()=>{clearTimeout(vocabHold);vocabTouch=null})
+ main.addEventListener('click',e=>{if(Date.now()<vocabMute){e.stopImmediatePropagation();e.preventDefault();vocabMute=0}},true)
+ main.addEventListener('contextmenu',e=>{if(vocabTouch?.hit.control||Date.now()<vocabMute)e.preventDefault()})
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')vocabClose()})
+ window.addEventListener('scroll',()=>{if(!vocabHover?.pinned)vocabClose();else $('#vocabMark')?.remove()},{passive:true})
+ window.addEventListener('resize',placeVocab)
+ new MutationObserver(()=>{if(vocabHover&&(!vocabHover.node.isConnected||vocabBlocked()))vocabClose()}).observe(main,{childList:true,subtree:true})
+}
+function vocabPanel(box,word,popup=false,lang=db.vocabLang||'en'){
+ if(!vocabValid(word)||!Object.hasOwn(vocabLangs,lang))return
+ let lookup=vocabDict.get(vocabNorm(word))?.[lang],card=db.vocabulary?.[vocabId(word,lang)]
+ if(!card&&lookup)card=vocabSave(word,lang,lookup,'Glossary')
+ let redraw=()=>vocabPanel(box,word,popup,lang)
+ box.innerHTML=`<section class=vLookup>
+ <div class="row between"><strong lang=da>${esc(word)}</strong><button class=link aria-label="Close translation">✕</button></div>
+ <label>Translate into <select>${Object.entries(vocabLangs).map(([k,l])=>'<option value="'+k+'" '+(lang===k?'selected':'')+'>'+l+'</option>').join('')}</select></label>
+ ${card?`<div class=vMeaning lang="${lang}">${esc(card.meaning)}</div><small>✓ Saved · ${esc(card.source)}</small>`:`<small>No glossary entry in ${vocabLangs[lang]}. Add a meaning or use invite-only AI.</small>
+ <button class="action soft" data-ai>${user?'Translate with AI · 1 request':'Sign in for AI'}</button><small role=status></small>`}
+ <details ${card?'':'open'}><summary>${card?'Edit meaning':'Add your own translation'}</summary>
+ <form><input aria-label="Meaning" maxlength=200 required placeholder="Meaning" value="${esc(card?.meaning||'')}"><button class="action soft compact">Save</button></form></details>
+ <button class="action primary compact" onclick="vocabHome()">My vocabulary →</button></section>`
+ let find=s=>box.querySelector(s)
+ find('button').onclick=()=>popup?vocabClose():vocabHome()
+ find('select').onchange=e=>{lang=db.vocabLang=e.target.value;save();redraw()}
+ find('form').onsubmit=e=>{e.preventDefault();let m=find('input').value.trim();if(m){vocabSave(word,lang,m,'Custom');redraw()}}
+ find('details').ontoggle=placeVocab
+ if(!card)find('[data-ai]').onclick=async e=>{
+  if(!user){vocabClose();account();return}
+  let button=e.currentTarget,output=find('[role=status]'),stamp=epoch,target=lang,uid=user.id
+  button.disabled=true;output.textContent='Translating…'
+  try{
+   let token=await memberTutor()
+   if(!button.isConnected||epoch!==stamp||user?.id!==uid)return
+   let response=await tutorRequest('chat',{language:target,idea:{title:'Danish vocabulary',body:'Danish word: '+word},question:'Translate the Danish word into '+vocabLangs[target]+'. Return only its concise translation without formatting or commentary. If unknown return UNKNOWN.',history:[]},{'X-Access-Token':token})
+   let meaning=parseTutor(await response.text()).trim()
+   if(!button.isConnected||epoch!==stamp||user?.id!==uid)return
+   if(!meaning||meaning.length>200||/unknown/i.test(meaning))throw Error('No clear translation found. Try adding your own.')
+   vocabSave(word,target,meaning,'AI · check the meaning');redraw()
+  }catch(err){output.textContent=err.message||'Try again later.';button.disabled=false;placeVocab()}
+ }
+ if(popup)placeVocab()
+ else {vocabList();box.scrollIntoView({block:'nearest'})}
+}
+function vocabHome(){
+ vocabClose();clearInterval(timer);profile();view='words';daily=false;r=null;nav();dialog.close();scrollTo(0,0)
+ main.innerHTML=`<div class="page vocabRoot"><div class="row between wrap"><h1>My vocabulary</h1>${btn('Course cards','wordsOpen()','soft compact')}</div>
+ <section class="panel body"><div class=eyebrow>Danish · Personal deck</div>
+ <p>Hover over a word in practice and choose Translate. On touchscreens, tap text or hold an answer. Translations are saved automatically.</p>
+ <form id=vSearch><input aria-label="Danish word" lang=da maxlength=72 placeholder="Enter a Danish word" required><button class="action primary">Translate</button></form>
+ <div id=vResult></div></section><div id=vCards></div></div>`
+ $('#vSearch').onsubmit=e=>{e.preventDefault();let w=e.target.querySelector('input').value.trim()
+ if(!vocabValid(w)){$('#vResult').textContent='Enter one word at a time.';return}
+ vocabPanel($('#vResult'),w)}
+ vocabList()
+}
+function vocabList(){
+ let cards=vocabEntries().sort((a,b)=>b.added-a.added),n=cards.filter(vocabDue).length
+ $('#vCards').innerHTML=`<section class="panel body"><h2>${cards.length} saved · ${n} due today</h2>
+ ${cards.length?`<div class="row wrap gap">${n?btn('Review due','vocabTrain(true)','primary'):''}${btn('Flashcards','vocabTrain()')}${btn('Type Danish','vocabTrain(false,true)')}</div>
+ <input type=search aria-label="Filter vocabulary" placeholder="Search saved words">
+ <div id=vRows></div>`:'Try looking up <strong>hvilket</strong> to start your first card.'}</section>`
+ if(!cards.length)return
+ let search=$('#vCards input')
+ function render(){
+  let list=$('#vRows');list.replaceChildren()
+  for(let v of cards){
+   if(!vocabNorm(v.word+' '+v.meaning).includes(vocabNorm(search.value)))continue
+   let row=document.createElement('div');row.className='vRow'
+   row.innerHTML=`<div><strong lang=da>${esc(v.word)}</strong> · <span lang="${v.lang}">${esc(v.meaning)}</span><br><small>${vocabLangs[v.lang]} · ${vocabDue(v)?'Due now':'Next review '+esc(v.date)}</small></div><button class=link>Edit</button><button class=link>Remove</button>`
+   row.children[1].onclick=()=>vocabPanel($('#vResult'),v.word,false,v.lang)
+   row.children[2].onclick=()=>{if(confirm('Remove '+v.word+' from your vocabulary?')){delete db.vocabulary[vocabId(v.word,v.lang)];save();vocabHome()}}
+   list.append(row)
+  }
+  if(!list.childElementCount)list.textContent='No matching words.'
+ }
+ search.oninput=render;render()
+}
+function vocabGrade(v,known){
+ v.level=known?Math.min(5,(v.level||0)+1):0
+ v.date=dateKey([0,1,3,7,14,30][v.level])
+ eventDay('vocabulary:'+vocabId(v.word,v.lang));save()
+}
+function vocabTrain(due=false,typed=false){
+ let queue=mixWords(vocabEntries().filter(v=>!due||vocabDue(v))).slice(0,20),total=queue.length,index=0,right=0
+ function next(){
+  let v=queue[index]
+  main.innerHTML=`<div class="page vocabRoot" data-vocab-training><div class="row between wrap"><h1>${typed?'Type Danish':'Flashcards'}</h1>${btn('My vocabulary','vocabHome()')}</div>
+  <section class="panel body vStudy"><div class=eyebrow>${v?(index>=total?'Second chance · ':'')+(index+1)+' / '+queue.length:'Session complete'}</div>
+  <progress max="${queue.length}" value="${index}"></progress>
+  ${v?`<p>${typed?vocabLangs[v.lang]+' → Danish':'Danish → '+vocabLangs[v.lang]}</p><h2 lang="${typed?v.lang:'da'}">${esc(typed?v.meaning:v.word)}</h2>
+  <div id=vResponse>${typed?'<form><input lang=da aria-label="Danish answer" required autocomplete=off autocapitalize=none spellcheck=false placeholder="Type the Danish word"><button class="action primary">Check</button></form>':'<button class="action primary">Reveal meaning</button>'}</div>`:`<h2>${right} / ${total} on the first try</h2><p>Missed words stay due until you recall them.</p>${btn('Back to vocabulary','vocabHome()','primary')}`}</section></div>`
+  if(!v)return
+  let host=$('#vResponse')
+  function grade(ok){
+   vocabGrade(v,ok)
+   if(index<total){if(ok)right++;else queue.push(v)}
+  }
+  if(typed){
+   let input=host.querySelector('input');input.focus()
+   host.querySelector('form').onsubmit=e=>{
+    e.preventDefault();if(!input.value.trim())return
+    let ok=normal(input.value)===normal(v.word);grade(ok)
+    host.innerHTML=`<p>${ok?'✓ Correct':'You typed “'+esc(input.value)+'” · Expected'} <strong lang=da>${esc(v.word)}</strong></p><button class="action primary">Continue</button>`
+    host.querySelector('button').onclick=()=>{index++;next()};host.querySelector('button').focus()
+   }
+  }else host.firstChild.onclick=()=>{
+   host.innerHTML=`<p class=vMeaning>${esc(v.meaning)}</p><div class="row wrap gap"><button class="action soft">Again</button><button class="action primary">I knew it</button></div>`
+   host.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{grade(!!i);index++;next()})
+  }
+ }
+ next()
+}
+
 home()
+bindVocab()
 const studyHash=location.hash
 if(!sessionStorage.getItem(sessionKey))openStudyLink()
 
