@@ -1003,8 +1003,66 @@ function gradePaper(n,a){
 let key=archive[n][6],ok=key.map((v,j)=>v.split('|').some(x=>paperText(x)===paperText(a[j]||''))),total=ok.filter(Boolean).length,values=ok.slice(40).filter(Boolean).length
 return {ok,total,values,passed:paperIsCitizenship(n)?total>=36&&values>=4:n>=3?total>=20:null}
 }
+function paperMisses(n,state){
+ if(!state?.finished)return []
+ return gradePaper(n,state.answers).ok.flatMap((ok,j)=>ok||state.retrySolved?.[j]?[]:[j])
+}
+function retryButton(n,testing,state){
+ const left=paperMisses(n,state).length
+ return left?btn('Retry missed · '+left,'paperRetry('+n+','+testing+')','primary'):''
+}
+function paperRetry(n,testing=false){
+ const draft='archive'+n+(testing?'test':''),state=db.draft[draft]
+ if(!state?.finished)return paperList()
+ const [name,date,,booklet,reading,key,answers]=archive[n]
+ const queue=paperMisses(n,state),back=btn('Original result','paper('+n+','+testing+')')
+ let i=0
+ function show(){
+  if(db.draft[draft]!==state)return paperList()
+  const left=paperMisses(n,state).length
+  const heading='<div class=eyebrow>Retry practice · '+date+' · From '+(testing?'simulation':'practice')+'</div><h2>'+name+'</h2>'
+  if(i>=queue.length){
+   guidePage(4,'<section class="panel body">'+heading+'<h3 tabindex="-1" id=retryEnd>'+(left?left+' still to review':'All caught up')+'</h3><p>You matched '+(queue.length-left)+' of '+queue.length+' in this round. Your submitted score is unchanged.</p><div class="row wrap">'+retryButton(n,testing,state)+back+btn('All papers','paperList()')+'</div></section>')
+   $('#retryEnd').focus()
+   return
+  }
+  const j=queue[i],num=j+(n===2?13:1),letter=n>=3||n===1&&j>=6||n===2&&j>=8
+  const url=paperUrl(booklet)+(n===mayResidence?'#page='+(3+Math.floor(j/5)):'')
+  const choices=n===mayResidence&&[1,5,10,11,12,14,18].includes(num)?'AB':'ABC'
+  const field=n>=3?'<select required id=retryField><option value="">Choose a letter</option>'+[...choices].map(x=>'<option>'+x+'</option>').join('')+'</select>':
+   '<input id=retryField required lang=da autocomplete=off spellcheck=false '+(letter?'maxlength=1 pattern="[A-Za-z]"':'maxlength=180')+'>'
+  guidePage(4,'<section class="panel body">'+heading+'<p>Round · '+(i+1)+' of '+queue.length+' · '+left+' left to match</p>'+meter(i,queue.length)+
+   '<h3 id=retryTitle tabindex="-1">Question '+num+' · '+((state.answers[j]||'').trim()?'Previously missed':'Previously blank')+'</h3>'+
+   '<p>Read question '+num+' in the original paper. Your score stays unchanged. Retry progress stays on this device.</p><div class="row wrap">'+link(url,'Open questions ↗')+(reading?link(paperUrl(reading),'Reading booklet ↗'):'')+'</div>'+
+   '<form id=retryForm class=gap><label>'+(letter?'Answer letter':'Short answer in Danish')+' '+field+'</label><div class="row wrap gap">'+btn('Check answer','','primary','type=submit id=retryCheck')+btn('Skip','','soft','type=button id=retrySkip')+'</div></form><div id=retryFeedback role=status></div><div id=retryAsk></div><div class=gap>'+back+'</div></section>')
+  const input=$('#retryField'),feedback=$('#retryFeedback')
+  $('#retryTitle').focus()
+  addAI($('#retryAsk'),()=>name+' · '+date+' · Question '+num+'\nMy answer: '+input.value+'\nPaste the question from the PDF here: ',name)
+  function check(skip){
+   if(input.disabled||db.draft[draft]!==state)return
+   if(!skip&&!input.value.trim()){feedback.textContent='Enter an answer or choose Skip.';input.focus();return}
+   input.disabled=true
+   $('#retryCheck').remove();$('#retrySkip').remove()
+   const ok=!skip&&gradePaper(n,{[j]:input.value}).ok[j]
+   if(ok){
+    state.retrySolved??={}
+    state.retrySolved[j]=true
+    localStorage.setItem(localKey,JSON.stringify(db))
+   }
+   feedback.innerHTML='<div class=reading><b>'+(ok?'✓ Matched':skip?'Skipped · stays in review':'No match · stays in review')+'</b><p>Accepted '+(letter?'letter':'wording')+' · <span lang=da>'+esc(answers[j].split('|').join(' / '))+'</span></p>'+
+    (!letter&&!ok?'<p>Other wording may be valid. Compare your answer with the key.</p>':'')+
+    (n===mayResidence?'<small>Original Danskdag note</small><p lang=da>'+esc(mayNotes[j])+'</p>':'')+
+    '<div class="row wrap">'+btn(i+1===queue.length?'See results':'Next question','','primary','id=retryNext')+link(paperUrl(key),'Official key ↗')+'</div></div>'
+   $('#retryNext').onclick=()=>{i++;show()}
+   $('#retryNext').focus()
+  }
+  $('#retryForm').onsubmit=e=>{e.preventDefault();check(false)}
+  $('#retrySkip').onclick=()=>check(true)
+ }
+ show()
+}
 function paperList(){
-guidePage(4,`<div class="panel body focusBox"><h2>Official papers · interactive answers</h2><p>Open the authority’s original PDF beside the answer sheet. Practice includes Ask AI. Test simulation starts the clock immediately and hides help until submission. Answers stay on this device. Only summary scores can sync.</p>${btn('Adapted exams in Danskdag',"route('exams')")}</div>${archive.map(([name,date,min,,,__,ans],i)=>{
+guidePage(4,`<div class="panel body focusBox"><h2>Official papers · interactive answers</h2><p>Open the authority’s original PDF beside the answer sheet. After submission, choose Review practice or Review simulation to retry missed and blank answers without changing your score. Practice includes Ask AI. Test simulation starts the clock immediately and hides help until submission. Answers stay on this device. Only summary scores can sync.</p>${btn('Adapted exams in Danskdag',"route('exams')")}</div>${archive.map(([name,date,min,,,__,ans],i)=>{
 let state=db.draft['archive'+i],test=db.draft['archive'+i+'test']||(state?.end&&!state.finished?state:null),result=db.paperScores?.[i];if(test===state)state=null
 return `<div class="panel body row between wrap"><div><div class=eyebrow>${date} · ${min} min</div><h2>${name}</h2><small>${ans.length} questions ${result?'· Last score '+result.total+'/'+ans.length+(paperIsCitizenship(i)?' · Values '+result.values+'/5':''):''}</small></div>${btn(state?.finished?'Review practice':state?'Resume practice':'Practice','paper('+i+')','primary')}${btn(test?.finished?'Review simulation':test?'Resume simulation':'Test simulation','sheetMode('+i+',true)')}</div>`}).join('')}`)
 }
@@ -1016,7 +1074,7 @@ let [name,date,minutes,booklet,reading,key,answers]=archive[n],keyName=base+(tes
 let num=j=>j+1+(n===2?12:0)
 guidePage(4,`<section class="panel body">${finished?'':modePicker('sheetMode('+n+',true)',minutes,testing)}<div class=eyebrow>${date} · ${minutes} minutes</div><h2>${name}</h2><p>Read the official questions in a new tab and answer here. ${n>=3?'Choose only letters shown in the paper. Answer as of the original date.':'Use short answers or the indicated letters. Compare any unmatched wording with the official key.'}</p>
 <div class="row wrap">${link(paperUrl(booklet),'Questions ↗')}${reading?link(paperUrl(reading),'Reading booklet ↗'):''}${finished?link(paperUrl(key),'Official key ↗'):''}</div>
-${finished?`<div class=reading><h2>${result.total} / ${answers.length} ${result.passed==null?'matched':result.passed?'· Practice pass':'· Keep practising'}</h2>${paperIsCitizenship(n)?'Values '+result.values+'/5 · Need 36 overall and 4 values.':n>=3?'Target 20/25.':'Short answers use exact variants. This score is not a Danish grade.'}<p>${state.expired?'Timer ended. ':''}Review the answers below.</p>${btn('New attempt','newPaper('+n+','+testing+')','primary')} ${btn('All papers','paperList()')}</div>`:`<div class="sheetBar row between wrap"><b id=sheetCount></b>${testing?'<b id=sheetClock></b>':''}</div>`}
+${finished?`<div class=reading><h2>${result.total} / ${answers.length} ${result.passed==null?'matched':result.passed?'· Practice pass':'· Keep practising'}</h2>${paperIsCitizenship(n)?'Values '+result.values+'/5 · Need 36 overall and 4 values.':n>=3?'Target 20/25.':'Short answers use exact variants. This score is not a Danish grade.'}<p>${state.expired?'Timer ended. ':''}Review the answers below. ${result.total<answers.length&&!paperMisses(n,state).length?'All missed answers matched in retry practice.':''}</p>${retryButton(n,testing,state)} ${btn('New attempt','newPaper('+n+','+testing+')','soft')} ${btn('All papers','paperList()')}</div>`:`<div class="sheetBar row between wrap"><b id=sheetCount></b>${testing?'<b id=sheetClock></b>':''}</div>`}
 <div class="sheetGrid ${n===mayResidence?'maySheet ':''}${n<3?'longAnswer':''}">${answers.map((answer,j)=>`<div class=sheetItem><label>${num(j)}. ${finished?(result.ok[j]?'✓':'×'):''}${n<3?`<input type=text lang=da maxlength=180 autocomplete=off spellcheck=false aria-label="Answer ${num(j)}" data-q=${j} value="${esc(a[j]||'')}" placeholder="${n===1&&j>=6||n===2&&j>=8?'Letter':'Kort svar'}" ${finished?'disabled':''}>`:`<select data-q=${j} aria-label="Answer ${num(j)}" ${finished?'disabled':''}><option value="">–</option>${(n===mayResidence&&[1,5,10,11,12,14,18].includes(j+1)?['A','B']:['A','B','C']).map(l=>'<option '+(a[j]===l?'selected':'')+'>'+l+'</option>').join('')}</select>`}</label>${finished&&!result.ok[j]?'<small>Key · '+answer.split('|').slice(0,3).join(' / ')+'</small>':''}</div>`).join('')}</div>
 ${finished&&n===mayResidence?mayReview(result):''}
 ${finished?'':btn('Check answers','', 'primary gap','id=gradeSheet')} ${btn('Back to papers','paperList()','soft gap')}</section>`)
