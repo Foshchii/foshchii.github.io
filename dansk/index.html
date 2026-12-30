@@ -236,6 +236,15 @@ dialog{background:var(--surface);color:var(--fg);padding:26px;box-shadow:0 20px 
 .formCoach :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 .formCoach .reading b{color:var(--accent);text-decoration:underline}
 @media(max-width:520px){.formCoach .action.primary{width:100%}}
+.mayNotes{margin-block:20px;overflow-wrap:anywhere}
+.mayNotes ul{list-style:none;padding:0}
+.mayNotes li{padding:12px 0;border-bottom:1px solid var(--line);line-height:1.55}
+.mayNotes li b{color:var(--accent);margin-right:6px}
+.mayNotes :is(summary,a){display:flex;align-items:center;min-height:44px;cursor:pointer;color:var(--accent)}
+.mayNotes summary::before{content:'＋';margin-right:8px}
+.mayNotes details[open] summary::before{content:'−'}
+.maySheet select{font-size:16px;min-height:44px}
+.mayNotes :focus-visible,.maySheet :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 </style>
 <body><header></header><main></main><dialog></dialog>
 <script>
@@ -947,18 +956,57 @@ const archive=[
 ['Medborgerskabsprøven','June 2026',30,'cj4mragi/medborgerskabsproeven-2026-06','','yrjciiaz/medborgerskabsproeven-2026-06-retteark',[...'AABCBACCBABBCABCABCABACAB']],
 ['Medborgerskabsprøven','November 2025',30,'qwglf1ny/medborgerskabsproeven-2025-11','','hxuasrsb/medborgerskabsproeven-2025-11-retteark',[...'CACBACCBABBCBAACCABBCBAAC']],
 ['Indfødsretsprøven','November 2025',45,'szvlnl5x/indfoedsretsproeven-2025-11','','5q2l442n/indfoedsretsproeven-2025-11-retteark',[...'BBCBAACABCCBACBABACBCABCAABCABCCABCBACCBAABCC']],
-['Indfødsretsprøven','May 2025',45,'lwxou1oq/indfoedsretsproeven-2025-05','','lruk42s5/indfoedsretsproeven-2025-05-retteark',[...'BACCAACBBACABBCACBCBCBCCABACACBBAACBABACAABBA']]
+['Indfødsretsprøven','May 2025',45,'lwxou1oq/indfoedsretsproeven-2025-05','','lruk42s5/indfoedsretsproeven-2025-05-retteark',[...'BACCAACBBACABBCACBCBCBCCABACACBBAACBABACAABBA']],
+['Medborgerskabsprøven','27 May 2025',30,'4uansktc/medborgerskabsproeven-2025-05','','oannrwhy/medborgerskabsproeven-2025-05-retteark',[...'BCAABACACBBABBCACBACACBAB']]
 ]
+const mayResidence=7
+const paperIsCitizenship=n=>archive[n][0]==='Indfødsretsprøven'
+const mayNotes=[
+ 'En overenskomst kan fastlægge arbejdstiden. Skatter er et politisk spørgsmål.',
+ 'Lønmodtager betyder en person, der får løn. Vælg intervallet med fem til seks uger.',
+ 'En a-kasse er en arbejdsløshedskasse. Tænk på forbindelsen mellem forsikring og dagpenge.',
+ 'Spørgsmålet handler om de fleste udgifter. Skatter og afgifter finansierer hovedparten.',
+ 'Læg mærke til ordet alle. Stemmeretten i 1849 var begrænset, og kvinder havde ikke stemmeret.',
+ 'Flest handler om antallet af afstemninger. Forholdet til EU har været til afstemning flere gange.',
+ 'Besættelsen begyndte i 1940. Spørgsmålet gælder befrielsen i 1945.',
+ 'Danmark var med fra begyndelsen, da NATO blev oprettet i 1949.',
+ 'Novo Nordisk er en medicinalvirksomhed. Primært betyder først og fremmest.',
+ 'Der spørges til antallet af landmænd, som er faldet, og ikke til mængden af fødevarer.',
+ 'En betinget dom betyder, at man på visse betingelser kan undgå at afsone straffen.',
+ 'En sag fra byretten går normalt videre til landsretten ved anke.',
+ 'Tyrkiet er knyttet til arbejdskraftindvandringen i slutningen af 1960’erne.',
+ 'En fireårig går typisk i børnehave. Vuggestuen er for yngre børn.',
+ 'Find Skagen på et kort. Grenen ligger mod nord.',
+ 'Storebælt ligger mellem Fyn og Sjælland. Lillebælt ligger mellem Fyn og Jylland.',
+ 'Aalborg var den største af de tre byer målt på indbyggertal.',
+ 'Nuværende henviser her til maj 2025. Det Konservative Folkeparti var ikke med i regeringen på prøvedagen.',
+ 'Socialdemokratiet fik flest stemmer i 2022. Flest betyder mere end hvert af de andre partier.',
+ 'På prøvedagen i maj 2025 var Frederik 10. konge.',
+ 'Beslutningen fra 2024 gik ud på at indkalde flere. Hold øje med forskellen på flere og færre.',
+ 'Knyt Venstre til omkring 1870. Partiets navn er ældre end de to andre partiers.',
+ 'Søren Kierkegaard forbindes med filosofi og spørgsmål om menneskets valg.',
+ 'Eventyret om den grimme ælling er skrevet af H.C. Andersen.',
+ 'Sankthans fejres i juni. Tænk på midsommer.'
+]
+function mayReview(result){
+ function notes(right){
+  return mayNotes.map((note,j)=>result.ok[j]===right?'<li><b>'+(j+1)+' · '+archive[mayResidence][6][j]+'</b> <span lang=da>'+note+'</span> '+link(paperUrl(archive[mayResidence][3])+'#page='+(3+Math.floor(j/5)),'Question '+(j+1)+' ↗')+'</li>':'').join('')
+ }
+ const missed=mayNotes.length-result.total
+ return `<section class=mayNotes><h3>Review by question</h3><p class=small>Original Danskdag notes in Danish · Answers refer to 27 May 2025.</p>
+ ${missed?'<details open><summary>Missed or unanswered · '+missed+'</summary><ul>'+notes(false)+'</ul></details>':''}
+ ${result.total?'<details><summary>Correct · '+result.total+'</summary><ul>'+notes(true)+'</ul></details>':''}</section>`
+}
 const paperUrl=p=>mediaRoot+p+'.pdf'
 const paperText=s=>s.toLowerCase().normalize('NFC').replace(/[.,!?]/g,'').trim().replace(/\s+/g,' ')
 function gradePaper(n,a){
 let key=archive[n][6],ok=key.map((v,j)=>v.split('|').some(x=>paperText(x)===paperText(a[j]||''))),total=ok.filter(Boolean).length,values=ok.slice(40).filter(Boolean).length
-return {ok,total,values,passed:n>=5?total>=36&&values>=4:n>=3?total>=20:null}
+return {ok,total,values,passed:paperIsCitizenship(n)?total>=36&&values>=4:n>=3?total>=20:null}
 }
 function paperList(){
 guidePage(4,`<div class="panel body focusBox"><h2>Official papers · interactive answers</h2><p>Open the authority’s original PDF beside the answer sheet. Practice includes Ask AI. Test simulation starts the clock immediately and hides help until submission. Answers stay on this device. Only summary scores can sync.</p>${btn('Adapted exams in Danskdag',"route('exams')")}</div>${archive.map(([name,date,min,,,__,ans],i)=>{
 let state=db.draft['archive'+i],test=db.draft['archive'+i+'test']||(state?.end&&!state.finished?state:null),result=db.paperScores?.[i];if(test===state)state=null
-return `<div class="panel body row between wrap"><div><div class=eyebrow>${date} · ${min} min</div><h2>${name}</h2><small>${ans.length} questions ${result?'· Last score '+result.total+'/'+ans.length+(i>4?' · Values '+result.values+'/5':''):''}</small></div>${btn(state?.finished?'Review practice':state?'Resume practice':'Practice','paper('+i+')','primary')}${btn(test?.finished?'Review simulation':test?'Resume simulation':'Test simulation','sheetMode('+i+',true)')}</div>`}).join('')}`)
+return `<div class="panel body row between wrap"><div><div class=eyebrow>${date} · ${min} min</div><h2>${name}</h2><small>${ans.length} questions ${result?'· Last score '+result.total+'/'+ans.length+(paperIsCitizenship(i)?' · Values '+result.values+'/5':''):''}</small></div>${btn(state?.finished?'Review practice':state?'Resume practice':'Practice','paper('+i+')','primary')}${btn(test?.finished?'Review simulation':test?'Resume simulation':'Test simulation','sheetMode('+i+',true)')}</div>`}).join('')}`)
 }
 function paper(n,testing=false){
 let base='archive'+n
@@ -968,8 +1016,9 @@ let [name,date,minutes,booklet,reading,key,answers]=archive[n],keyName=base+(tes
 let num=j=>j+1+(n===2?12:0)
 guidePage(4,`<section class="panel body">${finished?'':modePicker('sheetMode('+n+',true)',minutes,testing)}<div class=eyebrow>${date} · ${minutes} minutes</div><h2>${name}</h2><p>Read the official questions in a new tab and answer here. ${n>=3?'Choose only letters shown in the paper. Answer as of the original date.':'Use short answers or the indicated letters. Compare any unmatched wording with the official key.'}</p>
 <div class="row wrap">${link(paperUrl(booklet),'Questions ↗')}${reading?link(paperUrl(reading),'Reading booklet ↗'):''}${finished?link(paperUrl(key),'Official key ↗'):''}</div>
-${finished?`<div class=reading><h2>${result.total} / ${answers.length} ${result.passed==null?'matched':result.passed?'· Practice pass':'· Keep practising'}</h2>${n>=5?'Values '+result.values+'/5 · Need 36 overall and 4 values.':n>=3?'Target 20/25.':'Short answers use exact variants. This score is not a Danish grade.'}<p>${state.expired?'Timer ended. ':''}Review the answers below.</p>${btn('New attempt','newPaper('+n+','+testing+')','primary')} ${btn('All papers','paperList()')}</div>`:`<div class="sheetBar row between wrap"><b id=sheetCount></b>${testing?'<b id=sheetClock></b>':''}</div>`}
-<div class="sheetGrid ${n<3?'longAnswer':''}">${answers.map((answer,j)=>`<div class=sheetItem><label>${num(j)}. ${finished?(result.ok[j]?'✓':'×'):''}${n<3?`<input type=text lang=da maxlength=180 autocomplete=off spellcheck=false aria-label="Answer ${num(j)}" data-q=${j} value="${esc(a[j]||'')}" placeholder="${n===1&&j>=6||n===2&&j>=8?'Letter':'Kort svar'}" ${finished?'disabled':''}>`:`<select data-q=${j} aria-label="Answer ${num(j)}" ${finished?'disabled':''}><option value="">–</option>${['A','B','C'].map(l=>'<option '+(a[j]===l?'selected':'')+'>'+l+'</option>').join('')}</select>`}</label>${finished&&!result.ok[j]?'<small>Key · '+answer.split('|').slice(0,3).join(' / ')+'</small>':''}</div>`).join('')}</div>
+${finished?`<div class=reading><h2>${result.total} / ${answers.length} ${result.passed==null?'matched':result.passed?'· Practice pass':'· Keep practising'}</h2>${paperIsCitizenship(n)?'Values '+result.values+'/5 · Need 36 overall and 4 values.':n>=3?'Target 20/25.':'Short answers use exact variants. This score is not a Danish grade.'}<p>${state.expired?'Timer ended. ':''}Review the answers below.</p>${btn('New attempt','newPaper('+n+','+testing+')','primary')} ${btn('All papers','paperList()')}</div>`:`<div class="sheetBar row between wrap"><b id=sheetCount></b>${testing?'<b id=sheetClock></b>':''}</div>`}
+<div class="sheetGrid ${n===mayResidence?'maySheet ':''}${n<3?'longAnswer':''}">${answers.map((answer,j)=>`<div class=sheetItem><label>${num(j)}. ${finished?(result.ok[j]?'✓':'×'):''}${n<3?`<input type=text lang=da maxlength=180 autocomplete=off spellcheck=false aria-label="Answer ${num(j)}" data-q=${j} value="${esc(a[j]||'')}" placeholder="${n===1&&j>=6||n===2&&j>=8?'Letter':'Kort svar'}" ${finished?'disabled':''}>`:`<select data-q=${j} aria-label="Answer ${num(j)}" ${finished?'disabled':''}><option value="">–</option>${(n===mayResidence&&[1,5,10,11,12,14,18].includes(j+1)?['A','B']:['A','B','C']).map(l=>'<option '+(a[j]===l?'selected':'')+'>'+l+'</option>').join('')}</select>`}</label>${finished&&!result.ok[j]?'<small>Key · '+answer.split('|').slice(0,3).join(' / ')+'</small>':''}</div>`).join('')}</div>
+${finished&&n===mayResidence?mayReview(result):''}
 ${finished?'':btn('Check answers','', 'primary gap','id=gradeSheet')} ${btn('Back to papers','paperList()','soft gap')}</section>`)
 function persist(){localStorage.setItem(localKey,JSON.stringify(db))}
 function count(){let c=Object.values(a).filter(s=>s.trim()).length;$('#sheetCount').textContent=c+' / '+answers.length+' answered';return c}
@@ -1077,7 +1126,7 @@ return `<section class="panel body"><div class=eyebrow>${i<6?'Chapter '+(i+1):'B
 }
 function residence(){
 let n=sheets.filter((_,i)=>db.checks?.['fact'+i]).length
-guidePage(2,`<section class="panel body focusBox"><div class=eyebrow>Medborgerskabsprøven · 30 minutes</div><h2>20 correct out of 25</h2><p>One original knowledge check per official fact sheet. Read each section before testing yourself. This exam is one possible supplementary condition for permanent residence.</p><div class="row wrap">${btn('Timed mock','exam(8)','primary')}${btn('Original papers','paperList()')}${link(authority.res,'Official materials ↗')}</div></section>${modePicker("miniTest('facts')")}<h2 id=factTotal>${n} / 26 topics checked</h2>`+sheets.map(([p,t,q,a,b,c,why],i)=>`<details class="panel guideQ"><summary>${i+1}. ${t} <small id=fact${i}>${db.checks?.['fact'+i]?'✓':''}</small></summary>${link(authority.facts+'#page='+p,'Read from page '+p+' ↗')}${challenge('fact'+i,q,[a,b,c],why)}</details>`).join(''))
+guidePage(2,`<section class="panel body focusBox"><div class=eyebrow>Medborgerskabsprøven · 30 minutes</div><h2>20 correct out of 25</h2><p>One original knowledge check per official fact sheet. Read each section before testing yourself. This exam is one possible supplementary condition for permanent residence.</p><div class="row wrap">${btn('Timed mock','exam(8)','primary')}${btn('May 2025 · 25 questions','paper(mayResidence)')}${btn('Original papers','paperList()')}${link(authority.res,'Official materials ↗')}</div></section>${modePicker("miniTest('facts')")}<h2 id=factTotal>${n} / 26 topics checked</h2>`+sheets.map(([p,t,q,a,b,c,why],i)=>`<details class="panel guideQ"><summary>${i+1}. ${t} <small id=fact${i}>${db.checks?.['fact'+i]?'✓':''}</small></summary>${link(authority.facts+'#page='+p,'Read from page '+p+' ↗')}${challenge('fact'+i,q,[a,b,c],why)}</details>`).join(''))
 }
 function challenge(k,q,choices,why){
 return `<div class=challenge><h3 lang=da>${q}</h3><div class="row wrap" lang=da>${mixWords(choices).map(a=>btn(a,'markChoice(this,\''+k+'\','+(a===choices[0])+')','soft compact')).join('')}</div><p role=status></p><details><summary>Explain</summary><p>${why}</p></details></div>`
@@ -1412,6 +1461,7 @@ case '#resources':faq();break
 case '#topics':themes();break
 case '#residence':residence();break
 case '#citizenship':nationality();break
+case '#may2025':paper(mayResidence);break
 case '#papers':paperList();break
 case '#oral':rehearsal();break
 case '#invites':if(isInviteOwner)showInvites();else{inviteRequested=!user;account()}break
