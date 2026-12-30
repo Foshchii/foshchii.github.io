@@ -245,6 +245,11 @@ dialog{background:var(--surface);color:var(--fg);padding:26px;box-shadow:0 20px 
 .mayNotes details[open] summary::before{content:'−'}
 .maySheet select{font-size:16px;min-height:44px}
 .mayNotes :focus-visible,.maySheet :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.readingClue{margin-top:8px;overflow-wrap:anywhere;line-height:1.55}
+.guide .readingClue summary,.guide .readingClue a{padding:10px 0;min-height:44px;color:var(--accent);font-weight:700;cursor:pointer}
+.guide .readingClue a{display:inline-block;text-decoration:underline}
+.readingClue :is(summary,a):focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.sheetGrid .sheetItem:has(.readingClue[open]){grid-column:1/-1}
 </style>
 <body><header></header><main></main><dialog></dialog>
 <script>
@@ -999,8 +1004,50 @@ function mayReview(result){
 }
 const paperUrl=p=>mediaRoot+p+'.pdf'
 const paperText=s=>s.toLowerCase().normalize('NFC').replace(/[.,!?]/g,'').trim().replace(/\s+/g,' ')
+// Original study notes. Page numbers refer to the Summer 2023 PD3 text collection.
+const readingClues=[
+ [9,'Materiale','Find Hærvejen. Ordet »af« efter »bygget« peger på materialet. Broernes navne er eksempler.'],
+ [9,'Certificering','Find årstallet 2015 ved Gendarmstien. Efter ordet »som« står den betegnelse, ruten fik.'],
+ [10,'Underlag','I afsnittet om Marskstien betyder primært det samme som det meste af tiden. Læs videre for at finde det, man går på.'],
+ [10,'Antal','Yderligere betyder oveni. Tæl domkirken med, når du lægger de otte andre kirker til.'],
+ [8,'Egenskab','Ud over viser, at du skal finde en anden egenskab. Se på tillægsordet før og i beskrivelsen af pølserne.'],
+ [8,'Hvem','Tog med og medbragte betyder det samme. Efter den indledende ledsætning står den, der gjorde det, lige efter medbragte.'],
+ [5,'Handling','Se efter en handling ved den digitale væg på slottet. Efter »kan« står udsagnsordet i navneform uden »at«.'],
+ [6,'Varighed','Hvor længe kræver et tidsrum. Find enheden måneder i afsnittet om Frøslevlejren. Antallet af fanger står i samme sætning.'],
+ [7,'Sted','Skeln mellem krigstiden og tiden efter 1945. Se efter Fårhuslejren og find barakkens bogstav og tal.'],
+ [4,'Dato','Skeln mellem selve genforeningen og fejringen. I juni ændrede grænsen sig. I juli kom kongen.'],
+ [4,'Ja eller nej','Find slutningen af afsnittet om det tyske mindretal. Læg mærke til, hvad der står om anerkendelse. Antallet af personer er irrelevant.'],
+ [11,'Sammensat ord','Find listen over tilbud til partnere. Del ordet, der ender på kurser, i to. Første del fortæller, hvad man lærer.'],
+ [12,'Afgrænsning','»Ud over« betyder her, at du skal finde noget mere. Mimi nævner to former for hjælp. Vælg den, der handler om kontakt med andre.'],
+ [13,'Modsætning','Peter sammenligner både antallet af stillinger og antallet af mennesker, der søger dem. Hvilket tal forklarer den mindre konkurrence?'],
+ [13,'Årsag','Find Mia og ordet husleje. Læs den første del af sætningen med »gør, at«. Den forklarer, hvorfor hun kan undvære et studiejob.']
+]
+function readingNote(j,expand=false){
+ const [page,skill,clue]=readingClues[j]
+ return '<details class="readingClue" '+(expand?'open':'')+'><summary>Why? · <span lang="da">'+skill+'</span></summary><small>Original Danskdag explanation</small><p lang="da">'+clue+'</p>'+link(paperUrl(archive[0][4])+'#page='+page,'Reading · p. '+page+' ↗')+'</details>'
+}
+// Only accept complete alternatives on the relevant question.
+function readingVariant(n,j,value){
+ if(n===0){
+  if(j===2){
+   const parts=value.split(/\s*\/\s*| (?:og|eller) | (?=græs|høj bevoksning|trampesti)/)
+   return parts.length<=3&&new Set(parts).size===parts.length&&parts.every(x=>['græs','høj bevoksning','trampesti'].includes(x))
+  }
+  if(j===5)return value==='deltagerne medbragte selv kager'
+  if(j===6)return /^(man kan )?(skrive opslag(( og | eller | *\/ *)twitte)?|twitte(( og | eller | *\/ *)skrive opslag)?)$/.test(value)
+  if(j===7)return /^(i )?((ca|cirka) )?(9|ni) måneder$/.test(value)
+ }
+ if(n===1){
+  if(j===5)return /^(samsø( ølejr)? og vejlø|vejlø( ølejr)? og samsø)( ølejr)?$/.test(value)
+  if(j>=1&&j<=4){
+   const jobs=[null,/^køkkenassistent( på plejecenter)?( norahus)?$/,/^køkkenleder( (i |på )?de vilde svaner)?$/,/^ernæringsassistent( (i |på )?ældrecaf[eé]en)?$/,/^kantinemedarbejder( (hos |i |på )?it consult wwb)?$/]
+   return jobs[j].test(value.replace(/^job *: */,'').replace(/[()]/g,'').trim())
+  }
+ }
+ return false
+}
 function gradePaper(n,a){
-let key=archive[n][6],ok=key.map((v,j)=>v.split('|').some(x=>paperText(x)===paperText(a[j]||''))),total=ok.filter(Boolean).length,values=ok.slice(40).filter(Boolean).length
+let key=archive[n][6],ok=key.map((v,j)=>{const value=paperText(a[j]||'');return v.split('|').some(x=>paperText(x)===value)||readingVariant(n,j,value)}),total=ok.filter(Boolean).length,values=ok.slice(40).filter(Boolean).length
 return {ok,total,values,passed:paperIsCitizenship(n)?total>=36&&values>=4:n>=3?total>=20:null}
 }
 function paperMisses(n,state){
@@ -1051,6 +1098,7 @@ function paperRetry(n,testing=false){
    }
    feedback.innerHTML='<div class=reading><b>'+(ok?'✓ Matched':skip?'Skipped · stays in review':'No match · stays in review')+'</b><p>Accepted '+(letter?'letter':'wording')+' · <span lang=da>'+esc(answers[j].split('|').join(' / '))+'</span></p>'+
     (!letter&&!ok?'<p>Other wording may be valid. Compare your answer with the key.</p>':'')+
+    (n===0?readingNote(j,true):'')+
     (n===mayResidence?'<small>Original Danskdag note</small><p lang=da>'+esc(mayNotes[j])+'</p>':'')+
     '<div class="row wrap">'+btn(i+1===queue.length?'See results':'Next question','','primary','id=retryNext')+link(paperUrl(key),'Official key ↗')+'</div></div>'
    $('#retryNext').onclick=()=>{i++;show()}
@@ -1062,7 +1110,7 @@ function paperRetry(n,testing=false){
  show()
 }
 function paperList(){
-guidePage(4,`<div class="panel body focusBox"><h2>Official papers · interactive answers</h2><p>Open the authority’s original PDF beside the answer sheet. After submission, choose Review practice or Review simulation to retry missed and blank answers without changing your score. Practice includes Ask AI. Test simulation starts the clock immediately and hides help until submission. Answers stay on this device. Only summary scores can sync.</p>${btn('Adapted exams in Danskdag',"route('exams')")}</div>${archive.map(([name,date,min,,,__,ans],i)=>{
+guidePage(4,`<div class="panel body focusBox"><h2>Official papers · interactive answers</h2><p>PD3 · Summer 2023 includes 15 Danish explanations with page links after submission. Open <strong>Why?</strong> to see how to find each answer.</p><p>Open the authority’s original PDF beside the answer sheet. After submission, choose Review practice or Review simulation to retry missed and blank answers without changing your score. Practice includes Ask AI. Test simulation starts the clock immediately and hides help until submission. Answers stay on this device. Only summary scores can sync.</p>${btn('Adapted exams in Danskdag',"route('exams')")}</div>${archive.map(([name,date,min,,,__,ans],i)=>{
 let state=db.draft['archive'+i],test=db.draft['archive'+i+'test']||(state?.end&&!state.finished?state:null),result=db.paperScores?.[i];if(test===state)state=null
 return `<div class="panel body row between wrap"><div><div class=eyebrow>${date} · ${min} min</div><h2>${name}</h2><small>${ans.length} questions ${result?'· Last score '+result.total+'/'+ans.length+(paperIsCitizenship(i)?' · Values '+result.values+'/5':''):''}</small></div>${btn(state?.finished?'Review practice':state?'Resume practice':'Practice','paper('+i+')','primary')}${btn(test?.finished?'Review simulation':test?'Resume simulation':'Test simulation','sheetMode('+i+',true)')}</div>`}).join('')}`)
 }
@@ -1074,8 +1122,8 @@ let [name,date,minutes,booklet,reading,key,answers]=archive[n],keyName=base+(tes
 let num=j=>j+1+(n===2?12:0)
 guidePage(4,`<section class="panel body">${finished?'':modePicker('sheetMode('+n+',true)',minutes,testing)}<div class=eyebrow>${date} · ${minutes} minutes</div><h2>${name}</h2><p>Read the official questions in a new tab and answer here. ${n>=3?'Choose only letters shown in the paper. Answer as of the original date.':'Use short answers or the indicated letters. Compare any unmatched wording with the official key.'}</p>
 <div class="row wrap">${link(paperUrl(booklet),'Questions ↗')}${reading?link(paperUrl(reading),'Reading booklet ↗'):''}${finished?link(paperUrl(key),'Official key ↗'):''}</div>
-${finished?`<div class=reading><h2>${result.total} / ${answers.length} ${result.passed==null?'matched':result.passed?'· Practice pass':'· Keep practising'}</h2>${paperIsCitizenship(n)?'Values '+result.values+'/5 · Need 36 overall and 4 values.':n>=3?'Target 20/25.':'Short answers use exact variants. This score is not a Danish grade.'}<p>${state.expired?'Timer ended. ':''}Review the answers below. ${result.total<answers.length&&!paperMisses(n,state).length?'All missed answers matched in retry practice.':''}</p>${retryButton(n,testing,state)} ${btn('New attempt','newPaper('+n+','+testing+')','soft')} ${btn('All papers','paperList()')}</div>`:`<div class="sheetBar row between wrap"><b id=sheetCount></b>${testing?'<b id=sheetClock></b>':''}</div>`}
-<div class="sheetGrid ${n===mayResidence?'maySheet ':''}${n<3?'longAnswer':''}">${answers.map((answer,j)=>`<div class=sheetItem><label>${num(j)}. ${finished?(result.ok[j]?'✓':'×'):''}${n<3?`<input type=text lang=da maxlength=180 autocomplete=off spellcheck=false aria-label="Answer ${num(j)}" data-q=${j} value="${esc(a[j]||'')}" placeholder="${n===1&&j>=6||n===2&&j>=8?'Letter':'Kort svar'}" ${finished?'disabled':''}>`:`<select data-q=${j} aria-label="Answer ${num(j)}" ${finished?'disabled':''}><option value="">–</option>${(n===mayResidence&&[1,5,10,11,12,14,18].includes(j+1)?['A','B']:['A','B','C']).map(l=>'<option '+(a[j]===l?'selected':'')+'>'+l+'</option>').join('')}</select>`}</label>${finished&&!result.ok[j]?'<small>Key · '+answer.split('|').slice(0,3).join(' / ')+'</small>':''}</div>`).join('')}</div>
+${finished?`<div class=reading><h2>${result.total} / ${answers.length} ${result.passed==null?'matched':result.passed?'· Practice pass':'· Keep practising'}</h2>${paperIsCitizenship(n)?'Values '+result.values+'/5 · Need 36 overall and 4 values.':n>=3?'Target 20/25.':'Matches use the current answer list. Other wording may be valid. Saved scores do not change on review.'}<p>${state.expired?'Timer ended. ':''}Review the answers below. ${result.total<answers.length&&!paperMisses(n,state).length?'All missed answers matched in retry practice.':''}</p>${retryButton(n,testing,state)} ${btn('New attempt','newPaper('+n+','+testing+')','soft')} ${btn('All papers','paperList()')}</div>`:`<div class="sheetBar row between wrap"><b id=sheetCount></b>${testing?'<b id=sheetClock></b>':''}</div>`}
+<div class="sheetGrid ${n===mayResidence?'maySheet ':''}${n<3?'longAnswer':''}">${answers.map((answer,j)=>`<div class=sheetItem><label>${num(j)}. ${finished?(result.ok[j]?'✓':'×'):''}${n<3?`<input type=text lang=da maxlength=180 autocomplete=off spellcheck=false aria-label="Answer ${num(j)}" data-q=${j} value="${esc(a[j]||'')}" placeholder="${n===1&&j>=6||n===2&&j>=8?'Letter':'Kort svar'}" ${finished?'disabled':''}>`:`<select data-q=${j} aria-label="Answer ${num(j)}" ${finished?'disabled':''}><option value="">–</option>${(n===mayResidence&&[1,5,10,11,12,14,18].includes(j+1)?['A','B']:['A','B','C']).map(l=>'<option '+(a[j]===l?'selected':'')+'>'+l+'</option>').join('')}</select>`}</label>${finished&&!result.ok[j]?'<small>Key · '+answer.split('|').slice(0,3).join(' / ')+'</small>':''}${finished&&n===0?readingNote(j):''}</div>`).join('')}</div>
 ${finished&&n===mayResidence?mayReview(result):''}
 ${finished?'':btn('Check answers','', 'primary gap','id=gradeSheet')} ${btn('Back to papers','paperList()','soft gap')}</section>`)
 function persist(){localStorage.setItem(localKey,JSON.stringify(db))}
