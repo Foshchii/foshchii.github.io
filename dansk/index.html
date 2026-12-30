@@ -197,6 +197,39 @@ dialog{background:var(--surface);color:var(--fg);padding:26px;box-shadow:0 20px 
 .aiTutor [data-query]{font:400 16px/1.5 system-ui;min-height:9em;resize:vertical}
 .aiTutor [data-clear][hidden]{display:none}
 .aiTutor small{display:block;margin:8px 0;color:var(--sub)}
+/* Keep the answer controls in place when support panels open. */
+.practiceTools{container-type:inline-size}
+.practiceTools .actions{margin-top:18px;padding-top:16px;border-color:var(--line);gap:10px;display:flex;align-items:stretch}
+.practiceTools .actions>button{margin:0;min-height:46px;padding:10px 15px;line-height:1.35;gap:7px;justify-content:center;white-space:normal;font-weight:700}
+.practiceTools .actions>.check{min-width:164px;box-shadow:none;background:#5c40ce;color:#fff}
+.practiceTools .actions>.check:enabled:hover{background:#4930b2}
+.practiceTools .actions>.check:disabled{background:var(--faint);color:var(--sub);opacity:1;border:1px dashed var(--sub);cursor:not-allowed}
+.practiceTools .actions>.wordToggle{margin-left:auto;background:var(--surface);color:var(--fg);border:1px solid var(--line);box-shadow:none}
+.practiceTools .actions>.wordToggle:is(:hover,[aria-expanded=true]){background:var(--soft);border-color:var(--accent);color:var(--accent)}
+.askWrap>.askNow,.practiceTools .askNow{background:#e2f6f3;color:#075d58;border:1px solid #a7dcd5;min-height:44px}
+[data-tone=dark] :is(.askWrap>.askNow,.practiceTools .askNow){background:#123d40;color:#91f0e2;border-color:#327673}
+:is(.askWrap,.practiceTools)>.askNow:is(:hover,[aria-expanded=true]),.practiceTools .actions>.askNow:is(:hover,[aria-expanded=true]){border-color:currentColor;box-shadow:inset 0 0 0 1px currentColor}
+.practiceTools .actions>.prevAction{min-width:44px;color:var(--sub);background:var(--faint)}
+.practiceTools .actions>.prevAction span:first-child{font-size:20px;line-height:1}
+.practiceTools button:focus-visible,#options .answer:focus-visible,.askWrap :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+#askQuestion .aiTutor,#hints:not(:empty){margin:14px 0 0}
+#askQuestion .aiTutor{border-color:var(--line)}
+#askQuestion,#hints,.practiceTools .actions{scroll-margin-block:16px}
+#options .answer.pick:not(:disabled){box-shadow:0 0 0 1px var(--accent);border-color:var(--accent)}
+#options .answer.pick .radio{border-color:var(--accent)}
+@container (max-width:615px){.practiceTools .prevAction span:last-child{display:none}}
+@container (max-width:510px){
+ .practiceTools .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .practiceTools .actions:has(.prevAction){grid-template-columns:44px repeat(2,minmax(0,1fr))}
+ .practiceTools .actions>.check{grid-column:1/-1;width:100%;min-width:0;min-height:48px}
+ .practiceTools .actions>.wordToggle{margin:0}
+ .practiceTools .actions>button:not(.check){font-size:14px;padding:9px 5px}
+ .practiceTools .prevAction span:last-child{display:none}
+}
+@container (max-width:310px){
+ .practiceTools .actions>.wordToggle svg,.practiceTools .askNow span{display:none}
+ .practiceTools .actions>button:not(.check){font-size:13px}
+}
 </style>
 <body><header></header><main></main><dialog></dialog>
 <script>
@@ -760,7 +793,8 @@ let c=study(),j=again??(c.steps[i]||0);if(j>=12)return composeLesson(i)
 c.missed??={};let key=i+':'+j,usedHint=false;let q=exercise(i,j),items=mixWords(q.choices||q.tiles||[]),picked=[]
 if(q.tiles&&items.join(' ')===q.key)items.reverse()
 coursePage(lessonHead(i)+`<section class="panel body"><div class=eyebrow>${j+1} / 12 · ${q.type}</div>${meter(j,12)}${q.passage?'<div class=reading lang=da>'+q.passage+'</div>':''}<h2 class=gap>${q.prompt}</h2><p>${q.cue||''}</p><div id=controls></div><div id=reply role=status></div><details class=gap id=hintStudy><summary>Hint & explanation</summary><p>${q.rule|| (q.passage?'Look for the sentence that answers the question.':'Use the term from this lesson.')} ${!q.choices?cueWord(q.key):''}</p><details><summary>Show model answer</summary><div class=reading>${q.full}</div></details></details></section>`)
-$('#controls').insertAdjacentHTML('beforebegin',modePicker("miniTest('lesson',"+i+")")+'<div id=drillAsk></div>')
+$('#controls').insertAdjacentHTML('beforebegin',modePicker("miniTest('lesson',"+i+")"))
+$('#reply').insertAdjacentHTML('afterend','<div id=drillAsk></div>')
 addAI($('#drillAsk'),()=>aiQuestion(q,$('#controls input')?.value||$('#placed')?.innerText||'')+'\n'+(q.cue||''),lessons[i][0],false,()=>usedHint=true)
 let controls=$('#controls'),reply=$('#reply')
 $('#hintStudy').ontoggle=e=>{if(e.target.open)usedHint=true}
@@ -1378,6 +1412,7 @@ case '#invites':if(isInviteOwner)showInvites();else{inviteRequested=!user;accoun
 case '#join':case '#login':account();break
 case '#chart':chartCoach();break
 case '#writing':play(5);break
+case '#daily':dailyStart();break
 case '#practice':focusHub();break
 case '#course':courses();break
 case '#exams':route('exams');break
@@ -1417,9 +1452,17 @@ host.querySelectorAll('button').forEach(b=>b.type='button')
 let details=host.querySelector('details');details.open=true;details.querySelector('summary').hidden=true
 }
 button.setAttribute('aria-expanded',String(!host.hidden))
-if(!host.hidden)wrap.scrollIntoView({block:'nearest'})
+if(!host.hidden){
+ if(el.id==='askQuestion'&&$('#hints').innerHTML)hint()
+ host.querySelector('[data-query]').scrollIntoView({block:'nearest'})
 }
-wrap.append(button,host);el.append(wrap)
+}
+if(el.id==='askQuestion'){
+ button.setAttribute('aria-controls','askQuestion')
+ el.closest('.practiceTools').querySelector('.actions').append(button)
+ wrap.append(host)
+}else wrap.append(button,host)
+el.append(wrap)
 }
 function aiQuestion(q,answer=''){
 return [q.text||q.prompt,(q.choices||[]).map((v,i)=>letters[i]+'. '+v).join('\n'),answer?'My answer: '+answer:'',q.reading||q.passage||''].filter(Boolean).join('\n')
@@ -1582,15 +1625,22 @@ chosen=r.answers[pos];let item=bank[k][pos],locked=r.locked[pos],key=exams[k][3]
 shell(`${r.end?modePicker('',0,true):daily?modePicker("miniTest('set')"):reviewKey?'':modePicker('exam('+id+')')}<div class="row step">Question ${daily?batch.done.length+(locked?0:1):pos-a+1} of ${daily?batch.keys.length:b-a}${daily?meter(batch.done.length,batch.keys.length):meter(pos-a+(locked?1:0),b-a)}<span class=tag>${r.end?'Timed':daily==='set'?'Practice set':daily?'Daily':reviewKey?'Review':'Practice'}</span></div>
 ${item.reading?'<div class=reading lang=da>'+item.reading+'</div>':''}<h2 class=question lang=da>${item.text}</h2><div id=options lang=da>${item.choices.map((t,i)=>{let l=letters[i],selected=l===chosen,state=locked?(l===key?'good':selected?'bad':''):selected?'pick':''
 return `<button class="answer ${state}" aria-pressed="${selected}" onclick="pick('${l}')" ${locked?'disabled':''}><span class=num>${l}</span><span>${t}</span>${locked?state?'<span class=spacer>'+icon(state==='good'?'check':'cross')+'</span>':'':'<span class=radio></span>'}</button>`}).join('')}</div>
-${r.end?'':'<div id=askQuestion></div>'}<div id=hints aria-live=polite></div><div aria-live=polite id=feedback>${locked?feedback():''}</div>
-<div class="row actions">${!first?btn('Previous','jump(pos-1)','soft compact'):''}${!r.end?btn(icon('book',18)+' Word help','hint()','soft compact'):''}${locked||r.end?btn(daily?(batch.done.length===batch.keys.length?'See results':'Next question'):reviewKey?'Back to review':final?(r.end?'Submit exam':'Finish quest'):'Next question','advance()','primary check'):btn('Check answer','check()','primary check',chosen?'':'disabled')}${r.end?btn('Answer sheet','mobileNav()','soft mobile'):''}</div>`)
-if(!r.end)addAI($('#askQuestion'),()=>exams[k][1]+'\n'+aiQuestion(item,item.choices[letters.indexOf(chosen)])+(locked?'\nExplanation: '+item.why:''),names[id])
+<div aria-live=polite id=feedback>${locked?feedback():''}</div>
+${r.end?`<div class="row actions">${!first?btn('Previous','jump(pos-1)','soft compact'):''}${btn(final?'Submit exam':'Next question','advance()','primary check')}${btn('Answer sheet','mobileNav()','soft mobile')}</div>`:`<div class=practiceTools>
+<div class="row actions" role=group aria-label="Question actions">${locked||r.end?btn(daily?(batch.done.length===batch.keys.length?'See results':'Next question'):reviewKey?'Back to review':final?(r.end?'Submit exam':'Finish quest'):'Next question','advance()','primary check'):btn('Check answer','check()','primary check',chosen?'':'disabled')}
+${first?'':btn('<span aria-hidden=true>←</span><span>Previous</span>','jump(pos-1)','soft compact prevAction','aria-label="Previous question"')}
+${btn(icon('book',18)+' Word help','hint()','compact wordToggle','aria-expanded="false" aria-controls="hints"')}</div>
+<div id=hints aria-live=polite></div><div id=askQuestion></div></div>`}`)
+if(!r.end)addAI($('#askQuestion'),()=>exams[k][1]+'\n'+aiQuestion(item,item.choices[letters.indexOf(chosen)])+(r.locked[pos]?'\nExplanation: '+item.why:''),names[id])
 if(r.end&&$('#time'))clock()
 }
 function mobileNav(){dialog.innerHTML=btn('Close','dialog.close()','link compact')+examNav();dialog.showModal()}
 function hint(){
 if(r?.end)return
-let box=$('#hints');if(box.innerHTML){box.innerHTML='';return}
+let box=$('#hints'),toggle=$('.wordToggle')
+toggle.setAttribute('aria-expanded',String(!box.innerHTML))
+if(box.innerHTML){box.innerHTML='';return}
+$('.practiceTools .askNow[aria-expanded=true]')?.click()
 box.innerHTML=wordHelp();box.scrollIntoView({block:'nearest'})
 }
 function pick(l){
@@ -1614,7 +1664,13 @@ return `<div class="note ${ok?'good':'bad'}"><div class="row between wrap"><stro
 function explain(el){let panel=el.parentNode.nextElementSibling;panel.hidden=!panel.hidden;el.setAttribute('aria-expanded',!panel.hidden);if(!panel.hidden)panel.scrollIntoView({block:'nearest'})}
 function check(){
 if(!chosen||r.locked[pos]||r.end)return
-r.locked[pos]=track(k,pos,chosen)||1;if(daily==='set')db.focus.done.push(chosen);else if(daily){db.day.done.push(chosen);if(chosen===exams[k][3][pos])db.day.right++}save();let y=scrollY;render();scrollTo(0,y);$('.check').focus({preventScroll:true});$('.actions').scrollIntoView({block:'nearest'})
+r.locked[pos]=track(k,pos,chosen)||1;if(daily==='set')db.focus.done.push(chosen);else if(daily){db.day.done.push(chosen);if(chosen===exams[k][3][pos])db.day.right++}save();let y=scrollY,tools=$('.practiceTools')
+render()
+if(tools){
+ tools.querySelector('.check').replaceWith($('.practiceTools .check'))
+ $('.practiceTools').replaceWith(tools)
+}
+scrollTo(0,y);$('.check').focus({preventScroll:true});$('#feedback').scrollIntoView({block:'nearest'});$('.actions').scrollIntoView({block:'nearest'})
 }
 function jump(i){if(r?.end&&Date.now()>=r.end)return clock();dialog.close();r.pos=pos=i;save();render()}
 function advance(){
@@ -1749,9 +1805,9 @@ ${!extra?link(files[4]+'#page='+(n+3),'Original paper ↗'):link(files[13],'Offi
 <section class="panel body"><div class="row between wrap"><h2>Your draft</h2><small>Saved on this device</small></div>
 <textarea lang=da id=labText aria-label="Your Danish response" placeholder="${essay?'Skriv dit indlæg her …':'Kære …'}"></textarea>
 <div class="row between wrap"><div class=row>${['æ','ø','å','Æ','Ø','Å'].map(v=>`<button class=danishKey data-letter="${v}">${v}</button>`).join('')}</div><b id=labCount></b></div>
-<div id=labMeter></div><div id=labAsk></div>
+<div id=labMeter></div>
 <div class="row wrap gap">${btn('Check writing','labCheck()','primary')}${btn('Save version','labSnapshot()')}${btn('Copy text','copyDraft(this)')}</div>
-<div id=labFeedback aria-live=polite></div><div id=labRules></div><div id=versions></div></section></div>
+<div id=labFeedback aria-live=polite></div><div id=labRules></div><div id=labAsk></div><div id=versions></div></section></div>
 <section class="panel body gap"><div class="row between wrap"><div><h2>Summer 2022 · Self-review</h2><p id=labNeed></p></div>${btn('Complete self-review','labFinish()','primary','id=labDone disabled')}</div><small>Self-assessed practice. Checklist completion and word counts do not predict your exam grade.</small></section></div>`
 let t=$('#labText');t.value=db.draft[key]||''
 addAI($('#labAsk'),()=>task[0]+'\n'+task[1]+'\n'+t.value,'PD3 writing',true)
@@ -1832,7 +1888,7 @@ if(pos&&!/(derimod|dog|fordi|selvom|derfor|mens|alligevel|på den|men\b)/iu.test
 $('#tips').innerHTML='<div class=reading><b>Writing checks</b><p>'+ (h.join('</p><p>')||'No issues caught by the basic checks.')+'</p><p class=small>Rule-based suggestions only. Review meaning, accuracy and task coverage yourself.</p></div>'
 }
 document.addEventListener('keydown',ev=>{
-if(ev.target.closest?.('.askWrap,#vocabBubble,.vocabRoot')||dialog.open||ev.ctrlKey||ev.altKey||ev.metaKey||!$('#options')||ev.target.tagName==='TEXTAREA'||ev.repeat)return
+if(ev.target.closest?.('.askWrap,.askNow,#vocabBubble,.vocabRoot')||dialog.open||ev.ctrlKey||ev.altKey||ev.metaKey||!$('#options')||ev.target.tagName==='TEXTAREA'||ev.repeat)return
 if(ev.key==='Enter'&&ev.target===document.body){ev.preventDefault();$('.check')?.click();return}
 let l=ev.key.toUpperCase();if(l.length===1&&letters.includes(l)&&letters.indexOf(l)<bank[k][pos].choices.length)pick(l)
 })
