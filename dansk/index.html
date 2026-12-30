@@ -230,6 +230,12 @@ dialog{background:var(--surface);color:var(--fg);padding:26px;box-shadow:0 20px 
  .practiceTools .actions>.wordToggle svg,.practiceTools .askNow span{display:none}
  .practiceTools .actions>button:not(.check){font-size:13px}
 }
+.formCoach h1{font-size:clamp(22px,4vw,32px);line-height:1.35;margin:20px 0}
+.formCoach .action{min-height:44px;white-space:normal}
+#formAnswer{display:block;width:100%;margin:10px 0 16px;padding:14px;background:var(--faint);color:var(--fg);border:1px solid var(--sub);border-radius:12px;font-size:17px}
+.formCoach :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.formCoach .reading b{color:var(--accent);text-decoration:underline}
+@media(max-width:520px){.formCoach .action.primary{width:100%}}
 </style>
 <body><header></header><main></main><dialog></dialog>
 <script>
@@ -753,7 +759,7 @@ main.innerHTML='<div class="page study">'+body+'</div>'
 function courses(stage=Math.floor(study().last/18)){
 let c=study(),n=Object.keys(c.done).length,start=stage*18,next=Array.from({length:18},(_,j)=>start+j).find(i=>!c.done[i])
 if(Math.floor(c.last/18)===stage&&!c.done[c.last])next=c.last
-coursePage(`<div class="row between wrap"><div><div class=eyebrow>Written Danish · ${n} / 72 lessons</div><h1>Learning path</h1></div>${btn(icon('book')+' Grammar & words','referenceOpen()')}</div>
+coursePage(`<div class="row between wrap"><div><div class=eyebrow>Written Danish · ${n} / 72 lessons</div><h1>Learning path</h1></div><div class="row wrap">${btn(icon('book')+' Grammar & words','referenceOpen()')}${btn('Words in context · 18 sentences','formHub()')}</div></div>
 ${convoTile()}${guideShortcuts()}<p>Original practice with approximate levels. Choose any starting point. For adapted past papers, open Exams.</p><button class="link" style="margin-bottom:18px" onclick="placement()">Find your starting point · 16 questions →</button>
 <div class=levels>${stages.map((s,j)=>btn(s,'courses('+j+')',j===stage?'primary':'soft')).join('')}</div>
 <div class="panel body focusBox"><div class=eyebrow>${next==null?'Stage complete':'Up next · Lesson '+(next+1)}</div><h2>${next==null?stages[stage]:lessons[next][0]}</h2><p>${next==null?'Revisit a chapter or choose another stage.':lessons[next][1]}</p>${next==null?'':btn(c.steps[next]?'Continue lesson':'Start lesson','learn('+next+')','primary')}${meter(lessons.slice(start,start+18).filter((_,j)=>c.done[start+j]).length,18)}</div>
@@ -763,7 +769,7 @@ return `<section class="panel body"><div class=eyebrow>Chapter ${h+1}</div><h2>$
 }).join('')}</div>`)
 }
 function referenceOpen(){
-coursePage(btn('← Course','courses()')+'<h1 class=gap>Grammar & words</h1><p>Search 72 lessons by rule, example, Danish word or English meaning.</p><input type=search aria-label="Search lessons" placeholder="Try inversion, selvom, rent…" oninput="lookupLesson(this.value)"><div id=refResults></div>')
+coursePage(btn('← Course','courses()')+'<h1 class=gap>Grammar & words</h1>'+btn('Words in context · 18 sentences','formHub()','primary gap')+'<p>Search 72 lessons by rule, example, Danish word or English meaning.</p><input type=search aria-label="Search lessons" placeholder="Try inversion, selvom, rent…" oninput="lookupLesson(this.value)"><div id=refResults></div>')
 lookupLesson('')
 }
 function example(s){return s.split('/')[0].replace('[','<b>').replace(']','</b>')}
@@ -1416,6 +1422,7 @@ case '#daily':dailyStart();break
 case '#practice':focusHub();break
 case '#course':courses();break
 case '#exams':route('exams');break
+case '#forms':formHub();break
 case '#grammar':referenceOpen();break
 default:return
 }
@@ -1549,7 +1556,82 @@ function chartCoach(missedOnly=false){
  show()
 }
 
+const formTopics=['God, godt or gode?','Verb forms in context','Fixed expressions']
+const formRows=[
+ ['Hun gav mig en ___ forklaring.','god','Forklaring takes en. In an indefinite singular en phrase, use god.','godt','Godt matches an et noun or describes how something happens. Here you are describing en forklaring.'],
+ ['Det er et ___ forslag.','godt','Forslag takes et. Add -t to god in et godt forslag.','god','God would fit en god idé. Here the article is et.'],
+ ['Hun forklarer reglerne ___.','godt','The word describes how she explains the rules. Godt is an adverb here.','gode','Reglerne is plural, but the blank describes forklarer. Compare de gode regler.'],
+ ['Begge forslag er ___.','gode','Begge signals more than one proposal. Use the plural form gode, even after er.','godt','Et forslag er godt refers to one proposal. Begge changes the number.'],
+ ['Vi talte om det ___ resultat.','gode','A definite adjective phrase takes -e. Compare et godt resultat with det gode resultat.','godt','Det makes this phrase definite, so the adjective changes to gode.'],
+ ['Min kollega er ___ til at forklare tal.','god','God describes a person here. En kollega er god til noget.','godt','Use godt for how someone performs an action, as in min kollega forklarer tallene godt.'],
+ ['Jeg har altid ___ om at bo ved havet.','drømt','After har, use the past participle. Drømme → drømte → har drømt. Om stays with the verb.','drømte','Drømte already carries past tense. Har supplies the tense here, so use drømt.'],
+ ['Som barn ___ jeg tit om at blive pilot.','drømte','Som barn sets a past time. The verb comes before jeg because the sentence opens with a time phrase.','drømt','Drømt needs a helper such as har or havde. Here the verb must carry the tense itself.'],
+ ['I går ___ vi ud af, at toget var aflyst.','fandt','Use the simple past of finde for this completed event. The subject vi goes between fandt and ud af.','fundet','Use fundet after har or havde. Without a helper, use fandt.'],
+ ['Vi har nu ___ ud af, hvor fejlen ligger.','fundet','Finde is irregular. The forms are finde, finder, fandt, fundet. Har requires fundet.','fandt','Fandt works in vi fandt ud af det. After har, change it to fundet.'],
+ ['Du skal selv ___ stilling til forslaget.','tage','After the modal skal use the infinitive without at. Tage stilling til means to take a position on something.','tager','Skal already carries present tense. The following verb stays in the infinitive.'],
+ ['Da mødet begyndte, havde alle allerede ___ stilling til sagen.','taget','Havde taget describes an action completed before the meeting began.','tog','Tog is simple past. Havde needs the participle taget.'],
+ ['Vi skal finde ___, hvem der har ansvaret.','ud af','Finde ud af means to find out. Keep both short words before the indirect question.','ud','Before hvem, the full expression is finde ud af.'],
+ ['Jeg glæder ___ til at se jer igen.','mig','Glæde sig til is reflexive. The pronoun follows the subject, as in jeg glæder mig and vi glæder os.','sig','Sig belongs with a third-person subject such as hun. Jeg takes mig.'],
+ ['Vi er nødt ___ at ændre planen.','til','Være nødt til at means to have to. The word til belongs to the expression, while at introduces ændre.'],
+ ['Det kommer ___, hvor meget tid vi har.','an på','Komme an på means to depend on. Keep an and på together before the clause.','på','Compare det afhænger af with det kommer an på. The second expression needs an.'],
+ ['Hun har svært ___ at forstå brevet.','ved','Have svært ved at means to have difficulty doing something. The opposite is have let ved at.'],
+ ['Vi skal tage hensyn ___ de andre beboere.','til','Tage hensyn til means to take someone or something into consideration.','for','Use for with have respekt for, but til with tage hensyn til.']
+]
+function formQuestion(i){
+ const [sentence,key,why]=formRows[i]
+ const cue=i<6?'Bøj god.':i<12?'Bøj '+['drømme','drømme','finde','finde','tage','tage'][i-6]+'.':'Skriv '+(key.includes(' ')?'to ord.':'ét ord.')
+ return {prompt:cue+' '+sentence,key,why}
+}
+function formHub(){
+ const results=db.formScores||{},missed=formRows.filter((_,i)=>results[i]===false).length
+ coursePage(`<div class="chartCoach formCoach"><div class="row wrap between">${btn('← Course','courses()','soft compact')}${modePicker("miniTest('forms')")}</div>
+ <div class=eyebrow>Written Danish · Original practice</div><h1>Words in context</h1>
+ <p>Type the missing words. Each round has six sentences. Your latest answer counts towards progress.</p>
+ ${missed?btn('Retry mistakes · '+missed,'formRound(-1)','primary'):''}
+ ${formTopics.map((topic,t)=>{
+ let correct=formRows.slice(t*6,t*6+6).filter((_,j)=>results[t*6+j]===true).length
+ return `<section class="panel body gap"><div class="row wrap between"><h2>${topic}</h2><strong>${correct} / 6</strong></div>${meter(correct,6)}<p lang=da>${formRows[t*6][0]}</p>${btn(correct===6?'Practise again':'Start round','formRound('+t+')','soft')}</section>`
+ }).join('')}</div>`)
+}
+function formRound(topic){
+ let queue=formRows.map((_,i)=>i).filter(i=>topic===-1?db.formScores?.[i]===false:Math.floor(i/6)===topic)
+ if(!queue.length)return formHub()
+ let step=0,score=0,misses=[]
+ function draw(){
+  let i=queue[step]
+  if(i===undefined){
+   coursePage(`<section class="panel body chartCoach formCoach"><div class=eyebrow>Round complete</div><h1>${score} / ${queue.length} correct</h1>
+   ${misses.map(n=>'<p class=reading lang=da>'+formRows[n][0].replace('___','<strong>'+formRows[n][1]+'</strong>')+'</p>').join('')}
+   <div class="row wrap gap">${misses.length?btn('Retry this round’s mistakes','','primary','id=retryForms'):topic>=0&&topic<2?btn('Next round','formRound('+(topic+1)+')','primary'):''}${btn('All rounds','formHub()')}</div></section>`)
+   if(misses.length)$('#retryForms').onclick=()=>{queue=misses;misses=[];step=score=0;draw()}
+   return
+  }
+  let q=formQuestion(i),[sentence,key,why,trap,tip]=formRows[i]
+  coursePage(`<div class="chartCoach formCoach"><div class="row wrap between">${btn('← All rounds','formHub()','soft compact')}${modePicker("miniTest('forms')")}</div>
+  <section class="panel body"><div class=eyebrow>Original practice · ${step+1} / ${queue.length}</div>${meter(step+1,queue.length)}
+  <h1 lang=da>${sentence}</h1><form id=formTask><label lang=da for=formAnswer>${q.prompt.slice(0,-sentence.length)}</label>
+  <input id=formAnswer lang=da required maxlength=60 autocomplete=off autocapitalize=none spellcheck=false pattern=".*\\S.*" placeholder="Skriv dit svar">
+  <button class="action primary">Check answer</button></form>
+  <div id=formResult role=status></div><div id=formAsk></div></section></div>`)
+  let field=$('#formAnswer'),form=$('#formTask'),out=$('#formResult')
+  addAI($('#formAsk'),()=>q.prompt+'\\nMy answer: '+field.value+(field.disabled?'\\n'+why:''),'Danish grammar')
+  form.onsubmit=e=>{
+   e.preventDefault()
+   let answer=normDA(field.value)
+   if(!answer||field.disabled)return
+   let ok=answer===key
+   field.disabled=true;form.querySelector('button').remove()
+   if(ok)score++;else misses.push(i)
+   db.formScores??={};db.formScores[i]=ok;eventDay('forms:'+i);save()
+   out.innerHTML=`<div class=reading><strong>${ok?'✓ Correct':'Correct form · '+key}</strong><p lang=da>${sentence.replace('___','<b>'+key+'</b>')}</p>${answer===trap?tip:why}</div><button class="action primary">${step+1===queue.length?'See results':'Next sentence'}</button>`
+   const next=out.querySelector('button');next.onclick=()=>{step++;draw()};next.focus()
+  }
+ }
+ draw()
+}
+
 function buildTest(type,index){
+if(type==='forms')return formRows.map((_,i)=>formQuestion(i))
 if(type==='chart')return chartQuestions()
 if(type==='set')return (daily==='set'?db.focus:db.day).keys.map(bankRow)
 if(type==='talk')return dialogues[index].slice(5).map(row=>({prompt:row[0]+' · '+row[1]+(row[2].includes('[')?' '+row[2].replace(/\[.*?\]/,'___'):''),choices:row.length===8?mixWords([row[2],row[4],row[6]]):null,key:talkKey(row),why:row[3],tiles:row.length===4?mixWords(row[2].split(' ')):null}))
@@ -1561,7 +1643,7 @@ if(type==='words')return [...new Set(deck)].slice(0,20).map(key=>{let [da,en,uk]
 function miniTest(type,index=0){
 let list=buildTest(type,index)
 if(!list?.length||!confirm('Start a separate '+list.length+'-question simulation? You can edit answers until submission. Help and results stay hidden. Leaving ends this short attempt.'))return
-coursePage(`<div class="panel body simPage">${modePicker('',0,true)}<h1>${list.length} questions</h1>${type==='chart'?'<p>Original writing skills check · Fictional figures</p>':''}<p>Untimed skills check. Submit once to see your results.</p><form id=simForm>${list.map((q,j)=>`<fieldset class=simItem><legend>${j+1}. ${esc(q.prompt)}</legend>${q.reading||q.passage?'<div class=reading>'+esc(q.reading||q.passage)+'</div>':''}${q.choices?q.choices.map((v,n)=>'<label><input type=radio name=q'+j+' value='+n+'> '+esc(v)+'</label>').join(''):(q.tiles?'<p>'+esc(q.tiles.join(' · '))+'</p>':'')+'<input autocomplete=off autocorrect=off autocapitalize=none spellcheck=false aria-label="Answer '+(j+1)+'" name=q'+j+'>'}<div class=simReview></div></fieldset>`).join('')}<button class="action primary">Submit test</button></form><div id=simResult role=status></div></div>`)
+coursePage(`<div class="panel body simPage">${modePicker('',0,true)}<h1>${list.length} questions</h1>${type==='forms'?'<p>Original grammar practice</p>':''}${type==='chart'?'<p>Original writing skills check · Fictional figures</p>':''}<p>Untimed skills check. Submit once to see your results.</p><form id=simForm>${list.map((q,j)=>`<fieldset class=simItem><legend>${j+1}. ${esc(q.prompt)}</legend>${q.reading||q.passage?'<div class=reading>'+esc(q.reading||q.passage)+'</div>':''}${q.choices?q.choices.map((v,n)=>'<label><input type=radio name=q'+j+' value='+n+'> '+esc(v)+'</label>').join(''):(q.tiles?'<p>'+esc(q.tiles.join(' · '))+'</p>':'')+'<input autocomplete=off autocorrect=off autocapitalize=none spellcheck=false aria-label="Answer '+(j+1)+'" name=q'+j+'>'}<div class=simReview></div></fieldset>`).join('')}<button class="action primary">Submit test</button></form><div id=simResult role=status></div></div>`)
 $('#simForm').onsubmit=e=>{
 e.preventDefault()
 let form=e.target,data=new FormData(form),score=0,answers=list.map((q,j)=>{let v=data.get('q'+j);return q.choices?q.choices[v]||'':v.trim()})
@@ -1572,7 +1654,7 @@ score+=Number(correct);el.disabled=true
 el.querySelector('.simReview').innerHTML='<div class=reading><b>'+(correct?'✓ Correct':'Answer · '+esc(q.key))+'</b><p>'+esc(q.why||q.rule||'')+'</p></div>'
 })
 form.querySelector('button').remove();form.onsubmit=e=>e.preventDefault()
-$('#simResult').innerHTML='<h2>'+score+' / '+list.length+' correct</h2><p>Review the answers above.</p>'+btn('Back to practice',type==='chart'?'chartCoach()':'home()')
+$('#simResult').innerHTML='<h2>'+score+' / '+list.length+' correct</h2><p>Review the answers above.</p>'+btn('Back to practice',type==='chart'?'chartCoach()':type==='forms'?'formHub()':'home()')
 $('#simResult').scrollIntoView();eventDay('simulation:'+type+index);save()
 }
 }
