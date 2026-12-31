@@ -268,6 +268,44 @@ dialog{background:var(--surface);color:var(--fg);padding:26px;box-shadow:0 20px 
 .formButtons:empty{display:none}
 .wordGap{display:inline-block;min-width:3em;text-align:center;background:var(--faint);border-radius:8px;color:var(--accent);line-height:1.15;padding:0 6px 6px}
 @media(max-width:370px){.formButtons .action{padding:10px 12px}}
+/* Shared actions and tutor controls */
+button:is(.action,.askNow,.account,.theme,.answer,.tool,.item,.tab,.link,.danishKey),.themeGroup button,.aiTutor button{transition:background-color .15s,color .15s,border-color .15s,box-shadow .15s}
+button.action,button.askNow,button.account{border-radius:13px;font-weight:650;line-height:1.35}
+button.action.primary:enabled{background:#5840ca;color:#fff;box-shadow:0 2px 5px #36258c24}
+[data-tone=dark] button.action.primary:enabled{background:#684bd5}
+button.action.soft{background:var(--surface);border:1px solid var(--line);color:var(--fg)}
+button:is(.theme,.account),.themeGroup button{min-height:40px}
+button.theme{min-width:40px;border:1px solid var(--line);background:var(--surface);color:var(--fg)}
+button.askNow{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 16px}
+button:disabled{cursor:default}
+button:focus-visible,.replySetting select:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.replySetting{display:grid;gap:8px;margin:22px 0 8px;padding-top:18px;border-top:1px solid var(--line);font-weight:650}
+.replySetting select{padding:12px 14px;min-height:46px;color:var(--fg);background:var(--faint);border:1px solid var(--line);border-radius:12px;font-size:16px}
+.askWrap .aiTutor{padding:clamp(10px,2vw,18px);border-radius:20px;min-width:0}
+.aiTutor .chatBar,.aiTutor .chatStarters{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px}
+.aiTutor .chatBar{justify-content:space-between}
+.aiTutor .chatBar small{margin:0}
+.aiTutor .chatStarters{margin:12px 0}
+.aiTutor .chatStarters[hidden],.aiTutor [role=status]:empty,.aiTutor [data-limit]:empty{display:none}
+.aiTutor button:not([data-send-ai]){min-height:40px;padding:6px 8px;font-size:14px;color:var(--accent);border-radius:10px;line-height:1.35}
+.aiTutor .chatStarters button{border:1px solid var(--line);border-radius:22px;background:var(--surface);padding:8px 13px}
+.aiTutor [data-context]{margin:4px 0 10px;font-size:14px}
+.aiTutor [data-context] summary{padding:7px 0}
+.aiTutor .chatCompose{display:flex;gap:6px;align-items:flex-end;background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:5px;box-shadow:0 2px 5px #1525450a}
+.chatCompose:focus-within{outline:2px solid var(--accent);outline-offset:1px}
+.askWrap .aiTutor .chatCompose textarea[data-query]{flex:1;min-width:0;width:0;box-sizing:border-box;min-height:44px;max-height:min(192px,32vh);resize:none;outline:none;border:none;background:transparent;margin:0;padding:10px 4px 10px 11px;font:400 16px/24px system-ui;overflow-y:hidden;box-shadow:none}
+.aiTutor .chatCompose button[data-send-ai]{display:grid;place-items:center;flex:none;width:44px;height:44px;min-height:44px;border-radius:50%;border:0;background:#5942ce;color:white;margin:0;padding:0}
+.aiTutor [data-send-ai]:disabled{opacity:.55}
+.aiTutor .tutorThread{max-height:min(480px,48vh);overflow-y:auto;scrollbar-width:thin}
+.aiTutor .tutorThread>div>div{width:fit-content;max-width:94%;margin:8px 0 14px;border-radius:17px 17px 17px 5px;padding:11px 15px}
+.aiTutor .tutorThread>div>div:first-child{margin-left:auto;background:#5641bf;color:white;border:0;border-radius:17px 17px 5px 17px}
+.aiTutor .tutorThread b{font-size:13px;color:inherit;text-decoration:none}
+.aiTutor .tutorThread p{color:inherit;margin:2px 0;font-weight:400}
+@media(hover:hover){
+ button.action.primary:enabled:hover,.aiTutor .chatCompose button[data-send-ai]:enabled:hover{background:#4831ac}
+ button:is(.soft,.account,.theme,.tool,.item):enabled:hover,.aiTutor button:not([data-send-ai]):enabled:hover,.themeGroup button:hover{color:var(--accent);background:var(--soft);border-color:var(--accent)}
+}
+@media(prefers-reduced-motion:reduce){button,button.action,.aiTutor button{transition:none!important}}
 </style>
 <body><header></header><main></main><dialog></dialog>
 <script>
@@ -491,7 +529,24 @@ const pref=matchMedia('(prefers-color-scheme: dark)')
 let tone=localStorage.getItem('danskdag.theme')||'system'
 function setTone(v){tone=v;localStorage.setItem('danskdag.theme',v);document.documentElement.dataset.tone=v==='system'?(pref.matches?'dark':'light'):v}
 setTone(tone);pref.addEventListener('change',()=>setTone(tone))
-function mode(){dialog.innerHTML=exitBtn+'<h2>Appearance</h2><div class=themeGroup>'+['system','light','dark'].map(v=>`<button class="${tone===v?'on':''}" onclick="setTone('${v}');mode()">${v[0].toUpperCase()+v.slice(1)}</button>`).join('')+'</div><small>System follows your device’s appearance.</small>';dialog.showModal()}
+const tutorLanguages={en:'English',uk:'Українська',da:'Dansk',ru:'Русский'}
+function tutorLanguage(){
+ const value=localStorage.getItem('danskdag.tutorLanguage')
+ return Object.hasOwn(tutorLanguages,value)?value:'en'
+}
+function mode(){
+ dialog.innerHTML=exitBtn+'<h2>Settings</h2><h3>Appearance</h3><div class=themeGroup>'+['system','light','dark'].map(v=>`<button data-tone-choice="${v}" aria-pressed="${tone===v}" class="${tone===v?'on':''}">${v[0].toUpperCase()+v.slice(1)}</button>`).join('')+'</div><small>System follows your device’s appearance.</small><label class=replySetting>AI reply language<select id=tutorLanguage>'+Object.entries(tutorLanguages).map(([v,label])=>'<option value="'+v+'">'+label+'</option>').join('')+'</select></label><small>Saved on this device. Applies to your next message in every tutor chat.</small>'
+ const select=dialog.querySelector('#tutorLanguage')
+ select.value=tutorLanguage()
+ select.onchange=()=>localStorage.setItem('danskdag.tutorLanguage',select.value)
+ const choices=dialog.querySelectorAll('[data-tone-choice]')
+ choices.forEach(b=>b.onclick=()=>{
+  setTone(b.dataset.toneChoice)
+  choices.forEach(item=>{item.classList.toggle('on',item===b);item.setAttribute('aria-pressed',String(item===b))})
+ })
+ dialog.showModal()
+}
+
 const guestKey='danskdag.v2',sessionKey='danskdag.account'
 function readDB(key){let data=JSON.parse(localStorage.getItem(key)||'null')||{};return {runs:{},wins:{},draft:{},history:[],errors:{},mastered:{},...data}}
 let db=readDB(guestKey),client,user,localKey=guestKey,revision=0,status='Guest',syncTimer,busy=false,dirty=false,conflict=false,connecting=false,epoch=0
@@ -770,7 +825,7 @@ const exitBtn='<button class=exit aria-label="Close" onclick="dialog.close()">'+
 const meter=(num,total)=>`<div class=meter><i style="width:${100*num/total}%"></i></div>`
 const qno=(g,i)=>g!==3?i+1:i<3?'2A.'+(i+1):i<8?'2B.'+(i-2):'3.'+(i-7)
 function nav(){
-$('header').innerHTML=`<nav><button class=logo onclick="home()">${crest}Danskdag</button><div class=break></div>${[['map','map','Map'],['practice','book','Course'],['words','book','Words'],['exams','cup','Exams'],['review','repeat','Review'],['progress','chart','Progress']].map(([v,g,t])=>`<button class="tab ${view===v?'active':''}" onclick="route('${v}')">${icon(g,19)}${t}${v==='review'&&(Object.keys(db.errors).length||Object.keys(study().missed||{}).length)?' •':''}</button>`).join('')}<div class=stats><span class=badge>${icon('star',23)}${xp()} XP</span><span class=level>Level ${1+Math.floor(xp()/200)}</span><button aria-label="Appearance" class=theme onclick="mode()">${icon('moon',19)}</button><button class=account id=account onclick="account()"></button></div></nav>`
+$('header').innerHTML=`<nav><button class=logo onclick="home()">${crest}Danskdag</button><div class=break></div>${[['map','map','Map'],['practice','book','Course'],['words','book','Words'],['exams','cup','Exams'],['review','repeat','Review'],['progress','chart','Progress']].map(([v,g,t])=>`<button class="tab ${view===v?'active':''}" onclick="route('${v}')">${icon(g,19)}${t}${v==='review'&&(Object.keys(db.errors).length||Object.keys(study().missed||{}).length)?' •':''}</button>`).join('')}<div class=stats><span class=badge>${icon('star',23)}${xp()} XP</span><span class=level>Level ${1+Math.floor(xp()/200)}</span><button aria-label="Settings" title="Settings" class=theme onclick="mode()"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h4m4 0h10M3 12h10m4 0h4M3 18h4m4 0h10"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="9" cy="18" r="2"/></svg></button><button class=account id=account onclick="account()"></button></div></nav>`
 state(status)
 }
 function trail(n){
@@ -1514,20 +1569,44 @@ return res
 function tutorPanel(host,source,title,writing=false){
  const initial=source(),pdf=initial.trim().endsWith('Paste the question from the PDF here:'),owner=epoch
  host.innerHTML=`<details class=aiTutor><summary>Ask AI</summary>
- <div role=log aria-label="Tutor conversation" aria-live=polite class=tutorThread></div>
- <label><span data-label>Your question</span><textarea rows=5 maxlength=720 data-query placeholder="What would you like to understand?"></textarea></label>
- <div class="row wrap between"><label>Reply in <select><option value=en>English</option><option value=uk>Українська</option><option value=da>Dansk</option><option value=ru>Русский</option></select></label>
- <button type=button class=link data-clear hidden>New thread</button></div>
- <details data-context ${pdf?'open':''}><summary>${pdf?'Paste PDF question':'Attached exercise · View or edit'}</summary>
+ <div class=chatBar><strong>AI tutor</strong><button type=button data-clear hidden>New chat</button></div>
+ <details data-context ${pdf?'open':''}><summary>${pdf?'Paste PDF question':'Exercise attached'}</summary>
  <label>Text shared with the tutor<textarea rows=4 maxlength=1200 data-body></textarea></label>
- <button type=button class=link data-refresh>Use latest text</button></details>
+ <button type=button data-refresh>Use latest text</button></details>
  <small data-limit></small>
- <small>${tutorLive?'Sending shares the attached text, your question and up to four previous exchanges with Mindgarden and its AI provider. Each message uses your allowance. AI can make mistakes.':'Copy the prompt for your preferred AI chat.'}</small>
- <div class="row wrap gap">${tutorLive?btn(user?'Send to tutor':'Sign in · Invite required','','primary','data-send-ai'):''}${btn('Copy prompt','','soft','data-copy')}</div><p role=status></p></details>`
- const get=s=>host.querySelector(s),box=get('[data-body]'),lang=get('select'),ask=get('[data-query]'),out=get('[role=status]'),send=get('[data-send-ai]'),copy=get('[data-copy]'),log=get('[role=log]'),clear=get('[data-clear]'),refresh=get('[data-refresh]'),context=get('[data-context]')
+ <div role=log aria-label="Tutor conversation" aria-live=polite class=tutorThread></div>
+ <div class=chatCompose>
+ <textarea rows=1 maxlength=720 data-query aria-label="Message AI tutor" placeholder="Message AI tutor…"></textarea>
+ ${tutorLive?'<button type=button data-send-ai aria-label="'+(user?'Send message':'Sign in to send')+'" title="'+(user?'Send message':'Sign in to send')+'"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button>':''}</div>
+ <div class=chatBar><small>${tutorLive?(user?'Ctrl / ⌘ + Enter to send':'Sign in to send · Invite required'):'Use your preferred AI chat'}</small><button type=button data-copy>Copy prompt</button></div>
+ <div class=chatStarters><button type=button data-hint>${writing?'Review my draft':'Give me a hint'}</button><button type=button data-example>Show an example</button></div>
+ <p role=status></p>
+ ${tutorLive?'<small>Each send uses your allowance and shares the exercise, message and up to four previous exchanges with Mindgarden and its AI provider. AI can make mistakes.</small>':''}</details>`
+ const get=s=>host.querySelector(s),box=get('[data-body]'),ask=get('[data-query]'),out=get('[role=status]'),send=get('[data-send-ai]'),copy=get('[data-copy]'),log=get('[role=log]'),clear=get('[data-clear]'),refresh=get('[data-refresh]'),context=get('[data-context]')
  let turns=[],custom=false
- ask.value=writing?'Correct my Danish, explain the two most important edits and suggest one natural alternative.':/values|citizenship|history|current affairs|residence|medborgerskabs|indfødsrets|civic/i.test(title)?'Explain what the Danish question is asking and give a historical or civic hint. Consider the paper date. Only explain the correct answer if I have already answered.':'Explain the key Danish words and grammar. Give a hint first, then a different example.'
- const suggestion=ask.value
+ const suggestion=writing?'Correct my Danish, explain the two most important edits and suggest one natural alternative.':/values|citizenship|history|current affairs|residence|medborgerskabs|indfødsrets|civic/i.test(title)?'Explain what the Danish question is asking and give a historical or civic hint. Consider the paper date. Only explain the correct answer if I have already answered.':'Explain the key Danish words and grammar. Give a hint first, then a different example.'
+ const starters=get('.chatStarters')
+ ask.value=''
+ function resize(){
+  starters.hidden=!!turns.length||!!ask.value.trim()||ask.readOnly
+  ask.style.height='auto'
+  const h=ask.scrollHeight
+  ask.style.height=Math.max(h,24)+'px'
+  ask.style.overflowY=h>ask.clientHeight?'auto':'hidden'
+ }
+ ask.oninput=resize
+ host.resizeMessage=resize
+ ask.onkeydown=e=>{
+  if(e.key!=='Enter'||(!e.ctrlKey&&!e.metaKey)||e.isComposing||e.keyCode===229||!send)return
+  e.preventDefault()
+  if(!e.repeat&&!send.disabled&&ask.value.trim())send.click()
+ }
+ function suggest(text){
+  if(ask.value.trim())return ask.focus()
+  ask.value=text;resize();ask.focus()
+ }
+ get('[data-hint]').onclick=()=>suggest(suggestion)
+ get('[data-example]').onclick=()=>suggest('Show me a similar Danish example and explain how it works.')
  function fill(){
   let s=source()
   box.value=s.slice(0,1200)
@@ -1540,22 +1619,27 @@ function tutorPanel(host,source,title,writing=false){
  const recent=()=>turns.slice(-4).map(({question,answer})=>({question,answer:answer.slice(0,1500)}))
  clear.onclick=()=>{
   turns=[];log.replaceChildren();out.textContent='';clear.hidden=true
-  ask.value=suggestion;get('[data-label]').textContent='Your question';send.textContent='Send to tutor'
+  ask.value='';ask.placeholder='Message AI tutor…';starters.hidden=false;resize()
   ask.focus();ask.select()
  }
  copy.onclick=async()=>{
   host.refreshSource()
-  let prompt=['Act as a Danish tutor. Reply in '+lang.selectedOptions[0].textContent+'.',box.value,...recent().map(t=>'Me: '+t.question+'\nTutor: '+t.answer),ask.value].join('\n')
+  let prompt=['Act as a Danish tutor. Reply in '+tutorLanguages[tutorLanguage()]+'.',box.value,...recent().map(t=>'Me: '+t.question+'\nTutor: '+t.answer),ask.value.trim()||suggestion].join('\n')
   try{await navigator.clipboard.writeText(prompt);out.textContent='Prompt copied.'}catch{out.textContent=prompt}
  }
  if(send)send.onclick=async()=>{
   if(!user)return account()
   if(send.disabled||epoch!==owner)return
   host.refreshSource()
-  const question=ask.value.trim(),body=box.value.trim(),language=lang.value
+  const question=ask.value.trim(),body=box.value.trim(),language=tutorLanguage()
   if(!body||body.endsWith('Paste the question from the PDF here:')){context.open=true;out.textContent='Add the exercise text first.';box.focus();return}
   if(!question){out.textContent='Enter your question.';ask.focus();return}
-  const controls=[ask,box,lang,send,clear,refresh,copy]
+  const controls=[box,send,clear,refresh,copy,get('[data-hint]'),get('[data-example]')]
+  const pending=document.createElement('div')
+  pending.innerHTML='<div><b>You</b><p>'+esc(question)+'</p></div>'
+  log.append(pending);starters.hidden=true;ask.readOnly=true;ask.value='';resize()
+  log.scrollTop=log.scrollHeight
+  let delivered=false
   controls.forEach(el=>el.disabled=true);out.textContent='Thinking…'
   try{
    let token=await memberTutor()
@@ -1565,14 +1649,17 @@ function tutorPanel(host,source,title,writing=false){
    if(!host.isConnected||owner!==epoch)return
    if(!answer){out.textContent='No answer received. Your question is still here.';return}
    turns.push({question,answer})
-   let pair=document.createElement('div')
+   let pair=pending
    pair.innerHTML='<div><b>You</b><p>'+esc(question)+'</p></div><div><b>AI tutor</b><p>'+esc(answer)+'</p></div>'
-   log.append(pair);out.textContent='';ask.value='';clear.hidden=false
-   get('[data-label]').textContent='Ask a follow-up';send.textContent='Send follow-up'
-   ask.placeholder='Ask about the reply or request another example…'
-   if(!host.hidden)pair.scrollIntoView({block:'nearest'})
+   delivered=true;out.textContent='';clear.hidden=false
+   ask.placeholder='Ask a follow-up…'
+   log.scrollTop=log.scrollHeight
+   if(!host.hidden&&document.activeElement===send)ask.focus({preventScroll:true})
   }catch(e){out.textContent=e.name==='Error'?e.message:'Connection interrupted. Your question is still here.'}
-  finally{controls.forEach(el=>el.disabled=false)}
+  finally{
+   if(!delivered){pending.remove();ask.value=question;starters.hidden=!!turns.length}
+   ask.readOnly=false;resize();controls.forEach(el=>el.disabled=false)
+  }
  }
 }
 function parseTutor(s){return s.split(/\r?\n/).filter(l=>l.startsWith('data: ')).map(l=>JSON.parse(l.slice(6)).text||'').join('')}
@@ -1636,7 +1723,10 @@ let details=host.querySelector('details');details.open=true;details.querySelecto
 button.setAttribute('aria-expanded',String(!host.hidden))
 if(!host.hidden){
  if(el.id==='askQuestion'&&$('#hints').innerHTML)hint()
- host.querySelector('[data-query]').scrollIntoView({block:'nearest'})
+ host.resizeMessage()
+ const composer=host.querySelector('[data-query]')
+ composer.scrollIntoView({block:'nearest'})
+ if(!host.querySelector('[data-context]').open)composer.focus({preventScroll:true})
 }
 }
 if(el.id==='askQuestion'){
