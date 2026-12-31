@@ -62,7 +62,7 @@ dialog{background:var(--surface);color:var(--fg);padding:26px;box-shadow:0 20px 
 @media(max-width:650px){.study .units{grid-template-columns:1fr}.study .levels button{font-size:14px;padding:8px}.study .action{white-space:normal}}
 .labTitle{margin:18px 0}.labLayout{display:grid;grid-template-columns: minmax(0, .87fr) minmax(0,1.3fr);gap:20px;align-items:start;margin-top:18px}
 .labLayout .panel{margin:0;min-width:0;overflow-wrap:anywhere}
-.lab .labNav{gap:9px}.lab .action,.coach .action{white-space:normal;width:auto;margin:0}
+.lab .action,.coach .action{white-space:normal;width:auto;margin:0}
 .lab summary{cursor:pointer;font-weight:700;color:var(--accent)}
 .labPoint{display:flex;align-items:flex-start;gap:12px;padding:13px 0;border-bottom:1px solid var(--line);font-size:15px;cursor:pointer;font-weight:500}
 .labPoint input{flex:none;accent-color:#6545df;width:19px;height:19px;margin:2px 0}
@@ -73,10 +73,11 @@ dialog{background:var(--surface);color:var(--fg);padding:26px;box-shadow:0 20px 
 .labChart figcaption{font-weight:700;font-size:15px;margin-bottom:16px}.labChart div{display:grid;grid-template-columns:62px 1fr 38px;align-items:center;gap:10px;font-size:14px;margin:9px 0}.labChart i,.labChart b{display:block;height:12px;border-radius:4px;background:var(--line)}.labChart b{background:#7854e8}.labChart div:last-of-type b{background:#129683}
 .danishKey{color:var(--accent);border-radius:8px;background:var(--soft);min-width:32px;min-height:36px;font-size:16px}
 .coach section{border-top:1px solid var(--line);padding:16px 0 4px;margin-top:14px}.coach strong{color:var(--accent)}.coach p{font-size:15px}.coach del{text-decoration-color:#ec6652}
-@media(max-width:850px){.labLayout{grid-template-columns: minmax(0,1fr)}.lab .action{font-size:14px;padding:10px 12px}.labLayout .panel{padding:18px}.lab .labNav{gap:7px}.labChart{padding:12px}.lab .row{gap:7px}}
+@media(max-width:850px){.labLayout{grid-template-columns: minmax(0,1fr)}.lab .action{font-size:14px;padding:10px 12px}.labLayout .panel{padding:18px}.labChart{padding:12px}.lab .row{gap:7px}}
 .focusIntro{background:linear-gradient(112deg,var(--surface),var(--soft));margin:22px 0}.focusIntro h2{margin:4px 0}.focusIntro small{color:var(--sub)}
-.labNav+p.small{margin-top:14px}.labJump{display:none}.lab .labPoint{margin:0}.lab .labPoint span{line-height:1.55}.lab .coach small{display:block;margin:8px 0}
-@media(max-width:850px){.lab .labJump{display:inline-flex;margin-bottom:12px}.lab #labText{scroll-margin:135px}.lab .labNav{display:grid;grid-template-columns:repeat(6,1fr)}.lab .labNav button{padding:10px 4px;grid-column:span 2;font-size:13px}.lab .labNav button:nth-child(n+4){grid-column:span 3}.labTitle{margin:14px 0}}
+.labJump{display:none}.lab .labPoint{margin:0}.lab .labPoint span{line-height:1.55}.lab .coach small{display:block;margin:8px 0}
+@media(max-width:850px){.lab .labJump{display:inline-flex;margin-bottom:12px}.lab #labText{scroll-margin:135px}
+.labTitle{margin:14px 0}}
 .guideNav,.topicTiles,.sheetGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
 .guideNav.quick{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
 .guideNav .action,.challenge .action{justify-content:center;white-space:normal;height:auto;min-height:44px;line-height:1.35}
@@ -521,6 +522,125 @@ dialog{max-height:calc(100dvh - 28px);overscroll-behavior:contain}
  .reviewChoices .item{gap:7px;padding-inline:0}
 }
 
+/* Writing papers and the accessible, two-series traffic chart */
+.lab .labUtilities button,.lab .paperBar button,.lab .labJump,.writtenSim button,.lab summary,.writtenResult summary{min-height:44px}
+.lab summary,.writtenResult summary{display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:650;color:var(--accent)}
+.lab summary:before,.writtenResult summary:before{content:'+';font-size:20px}
+.lab details[open]>summary:before,.writtenResult details[open]>summary:before{content:'−'}
+.lab :is(.aiTutor summary,.aiTutor details[open]>summary):before{content:none}
+.lab .labUtilities{gap:6px}
+.lab .labUtilities button{font-size:14px}
+.lab .labTitle{margin:12px 0}
+.lab .paperBar{margin:0 0 15px}
+.lab .paperBar .modeBar{margin:0}
+.paperYears{display:flex;align-items:center;padding:4px;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:16px}
+.paperYears button{flex:1;min-height:44px;font-size:15px;line-height:1.3;border-radius:12px;padding:8px 14px;color:var(--sub)}
+.paperYears button[aria-pressed=true]{background:var(--soft);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.paperTasks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.paperTasks button{background:var(--surface);border:1px solid var(--line);border-radius:15px;display:grid;gap:3px;padding:13px 18px;text-align:left;overflow-wrap:anywhere;align-content:start}
+.paperTasks button span{font-size:14px;font-weight:700;color:var(--sub)}
+.paperTasks button strong{font-size:18px;line-height:1.35;letter-spacing:-.02em}
+.paperTasks button small{font-size:13px;font-variant-numeric:tabular-nums;font-weight:500}
+.paperTasks button[aria-pressed=true]{border-color:var(--accent);background:var(--soft);box-shadow:inset 0 0 0 1px var(--accent)}
+.paperTasks button[aria-pressed=true] span{color:var(--accent)}
+.paperTasks button[aria-pressed=true] small{color:var(--fg)}
+.paperIntro{margin:14px 0;color:var(--sub);font-size:14px;line-height:1.45}
+.paperIntro .tag,.writtenSim .tag{color:var(--accent);font-variant-numeric:tabular-nums}
+#labBrief,#roadLab{scroll-margin-block:14px}
+#labBrief>h2,.writtenSim h2{margin:8px 0}
+#labBrief>p{margin-bottom:16px}
+#labBrief details.gap{margin:6px 0}
+.labEditor .danishKey{min-width:36px;min-height:40px}
+.labEditor .row:has(.danishKey){gap:6px}
+.labEditor .row:has(>.danishKey){max-width:100%;flex-wrap:wrap}
+.labEditor #labCount{font-size:14px;font-variant-numeric:tabular-nums}
+.labEditor #labFeedback,.labEditor #labRules,.writtenResult{overflow-wrap:anywhere}
+.labEditor #labFeedback:empty,.labEditor #labRules:empty{display:none}
+.writtenSim .simParts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:15px 0}
+.writtenSim .simParts button{padding:9px 5px}
+.writtenSim .simLabel{margin:0}
+.writtenSim h1{font-size:26px;margin:15px 0 6px}
+.writtenSim small+p{margin-top:10px}
+.writtenSim p,.writtenResult p,.writtenSim li,.writtenResult li{line-height:1.6}
+.writtenSim li+li,.writtenResult li+li{margin-top:7px}
+.writtenSim ul,.writtenResult ul{padding-inline-start:20px}
+.writtenSim #writeExam{height:40vh;min-height:260px;margin-bottom:12px}
+.roadFigure{min-width:0;margin:16px 0;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--faint);font-size:14px}
+.roadFigure figcaption{font-weight:750;font-size:16px}
+.roadFigure figcaption small{font-size:13px;font-weight:500;display:block;margin-bottom:5px}
+.roadFigure p{font-size:14px}
+.roadFigure small,.roadFigure p{color:var(--sub)}
+.roadFigure a{color:var(--accent)}
+.roadFigure table{border-collapse:collapse;table-layout:fixed;width:100%;font-size:14px;font-variant-numeric:tabular-nums;margin:10px 0;text-align:left}
+.roadFigure th,.roadFigure td{padding:6px 5px;line-height:1.4;border-bottom:1px solid var(--line)}
+.roadFigure th:first-child{width:20%;white-space:nowrap}
+.roadFigure :is(td,thead th:not(:first-child)){text-align:right}
+.roadFigure tbody th{font-weight:600}
+.roadFigure td b{font-weight:650;white-space:nowrap}
+.shareTrack{display:inline-block;width:calc(100% - 44px);height:9px;vertical-align:middle;border-radius:4px;background:var(--line);margin-right:5px}
+.shareTrack i{display:block;border-radius:4px;height:100%;background:var(--accent)}
+td:last-child .shareTrack i{background:var(--mint)}
+#labBrief:has(#roadLab[open]) .roadFigure .comparing{background:var(--soft);box-shadow:inset 3px 0 var(--accent)}
+.roadLab{border:1px solid var(--line);border-radius:15px;padding:5px 13px;margin:0 0 22px;background:var(--surface)}
+.roadLab summary{font-size:15px}
+.roadLab summary span{flex:none;padding:3px 9px;margin-left:auto;border-radius:10px;background:var(--soft);font-size:13px}
+.roadLab label{display:block;font-weight:650;margin:12px 0 5px;font-size:15px}
+.roadLab :is(input,select){width:100%;border:1px solid var(--sub);background:var(--surface);color:var(--fg);border-radius:10px;min-height:44px;padding:7px 10px;font-size:16px}
+#roadPair{margin:12px 0 8px;padding:10px;background:var(--soft);font-weight:650;border-radius:10px;font-size:14px}
+#roadForm .row{margin:14px 0 10px}
+#roadForm button{flex:auto;min-height:44px}
+#roadResult .reading{margin:9px 0;font-size:15px}
+#roadResult .roadMiss{background:var(--soft);color:var(--fg);border-color:var(--accent)}
+#roadResult small{display:block;color:inherit;margin-top:8px}
+#roadResult button,#roadAsk{margin-bottom:10px}
+#roadLab input:focus-visible,#roadLab select:focus-visible,.lab summary:focus-visible,.writtenResult summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media(min-width:851px) and (min-height:800px){
+ .labEditor:not(:has(details[open],#labFeedback:not(:empty),#labRules:not(:empty))){position:sticky;top:12px}
+}
+@media(hover:hover){
+ .paperYears button:hover,.paperTasks button:hover{color:var(--accent);border-color:var(--accent)}
+}
+@media(max-width:850px){
+ .paperTasks{gap:7px}
+ .paperTasks button{padding:10px 12px}
+ .paperTasks button strong{font-size:16px}
+ .lab .labJump{align-items:center;margin-bottom:0}
+ .lab .labEditor .labJump{font-size:14px}
+ .lab #labText{scroll-margin:20px}
+}
+@media(max-width:600px){
+ .lab .labTitle{margin:6px 0 12px}
+ .paperYears{width:100%}
+ .paperYears button{font-size:14px;padding-inline:5px}
+ .paperTasks button{padding:11px 3px;text-align:center;border-radius:12px}
+ .paperTasks button span{font-size:13px}
+ .paperTasks button strong{display:none}
+ .paperTasks button small{font-size:12px}
+ .lab .paperBar{display:block;margin:10px 0 4px}
+ .lab .paperBar .modeBar{width:100%;justify-content:space-between}
+ .lab .paperBar .modeBar button{flex:auto;padding-inline:4px}
+ .lab .paperBar>.link{padding:4px 0}
+ .lab .paperIntro{font-size:13px}
+ .lab .labLayout{margin-top:9px}
+ .labEditor .row.gap .primary{width:100%}
+ .labEditor .row.gap .soft{flex:auto;padding:10px 6px}
+ .roadFigure{padding:11px;margin:14px -5px}
+ .roadFigure table{font-size:13px}
+ .roadFigure th,.roadFigure td{padding:7px 4px}
+ .roadFigure thead th{font-size:12px}
+ .roadLab{padding:4px 11px}
+ .writtenSim .simParts button{font-size:13px}
+}
+@media(max-width:370px){
+ .roadFigure .shareTrack{height:7px;width:calc(100% - 40px);margin-right:3px}
+ .paperTasks button span,.writtenSim .simParts button{font-size:12px}
+ .labEditor .danishKey{min-width:32px}
+ .labEditor .row:has(.danishKey){gap:4px}
+}
+.simDraftHead{margin:16px 0 0}
+.writtenSim .simJump{padding:7px 0}
+#simBrief,#writeExam{scroll-margin:12px}
+#simBrief:focus-visible,#labBrief:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 </style>
 <body><header></header><main></main><dialog></dialog>
 <script>
@@ -1390,6 +1510,7 @@ function mountLiv(){
    if(kind==='exam')return retry(i+':'+j)
    if(kind==='lesson')return drill(i,j)
    if(kind==='form')return formRound(Math.floor(i/6),false,i)
+   if(kind==='traffic')return trafficRetry(i)
    if(kind==='chart')return chartCoach(false,i)
    if(kind==='talk')return talkPlay(i,j,true)
    if(kind==='paper')return paperList()
@@ -1463,6 +1584,10 @@ function livItem(code){
  if(kind==='exam'&&bank[i]?.[j]){
   let q=bankRow(i+':'+j),topic=i===2?5:i===3?j<8?3:4:j<35?0:j<40?2:1
   return result(focusTopics[topic],exams[i][1]+' · '+qno(i,j),"retry('"+i+':'+j+"')",q.prompt,q.key)
+ }
+ if(kind==='traffic'&&trafficRows[i]){
+  const item=trafficItem(i)
+  return result('PD3 chart writing','Traffic · '+item.age+' år','trafficRetry('+i+')',item.prompt,item.key)
  }
  if(kind==='chart'&&chartItems[i])return result('PD3 chart writing','Chart · '+(i+1),'chartCoach()',...chartItems[i].slice(0,2))
  if(kind==='paper'&&archive[i]?.[6][j])return result(archive[i][0],archive[i][1]+' · '+(j+(i===2?13:1)),'paperList()')
@@ -1568,6 +1693,7 @@ function reviewSummary(){
   exam:Object.keys(db.errors).length,
   course:Object.keys(db.course?.missed||{}).length,
   grammar:Object.values(db.formScores||{}).filter(x=>x===false).length,
+  traffic:trafficRows.filter((_,i)=>db.trafficPractice?.[i]===false).length,
   chart:Object.values(db.chartPractice||{}).filter(x=>x===false).length,
   talk:Object.keys(db.convo?.retry||{}).length
  }
@@ -1577,6 +1703,7 @@ function writtenReview(){
  const counts=reviewSummary()
  const options=[
   ['grammar','Words in context','Retry missed sentences','formRound(-1)'],
+  ['traffic','Traffic safety · PD3','Compare shares in the summer 2023 chart','trafficRetry()'],
   ['chart','PD3 chart practice','Work through missed chart questions','chartCoach(true)'],
   ['talk','Conversation quests','Try your replies again without hints','talkRetry()']
  ].filter(([key])=>counts[key])
@@ -2586,6 +2713,8 @@ case '#invites':if(isInviteOwner)showInvites();else{inviteRequested=!user;accoun
 case '#join':case '#login':account();break
 case '#chart':chartCoach();break
 case '#writing':play(5);break
+case '#traffic':play(5,false,5);break
+case '#writing-2023':play(5,false,3);break
 case '#daily':dailyStart();break
 case '#practice':focusHub();break
 case '#course':courses();break
@@ -2918,31 +3047,70 @@ let key='archive'+n
 if(testing&&!db.draft[key+'test']&&!db.draft[key]?.end&&!confirm('Start the timed simulation? The timer keeps running when you leave. Your practice sheet stays separate.'))return
 paper(n,testing)
 }
-function writingTest(restart=false){
-let data=db.draft.writtenTest
-if(!data&&!restart&&!confirm('Start a separate 150-minute writing simulation? Complete the email and one essay. No coaching or spellcheck. The clock continues if you leave.'))return
-if(!data)data=db.draft.writtenTest={end:Date.now()+150*60000,answers:['','',''],part:0}
-function keep(){localStorage.setItem(localKey,JSON.stringify(db))}
-function show(){
-let n=data.part,q=labTasks[n]
-coursePage(`<section class="panel body">${modePicker('',0,true)}<h2>PD3 · Writing</h2><small>Adapted practice · Summer 2022</small><br><b id=writeTime></b><div class="row wrap gap">${['Email','Essay A','Essay B'].map((l,j)=>btn(l,'',j===n?'primary':'soft','data-part='+j)).join('')}</div>
-<p>Complete the email and one essay of at least 200 words. Saved on this device.</p><h2>${q[0]}</h2><p>${q[1]}</p>${n===1?labChart():''}<ul>${q[2].map(p=>'<li>'+p+'</li>').join('')}</ul><textarea id=writeExam lang=da rows=12 spellcheck=false autocomplete=off autocorrect=off autocapitalize=none aria-label="Test response"></textarea><p id=writeCount></p>${btn('Submit writing','','primary','id=writeSubmit')}</section>`)
-let t=$('#writeExam');t.value=data.answers[n];$('#writeCount').textContent=words(t.value)+' words'
-t.oninput=()=>{if(Date.now()>=data.end)return done();data.answers[n]=t.value;$('#writeCount').textContent=words(t.value)+' words';keep()}
-document.querySelectorAll('[data-part]').forEach(b=>b.onclick=()=>{data.part=+b.dataset.part;keep();show()})
-$('#writeSubmit').onclick=()=>{if(confirm('Submit these drafts and finish the simulation?'))done()}
-function tick(){let secs=Math.ceil((data.end-Date.now())/1000);if(secs<=0)return done();$('#writeTime').textContent=Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0')+' left'}
-timer=setInterval(tick,500);tick()
+function writingTest(restart=false,year=2022){
+ const tasks=writingPapers[year],key=writingKey(year)
+ let data=db.draft[key]
+ if(!data&&!restart&&!confirm('Start a separate 150-minute writing simulation for summer '+year+'? Complete the email and one essay. No coaching or spellcheck. The clock continues if you leave.'))return
+ if(!data)data=db.draft[key]={end:Date.now()+150*60000,answers:['','',''],part:0}
+ function keep(){localStorage.setItem(localKey,JSON.stringify(db))}
+ function show(){
+  if(Date.now()>=data.end)return done()
+  const n=data.part,task=tasks[n],q=labTasks[task]
+  coursePage(`<section class="panel body writtenSim">
+   <div class="row wrap between">${modePicker('',0,true)}${btn('Save & exit','play(5,false,'+task+')','soft compact')}</div>
+   <div class="row wrap between"><h1>PD3 · Writing</h1><b id=writeTime role=timer class=tag></b></div>
+   <small>Adapted practice · Summer ${year} · 150 min</small>
+   <p>Write the email and choose one essay of at least 200 words. The clock continues if you leave. Drafts are saved on this device.</p>
+   <div class="row wrap simParts" role=group aria-label="Writing tasks">${['Email','2A · Data','2B · Opinion'].map((l,j)=>btn(l,'',(j===n?'primary':'soft')+' compact','aria-pressed="'+(j===n)+'" data-part='+j)).join('')}</div>
+   <div lang=da id=simBrief tabindex=-1><h2>${q[0]}</h2>${n===1?'<button type=button class="link simJump" lang=en onclick="focusWriting(\'writeExam\')">Jump to response ↓</button>':''}<p>${q[1]}</p>${writingChart(task)}<ul>${q[2].map(p=>'<li>'+p+'</li>').join('')}</ul>${n?'<p>Brug cirka halvdelen af teksten på det sidste punkt.</p>':''}</div>
+   <div class="row wrap between simDraftHead">${n===1?'<button class="link simJump" type=button onclick="focusWriting(\'simBrief\')">↑ Back to chart</button>':'<b>Your response</b>'}<b id=writeRemaining class=tag aria-hidden=true></b></div>
+   <textarea id=writeExam lang=da rows=12 spellcheck=false autocomplete=off autocorrect=off autocapitalize=none aria-label="Test response"></textarea>
+   <div class="row wrap between"><p id=writeCount></p>${btn('Submit writing','','primary','id=writeSubmit type=button')}</div></section>`)
+  const t=$('#writeExam')
+  const count=()=>$('#writeCount').textContent=words(t.value)+' words'
+  t.value=data.answers[n];count()
+  t.oninput=()=>{if(Date.now()>=data.end)return done();data.answers[n]=t.value;count();keep()}
+  document.querySelectorAll('[data-part]').forEach(b=>b.onclick=()=>{
+   if(data.part===+b.dataset.part)return
+   data.part=+b.dataset.part;keep();show()
+  })
+  $('#writeSubmit').onclick=()=>{
+   const [mail,a,b]=data.answers.map(words)
+   const warning=(!mail?'The email is blank. ':'')+(Math.max(a,b)<200?'Neither essay reaches 200 words. ':'')
+   if(confirm(warning+'Submit the summer '+year+' attempt and stop the timer? You can only review your answers afterwards.'))done()
+  }
+  function tick(){
+   const secs=Math.ceil((data.end-Date.now())/1000)
+   if(secs<=0)return done()
+   $('#writeTime').textContent=$('#writeRemaining').textContent=Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0')+' left'
+  }
+  timer=setInterval(tick,500);tick()
+ }
+ function done(){
+  data.finished=true;keep()
+  const [mail,a,b]=data.answers.map(words)
+  const summary=(!mail?'Email missing. ':'Email written. ')+(Math.max(a,b)>=200?'At least one essay reached 200 words.':'Neither essay reached 200 words.')
+  coursePage('<h1>Writing submitted</h1><p>Adapted from summer '+year+' · Self-review · No official grade</p><p>'+summary+'</p>'+
+   data.answers.map((v,j)=>{
+    const task=tasks[j],q=labTasks[task]
+    return '<section class="panel body writtenResult"><h2>'+q[0]+' · '+words(v)+' words</h2><details><summary>Review the task</summary><div lang=da>'+writingChart(task)+'<ul>'+q[2].map(p=>'<li>'+p+'</li>').join('')+'</ul></div></details>'+
+     (v.trim()?'<p lang=da style="white-space:pre-wrap">'+esc(v)+'</p>'+essayBalance(task,v):'<p>No response</p>')+
+     '<div id=writeReview'+j+'></div></section>'
+   }).join('')+'<div class="row wrap gap">'+btn('Writing studio','play(5,false,'+tasks[data.part]+')','primary')+btn('New simulation','','soft','id=newWritingTest')+'</div>')
+  bindBalance(main)
+  $('#newWritingTest').onclick=()=>{
+   if(!confirm('Replace only your submitted summer '+year+' simulation? This will remove its three responses from this device.'))return
+   delete db.draft[key];writingTest(true,year)
+  }
+  data.answers.forEach((v,j)=>{if(v.trim())addAI($('#writeReview'+j),()=>writingContext(tasks[j],v),'Writing review',true)})
+ }
+ keep();if(data.finished)done();else show()
 }
-function done(){data.finished=true;keep();coursePage('<h1>Writing submitted</h1><p>Adapted from Summer 2022 · Self-review · No official grade</p>'+data.answers.map((v,j)=>'<section class="panel body"><h2>'+labTasks[j][0]+' · '+words(v)+' words</h2><p style="white-space:pre-wrap">'+esc(v)+'</p>'+essayBalance(j,v)+'<div id=writeReview'+j+'></div></section>').join('')+btn('New simulation',"if(confirm(\'Replace this submitted writing test?\')){delete db.draft.writtenTest;writingTest(true)}")+btn('Writing studio','play(5)'))
-bindBalance(main)
-data.answers.forEach((v,j)=>{if(v)addAI($('#writeReview'+j),()=>v,'Writing review',true)})}
-keep();if(data.finished)done();else show()
-}
-function play(n,timed=false){daily=false;profile();
+function play(n,timed=false,writingPart){daily=false;profile();
 clearInterval(timer);reviewKey=null;id=n;[k,a,b]=quests[n];view=n>=7?'exams':'practice'
 if(n<7)db.last=n
 r=runFor(n,timed,a,exams[k][2]);r.locked??={};if(n===6)r.pos=0
+if(n===5&&Number.isInteger(writingPart)&&labTasks[writingPart])r.pos=writingPart
 pos=r.pos;if(id===5)delete r.end;save();if(r.end)timer=setInterval(clock,500);render()
 }
 function retry(key,isDaily=false){daily=isDaily;profile();clearInterval(timer);reviewKey=key;[k,pos]=key.split(':').map(Number);a=pos;b=pos+1;id=k===0?(pos<35?1:pos<40?2:0):k===1?9:k===2?8:pos<8?4:3;r={answers:{},locked:{}};view=daily==='set'?'exams':daily?'map':'review';render()}
@@ -3064,13 +3232,15 @@ dialog.innerHTML='<h2>Submit your answers?</h2><p>'+(b-a-Object.keys(r.answers).
 function finish(){
 clearInterval(timer);if(id===5||id===6)eventDay('writing:'+id)
 let result=score(id,r.answers),{won,msg,miss}=result,g=k,n=id
+const paperYear=n===5?writingYear(pos):null
+if(paperYear)msg='Summer '+paperYear+' · '+msg
 if(r.end&&k<=3)for(let i=a;i<b;i++)if(r.answers[i])track(k,i,r.answers[i])
 let bonus=won&&!db.wins[n]?reward(n):0
 if(won)db.wins[n]=true
 db.history.unshift({id,date:new Date().toLocaleDateString(),msg:(r.end?'Test simulation':'Practice')+' · '+msg,miss:miss.map(i=>qno(g,i))})
 delete db.runs[r.end?'test'+id:id];save();nav();scrollTo(0,0)
-main.innerHTML=`<div class=page><div class="panel body"><div class=eyebrow>${names[n]} · ${exams[g][1]}</div><h1 class=gap>${won?'Godt gået!':'Keep practising'} ${bonus?'+'+bonus+' XP':''}</h1><p>${msg}</p>${breakdown(n,miss)}
-<div class="row wrap gap">${Object.keys(db.errors).length?btn('Review mistakes',"route('review')",'primary'):''}${btn('All results',"route('progress')")}${btn('Try again',n>=7?'exam('+n+')':'play('+n+')')}</div>
+main.innerHTML=`<div class=page><div class="panel body"><div class=eyebrow>${names[n]} · ${paperYear?'PD3':exams[g][1]}</div><h1 class=gap>${won?'Godt gået!':'Keep practising'} ${bonus?'+'+bonus+' XP':''}</h1><p>${msg}</p>${breakdown(n,miss)}
+<div class="row wrap gap">${Object.keys(db.errors).length?btn('Review mistakes',"route('review')",'primary'):''}${btn('All results',"route('progress')")}${btn('Try again',paperYear===2023?'play(5,false,3)':n>=7?'exam('+n+')':'play('+n+')')}</div>
 ${miss.map(i=>{let item=bank[g][i];return `<details class=details><summary>${qno(g,i)} · ${item.text}</summary><p>You chose · ${item.choices[letters.indexOf(r.answers[i])]||'No answer'}</p><p><b>Correct · ${item.choices[letters.indexOf(exams[g][3][i])]}</b></p><p>${item.why}</p><div data-postreview=${i}></div></details>`}).join('')}${g<=3?link(files[g+6],'Official answer key'):''}</div></div>`
 document.querySelectorAll('[data-postreview]').forEach(el=>{let i=+el.dataset.postreview,q=bank[g][i];addAI(el,()=>aiQuestion(q,q.choices[letters.indexOf(r.answers[i])])+'\n'+q.why,names[n])})
 }
@@ -3113,7 +3283,13 @@ const labTasks=[
 'Kommentér fx bevægelsespauser, sundhedstjek eller en løbeklub efter arbejde.',
 'Diskutér, hvad medarbejdere kan vinde og tabe, når arbejdspladsen interesserer sig for deres vaner.'],
 'Contrast an activity during paid hours with one after work. Use about half the essay to weigh benefits against privacy and social pressure.',
-'På min søsters arbejdsplads kan medarbejderne to gange om ugen deltage i en kort gåtur efter frokost. Turen ligger i arbejdstiden, og man behøver ikke at tilmelde sig. Nogle går hurtigt, mens andre vælger en kortere rute i nærheden af kontoret.\n\nJeg synes, at en fælles pause er mere tilgængelig end en løbeklub efter arbejde. Hvis man skal hente børn eller har langt hjem, kan det være svært at blive en ekstra time. På den anden side passer det måske bedre for nogle at løbe, når de er helt færdige med deres opgaver. Derfor er det godt at kunne vælge.\n\nEn fordel ved at mødes uden for kontoret er, at man kommer til at tale med kolleger, som man ellers sjældent ser. Det kan gøre det lettere at samarbejde på tværs af afdelinger. En arbejdsgiver kan desuden vise, at der er plads til pauser, også i travle perioder.\n\nDer er dog en risiko for, at et frivilligt tilbud i praksis bliver en forventning. Hvis chefen hver fredag spørger, hvorfor en bestemt medarbejder ikke deltager, kan vedkommende føle sig nødt til at forklare private forhold. Efter min mening bør arbejdspladsen derfor tilbyde flere muligheder og lade folk vælge helt frit. Den bør heller ikke registrere, hvem der deltager, eller spørge, hvorfor nogen bliver på kontoret.']
+'På min søsters arbejdsplads kan medarbejderne to gange om ugen deltage i en kort gåtur efter frokost. Turen ligger i arbejdstiden, og man behøver ikke at tilmelde sig. Nogle går hurtigt, mens andre vælger en kortere rute i nærheden af kontoret.\n\nJeg synes, at en fælles pause er mere tilgængelig end en løbeklub efter arbejde. Hvis man skal hente børn eller har langt hjem, kan det være svært at blive en ekstra time. På den anden side passer det måske bedre for nogle at løbe, når de er helt færdige med deres opgaver. Derfor er det godt at kunne vælge.\n\nEn fordel ved at mødes uden for kontoret er, at man kommer til at tale med kolleger, som man ellers sjældent ser. Det kan gøre det lettere at samarbejde på tværs af afdelinger. En arbejdsgiver kan desuden vise, at der er plads til pauser, også i travle perioder.\n\nDer er dog en risiko for, at et frivilligt tilbud i praksis bliver en forventning. Hvis chefen hver fredag spørger, hvorfor en bestemt medarbejder ikke deltager, kan vedkommende føle sig nødt til at forklare private forhold. Efter min mening bør arbejdspladsen derfor tilbyde flere muligheder og lade folk vælge helt frit. Den bør heller ikke registrere, hvem der deltager, eller spørge, hvorfor nogen bliver på kontoret.'],
+['Trafiksikkerhed','Hvad kan der gøres for at få færre til at komme til skade eller miste livet i trafikken?',[
+'Brug figuren til kort at sammenligne aldersgruppernes andel af trafikofrene med deres andel af befolkningen.',
+'Giv mulige forklaringer på nogle af de forskelle, du ser.',
+'Vurdér både statens og kommunernes muligheder for at forebygge trafikulykker. Begrund, hvilke tiltag du vil prioritere.'],
+'Compare two age groups. Name the two groups of people behind the percentages. Treat causes as possibilities. Use about half the essay to weigh a national measure against a local one and explain your priorities.',
+'I 2019 udgjorde de 18-24-årige 9 procent af Danmarks befolkning, men hele 17 procent af dem, der blev dræbt eller kom til skade i trafikken. For de 25-34-årige var forskellen mindre, nemlig tre procentpoint. For børn under 15 år var billedet omvendt. De udgjorde 16 procent af befolkningen og kun 5 procent af trafikofrene.\n\nEn mulig forklaring er, at mange unge lige har fået kørekort og endnu ikke har erfaring med at vurdere vanskelige situationer. Børn færdes måske oftere sammen med en voksen. Figuren viser dog hverken, hvor langt folk rejser, eller hvordan de kommer frem. Derfor kan vi ikke afgøre, om forskellene skyldes manglende erfaring.\n\nEfter min mening bør staten stille større krav til den praktiske køreundervisning. Det kunne for eksempel være nyttigt at øve sig i at opdage cyklister i mørke. Flere køretimer kan dog gøre det dyrere at tage kørekort. Derfor ville jeg først undersøge, om man kunne bruge nogle af de nuværende timer anderledes.\n\nKommunerne kan til gengæld ændre de fysiske forhold på vejene. Ved min lokale skole holder der ofte biler så tæt på et fodgængerfelt, at børnene ikke kan se, om der kommer trafik. Jeg ville prioritere at flytte parkeringspladserne og sænke hastigheden der. Det ville også beskytte de trafikanter, der aldrig selv kommer til at køre bil.']
 ]
 function draftFindings(text){
 let results=[]
@@ -3149,66 +3325,232 @@ update()
 }
 const labKey=n=>'5-'+n
 const labWords=n=>words(db.draft[labKey(n)]||'')
-const labLabels=['1 · Email','2A · Data','2B · Opinion','Email · 2023','2B · 2023']
+// Append-only draft IDs. The 2023 opinion task already uses 5-4.
+const writingPapers={2022:[0,1,2],2023:[3,5,4]}
+const writingYear=task=>writingPapers[2023].includes(task)?2023:2022
+const writingKey=year=>year===2023?'writtenTest2023':'writtenTest'
+const practiceClockKey=year=>year===2023?'labTime2023':'labTime'
+const isEssay=n=>[1,2,4,5].includes(n)
+// Vejdirektoratet, Politikredsrapport 2019, p. 9, figure 0.7. Rounded national shares.
+const trafficSource='https://www.vejdirektoratet.dk/sites/default/files/2020-10/Politikredsrapport_2019.pdf#page=9'
+const trafficRows=[
+ ['0–14',5,16],['15–17',5,3],['18–24',17,9],['25–34',16,13],['35–44',13,12],
+ ['45–54',14,14],['55–64',14,12],['65–74',9,11],['75+',7,9]
+]
+function trafficItem(i){
+ const [age,v,p]=trafficRows[i],gap=Math.abs(v-p)
+ const direction=v>p?'større':v<p?'mindre':'lige stor'
+ const prompt=age+' år · '+v+' % af trafikofrene og '+p+' % af befolkningen. Sammenlign andelene i procentpoint.'
+ const key=gap?gap+' procentpoint '+direction:'lige store andele (0 procentpoint)'
+ const group=age==='75+'?'Personer på 75 år og derover':'Personer i alderen '+age+' år'
+ const example=group+' udgjorde '+v+' procent af trafikofrene '+(gap?'mod '+p+' procent af befolkningen. Andelen blandt trafikofrene var altså '+key+'.':'og en lige så stor andel af befolkningen.')
+ return {age,v,p,gap,direction,prompt,key,example}
+}
+function trafficChart(practice){
+ const bar=v=>'<td><div class=shareTrack><i aria-hidden=true style="width:'+5*v+'%"></i></div><b>'+v+' %</b></td>'
+ return `<figure class=roadFigure lang=da>
+  <figcaption>Trafikofre efter alder <small>Danmark · 2019</small></figcaption>
+  <p>Trafikofre er her alle, der blev dræbt eller kom til skade i trafikken.</p>
+  <table aria-label="Andel af alle trafikofre og af hele befolkningen, fordelt på alder">
+  <thead><tr><th scope=col>Alder</th><th scope=col>Trafikofre</th><th scope=col>Befolkning</th></tr></thead>
+  <tbody>${trafficRows.map(([age,v,p],i)=>'<tr data-age="'+i+'"><th scope=row>'+age+'</th>'+bar(v)+bar(p)+'</tr>').join('')}</tbody></table>
+  <small>Skala 0–20 % · Afrundede tal. ${practice?link(trafficSource,'Vejdirektoratet · figur 0.7 ↗'):'Vejdirektoratet · figur 0.7'}</small>
+ </figure>`
+}
+const writingChart=(n,practice=false)=>n===5?trafficChart(practice):n===1?labChart():''
+function trafficPractice(){
+ return `<details class=roadLab id=roadLab><summary>Practise comparisons <span id=roadScore></span></summary>
+  <p class=small>Original Danskdag practice · Compare the two percentages in a row before drafting your essay.</p>
+  <form id=roadForm lang=da>
+   <label for=roadAge>Aldersgruppe</label>
+   <select id=roadAge>${trafficRows.map(([age],i)=>'<option value="'+i+'">'+age+' år</option>').join('')}</select>
+   <div id=roadPair aria-live=polite aria-atomic=true></div>
+   <p id=roadPrompt>Hvordan er aldersgruppens andel af trafikofrene sammenlignet med dens andel af befolkningen?</p>
+   <label for=roadDirection>Andelen blandt trafikofrene er</label>
+   <select id=roadDirection required aria-describedby="roadPair roadPrompt"><option value="">Vælg …</option><option value="større">større</option><option value="mindre">mindre</option><option value="lige stor">lige stor</option></select>
+   <label for=roadGap>Hvor mange procentpoint er der til forskel?</label>
+   <input id=roadGap inputmode=numeric autocomplete=off required maxlength=3 placeholder="Skriv et tal" aria-describedby=roadPair>
+   <div class="row wrap" lang=en><button class="action primary compact">Check answer</button><button type=button class="action soft compact" id=roadSkip>Skip</button></div>
+  </form>
+  <div id=roadResult role=status></div>
+  <div id=roadAsk></div></details>`
+}
+function openComparisons(){
+ const details=$('#roadLab')
+ details.open=true;details.scrollIntoView({block:'start'})
+ $('#roadAge').focus({preventScroll:true})
+}
+function trafficRetry(i){
+ play(5,false,5)
+ const requested=i??trafficRows.findIndex((_,n)=>db.trafficPractice?.[n]===false)
+ $('#roadAge').value=String(trafficRows[requested]?requested:2)
+ $('#roadAge').onchange();openComparisons()
+}
+function writingContext(task,text){
+ if(task!==5)return labTasks[task][0]+'\n'+labTasks[task][1]+'\n'+text
+ const figures=trafficRows.map(([age,v,p])=>age+': '+v+'/'+p).join(', ')
+ return 'PD3 · Trafiksikkerhed. Sammenlign, forklar og vurder statens og kommunernes muligheder. Danmark 2019, alder: trafikofre/befolkning i %. '+figures+'\n'+text
+}
+function bindTraffic(){
+ const form=$('#roadForm'),age=$('#roadAge'),direction=$('#roadDirection'),amount=$('#roadGap')
+ const result=$('#roadResult'),check=form.querySelector('button'),skip=$('#roadSkip')
+ const solved=i=>db.trafficPractice?.[i]===true
+ let current
+ function progress(){
+  const right=trafficRows.filter((_,i)=>solved(i)).length
+  $('#roadScore').textContent=right+' / '+trafficRows.length
+  age.querySelectorAll('option').forEach((el,i)=>el.textContent=trafficRows[i][0]+' år'+(solved(i)?' ✓':db.trafficPractice?.[i]===false?' · prøv igen':''))
+  return right
+ }
+ function show(i){
+  current=i
+  progress();age.value=String(i)
+  amount.value=direction.value=''
+  check.disabled=direction.disabled=amount.disabled=false
+  skip.textContent='Skip'
+  const q=trafficItem(i)
+  main.querySelectorAll('[data-age]').forEach(row=>row.classList.toggle('comparing',+row.dataset.age===i))
+  $('#roadPair').textContent=q.age+' år · Trafikofre '+q.v+' % · Befolkning '+q.p+' %'
+  result.replaceChildren()
+  $('#roadAsk').replaceChildren()
+  addAI($('#roadAsk'),()=>trafficItem(i).prompt,'PD3 · Reading a chart')
+ }
+ age.onchange=()=>show(+age.value)
+ skip.onclick=()=>{
+  if(check.disabled&&trafficRows.every((_,i)=>solved(i))){
+   $('#labText').focus();$('#labText').scrollIntoView({block:'center'});return
+  }
+  const order=trafficRows.map((_,j)=>(current+j+1)%trafficRows.length)
+  show(order.find(i=>i!==current&&!solved(i))??order[0])
+  direction.focus()
+ }
+ form.onsubmit=e=>{
+  e.preventDefault()
+  if(check.disabled||!direction.value)return
+  if(!/^\d{1,2}$/.test(amount.value.trim())){
+   result.textContent='Enter the size of the gap as a whole number, using 0 for equal shares.'
+   amount.focus();return
+  }
+  const q=trafficItem(current),correctWay=direction.value===q.direction,correctGap=Number(amount.value)===q.gap
+  const ok=correctWay&&correctGap
+  check.disabled=direction.disabled=amount.disabled=true
+  db.trafficPractice??={};db.trafficPractice[current]=ok
+  livMark('traffic:'+current,ok);eventDay('traffic:'+current);save()
+  const complete=progress()===trafficRows.length
+  const note=ok?'Correct':!correctWay&&!correctGap?'Check the comparison':!correctWay?'Check the direction':'Check the gap'
+  const why=q.gap?Math.max(q.v,q.p)+' − '+Math.min(q.v,q.p)+' = '+q.gap+' percentage points. '+(q.v>q.p?'The first share is larger.':'The first share is smaller.'):'The shares are equal, so the gap is zero.'
+  result.innerHTML='<div class="reading'+(ok?'':' roadMiss')+'"><strong>'+note+'</strong><p>'+why+'</p><p lang=da>'+q.example+'</p><small>'+q.v+'% describes the share of all casualties in this age group. It does not measure an individual’s risk.</small></div>'
+  if(!ok){
+   const retry=document.createElement('button')
+   retry.className='action primary compact';retry.textContent='Try again'
+   retry.onclick=()=>{show(current);direction.focus()}
+   result.append(retry)
+  }
+  skip.textContent=complete?'Return to draft':'Next group'
+  result.scrollIntoView({block:'nearest'})
+  const nextButton=result.querySelector('button')||skip
+  nextButton.focus({preventScroll:true})
+ }
+ const next=trafficRows.findIndex((_,i)=>!solved(i))
+ show(next>=0&&Object.keys(db.trafficPractice||{}).length?next:2)
+}
 function labChart(){
 return '<figure class=labChart><figcaption>Meget bekymrede for klimaforandringer</figcaption>'+['18–34 år','35–49 år','50–70 år','Alle'].map((g,j)=>{let v=[27,24,22,24][j];return `<div><span>${g}</span><i><b style="width:${v/30*100}%"></b></i><strong>${v}%</strong></div>`}).join('')+'<small>Approximate values from the 2022 paper · 2,000 respondents aged 18–70 · IDA</small></figure>'
 }
 function labClock(){
-let el=$('#labClock');if(!el)return
-let remaining=Math.max(0,Math.ceil(((db.draft.labTime||0)-Date.now())/1000))
-el.textContent=!db.draft.labTime?'Start 150 min':remaining?Math.floor(remaining/60)+':'+String(remaining%60).padStart(2,'0')+' · Stop':'Time up · Reset'
-if(!remaining)clearInterval(timer)
+ const el=$('#labClock')
+ if(!el)return
+ const end=db.draft[practiceClockKey(writingYear(pos))]
+ const remaining=Math.max(0,Math.ceil(((end||0)-Date.now())/1000))
+ el.textContent=!end?'Start timer · 150 min':remaining?Math.floor(remaining/60)+':'+String(remaining%60).padStart(2,'0')+' · Stop':'Time up · Reset'
+ if(!remaining)clearInterval(timer)
 }
 function labTime(){
-if(db.draft.labTime){if(db.draft.labTime>Date.now()&&!confirm('Stop the practice timer? Your drafts will stay saved.'))return;delete db.draft.labTime}
-else db.draft.labTime=Date.now()+9000000
-localStorage.setItem(localKey,JSON.stringify(db));clearInterval(timer);timer=setInterval(labClock,1000);labClock()
+ const key=practiceClockKey(writingYear(pos))
+ if(db.draft[key]){
+  if(db.draft[key]>Date.now()&&!confirm('Stop the practice timer? Your drafts will stay saved.'))return
+  delete db.draft[key]
+ }else db.draft[key]=Date.now()+9000000
+ localStorage.setItem(localKey,JSON.stringify(db));clearInterval(timer);timer=setInterval(labClock,1000);labClock()
 }
 function labOpen(){
-view="exams";if(pos>4)pos=r.pos=0
-let n=pos,task=labTasks[n],essay=[1,2,4].includes(n),extra=n>2,key=labKey(n),checks=key+'-parts'
-db.draft[checks]??=[]
-nav()
-main.innerHTML=`<div class=lab>${modePicker('writingTest()',150)}<div class="row wrap between"><button class=link onclick="home()">← Quest map</button><button class="action soft compact" title="Optional timer keeps running when you leave. You can keep editing after time expires." onclick="labTime()">${icon('clock',18)}<span id=labClock></span></button></div>
-<div class="labTitle row between wrap"><div><div class=eyebrow>Prøve i Dansk 3 · Writing</div><h1>Writing studio</h1></div><div class="row wrap"><span class=tag>${labWords(0)?'✓ ':''}Email</span><span class=tag id=labGoal>Essay · 200 words</span></div></div>
-<div class="labNav row wrap">${btn("Chart to argument · 12 drills","chartCoach()","soft compact")}${labLabels.map((s,i)=>btn(s,'jump('+i+')',(n===i?'primary':'soft')+' compact','aria-pressed="'+(n===i)+'"')).join('')}</div>
-<p class=small>${extra?'Extra practice adapted from summer 2023. These drafts are separate from the 2022 quest.':'Summer 2022 · Complete the email and either essay. The optional timer keeps running when you leave.'}</p>
-<button class="action soft labJump" onclick="document.getElementById('labText').scrollIntoView();document.getElementById('labText').focus({preventScroll:true})">Jump to draft ↓</button><div class=labLayout><section class="panel body"><div class=eyebrow>${extra?'Extra practice':'Your brief'} · ${essay?'Essay':'Email'}</div><h2 lang=da>${task[0]}</h2><p lang=da>${task[1]}</p>${n===1?labChart():''}<div class="row between"><b>Task checklist</b><small id=partCount></small></div>
-${task[2].map((s,j)=>`<label class=labPoint lang=da><input type=checkbox data-point=${j} ${db.draft[checks][j]?'checked':''}><span>${s}</span></label>`).join('')}
-<p class=small>Tick each point after you cover it. ${essay?'Spend about half the essay on the final point. Choose Check writing to measure your discussion.':''}</p>
-${!extra?link(files[4]+'#page='+(n+3),'Original paper ↗'):link(files[13],'Official PD3 format ↗')}
-<details class=gap><summary>Planning advice</summary><p>${task[3]}</p></details>
-<details class=gap><summary>Example response · ${words(task[4])} words</summary><p class=small>Original model for comparison. Other answers can work.</p><div lang=da style="white-space:pre-line">${task[4]}</div></details></section>
-<section class="panel body"><div class="row between wrap"><h2>Your draft</h2><small>Saved on this device</small></div>
-<textarea lang=da id=labText aria-label="Your Danish response" placeholder="${essay?'Skriv dit indlæg her …':'Kære …'}"></textarea>
-<div class="row between wrap"><div class=row>${['æ','ø','å','Æ','Ø','Å'].map(v=>`<button class=danishKey data-letter="${v}">${v}</button>`).join('')}</div><b id=labCount></b></div>
-<div id=labMeter></div>
-<div class="row wrap gap">${btn('Check writing','labCheck()','primary')}${btn('Save version','labSnapshot()')}${btn('Copy text','copyDraft(this)')}</div>
-<div id=labFeedback aria-live=polite></div><div id=labRules></div><div id=labAsk data-liv-topic="${esc(task[0]+' · '+task[1])}"></div><div id=versions></div></section></div>
-<section class="panel body gap"><div class="row between wrap"><div><h2>Summer 2022 · Self-review</h2><p id=labNeed></p></div>${btn('Complete self-review','labFinish()','primary','id=labDone disabled')}</div><small>Self-assessed practice. Checklist completion and word counts do not predict your exam grade.</small></section></div>`
-let t=$('#labText');t.value=db.draft[key]||''
-addAI($('#labAsk'),()=>task[0]+'\n'+task[1]+'\n'+t.value,'PD3 writing',true)
-function refresh(){
-let w=words(t.value),m=Math.max(labWords(1),labWords(2)),parts=i=>(db.draft[labKey(i)+'-parts']||[]).filter(Boolean).length
-$('#labCount').textContent=w+(essay?' / 200':'')+' words'
-$('#labMeter').innerHTML=essay?meter(Math.min(w,200),200):''
-$('#labGoal').textContent=(m>=200?'✓ ':'')+'Essay · '+m+'/200'
-$('.labTitle .tag').textContent=(labWords(0)?'✓ ':'')+'Email'
-$('#partCount').textContent=parts(n)+' / '+task[2].length
-let mail=labWords(0)>0&&parts(0)===5,long=[1,2].some(i=>labWords(i)>=200&&parts(i)===3)
-$('#labNeed').textContent=[mail?'✓ Email reviewed':'Write the email and tick its five points.',long?'✓ Essay reviewed':'Write 200+ words in 2A or 2B and tick its three points.'].join('  ')
-$('#labDone').disabled=!(mail&&long)
-localStorage.setItem(localKey,JSON.stringify(db))
+ view='exams'
+ if(!labTasks[pos])pos=r.pos=0
+ const n=pos,task=labTasks[n],essay=isEssay(n),year=writingYear(n),ids=writingPapers[year],part=ids.indexOf(n)
+ const key=labKey(n),checks=key+'-parts',sim=db.draft[writingKey(year)]
+ const testLabel=!sim?'Test simulation · 150 min':sim.finished||sim.end<=Date.now()?'Review simulation':'Resume simulation'
+ db.draft[checks]??=[]
+ nav()
+ main.innerHTML=`<div class=lab>
+ <div class="row wrap between labUtilities"><button class=link onclick="home()">← Quest map</button>
+ <button class="action soft compact" title="Optional practice timer for summer ${year}. You can edit after time expires." onclick="labTime()">${icon('clock',18)}<span id=labClock></span></button></div>
+ <div class="labTitle row between wrap"><div><div class=eyebrow>Prøve i Dansk 3 · B2</div><h1>Writing studio</h1></div>
+ <div class=paperYears role=group aria-label="Summer writing paper">${[2022,2023].map(y=>'<button type=button aria-pressed="'+(year===y)+'" data-year="'+y+'" onclick="pickWritingTask('+writingPapers[y][part]+',true)">Summer '+y+'</button>').join('')}</div></div>
+ <div class="row between wrap paperBar"><div class=modeBar><span class=modeNow>${icon('book',17)} Practice</span><button type=button onclick="writingTest(false,${year})">${icon('clock',17)} ${testLabel}</button></div>
+ ${n===5?'<button class="link compact" onclick="openComparisons()">Practise this chart · 9 comparisons ↓</button>':'<button class="link compact" onclick="chartCoach()">Chart to argument · 12 drills →</button>'}</div>
+ <div class=paperTasks role=group aria-label="Summer ${year} tasks">
+ ${ids.map((i,j)=>`<button type=button data-task="${i}" aria-pressed="${i===n}" onclick="pickWritingTask(${i})" aria-label="${['1 · Email','2A · Data','2B · Opinion'][j]} · ${esc(labTasks[i][0])}" aria-describedby="draftSize${i}">
+ <span>${['1 · Email','2A · Data','2B · Opinion'][j]}</span><strong lang=da>${labTasks[i][0]}</strong><small id=draftSize${i}></small></button>`).join('')}</div>
+ <div class="row between wrap paperIntro"><span>Adapted from summer ${year} · Write the email and one essay.</span>
+ <div class="row wrap"><span class=tag id=labMail></span><span class=tag id=labGoal></span></div></div>
+ <button class="action soft labJump" onclick="focusWriting('labText')">Jump to draft ↓</button>
+ <div class=labLayout><section class="panel body" id=labBrief tabindex=-1>
+ <div class=eyebrow>${['Part 1 · Email','Part 2A · Data','Part 2B · Opinion'][part]}</div><h2 lang=da>${task[0]}</h2><p lang=da>${task[1]}</p>
+ ${writingChart(n,true)}${n===5?trafficPractice():''}
+ <div class="row between"><b>Task checklist</b><small id=partCount></small></div>
+ ${task[2].map((s,j)=>`<label class=labPoint lang=da><input type=checkbox data-point=${j} ${db.draft[checks][j]?'checked':''}><span>${s}</span></label>`).join('')}
+ <p class=small>Tick each point after you cover it. ${essay?'Use about half the essay for the last point. Choose Check writing to measure your discussion.':''}</p>
+ ${year===2022?link(files[4]+'#page='+(n+3),'Original paper ↗'):link(files[13],'Official PD3 format ↗')}
+ <details class=gap><summary>Planning advice</summary><p>${task[3]}</p></details>
+ <details class=gap><summary>Example response · ${words(task[4])} words</summary><p class=small>Original model for comparison. Other answers can work.</p><div lang=da style="white-space:pre-line">${task[4]}</div></details></section>
+ <section class="panel body labEditor"><div class="row between wrap"><h2>Your draft</h2><small>Saved on this device</small></div>
+ <button class="link labJump" onclick="focusWriting('labBrief')">↑ Back to task</button>
+ <textarea lang=da id=labText aria-label="Your Danish response" placeholder="${essay?'Skriv dit indlæg her …':'Kære …'}"></textarea>
+ <div class="row between wrap"><div class=row>${['æ','ø','å','Æ','Ø','Å'].map(v=>`<button class=danishKey data-letter="${v}">${v}</button>`).join('')}</div><b id=labCount></b></div>
+ <div id=labMeter></div>
+ <div class="row wrap gap">${btn('Check writing','labCheck()','primary')}${btn('Save version','labSnapshot()')}${btn('Copy text','copyDraft(this)')}</div>
+ <div id=labFeedback aria-live=polite></div><div id=labRules></div><div id=labAsk data-liv-topic="${esc(task[0]+' · '+task[1])}"></div><div id=versions></div></section></div>
+ <section class="panel body gap"><div class="row between wrap"><div><h2>Summer ${year} · Self-review</h2><p id=labNeed></p></div>${btn('Complete self-review','labFinish()','primary','id=labDone disabled')}</div><small>Either year can earn the writing badge once. The checklist and word counts cannot predict your exam grade.</small></section></div>`
+ const t=$('#labText');t.value=db.draft[key]||''
+ addAI($('#labAsk'),()=>writingContext(n,t.value),'PD3 writing',true)
+ if(n===5)bindTraffic()
+ function refresh(){
+  const w=words(t.value),parts=i=>(db.draft[labKey(i)+'-parts']||[]).filter(Boolean).length
+  const email=ids[0],essays=ids.slice(1),m=Math.max(...essays.map(labWords))
+  const mail=labWords(email)>0&&parts(email)===labTasks[email][2].length,long=essays.some(i=>labWords(i)>=200&&parts(i)===labTasks[i][2].length)
+  for(const i of ids){
+   const count=labWords(i)
+   const complete=count>=(isEssay(i)?200:1)&&parts(i)===labTasks[i][2].length
+   $('#draftSize'+i).textContent=(complete?'✓ ':'')+(count?count+(count===1?' word':' words'):'Not started')
+  }
+  $('#labCount').textContent=w+(essay?' / 200':'')+' words'
+  $('#labMeter').innerHTML=essay?meter(Math.min(w,200),200):''
+  $('#labGoal').textContent=(long?'✓ ':'')+'Essay · '+m+'/200'
+  $('#labMail').textContent=(mail?'✓ ':'')+'Email'
+  $('#partCount').textContent=parts(n)+' / '+task[2].length
+  $('#labNeed').textContent=[mail?'✓ Email reviewed':'Write the email and tick its five points.',long?'✓ Essay reviewed':'Write 200+ words in 2A or 2B and tick its three points.'].join('  ')
+  $('#labDone').disabled=!(mail&&long)
+  localStorage.setItem(localKey,JSON.stringify(db))
+ }
+ t.oninput=()=>{db.draft[key]=t.value;$('#labFeedback').innerHTML=$('#labRules').innerHTML='';refresh()}
+ document.querySelectorAll('[data-point]').forEach(x=>x.onchange=()=>{db.draft[checks][+x.dataset.point]=x.checked;refresh()})
+ document.querySelectorAll('[data-letter]').forEach(x=>x.onclick=()=>{t.setRangeText(x.dataset.letter,t.selectionStart,t.selectionEnd,'end');t.focus();t.oninput()})
+ refresh();labVersions();clearInterval(timer);timer=setInterval(labClock,1000);labClock()
 }
-t.oninput=()=>{db.draft[key]=t.value;$('#labFeedback').innerHTML=$('#labRules').innerHTML='';refresh()}
-document.querySelectorAll('[data-point]').forEach(x=>x.onchange=()=>{db.draft[checks][+x.dataset.point]=x.checked;refresh()})
-document.querySelectorAll('[data-letter]').forEach(x=>x.onclick=()=>{t.setRangeText(x.dataset.letter,t.selectionStart,t.selectionEnd,'end');t.focus();t.oninput()})
-refresh();labVersions();clearInterval(timer);timer=setInterval(labClock,1000);labClock()
+function pickWritingTask(i,yearButton=false){
+ if(i===pos)return
+ jump(i)
+ const group=yearButton?'.paperYears':'.paperTasks'
+ main.querySelector(group+' [aria-pressed=true]')?.focus({preventScroll:true})
+}
+function focusWriting(id){
+ const target=document.getElementById(id)
+ target.focus({preventScroll:true});target.scrollIntoView({block:'start'})
 }
 function essayBalance(task,text){
- if(![1,2,4].includes(task)||!text.trim())return ''
+ if(!isEssay(task)||!text.trim())return ''
  const paragraphs=text.split(/\n+/).map(s=>s.trim()).filter(Boolean)
- const label=task===1?'society and climate':task===2?'leadership':'health at work'
+ const label=task===1?'society and climate':task===2?'leadership':task===5?'road safety':'health at work'
  return '<details class="essayBalance" data-essay="'+task+'"><summary>Check discussion length · '+label+'</summary>'+
  '<p lang="da">'+esc(labTasks[task][2][2])+'</p>'+
  '<p>Mark the paragraphs that answer this final point. Aim for roughly half the essay. This is a self-check, not a grade.</p>'+
@@ -3216,13 +3558,14 @@ function essayBalance(task,text){
  '<fieldset><legend>Discussion paragraphs</legend>'+paragraphs.map((s,i)=>
  '<label><input type="checkbox" data-size="'+words(s)+'"><span><strong>'+(i+1)+' · '+words(s)+' words</strong><br><span lang="da">'+esc(s)+'</span></span></label>').join('')+
  '</fieldset><div class="reading" role="status" aria-atomic="true"></div>'+
- '<small>Original Danskdag practice · Selections reset when you edit or leave. '+(task===4?link(files[13],'PD3 format ↗'):link(files[4]+'#page='+(task+3),'Official task ↗'))+'</small></details>'
+ '<small>Original Danskdag practice · Selections reset when you edit or leave. '+(task===5?link(trafficSource,'Source data ↗'):task===4?link(files[13],'PD3 format ↗'):link(files[4]+'#page='+(task+3),'Official task ↗'))+'</small></details>'
 }
 function balanceResult(task,total,count){
  const percent=Math.round(100*count/total)
  const prompts={
   1:'Give one social benefit of climate concern and one possible drawback. Which matters more, and why?',
   2:'Contrast a leader’s professional expertise with their personal qualities. Give an example that shows which matters more.',
+  5:'Compare a national measure with one local change. What would each prevent? Explain which you would fund first and why.',
   4:'Weigh the benefits of a workplace health initiative against privacy or pressure to participate. Give a specific example.'
  }
  let tip=!count?'Select the paragraphs above to measure your discussion.':count<total*0.45?prompts[task]:count>total*0.55?'Check whether the first two points have enough detail. Keep a concrete example for each.':'Your discussion takes up about half. Check that you explain your position and address another view.'
@@ -3240,13 +3583,18 @@ function bindBalance(root){
  })
 }
 function labCheck(){
-let t=$('#labText'),s=t.value.trim(),n=words(s),essay=[1,2,4].includes(pos),p=s.split(/\n+/).filter(x=>x.trim()).map(words),advice=[]
+let t=$('#labText'),s=t.value.trim(),n=words(s),essay=isEssay(pos),p=s.split(/\n+/).filter(x=>x.trim()).map(words),advice=[]
 if(n){
-if(essay&&n<200)advice.push('Add '+(200-n)+' more words to reach 200. Try supporting a claim with a specific example.')
+if(essay&&n<200)advice.push('Add '+(200-n)+(n===199?' more word':' more words')+' to reach 200. Try supporting a claim with a specific example.')
 if(essay&&p.length<3)advice.push('Separate the description, explanation and discussion into paragraphs.')
-if(pos===1&&!/\d|procent/i.test(s))advice.push('Give a figure for each group you compare. Use procentpoint for the gap.')
+if((pos===1||pos===5)&&!/\d|procent/i.test(s))advice.push('Give a figure for each group you compare. Use procentpoint for the gap.')
+if(pos===5){
+ if(!/befolkning|indbyggere/iu.test(s)||!/trafikof|personskad|tilskadekom|dræbt|kom til skade/iu.test(s))advice.push('Name both groups behind the percentages. The chart compares shares of all traffic casualties with shares of the population.')
+ if(!/kan|kunne|måske|mulig|formentlig|sandsynlig|tænkes/iu.test(s))advice.push('Keep observations and possible causes separate. Try “En mulig forklaring er, at …”.')
+ if(!/statens?|national|folketing|landsplan|regering/iu.test(s)||!/kommun|lokal/iu.test(s))advice.push('Check the last task point. Explain one measure for the state and one for municipalities, then justify a priority.')
+}
 if(essay&&!/(dog|derimod|alligevel|omvendt|på den anden side|\bmen\b|selvom|hvorimod)/iu.test(s))advice.push('Check that you consider another perspective. Try “Omvendt kan …”.')
-if(!essay&&!/^(hej|kære|goddag)/iu.test(s))advice.push('Open with a personal greeting, for example “Kære Mia”.')
+if(!essay&&!/^(hej|kære|goddag)/iu.test(s))advice.push('Open with a personal greeting, for example “Kære '+(pos===3?'Alex':'Mia')+'”.')
 if(!essay&&!/mød|ses|kaffe|besøg|komme forbi/iu.test(s))advice.push('Check that you propose a specific time or place to meet.')
 if(!/[.?!…]$/.test(s)&&essay)advice.push('Check the punctuation at the end.')
 if(s.split(/[.!?]/).some(v=>words(v)>35))advice.push('One sentence exceeds 35 words. Consider splitting it where the main idea changes.')
@@ -3273,7 +3621,11 @@ $('#versions').innerHTML=list.length?'<h3 class=gap>Saved versions</h3><small>La
 }
 function restoreLab(i){let v=db.draft[labKey(pos)+'-versions'][i];labSnapshot();let t=$('#labText');t.value=v.body;t.oninput();t.focus()}
 async function copyDraft(el){let t=$('#labText');try{await navigator.clipboard.writeText(t.value);el.textContent='Copied';setTimeout(()=>el.textContent='Copy text',1800)}catch{t.focus();t.select();el.textContent='Text selected'}}
-function labFinish(){delete db.draft.labTime;finish()}
+function labFinish(){
+ if(id!==5||!r||$('#labDone')?.disabled)return
+ delete db.draft[practiceClockKey(writingYear(pos))]
+ finish()
+}
 
 function writeTask(){
 if(id===5)return labOpen()
@@ -3430,7 +3782,7 @@ function vocabHit(x,y){
  let node=point?.offsetNode||fallback?.startContainer,offset=point?.offset??fallback?.startOffset
  if(!node||node.nodeType!==3||!main.contains(node))return
  let el=node.parentElement
- if(el.closest('textarea,input,select,script,style,svg,.askWrap,.modeBar,.guideNav,.vocabRoot,.actions,.labNav,.eyebrow,[hidden],.foot,#livWelcome,.livCounts,.livTile,.talkBanner,.chatBar,.step,.scene,.week,.guideNav,.intro,.statline,.mini,.map,#stop,.trail,.side,.labTitle,.tag,.small,.formButtons,.simComplete'))return
+ if(el.closest('textarea,input,select,script,style,svg,.askWrap,.modeBar,.guideNav,.vocabRoot,.actions,.paperBar,.paperYears,.paperTasks,.labUtilities,.roadLab,.eyebrow,[hidden],.foot,#livWelcome,.livCounts,.livTile,.talkBanner,.chatBar,.step,.scene,.week,.guideNav,.intro,.statline,.mini,.map,#stop,.trail,.side,.labTitle,.tag,.small,.formButtons,.simComplete'))return
  if(el.closest('[lang=en],[lang=uk],[lang=ru]')&&!el.closest('[lang=da]')&&!el.closest('.reading,.question,.challenge,.sheetItem,#controls,.study,.labLayout,.cardface,.guide,.details,.item,.talkStage'))return
  let control=el.closest('button,a,summary,label')
  if(control&&!control.matches('.answer,.talkChoice,[data-word],.challenge button,#pool button,#placed button,.item,.topicTiles button,[lang=da],label:has([data-point])')&&!el.closest('[lang=da]'))return
