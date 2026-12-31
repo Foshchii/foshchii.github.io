@@ -326,27 +326,31 @@ button:focus-visible,.replySetting select:focus-visible{outline:3px solid var(--
 [data-tone=dark] #companion{--mint:#8fe8d8;--fog:#123e40;--lift:0 12px 55px #0006}
 #companion [hidden],#companion[hidden],body:has(main .simLabel) #companion,body:has(dialog[open]) #companion,body:has(#vocabBubble) #companion{display:none!important}
 body:has(#companion:not([hidden])) main{padding-bottom:118px}
-.livSprite{width:100%;height:auto;overflow:visible;display:block;filter:drop-shadow(0 2px 2px #1e29432b)}
-.livFloat{animation:livHover 4.3s ease-in-out infinite;transform-origin:60px 75px}
-.livEyes{transform-origin:60px 48px;animation:livBlink 5.3s infinite}
+.livSprite{width:100%;height:auto;overflow:visible;display:block;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 2px 2px #1e29432b)}
+.livFloat{animation:livHover 4.3s ease-in-out infinite;transform-origin:60px 110px}
+.livEyes{transform-origin:58px 50px;animation:livBlink 5.3s infinite}
 .livLook{transition:transform .28s ease-out;transform:translate(var(--lookX,0px),var(--lookY,0px))}
 .livHead{transform-origin:60px 69px;transition:transform .35s ease}
-.livArm{transform-origin:86px 73px;transform:rotate(22deg);transition:transform .3s ease}
+.livArm{transform-origin:84px 79px;transform:rotate(32deg);transition:transform .3s ease}
 .livShadow{transform-origin:60px 114px;animation:livShadow 4.3s ease-in-out infinite}
-.livShine{transform-origin:60px 25px;animation:livTwinkle 3s ease-in-out infinite}
-@keyframes livHover{0%,100%{transform:translateY(1px) rotate(-1deg)}50%{transform:translateY(-5px) rotate(1deg)}}
+.livShine{transform-origin:40px 18px;animation:livTwinkle 3s ease-in-out infinite}
+@keyframes livHover{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.974) rotate(1deg)}}
 @keyframes livTwinkle{0%,100%{opacity:.5;transform:scale(.91)}50%{opacity:1;transform:scale(1.04)}}
-@keyframes livShadow{50%{transform:scaleX(.77);opacity:.08}}
+@keyframes livShadow{50%{transform:scaleX(.98);opacity:.14}}
 @keyframes livBlink{0%,44%,48%,87%,91%,100%{transform:scaleY(1)}46%,89%{transform:scaleY(.06)}}
-@keyframes livWave{0%,100%{transform:rotate(15deg)}30%,70%{transform:rotate(-39deg)}50%{transform:rotate(4deg)}}
+@keyframes livWave{0%,100%{transform:rotate(32deg)}30%,70%{transform:rotate(-10deg)}50%{transform:rotate(16deg)}}
 @keyframes livCheer{0%,100%{transform:translateY(0)}35%{transform:translateY(-12px) rotate(7deg)}70%{transform:translateY(-3px) rotate(-4deg)}}
 @keyframes livArrive{from{opacity:0;transform:translateY(9px) scale(.98)}to{opacity:1;transform:none}}
 #companion:is([data-mood=hello],[data-mood=win]) .livArm,#livLaunch:hover .livArm{animation:livWave 1.65s ease-in-out 2}
+#companion[data-mood=win] .livSmile{display:none}
+#companion[data-mood=win] .livJoy{display:inline}
+.livShield{transform-origin:27px 87px;transition:transform .32s ease}
+#companion[data-mood=win] .livShield{transform:translateY(-6px) rotate(-12deg)}
 #companion[data-mood=win] .livFloat{animation:livCheer .8s ease-out 2}
 #companion[data-mood=think] .livHead,#livLaunch:hover .livHead{transform:rotate(-9deg)}
 #companion[data-mood=thinking] .livHead{animation:livHover 1.2s ease-in-out infinite}
 #livLaunch{display:flex;flex-direction:column;align-items:center;width:78px;border-radius:30px;touch-action:manipulation}
-#livLaunch span{display:flex;align-items:center;gap:6px;border-radius:22px;background:#213054;color:white;box-shadow:0 2px 7px #12214a38;border:1.5px solid white;padding:2px 12px;font-size:13px;margin-top:-9px;z-index:1}
+#livLaunch span{display:flex;align-items:center;gap:6px;border-radius:22px;background:#213054;color:white;box-shadow:0 2px 7px #12214a38;border:1.5px solid white;padding:2px 12px;font-size:13px;margin-top:-4px;z-index:1}
 #livLaunch span:before{content:'';width:7px;height:7px;border-radius:50%;background:#79edce}
 #livLaunch.hasNews span:before{background:#ffcb54;box-shadow:0 0 0 3px #ffd36336}
 #livNudge,#livDrawer{background:var(--surface);border:1px solid var(--line);box-shadow:var(--lift);animation:livArrive .22s ease-out;overflow-wrap:anywhere}
@@ -841,31 +845,51 @@ function nextTrail(){
 let n=trails.includes(db.last)?db.last:1
 return db.wins[n]&&!db.runs[n]?(trails.find(j=>!db.wins[j])??n):n
 }
-const livSprite=`<svg viewBox="0 0 120 124" aria-hidden="true" class="livSprite" fill="none">
- <ellipse class="livShadow" cx="60" cy="114" rx="30" ry="5" fill="#192653" opacity=".17"/>
+const livSprite=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 126 124" aria-hidden="true" class="livSprite" fill="none" stroke="#291d33" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+ <ellipse class="livShadow" cx="59" cy="113" rx="39" ry="5" fill="#192653" stroke="none" opacity=".17"/>
  <g class="livFloat">
-  <path d="M37 78Q8 80 7 57Q8 50 16 54Q26 59 39 61" fill="#4abeb8" stroke="#203660" stroke-width="3"/>
-  <path d="M43 74Q37 90 14 95L23 99L21 108Q44 103 54 81" fill="#eb5861" stroke="#203660" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M33 88L37 100" stroke="#fff4e8" stroke-width="5"/>
-  <path d="M34 67Q22 89 43 103Q59 114 78 103Q97 92 86 65" fill="#48c7bf" stroke="#203660" stroke-width="3"/>
-  <ellipse cx="60" cy="90" rx="18" ry="14" fill="#d2fff3"/>
-  <path d="M60 81l3 6 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z" fill="#ffbd3f" stroke="#bb6d17" stroke-width="1.5" stroke-linejoin="round"/>
-  <g class="livArm"><path d="M84 79Q98 87 108 66Q113 51 101 55Q94 61 85 61" fill="#64dbca" stroke="#203660" stroke-width="3"/><path d="M101 61l-5 7" stroke="#bffff1" stroke-width="4" stroke-linecap="round"/></g>
-  <path d="M32 66Q59 77 88 66L88 76Q61 86 32 76Z" fill="#ef545f" stroke="#203660" stroke-width="3"/>
-  <path d="M47 72v7m-6-5 12 2" stroke="#fff" stroke-width="2.5"/>
-  <g class="livHead">
-   <path d="M52 22Q43 10 54 8Q62 8 61 19Q67 5 76 9Q83 14 68 23" fill="#64dbca" stroke="#203660" stroke-width="3"/>
-   <path d="M19 48C19 7 100 8 100 48Q103 74 60 74Q17 74 19 48Z" fill="#83e9d8" stroke="#203660" stroke-width="3.3"/>
-   <path d="M30 33Q41 20 64 23" stroke="#d7fff1" stroke-width="4.3" stroke-linecap="round"/>
-   <path d="M26 50C26 24 52 33 60 33S94 24 94 50Q94 68 60 68Q26 68 26 50" fill="#18284e"/>
-   <g class="livLook"><g class="livEyes">
-    <g fill="#eaffff"><rect x="39" y="40" width="10" height="15" rx="5"/><rect x="71" y="40" width="10" height="15" rx="5"/></g>
-    <path d="M43 48v3m32-3v3" stroke="#80eadd" stroke-width="4" stroke-linecap="round"/>
-   </g></g>
-   <path d="M54 55q6 8 12 0" stroke="#efefff" stroke-width="3" stroke-linecap="round"/>
-   <path d="M35 56h5m40 0h5" stroke="#f08e9b" stroke-width="3" stroke-linecap="round"/>
+  <path fill="#943339" d="M37 64Q31 86 14 101Q55 115 97 103L81 62Z"/>
+  <path fill="#573447" d="M44 93L42 102Q32 102 34 110H56L58 94H66L67 110H88Q90 103 80 101L78 91Z"/>
+  <path fill="#137277" d="M40 68Q30 76 35 98Q59 103 86 98L82 69Z"/>
+  <path fill="#633548" d="M37 87Q61 91 83 87L84 94Q63 98 37 94Z"/>
+  <path fill="#ffbe47" stroke-width="2" d="M55 88H68V96H55Z"/>
+  <g class="livArm">
+   <path fill="#ffbf8b" d="M93 70Q88 60 93 59L98 62Q97 48 102 50L104 55Q108 47 111 55Q118 55 115 64Q114 72 105 76Z"/>
+   <path fill="#16868b" d="M76 71Q85 79 94 65L107 75Q87 98 74 84Z"/>
+   <path d="M92 69L102 77" stroke="#ffca59" stroke-width="5"/>
   </g>
-  <g class="livShine" fill="#ffcf56" stroke="#935110" stroke-width="1"><path d="M99 6q1 11 10 12-9 1-10 11-2-10-10-11 8-1 10-12"/><path d="M15 22l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></g>
+  <path fill="#fff1d8" d="M34 59Q23 70 33 77L35 74Q35 83 47 80L55 85L62 78L68 83L76 78Q90 81 89 71L93 73Q97 58 76 58Z"/>
+  <circle cx="61" cy="78" r="6" fill="#ffc34c"/>
+  <g class="livHead">
+   <path fill="#a33a26" d="M23 37Q12 50 21 70L27 66Q32 82 44 66L73 65Q86 78 94 63L97 67Q103 45 90 32Z"/>
+   <path fill="#ff8530" d="M81 57Q97 58 87 70Q97 73 88 82L95 92L82 89L80 82Q70 79 76 71Q68 65 81 57Z"/>
+   <path d="M76 71L86 67M81 82L88 81" stroke-width="3"/>
+   <path d="M81 83L89 82" stroke="#ffcf4c" stroke-width="4"/>
+   <path fill="#ea632a" d="M39 61Q47 67 39 74Q46 81 35 88L23 91L27 79Q18 74 27 68L29 59Z"/>
+   <path fill="#ffbd89" d="M26 37Q22 69 57 70Q92 71 91 38Z"/>
+   <path fill="#ffdaac" stroke="none" d="M29 43Q29 68 58 68Q84 68 87 46L54 37Z"/>
+   <path fill="#fa772d" d="M24 49Q40 48 51 35Q63 45 91 45L89 30L23 29Z"/>
+   <g stroke="none" fill="#ff947e"><ellipse cx="36" cy="56" rx="6" ry="3.5"/><ellipse cx="79" cy="56" rx="6" ry="3.5"/></g>
+   <g class="livLook"><g class="livEyes" fill="#271c32" stroke="none">
+    <ellipse cx="43" cy="50" rx="4.4" ry="5.8"/><ellipse cx="72" cy="50" rx="4.4" ry="5.8"/>
+    <circle cx="44" cy="48" r="1.6" fill="white"/><circle cx="73" cy="48" r="1.6" fill="white"/>
+   </g></g>
+   <path class="livSmile" d="M52 57Q57 64 63 57"/>
+   <path class="livJoy" d="M51 56H64Q58 72 51 56Z" fill="#bc4053" display="none"/>
+   <path fill="#425978" d="M20 33Q24 6 57 5Q90 5 95 34Z"/>
+   <path fill="#82a8c0" stroke="none" d="M25 29Q34 7 59 8Q78 8 85 29Z"/>
+   <path class="livShine" stroke="#d2e7ec" stroke-width="4" d="M34 21Q39 15 46 14"/>
+   <path fill="#ffba46" d="M50 30L53 5Q58 1 63 5L66 30Z"/>
+   <path fill="#ffcb5c" d="M19 30Q57 20 95 30L96 40Q56 32 19 40Z"/>
+   <path fill="#c43040" d="M57 20L67 30L57 41L47 30Z"/>
+   <path stroke="#fff4b1" stroke-width="3" d="M23 32L40 29M73 29L90 32"/>
+  </g>
+  <g class="livShield">
+   <circle cx="27" cy="87" r="22" fill="#ffc257"/>
+   <circle cx="27" cy="87" r="17.5" fill="#cc173b" stroke-width="2"/>
+   <path stroke="white" stroke-width="6" stroke-linecap="butt" d="M22 72V102M11 87H43"/>
+   <circle cx="27" cy="87" r="5" fill="#ffd46a" stroke-width="2"/>
+  </g>
  </g>
 </svg>`
 const livFace=livSprite
@@ -965,7 +989,7 @@ function livPlan(){
  const message=first?'Let’s revisit '+first.topic+'. You still have '+open.length+' recent '+(open.length===1?'item':'items')+' to work on.':
   recovered?'You corrected your last miss in '+livItem(last[1]).topic+'. Let’s try a new example.':
   best?'You got '+best.right+' right in '+best.name+' this week. Ready to build on that?':
-  'I’m Liv. Try three short questions with me here, or ask me about a Danish sentence.'
+  'Hej! I’m Liv, your Viking guide. Try three short questions with me here, or ask me about a Danish sentence.'
  return {today,week,first,picks,title,message,best,open,anchor}
 }
 
@@ -1006,10 +1030,10 @@ function mountLiv(){
  function reset(){
   clearTimeout(remindTimer);clearTimeout(openTimer);clearTimeout(moodTimer);clearTimeout(idleTimer);idleOffered=false
   owner=epoch;lesson=host=returnFocus=null;pane=chatTopic='';manual=unread=false;correctRun=missRun=lastNudge=0
-  root.innerHTML=`<button id="livLaunch" type="button" aria-label="Open Liv, your study coach" aria-controls="livDrawer" aria-expanded="false">${livSprite}<span>Liv</span></button>
+  root.innerHTML=`<button id="livLaunch" type="button" aria-label="Open Liv, your Viking study coach" aria-controls="livDrawer" aria-expanded="false">${livSprite}<span>Liv</span></button>
   <div id="livNudge" hidden></div>
   <section id="livDrawer" hidden role="region" aria-label="Liv study coach">
-   <div class="livTop">${livSprite}<div><strong>Liv</strong><small id="livPresence">Danish study coach</small></div>
+   <div class="livTop">${livSprite}<div><strong>Liv</strong><small id="livPresence">Viking guide · Danish</small></div>
    <button class="livIcon" aria-label="Minimize Liv" title="Minimize (Esc)" data-liv="close">−</button></div>
    <div class="livTabs" role="group" aria-label="Coach tools"><button data-liv="home">Today</button><button data-liv="play">Practise</button><button data-liv="chat">AI chat</button></div>
    <div id="livToday" class="livPane"></div><div id="livPlay" class="livPane" hidden></div><div id="livTalk" class="livPane askWrap" hidden></div>
@@ -1164,7 +1188,7 @@ function mountLiv(){
    const session=owner
    host.onTutorState=state=>{
     if(owner!==session)return
-    find('#livPresence').textContent=state==='thinking'?'Thinking…':'Danish study coach'
+    find('#livPresence').textContent=state==='thinking'?'Thinking…':'Viking guide · Danish'
     mood(state==='thinking'?'thinking':'hello')
     if(state==='reply'&&pane!=='chat'){
      unread=true;find('#livLaunch').classList.add('hasNews')
@@ -1376,7 +1400,7 @@ function livOpen(span=1){
  const best=rows.filter(t=>t.right).sort((a,b)=>b.right-a.right)[0]
  const recap=total?(best?'You got '+best.right+' right in '+esc(best.name)+'. ':'')+(retry?'Try '+esc(retry.topic)+' again while it’s fresh.':miss?'Every missed exercise in the recent log has a later match.':'You matched every checked answer. Try a new topic.'):'Start with six sentences. I’ll show your strengths and mistakes as you practise.'
  coursePage(`<div class="chartCoach livPage"><div class="row between wrap">${btn('← Map','home()','soft compact')}${btn('Settings','mode()','soft compact')}</div>
- <div class="row gap">${livFace}<div><div class=eyebrow>Study coach</div><h1>Liv</h1></div></div>
+ <div class="row gap">${livFace}<div><div class=eyebrow>Viking guide · Danish</div><h1>Liv</h1></div></div>
  <div class="row wrap gap">${[1,7,30].map(n=>btn(n===1?'Today':n+' days','livOpen('+n+')',(span===n?'primary':'soft')+' compact','aria-pressed="'+(span===n)+'"')).join('')}</div>
  <section class="panel body gap"><div class="livCounts">${[[total,'Checked'],[right,'Correct'],[miss,'Missed']].map(([n,label])=>'<div><strong>'+n+'</strong><small>'+label+'</small></div>').join('')}</div>
  ${total?meter(right,total):''}<p>${db.livOff?'Activity tracking is paused in Settings. ':''}${recap}</p>
