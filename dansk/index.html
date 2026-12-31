@@ -307,13 +307,11 @@ button:focus-visible,.replySetting select:focus-visible{outline:3px solid var(--
 }
 @media(prefers-reduced-motion:reduce){button,button.action,.aiTutor button{transition:none!important}}
 .livFace{width:50px;height:50px;flex:none}
-.livTile,.livOffer{display:flex;align-items:center;text-align:left;gap:14px;padding:14px 18px;overflow-wrap:anywhere}
-.livTile{width:100%;margin:12px 0;background:linear-gradient(112deg,var(--soft),var(--surface));border:1px solid var(--line);border-radius:18px}
+.livTile{display:flex;width:100%;margin:12px 0;align-items:center;text-align:left;gap:12px;padding:12px 16px}
+.livTile .livSprite,.livPage .livSprite{width:54px;flex:none}
 .livTile small,.livCounts small,.livRow small,.livRow b{display:block;color:var(--sub);font-weight:500}
-.livTile b{margin-left:auto;color:var(--accent);white-space:nowrap}
-.livTile:hover{border-color:var(--accent)}
-.livOffer{position:fixed;right:16px;bottom:max(16px,env(safe-area-inset-bottom));z-index:90;width:min(390px,calc(100% - 32px));box-shadow:0 12px 50px #19234533;background:var(--surface);align-items:flex-start}
-.livOffer p,.livPage h1{margin:4px 0 10px}
+.livTile b{margin-left:auto;color:var(--accent)}
+.livPage h1{margin:4px 0 10px}
 .livCounts{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:5px;margin-bottom:16px}
 .livCounts strong{font-size:clamp(22px,5vw,32px);color:var(--accent)}
 .livRow{border-bottom:1px solid var(--line);padding:14px 0}
@@ -323,6 +321,97 @@ button:focus-visible,.replySetting select:focus-visible{outline:3px solid var(--
 .livOption{display:flex;align-items:center;gap:10px;margin:12px 0;cursor:pointer}
 .livOption input{width:20px;height:20px;accent-color:var(--accent)}
 @media(max-width:480px){.livTile,.livOffer{gap:9px;padding:12px}.livTile .livFace,.livOffer .livFace{width:36px;height:36px}.livPage .panel{padding:14px}.livPage .compact{padding:9px 10px}}
+/* Liv lives outside the exercise renderer so a chat can stay mounted. */
+#companion{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));z-index:74;color:var(--fg);font-size:15px;line-height:1.45;--mint:#00746b;--fog:#e1faf3;--lift:0 12px 48px #13255325,0 2px 6px #13255310}
+[data-tone=dark] #companion{--mint:#8fe8d8;--fog:#123e40;--lift:0 12px 55px #0006}
+#companion [hidden],#companion[hidden],body:has(main .simLabel) #companion,body:has(dialog[open]) #companion,body:has(#vocabBubble) #companion{display:none!important}
+body:has(#companion:not([hidden])) main{padding-bottom:118px}
+.livSprite{width:100%;height:auto;overflow:visible;display:block;filter:drop-shadow(0 2px 2px #1e29432b)}
+.livFloat{animation:livHover 4.3s ease-in-out infinite;transform-origin:60px 75px}
+.livEyes{transform-origin:60px 48px;animation:livBlink 5.3s infinite}
+.livLook{transition:transform .28s ease-out;transform:translate(var(--lookX,0px),var(--lookY,0px))}
+.livHead{transform-origin:60px 69px;transition:transform .35s ease}
+.livArm{transform-origin:86px 73px;transform:rotate(22deg);transition:transform .3s ease}
+.livShadow{transform-origin:60px 114px;animation:livShadow 4.3s ease-in-out infinite}
+.livShine{transform-origin:60px 25px;animation:livTwinkle 3s ease-in-out infinite}
+@keyframes livHover{0%,100%{transform:translateY(1px) rotate(-1deg)}50%{transform:translateY(-5px) rotate(1deg)}}
+@keyframes livTwinkle{0%,100%{opacity:.5;transform:scale(.91)}50%{opacity:1;transform:scale(1.04)}}
+@keyframes livShadow{50%{transform:scaleX(.77);opacity:.08}}
+@keyframes livBlink{0%,44%,48%,87%,91%,100%{transform:scaleY(1)}46%,89%{transform:scaleY(.06)}}
+@keyframes livWave{0%,100%{transform:rotate(15deg)}30%,70%{transform:rotate(-39deg)}50%{transform:rotate(4deg)}}
+@keyframes livCheer{0%,100%{transform:translateY(0)}35%{transform:translateY(-12px) rotate(7deg)}70%{transform:translateY(-3px) rotate(-4deg)}}
+@keyframes livArrive{from{opacity:0;transform:translateY(9px) scale(.98)}to{opacity:1;transform:none}}
+#companion:is([data-mood=hello],[data-mood=win]) .livArm,#livLaunch:hover .livArm{animation:livWave 1.65s ease-in-out 2}
+#companion[data-mood=win] .livFloat{animation:livCheer .8s ease-out 2}
+#companion[data-mood=think] .livHead,#livLaunch:hover .livHead{transform:rotate(-9deg)}
+#companion[data-mood=thinking] .livHead{animation:livHover 1.2s ease-in-out infinite}
+#livLaunch{display:flex;flex-direction:column;align-items:center;width:78px;border-radius:30px;touch-action:manipulation}
+#livLaunch span{display:flex;align-items:center;gap:6px;border-radius:22px;background:#213054;color:white;box-shadow:0 2px 7px #12214a38;border:1.5px solid white;padding:2px 12px;font-size:13px;margin-top:-9px;z-index:1}
+#livLaunch span:before{content:'';width:7px;height:7px;border-radius:50%;background:#79edce}
+#livLaunch.hasNews span:before{background:#ffcb54;box-shadow:0 0 0 3px #ffd36336}
+#livNudge,#livDrawer{background:var(--surface);border:1px solid var(--line);box-shadow:var(--lift);animation:livArrive .22s ease-out;overflow-wrap:anywhere}
+#livNudge{position:absolute;right:84px;bottom:15px;width:min(310px,calc(100vw - 120px));border-radius:21px 21px 5px 21px;padding:16px}
+#livNudge p{margin:4px 0 12px;font-size:14px}
+#livNudge strong{display:block;color:var(--mint);padding-right:25px;font-size:16px}
+#companion .livIcon{min-width:40px;height:40px;border-radius:50%;font-size:22px;color:var(--sub);line-height:1}
+#companion .livIcon:hover{background:var(--faint);color:var(--fg)}
+#livNudge .livIcon{position:absolute;top:3px;right:4px}
+#companion button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#companion .action{min-height:42px;padding:9px 14px;font-size:14px;white-space:normal}
+#livDrawer{width:min(410px,calc(100vw - 32px));max-height:calc(100dvh - 40px);display:flex;flex-direction:column;border-radius:24px;overflow:hidden}
+.livTop{display:flex;align-items:center;gap:10px;padding:12px 13px;background:linear-gradient(112deg,var(--fog),var(--surface))}
+.livTop .livSprite{width:58px;flex-shrink:0}
+.livTop strong{display:block;font-size:19px;letter-spacing:-.4px}
+.livTop small{display:block;color:var(--mint);font-weight:600}
+.livTop .livIcon{margin-left:auto;background:var(--surface)}
+.livTabs{display:flex;padding:5px 10px 0;gap:6px;border-bottom:1px solid var(--line)}
+.livTabs button{flex:1;min-height:45px;color:var(--sub);border-bottom:3px solid transparent;font-size:14px}
+.livTabs button[aria-pressed=true]{color:var(--accent);border-color:currentColor}
+.livPane{overflow:auto;overscroll-behavior:contain;min-height:0;padding:16px;scrollbar-width:thin}
+#companion p{color:inherit;line-height:1.55}
+.livPane h3{margin:0 0 6px;font-size:19px;line-height:1.3}
+.livPane p{margin:5px 0 14px}
+.livPane .livCounts{margin:12px 0;padding:12px 4px;background:var(--faint);border-radius:16px}
+.livPane .livCounts strong{font-size:21px}
+.livPane .livCounts small{font-size:12px}
+#companion .livButtons{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.livPane .livButtons>button{flex:auto}
+.livPane .livChoice{display:block;border:1px solid var(--line);padding:11px 14px;color:var(--fg);width:100%;margin:7px 0;text-align:left;border-radius:12px;min-height:44px;background:var(--surface)}
+.livPane .livChoice:enabled:hover{border-color:var(--accent);background:var(--soft)}
+.livPane .livChoice[data-match=yes]{color:var(--mint);background:var(--fog);border-color:var(--mint)}
+.livPane .livChoice[data-match=no]{color:var(--accent);background:var(--soft)}
+.livPane .livHint{padding:12px;border-radius:14px;background:var(--fog);color:var(--mint);margin:12px 0}
+#livTalk{padding:10px 14px}
+#livTalk .aiTutor{border:0;padding:0;background:transparent;margin:0}
+#livTalk .tutorThread{max-height:min(32dvh,310px)}
+#livTalk .aiTutor .chatBar strong{font-size:14px}
+#livTalk .aiTutor small{font-size:12px}
+#livTalk .chatCompose{position:sticky;bottom:0;z-index:1}
+#livTalk .aiTutor [role=status]{font-size:14px;color:var(--mint)}
+#livTalk .aiTutor .tutorThread p{margin:3px 0}
+#companion .livPane .eyebrow{font-size:11px;letter-spacing:1px;margin-bottom:8px}
+#companion .livPane .link{min-height:42px;font-size:14px}
+#companion .livPane .action.primary{width:100%}
+#companion.quiet *{animation:none!important;transition:none!important}
+@media(max-width:680px){
+ #companion{right:10px;bottom:max(10px,env(safe-area-inset-bottom))}
+ #livLaunch{width:58px}
+ #livLaunch span{padding:2px 8px;font-size:12px}
+ #livNudge{right:62px;width:min(295px,calc(100vw - 86px));padding:12px}
+ #livDrawer{width:calc(100vw - 20px);max-height:calc(100dvh - 24px - env(safe-area-inset-bottom))}
+ #companion:has(#livDrawer:not([hidden])){bottom:max(8px,env(safe-area-inset-bottom))}
+ #companion .livTop{padding:8px 12px}
+ #companion .livTop .livSprite{width:47px}
+ #companion .livPane{padding:12px}
+ #companion .livTabs{padding-top:0}
+ #companion:has(#livDrawer[hidden]):has(#livNudge[hidden]) #livLaunch{width:52px}
+ body:has(main :is(input,textarea):focus) #companion:has(#livDrawer[hidden]){display:none}
+}
+@media(prefers-reduced-motion:reduce){#companion *, .livSprite *{animation:none!important;transition:none!important}}
+.livPane .livHint summary{cursor:pointer;font-weight:650}
+#livNudge .livButtons .action{padding:9px 11px}
+#companion button:focus-visible{outline-offset:1px}
+body:has(#livMotion:not(:checked)) .livSprite *{animation:none}
 </style>
 <body><header></header><main></main><dialog></dialog>
 <script>
@@ -553,9 +642,11 @@ function tutorLanguage(){
 }
 function mode(){
  dialog.innerHTML=exitBtn+'<h2>Settings</h2><h3>Appearance</h3><div class=themeGroup>'+['system','light','dark'].map(v=>`<button data-tone-choice="${v}" aria-pressed="${tone===v}" class="${tone===v?'on':''}">${v[0].toUpperCase()+v.slice(1)}</button>`).join('')+'</div><small>System follows your device’s appearance.</small><label class=replySetting>AI reply language<select id=tutorLanguage>'+Object.entries(tutorLanguages).map(([v,label])=>'<option value="'+v+'">'+label+'</option>').join('')+'</select></label><small>Saved on this device. Applies to your next message in every tutor chat.</small>'
- dialog.insertAdjacentHTML('beforeend',`<h3 class=gap>Liv · Study coach</h3><label class=livOption><input type=checkbox id=livTrack ${db.livOff?'':'checked'}>Track checked answers</label><label class=livOption><input type=checkbox id=livNotify ${db.livQuiet?'':'checked'}>Offer a recap on the map</label><small>Stores topic totals for 30 days and up to 300 exercise results with your progress. Pausing stops new entries.</small>`)
+ dialog.insertAdjacentHTML('beforeend',`<h3 class=gap>Liv · Study coach</h3><label class=livOption><input type=checkbox id=livTrack ${db.livOff?'':'checked'}>Track checked answers</label><label class=livOption><input type=checkbox id=livNotify ${db.livQuiet?'':'checked'}>Welcome me and offer help</label><label class=livOption><input type=checkbox id=livVisible ${db.livHidden?'':'checked'}>Show floating Liv</label><label class=livOption><input type=checkbox id=livMotion ${db.livStill?'':'checked'}>Animate Liv</label><small>Stores topic totals for 30 days and up to 300 exercise results with your progress. Pausing stops new entries.</small>`)
  $('#livTrack').onchange=e=>{db.livOff=!e.target.checked;save()}
- $('#livNotify').onchange=e=>{db.livQuiet=!e.target.checked;if(db.livQuiet)$('.livOffer')?.remove();save()}
+ $('#livNotify').onchange=e=>{db.livQuiet=!e.target.checked;companion?.update();save()}
+ $('#livVisible').onchange=e=>{db.livHidden=!e.target.checked;companion?.update();save()}
+ $('#livMotion').onchange=e=>{db.livStill=!e.target.checked;companion?.update();save()}
  const select=dialog.querySelector('#tutorLanguage')
  select.value=tutorLanguage()
  select.onchange=()=>localStorage.setItem('danskdag.tutorLanguage',select.value)
@@ -608,10 +699,10 @@ if(!data&&!unsaved&&importGuest){db={...readDB(guestKey),draft:local.draft};dirt
 localStorage.setItem(localKey,JSON.stringify(db))
 if(!conflict)localStorage.setItem(localKey+'.rev',revision)
 connecting=false;state(conflict?'Newer cloud progress found':'Synced')
-dialog.close();home();if(dirty&&!conflict)save();if(inviteRequested&&isInviteOwner)showInvites();inviteRequested=false
+dialog.close();home();companion?.update();companion?.greet(true);if(dirty&&!conflict)save();if(inviteRequested&&isInviteOwner)showInvites();inviteRequested=false
 }
 async function refreshProgress(force=false){
-if(!user||busy||dirty||conflict||dialog.open||(!force&&($('textarea')||r?.end)))return
+if(!user||busy||dirty||conflict||dialog.open||(!force&&($('main textarea')||$('#livDrawer:not([hidden])')||r?.end)))return
 let uid=user.id,rev=revision,here=epoch
 try{let access=await membership();if(here!==epoch)return;if(!access.member)return denyMembership();let data=await pull(uid);if(here!==epoch||dirty||busy||revision!==rev)return;if(!data||data.revision===rev){state('Synced');return}
 conflict=true;state('Newer cloud progress found');account()
@@ -750,10 +841,391 @@ function nextTrail(){
 let n=trails.includes(db.last)?db.last:1
 return db.wins[n]&&!db.runs[n]?(trails.find(j=>!db.wins[j])??n):n
 }
-const livFace='<svg class="livFace" viewBox="0 0 56 56" aria-hidden="true"><rect width="56" height="56" rx="20" fill="#5042b9"/><path d="M28 18v-6" stroke="white" stroke-width="3"/><circle cx="28" cy="10" r="4" fill="#79f0db"/><rect x="8" y="17" width="40" height="29" rx="12" fill="#f3f5ff"/><path d="M19 27v4m18-4v4m-13 5q4 4 8 0" fill="none" stroke="#27255e" stroke-width="3" stroke-linecap="round"/></svg>'
+const livSprite=`<svg viewBox="0 0 120 124" aria-hidden="true" class="livSprite" fill="none">
+ <ellipse class="livShadow" cx="60" cy="114" rx="30" ry="5" fill="#192653" opacity=".17"/>
+ <g class="livFloat">
+  <path d="M37 78Q8 80 7 57Q8 50 16 54Q26 59 39 61" fill="#4abeb8" stroke="#203660" stroke-width="3"/>
+  <path d="M43 74Q37 90 14 95L23 99L21 108Q44 103 54 81" fill="#eb5861" stroke="#203660" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M33 88L37 100" stroke="#fff4e8" stroke-width="5"/>
+  <path d="M34 67Q22 89 43 103Q59 114 78 103Q97 92 86 65" fill="#48c7bf" stroke="#203660" stroke-width="3"/>
+  <ellipse cx="60" cy="90" rx="18" ry="14" fill="#d2fff3"/>
+  <path d="M60 81l3 6 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z" fill="#ffbd3f" stroke="#bb6d17" stroke-width="1.5" stroke-linejoin="round"/>
+  <g class="livArm"><path d="M84 79Q98 87 108 66Q113 51 101 55Q94 61 85 61" fill="#64dbca" stroke="#203660" stroke-width="3"/><path d="M101 61l-5 7" stroke="#bffff1" stroke-width="4" stroke-linecap="round"/></g>
+  <path d="M32 66Q59 77 88 66L88 76Q61 86 32 76Z" fill="#ef545f" stroke="#203660" stroke-width="3"/>
+  <path d="M47 72v7m-6-5 12 2" stroke="#fff" stroke-width="2.5"/>
+  <g class="livHead">
+   <path d="M52 22Q43 10 54 8Q62 8 61 19Q67 5 76 9Q83 14 68 23" fill="#64dbca" stroke="#203660" stroke-width="3"/>
+   <path d="M19 48C19 7 100 8 100 48Q103 74 60 74Q17 74 19 48Z" fill="#83e9d8" stroke="#203660" stroke-width="3.3"/>
+   <path d="M30 33Q41 20 64 23" stroke="#d7fff1" stroke-width="4.3" stroke-linecap="round"/>
+   <path d="M26 50C26 24 52 33 60 33S94 24 94 50Q94 68 60 68Q26 68 26 50" fill="#18284e"/>
+   <g class="livLook"><g class="livEyes">
+    <g fill="#eaffff"><rect x="39" y="40" width="10" height="15" rx="5"/><rect x="71" y="40" width="10" height="15" rx="5"/></g>
+    <path d="M43 48v3m32-3v3" stroke="#80eadd" stroke-width="4" stroke-linecap="round"/>
+   </g></g>
+   <path d="M54 55q6 8 12 0" stroke="#efefff" stroke-width="3" stroke-linecap="round"/>
+   <path d="M35 56h5m40 0h5" stroke="#f08e9b" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <g class="livShine" fill="#ffcf56" stroke="#935110" stroke-width="1"><path d="M99 6q1 11 10 12-9 1-10 11-2-10-10-11 8-1 10-12"/><path d="M15 22l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></g>
+ </g>
+</svg>`
+const livFace=livSprite
+// Liv's original transfer questions. Keep IDs stable for saved attempts.
+const livPractice=[
+ [0,'Hun taler ___ dansk.','godt','god','gode','Dansk is a language here. Compare Hun taler dansk godt. Godt describes how she speaks.'],
+ [0,'Vi har fået en ___ start på kurset.','god','godt','gode','Start is an en word. Compare en god start with et godt resultat.'],
+ [0,'Jeg vil gerne høre dine ___ råd.','gode','godt','god','After dine use the definite adjective form, as in dine gode venner.'],
+ [1,'I sidste uge ___ jeg en ny måde at øve mig på.','fandt','fundet','finde','I sidste uge sets a finished time. Use the simple past of finde.'],
+ [1,'Jeg har længe ___ om at læse videre.','drømt','drømte','drømme','Har carries the tense. The main verb takes the short participle drømt.'],
+ [1,'Inden vi flyttede, havde vi allerede ___ en beslutning.','taget','tog','tage','Havde taget places the decision before another event in the past.'],
+ [2,'Vi glæder os ___ at se dig igen.','til','på','for','Learn the whole frame glæde sig til at gøre noget.'],
+ [2,'Resultatet afhænger ___ vejret.','af','på','til','Use afhænge af. The alternative expression is komme an på.'],
+ [2,'Har du lyst ___ at gå en tur?','til','for','med','Use have lyst til. Compare have brug for, which expresses a need.'],
+ [3,'Selvom ___ tid, kom hun forbi.','hun ikke havde','hun havde ikke','havde hun ikke','Selvom introduces a subordinate clause. Ikke comes before havde. Compare Hun havde ikke tid.'],
+ [3,'Efter mødet ___ referatet.','skrev jeg','jeg skrev','jeg skrive','Efter mødet fills the first slot. Put the finite verb second and the subject straight after it.'],
+ [3,'Jeg vil gerne vide, hvorfor ___ endnu.','bussen ikke er kommet','er bussen ikke kommet','bussen er ikke kommet','An indirect question has subordinate word order. Start with the subject, then ikke, then er.'],
+ [4,'Biblioteket var lukket. ___ gik vi hjem.','Derfor','Fordi','Selvom','The second sentence is a result. Derfor takes first position and is followed by gik.'],
+ [4,'___ det var sent, fortsatte mødet.','Selvom','Derfor','Alligevel','Selvom introduces an unexpected contrast. Alligevel would start a main clause with the verb next.'],
+ [4,'Han cykler, ___ hans kollega tager toget.','hvorimod','derimod','derfor','Hvorimod connects contrasting clauses. With derimod you could write Hans kollega tager derimod toget.'],
+ [5,'Fristen blev ___ med en uge.','forlænget','forlænges','forlængede','Blev needs the participle forlænget. In the active voice, someone forlængede fristen.'],
+ [5,'Skemaet skal ___ inden fredag. Brug s-passiv.','udfyldes','udfyldt','udfylder','After skal, use the passive infinitive. Compare skal udfyldes with skal blive udfyldt.'],
+ [5,'Alle pladser er blevet ___.','besat','besættes','besatte','After er blevet use the participle besat. The number of places does not change it.']
+]
+function livPlan(){
+ const week=livStats(7),today=livStats(),month=livStats(30)
+ const seen=new Set(),open=[],later=[],tried=new Set()
+ for(const [date,code,ok] of month.log){
+  if(seen.has(code))continue
+  seen.add(code)
+  if(code.startsWith('coach:'))tried.add(+code.split(':')[1])
+  if(!ok)open.push(code)
+  else if(date<dateKey()&&month.log.some(x=>x[1]===code&&!x[2]))later.push(code)
+ }
+ const unresolved=open.map(c=>livItem(c))
+ const first=week.retry||unresolved[0]
+ const topic=first?.topic||week.rows[0]?.name
+ const group=formTopics.indexOf(topic)
+ const anchor=group>=0?group:topic?.match(/order|sentence|inversion|clause/i)?3:topic?.match(/verb|past|tense/i)?1:topic?.match(/chart|argument|link/i)?4:topic?.match(/adjective/i)?0:3
+ const ids=livPractice.map((_,i)=>i)
+ const rank=i=>open.includes('coach:'+i)?0:!tried.has(i)&&livPractice[i][0]===anchor?1:later.includes('coach:'+i)?2:!tried.has(i)?3:4
+ const picks=ids.sort((a,b)=>rank(a)-rank(b)||((a+18-anchor*3)%18)-((b+18-anchor*3)%18)).slice(0,3)
+ const last=month.log[0],recovered=last?.[2]&&month.log.some(x=>x[1]===last[1]&&!x[2])
+ const best=week.rows.filter(t=>t.right).sort((a,b)=>b.right-a.right)[0]
+ const title=today.total||month.total?'Velkommen tilbage!':new Date().getHours()<11?'Godmorgen!':new Date().getHours()<18?'Goddag!':'Godaften!'
+ const message=first?'Let’s revisit '+first.topic+'. You still have '+open.length+' recent '+(open.length===1?'item':'items')+' to work on.':
+  recovered?'You corrected your last miss in '+livItem(last[1]).topic+'. Let’s try a new example.':
+  best?'You got '+best.right+' right in '+best.name+' this week. Ready to build on that?':
+  'I’m Liv. Try three short questions with me here, or ask me about a Danish sentence.'
+ return {today,week,first,picks,title,message,best,open,anchor}
+}
+
+function livDrillQueue(plan){
+ const slots=[]
+ // Replay exact missed grammar items, then check transfer with fresh sentences.
+ for(const code of plan.open){
+  if(!code.startsWith('form:'))continue
+  const i=+code.split(':')[1],row=formRows[i]
+  if(!row?.[3]||slots.length>0||Math.floor(i/6)!==plan.anchor)continue
+  slots.push({code,topic:formTopics[plan.anchor],prompt:row[0],key:row[1],choices:mixWords([row[1],row[3]]),why:row[4]||row[2],repeat:true})
+ }
+ for(const i of plan.picks){
+  if(slots.length===3)break
+  const [g,prompt,key,a,b,why]=livPractice[i]
+  slots.push({code:'coach:'+i,topic:formTopics[g],prompt,key,choices:mixWords([key,a,b]),why,repeat:plan.open.includes('coach:'+i)})
+ }
+ return slots
+}
+let companion=null
+function mountLiv(){
+ const root=document.createElement('section')
+ root.id='companion';root.setAttribute('aria-label','Liv study companion')
+ document.body.append(root)
+ let idleTimer,idleOffered=false
+ let owner=-1,pane='',lesson=null,host=null,returnFocus,remindTimer,moodTimer,openTimer,correctRun=0,missRun=0,manual=false,lastPage,chatTopic='',lastNudge=0,unread=false
+ const find=s=>root.querySelector(s)
+ const blocked=()=>!!main.querySelector('.simLabel')||db.livHidden
+ const narrow=()=>window.matchMedia('(max-width:680px)').matches
+ function mood(value){
+  clearTimeout(moodTimer);root.dataset.mood=value
+  if(value!=='thinking')moodTimer=setTimeout(()=>root.dataset.mood='idle',3400)
+ }
+ function reset(){
+  clearTimeout(remindTimer);clearTimeout(openTimer);clearTimeout(moodTimer);clearTimeout(idleTimer);idleOffered=false
+  owner=epoch;lesson=host=returnFocus=null;pane=chatTopic='';manual=unread=false;correctRun=missRun=lastNudge=0
+  root.innerHTML=`<button id="livLaunch" type="button" aria-label="Open Liv, your study coach" aria-controls="livDrawer" aria-expanded="false">${livSprite}<span>Liv</span></button>
+  <div id="livNudge" hidden></div>
+  <section id="livDrawer" hidden role="region" aria-label="Liv study coach">
+   <div class="livTop">${livSprite}<div><strong>Liv</strong><small id="livPresence">Danish study coach</small></div>
+   <button class="livIcon" aria-label="Minimize Liv" title="Minimize (Esc)" data-liv="close">−</button></div>
+   <div class="livTabs" role="group" aria-label="Coach tools"><button data-liv="home">Today</button><button data-liv="play">Practise</button><button data-liv="chat">AI chat</button></div>
+   <div id="livToday" class="livPane"></div><div id="livPlay" class="livPane" hidden></div><div id="livTalk" class="livPane askWrap" hidden></div>
+  </section>`
+  find('#livLaunch').onclick=()=>open(unread?'chat':lesson&&!lesson.done?'play':'home')
+  mood('hello')
+ }
+ function dismiss(){
+  clearTimeout(remindTimer);find('#livNudge').hidden=true
+ }
+ function close(restore=true){
+  dismiss();pane=''
+  find('#livDrawer').hidden=true
+  root.style.marginBottom='';const launch=find('#livLaunch');launch.hidden=false;launch.setAttribute('aria-expanded','false')
+  if(restore&&!blocked())(returnFocus?.isConnected?returnFocus:launch).focus({preventScroll:true})
+ }
+ function nudge(title,message,action,label,timeout=14000){
+  if(db.livQuiet||blocked()||pane||dialog.open||document.hidden||owner!==epoch||main.querySelector('.livPage'))return false
+  dismiss()
+  const box=find('#livNudge')
+  box.innerHTML='<button data-liv="dismiss" class="livIcon" aria-label="Dismiss invitation">×</button><div role="status"><strong>'+esc(title)+'</strong><p>'+esc(message)+'</p></div><div class="livButtons"><button class="action primary" data-liv="'+action+'">'+esc(label)+'</button>'+(action==='chat'?'':'<button class="action soft" data-liv="chat">Chat</button>')+'</div>'
+  box.hidden=false;lastNudge=Date.now()
+  remindTimer=setTimeout(()=>{if(!box.matches(':hover,:focus-within'))dismiss()},timeout)
+  return true
+ }
+ function greet(signed=false){
+  clearTimeout(openTimer)
+  openTimer=setTimeout(()=>{
+   if(!signed&&(user||sessionStorage.getItem('danskdag.account')||view!=='map'||sessionStorage.getItem('livGuestHello')))return
+   if(signed&&!user)return
+   const plan=livPlan()
+   if(nudge(plan.title,plan.message,plan.first?'home':'play',plan.first?'Show my plan':'Try 3 questions',20000)){
+    if(!signed)sessionStorage.setItem('livGuestHello','1')
+    mood('hello')
+   }
+  },signed?460:1100)
+ }
+ function update(){
+  if(owner!==epoch)reset()
+  const lock=blocked()
+  if(lock)close(false)
+  root.hidden=!!lock
+  root.classList.toggle('quiet',!!db.livStill)
+  if(lastPage!==main.firstElementChild){
+   lastPage=main.firstElementChild;dismiss();chatTopic=''
+   clearTimeout(idleTimer)
+   if(!lock&&!idleOffered&&main.querySelector('.question,#formAnswer,#controls,#talkInput,#chartForm')){
+    idleTimer=setTimeout(()=>{
+     if(idleOffered||Date.now()-lastNudge<45000||document.activeElement?.matches('input,textarea,select')||main.querySelector('#formAnswer:disabled,#feedback:not(:empty),#formResult:not(:empty),#reply:not(:empty),#talkFeedback:not(:empty),#chartFeedback:not(:empty),.askNow[aria-expanded=true]'))return
+     idleOffered=nudge('Want a small hint?','I can help you think through this question without giving away the answer.','hint','Prepare a hint')
+    },60000)
+   }
+   if(pane==='home')today()
+   if(pane==='chat')host?.refreshSource()
+  }
+  if(db.livQuiet)dismiss()
+ }
+ function today(){
+  const p=livPlan(),s=p.today,round=livDrillQueue(p)
+  const due=vocabEntries().filter(vocabDue).length
+  const issue=p.open.find(c=>c.startsWith('form:')||c.startsWith('coach:'))
+  const sample=issue&&livItem(issue)
+  const tip=issue&&(issue.startsWith('form:')?formRows[+issue.split(':')[1]][2]:livPractice[+issue.split(':')[1]][5])
+  const hint=p.first?'I’d start with the question you missed. Then try my short round.':due?'You have '+due+' saved words due for review.':'I’ll check each answer and explain the rule as we go.'
+  find('#livToday').innerHTML=`<h3>${esc(p.title)}</h3><p>${esc(p.message)}</p>
+  <div class=livCounts>${[[s.total,'Today'],[s.right,'Correct'],[s.miss,'Missed']].map(([n,t])=>'<div><strong>'+n+'</strong><small>'+t+'</small></div>').join('')}</div>
+  ${sample?'<details class="livHint"><summary>Unpack one mistake · '+esc(sample.topic)+'</summary><p lang="da">'+esc(sample.prompt.replace('___',sample.key))+'</p>'+esc(tip)+'</details>':''}
+  <div class=eyebrow>Your next step</div>
+  <p>${esc(hint)}</p><div class=livButtons>
+  ${p.first?'<button class="action primary" data-liv="retry">Review · '+esc(p.first.topic)+'</button>':''}
+  <button class="action ${p.first?'soft':'primary'}" data-liv="play">${lesson&&!lesson.done?'Resume round':'3 questions · '+esc(round[0].topic)}</button>
+  ${due?'<button class="action soft" data-liv="words">Review '+due+' words</button>':''}
+  <button class="action soft" data-liv="plan">Plan with AI</button></div>
+  <div class="row wrap between"><button class=link data-liv="stats">History &amp; insights →</button><button class=link data-liv="prefs">Settings</button></div>`
+ }
+ function open(next){
+  if(blocked()||dialog.open||owner!==epoch)return
+  if(!pane)returnFocus=document.activeElement
+  dismiss();pane=next
+  find('#livLaunch').hidden=true;find('#livLaunch').setAttribute('aria-expanded','true')
+  find('#livDrawer').hidden=false
+  for(const [name,id] of [['home','Today'],['chat','Talk'],['play','Play']]){
+   find('#liv'+id).hidden=name!==next
+   find('.livTabs [data-liv='+name+']').setAttribute('aria-pressed',String(name===next))
+  }
+  if(next==='home')today()
+  if(next==='play'&&!lesson)start()
+  if(next==='chat')chat()
+  fit()
+  if(next!=='chat'||narrow())find('.livTabs [data-liv='+next+']').focus({preventScroll:true})
+ }
+ function start(items=livDrillQueue(livPlan())){
+  lesson={items,step:0,right:0,wrong:[],answered:false,done:false}
+  draw()
+ }
+ function draw(){
+  const box=find('#livPlay'),s=lesson,q=s.items[s.step]
+  box.scrollTop=0
+  if(!q){
+   s.done=true
+   box.innerHTML=`<h3>${s.right===s.items.length?'Flot klaret!':'Round complete'} · ${s.right} / ${s.items.length}</h3>
+   <p>${s.wrong.length?'Let’s go over these again.':'You matched every sentence. Ready for another round?'}</p>
+   ${s.wrong.map(v=>'<p class="livHint" lang="da">'+esc(v.prompt.replace('___',v.key))+'</p>').join('')}
+   <div class=livButtons>${s.wrong.length?'<button data-liv="repeat" class="action primary">Retry missed · '+s.wrong.length+'</button>':''}
+   <button data-liv="new" class="action soft">New round</button><button data-liv="explain" class="action soft">Discuss with AI</button></div>`
+   if(!s.wrong.length)mood('win')
+   return
+  }
+  s.answered=false
+  box.innerHTML=`<div class=eyebrow>Original practice · ${q.repeat?'Review':'Try it'} · ${s.step+1} / ${s.items.length}</div>
+  ${meter(s.step,s.items.length)}<p>${esc(q.topic)}</p><h3 lang="da">${esc(q.prompt)}</h3>
+  ${q.choices.map((choice,j)=>'<button class="livChoice" lang="da" data-option="'+j+'">'+esc(choice)+'</button>').join('')}
+  <div role=status id=livVerdict></div><button class=link data-liv="skip">Skip for now</button>`
+ }
+ function answer(index){
+  if(pane!=='play'||lesson.answered||lesson.done)return
+  const s=lesson,q=s.items[s.step],pick=q.choices[index],ok=pick===q.key
+  s.answered=true
+  if(ok)s.right++;else s.wrong.push(q)
+  if(index>=0){
+   livMark(q.code,ok,q.code.startsWith('form:')&&!ok?0:-1,true)
+   if(!db.livOff)save()
+  }
+  mood(ok?'win':'think')
+  find('#livPlay').querySelectorAll('[data-option]').forEach((el,j)=>{
+   el.disabled=true
+   if(q.choices[j]===q.key){el.dataset.match='yes';el.textContent='✓ '+el.textContent}
+   else if(j===index){el.dataset.match='no';el.textContent='× '+el.textContent}
+  })
+  find('[data-liv=skip]').hidden=true
+  find('#livVerdict').innerHTML='<div class="livHint"><b>'+(ok?'Rigtigt!':index<0?'Saved for another try':'Here’s the clue')+'</b><p>'+esc(q.why)+'</p></div><div class=livButtons><button class="action primary" data-liv="next">'+(s.step+1===s.items.length?'See results':'Next sentence')+'</button><button class="action soft" data-liv="explain">Ask Liv about this</button></div>'
+  find('[data-liv=next]').focus()
+ }
+ function context(){
+  const topic=chatTopic||main.querySelector('[data-liv-topic]')?.dataset.livTopic||main.querySelector('.question,#formSentence,.labLayout h2')?.textContent||''
+  const head='You are Liv, my Danish study coach. Be concise and kind. Use the record below. Never invent results. Give hints before answers.\n'+(topic?'Current task: '+topic.slice(0,395)+'\n':'')
+  return (head+livContext(7,livStats(7))).slice(0,1200)
+ }
+ function chat(){
+  unread=false;find('#livLaunch').classList.remove('hasNews')
+  if(!host){
+   host=find('#livTalk')
+   tutorPanel(host,context,'Liv · Study coach')
+   host.querySelector('details').open=true;host.querySelector('summary').hidden=true
+   host.querySelector('[data-context] summary').textContent='Practice context · Preview'
+   host.querySelector('.chatBar strong').textContent='Chat with Liv'
+   host.querySelector('[data-example]').textContent='Hint for this task'
+   host.querySelector('[data-example]').onclick=()=>prep('Give me one hint about the current task without revealing the answer.')
+   host.querySelector('[data-query]').placeholder='Ask Liv anything about Danish…'
+   const session=owner
+   host.onTutorState=state=>{
+    if(owner!==session)return
+    find('#livPresence').textContent=state==='thinking'?'Thinking…':'Danish study coach'
+    mood(state==='thinking'?'thinking':'hello')
+    if(state==='reply'&&pane!=='chat'){
+     unread=true;find('#livLaunch').classList.add('hasNews')
+     nudge('Your reply is ready','We can pick up where we left off.','chat','Read reply')
+    }
+   }
+  }
+  host.refreshSource();host.resizeMessage()
+  if(!narrow())host.querySelector('[data-query]').focus({preventScroll:true})
+ }
+ function prep(message){
+  const field=host.querySelector('[data-query]')
+  if(field.readOnly)return
+  if(!field.value.trim()){field.value=message;host.resizeMessage()}
+  field.focus()
+ }
+ function respond(code,ok){
+  if(owner!==epoch||blocked()||dialog.open||code.startsWith('sim:'))return
+  clearTimeout(idleTimer)
+  const q=livItem(code)
+  if(code.startsWith('paper:')||code.startsWith('chapter:')){mood(ok?'win':'think');return}
+  correctRun=ok?correctRun+1:0;missRun=ok?0:missRun+1
+  mood(ok?'win':'think')
+  if(pane==='home')today()
+  if(pane==='chat')host.refreshSource()
+  if(pane||db.livQuiet)return
+  const first=missRun>=2,celebrate=correctRun===3
+  if(!first&&!celebrate||Date.now()-lastNudge<15000)return
+  const canDrill=formTopics.includes(q.topic)
+  if(first)nudge('Let’s slow it down',canDrill?'Try a short round with me on '+q.topic+'. I’ll explain each step.':'Two tricky answers. Want to look at '+q.topic+' together?',canDrill?'play':'home',canDrill?'Try together':'My plan')
+  else nudge('Tre i træk!','Three right in a row. Want to see how today is going?','home','See today')
+ }
+ function recap(){
+  const s=livStats(),key=localKey+'.livOffer'
+  if(s.total<5||db.livOff||localStorage.getItem(key)===dateKey()||Date.now()-lastNudge<30000)return
+  if(nudge('A quick recap?',s.right+' correct today · '+s.miss+' missed. Let’s pick your next step.','home','My recap'))localStorage.setItem(key,dateKey())
+ }
+ root.addEventListener('click',e=>{
+  if(blocked()||owner!==epoch)return
+  const b=e.target.closest('button')
+  if(!b)return
+  if(b.hasAttribute('data-option'))return answer(+b.dataset.option)
+  const act=b.dataset.liv
+  if(!act)return
+  if(act==='dismiss'){dismiss();find('#livLaunch').focus({preventScroll:true});return}
+  if(act==='close')return close()
+  if(act==='prefs')return mode()
+  if(act==='play'||act==='home')return open(act)
+  if(act==='chat'||act==='plan'||act==='explain'||act==='hint'){
+   const q=lesson?.items[lesson.step]||lesson?.wrong[0]||lesson?.items.at(-1)
+   chatTopic=act==='explain'&&q?q.prompt+' · Correct: '+q.key+' · '+q.why:''
+   open('chat')
+   if(act==='hint')prep('Give me one small hint about the current exercise. Do not reveal the answer.')
+   if(act==='plan')prep('Based on this week’s results, suggest a ten-minute plan. Start by asking me one question on my weakest topic.')
+   if(act==='explain')prep('Explain why the correct form fits this sentence. Then give me a similar one to try on my own.')
+   return
+  }
+  if(act==='stats'){close(false);livOpen();return}
+  if(act==='words'){close(false);vocabTrain(true);return}
+  if(act==='retry'){
+   const q=livPlan().first
+   if(!q)return today()
+   close(false)
+   const code=livPlan().open.find(c=>livItem(c).topic===q.topic)
+   const [kind,a,b]=code.split(':'),i=+a,j=+b
+   if(kind==='coach'){lesson=null;return open('play')}
+   if(kind==='exam')return retry(i+':'+j)
+   if(kind==='lesson')return drill(i,j)
+   if(kind==='form')return formRound(Math.floor(i/6),false,i)
+   if(kind==='chart')return chartCoach(false,i)
+   if(kind==='talk')return talkPlay(i,j,true)
+   if(kind==='paper')return paperList()
+   if(kind==='chapter')return chapterTest(i)
+   if(kind==='vocab')return vocabHome()
+   return courses()
+  }
+  if(act==='skip')return answer(-1)
+  if(act==='next'){lesson.step++;draw();find('#livPlay button')?.focus();return}
+  if(act==='repeat')return start(lesson.wrong.map(q=>({...q,repeat:true,choices:mixWords(q.choices)})))
+  if(act==='new')return start()
+ })
+ root.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();close()}})
+ document.addEventListener('pointerdown',e=>{
+  if(!root.contains(e.target)&&!dialog.open){
+   dismiss()
+   if(pane&&!e.target.closest('dialog'))close(false)
+  }
+ })
+ document.addEventListener('focusin',e=>{if(main.contains(e.target)&&pane)close(false)})
+ let frame=0
+ document.addEventListener('pointermove',e=>{
+  if(frame||e.pointerType!=='mouse'||root.hidden||db.livStill||matchMedia('(prefers-reduced-motion: reduce)').matches)return
+  frame=requestAnimationFrame(()=>{
+   frame=0
+   const rect=find(pane?'.livTop':'#livLaunch').getBoundingClientRect()
+   const offset=(v,max)=>Math.max(-max,Math.min(max,v/80))+'px'
+   root.style.setProperty('--lookX',offset(e.clientX-rect.left-32,3))
+   root.style.setProperty('--lookY',offset(e.clientY-rect.top-32,2))
+  })
+ },{passive:true})
+ const fit=()=>{
+  const v=window.visualViewport
+  if(!v)return
+  const bottom=Math.max(0,innerHeight-v.height-v.offsetTop)
+  root.style.marginBottom=pane&&narrow()?bottom+'px':''
+  find('#livDrawer').style.maxHeight=Math.max(180,v.height-36)+'px'
+  if(pane==='chat'&&host)host.resizeMessage()
+ }
+ window.visualViewport?.addEventListener('resize',fit)
+ new MutationObserver(update).observe(main,{childList:true})
+ update();fit()
+ return {greet,update,respond,recap,mood,open,close}
+}
+
 function livItem(code){
  const [kind,a,b]=code.split(':'),i=+a,j=+b
  const result=(topic,label,action,prompt='',key='')=>({topic,label,action,prompt,key})
+ if(kind==='coach'&&livPractice[i])return result(formTopics[livPractice[i][0]],'Liv · '+(i+1),'companion.open(\'play\')',livPractice[i][1],livPractice[i][2])
  if(kind==='form'&&formRows[i])return result(formTopics[Math.floor(i/6)],'Grammar · '+(i+1),'formRound('+Math.floor(i/6)+')',...formRows[i].slice(0,2))
  if(kind==='lesson'&&lessons[i]&&j>=0&&j<12){let q=exercise(i,j);return result(lessons[i][1],'Lesson '+(i+1)+' · '+(j+1),'drill('+i+','+j+')',q.prompt,q.key)}
  if(kind==='exam'&&bank[i]?.[j]){
@@ -779,7 +1251,7 @@ function livChoice(code,index){
  if(kind==='form'&&index===0)return formRows[a]?.[3]||''
  return ''
 }
-function livMark(code,ok,index=-1){
+function livMark(code,ok,index=-1,fromCoach=false){
  if(typeof ok!=='boolean'||db.livOff)return
  const day=dateKey(),data=db.liv??={days:{},log:[]}
  if(data.last!==day){livTrim();data.last=day}
@@ -788,6 +1260,7 @@ function livMark(code,ok,index=-1){
  count[ok?0:1]++
  data.log.push(!ok&&livChoice(code,index)?[day,code,ok,index]:[day,code,ok])
  if(data.log.length>300)data.log.shift()
+ if(!fromCoach)companion?.respond(code,ok)
 }
 function livStats(span=1){
  const from=dateKey(1-span),to=dateKey(),topics=new Map()
@@ -811,15 +1284,7 @@ function livTile(){
  const {total,right,miss}=livStats()
  return '<button class="panel livTile" onclick="livOpen()">'+livFace+'<span><strong>Liv · Study coach</strong><small>'+(total?right+' correct · '+miss+' missed today':'See your day, review mistakes or chat')+'</small></span><b>Open →</b></button>'
 }
-function livOffer(){
- const {total}=livStats(),key=localKey+'.livOffer'
- if(total<5||db.livOff||db.livQuiet||localStorage.getItem(key)===dateKey())return
- localStorage.setItem(key,dateKey())
- const note=document.createElement('div')
- note.className='livOffer panel';note.setAttribute('aria-label','Study summary invitation')
- note.innerHTML=livFace+'<div><strong>Ready for a recap?</strong><p>See what went well and what to try next.</p><div class="row wrap">'+btn('See summary','livOpen()','primary compact')+btn('Later','this.closest(\'.livOffer\').remove()','soft compact')+'</div></div>'
- main.append(note)
-}
+function livOffer(){companion?.recap()}
 function livContext(span,stats){
  let lines=['My Danskdag practice over '+span+' day(s). Attempts include retries. '+stats.right+' correct, '+stats.miss+' missed.']
  for(const t of stats.rows.slice(0,8))lines.push(t.name+' · '+t.right+' right, '+t.miss+' missed')
@@ -871,7 +1336,7 @@ selected=nextTrail()
 let done=oneDay()?.done.length||0,won=trails.filter(i=>db.wins[i]).length,missed=Object.keys(db.errors).length+Object.keys(study().missed||{}).length
 let count=Object.keys(db.cards).filter(x=>db.cards[x].level>0).length
 main.innerHTML=`<div class="row between wrap intro"><div><div class=eyebrow>Danish citizenship</div><h1>Quest map</h1></div>${btn(icon('book')+' Written course · '+Object.keys(study().done).length+'/72','courses()','primary')}<div class="row statline"><span>${icon('cup',18)} ${won} / 7 badges</span><span>${icon('check',19)} ${Object.keys(db.mastered).length} / 131 solved</span></div></div>
-${livTile()}${convoTile()}${guideShortcuts()}<div class="islands"><section class="panel adventure"><div class=map>
+${convoTile()}${guideShortcuts()}<div class="islands"><section class="panel adventure"><div class=map>
 <img src="./quest-island.webp" alt="Danish island with a lighthouse, a harbour, a windmill and a castle" fetchpriority="high">
 ${trails.map((n,j)=>`<button class="pin ${db.wins[n]?'gold':''}" data-id="${n}" onclick="selectStop(${n})" aria-label="Quest ${j+1}, ${names[n]}" style="left:${coords[j][0]}%;top:${coords[j][1]}%"><span>${db.wins[n]?icon('check',18):j+1}</span><em>${names[n]}</em></button>`).join('')}
 </div><div id=stop aria-live=polite></div></section>
@@ -1024,7 +1489,7 @@ c.missed??={};let key=i+':'+j,usedHint=false;let q=exercise(i,j),items=mixWords(
 if(q.tiles&&items.join(' ')===q.key)items.reverse()
 coursePage(lessonHead(i)+`<section class="panel body"><div class=eyebrow>${j+1} / 12 · ${q.type}</div>${meter(j,12)}${q.passage?'<div class=reading lang=da>'+q.passage+'</div>':''}<h2 class=gap>${q.prompt}</h2><p>${q.cue||''}</p><div id=controls></div><div id=reply role=status></div><details class=gap id=hintStudy><summary>Hint & explanation</summary><p>${q.rule|| (q.passage?'Look for the sentence that answers the question.':'Use the term from this lesson.')} ${!q.choices?cueWord(q.key):''}</p><details><summary>Show model answer</summary><div class=reading>${q.full}</div></details></details></section>`)
 $('#controls').insertAdjacentHTML('beforebegin',modePicker("miniTest('lesson',"+i+")"))
-$('#reply').insertAdjacentHTML('afterend','<div id=drillAsk></div>')
+$('#reply').insertAdjacentHTML('afterend','<div id=drillAsk data-liv-topic="'+esc(q.prompt+' '+(q.cue||''))+'"></div>')
 addAI($('#drillAsk'),()=>aiQuestion(q,$('#controls input')?.value||$('#placed')?.innerText||'')+'\n'+(q.cue||''),lessons[i][0],false,()=>usedHint=true)
 let controls=$('#controls'),reply=$('#reply')
 $('#hintStudy').ontoggle=e=>{if(e.target.open)usedHint=true}
@@ -1551,7 +2016,7 @@ ${history?'<details><summary>Earlier messages</summary><div lang=da>'+history+'<
 <div class=talkFrom><span class=talkAvatar>${d[2][0]}</span><div><small>${d[2]}</small><h2 lang=da>${question}</h2></div></div>
 <p><strong>${task}</strong></p><div id=talkInput lang=da></div>
 <div id=talkFeedback role=status></div><div class="row wrap gap" id=talkActions>${btn('Hint','','soft compact','id=talkHint')}${btn('Show answer','','soft compact','id=talkReveal')}</div>
-<div id=talkAI></div></section>`)
+<div id=talkAI data-liv-topic="${esc(question+' · '+task)}"></div></section>`)
 $('#talkInput').insertAdjacentHTML('beforebegin',modePicker("miniTest('talk',"+i+")"))
 let input=$('#talkInput'),feedback=$('#talkFeedback'),actions=$('#talkActions'),draft='',chosen=[],pool=mixWords(target.split(' ')),hintLevel=0
 if(pool.join(' ')===target)pool.reverse()
@@ -1705,7 +2170,32 @@ throw Error(({401:'Could not verify access. Try again or sign back in.',403:'AI 
 }
 return res
 }
+async function livStream(response,update,valid){
+ if(!response.body?.getReader)return parseTutor(await response.text()).trim()
+ const reader=response.body.getReader(),decoder=new TextDecoder()
+ let pending='',text=''
+ try{
+  while(true){
+   const {done,value}=await reader.read()
+   if(!valid()){await reader.cancel();return ''}
+   pending+=decoder.decode(value,{stream:!done})
+   const lines=pending.split(/\r?\n/)
+   pending=done?'':lines.pop()
+   for(const line of lines){
+    if(!/^data:/.test(line))continue
+    const data=line.slice(5).trim()
+    if(!data||data==='[DONE]')continue
+    const delta=JSON.parse(data).text
+    if(typeof delta==='string')text+=delta
+   }
+   if(text)update(text)
+   if(done)break
+  }
+  return text.trim()
+ }finally{reader.releaseLock()}
+}
 function tutorPanel(host,source,title,writing=false){
+ const isLiv=title==='Liv · Study coach'
  const initial=source(),pdf=initial.trim().endsWith('Paste the question from the PDF here:'),owner=epoch
  host.innerHTML=`<details class=aiTutor><summary>Ask AI</summary>
  <div class=chatBar><strong>AI tutor</strong><button type=button data-clear hidden>New chat</button></div>
@@ -1779,17 +2269,26 @@ function tutorPanel(host,source,title,writing=false){
   log.append(pending);starters.hidden=true;ask.readOnly=true;ask.value='';resize()
   log.scrollTop=log.scrollHeight
   let delivered=false
-  controls.forEach(el=>el.disabled=true);out.textContent='Thinking…'
+  controls.forEach(el=>el.disabled=true);out.textContent='Thinking…';host.onTutorState?.('thinking')
   try{
    let token=await memberTutor()
    if(!host.isConnected||owner!==epoch)return
-   let r=await tutorRequest('chat',{language,idea:{title:'Danish language practice · '+title.slice(0,65),body},question:'Act as my Danish language tutor. '+question,history:recent()},{'X-Access-Token':token})
-   let answer=parseTutor(await r.text()).trim()
+   let r=await tutorRequest('chat',{language,idea:{title:'Danish language practice · '+title.slice(0,65),body},question:(isLiv?'You are Liv, my Danish coach. Answer naturally, teach one point at a time and ask a short follow-up. ':'Act as my Danish language tutor. ')+question,history:recent()},{'X-Access-Token':token})
+   let part
+   const answer=await livStream(r,text=>{
+    const near=log.scrollHeight-log.scrollTop-log.clientHeight<70
+    if(!part){
+     pending.insertAdjacentHTML('beforeend','<div><b>'+(isLiv?'Liv':'AI tutor')+'</b><p></p></div>')
+     part=pending.lastElementChild.querySelector('p');out.textContent=''
+    }
+    part.textContent=text
+    if(near)log.scrollTop=log.scrollHeight
+   },()=>host.isConnected&&owner===epoch)
    if(!host.isConnected||owner!==epoch)return
    if(!answer){out.textContent='No answer received. Your question is still here.';return}
    turns.push({question,answer})
    let pair=pending
-   pair.innerHTML='<div><b>You</b><p>'+esc(question)+'</p></div><div><b>AI tutor</b><p>'+esc(answer)+'</p></div>'
+   pair.innerHTML='<div><b>You</b><p>'+esc(question)+'</p></div><div><b>'+(isLiv?'Liv':'AI tutor')+'</b><p>'+esc(answer)+'</p></div>'
    delivered=true;out.textContent='';clear.hidden=false
    ask.placeholder='Ask a follow-up…'
    log.scrollTop=log.scrollHeight
@@ -1797,7 +2296,7 @@ function tutorPanel(host,source,title,writing=false){
   }catch(e){out.textContent=e.name==='Error'?e.message:'Connection interrupted. Your question is still here.'}
   finally{
    if(!delivered){pending.remove();ask.value=question;starters.hidden=!!turns.length}
-   ask.readOnly=false;resize();controls.forEach(el=>el.disabled=false)
+   ask.readOnly=false;resize();controls.forEach(el=>el.disabled=false);host.onTutorState?.(delivered?'reply':'idle')
   }
  }
 }
@@ -1916,8 +2415,9 @@ const chartItems=[
 function chartQuestions(){
  return chartItems.map(([prompt,key,b,c,why])=>({prompt,reading:chartData,key,choices:b?mixWords([key,b,c]):null,why}))
 }
-function chartCoach(missedOnly=false){
+function chartCoach(missedOnly=false,firstIndex=-1){
  let progress=db.chartPractice||{},list=chartQuestions().map((q,i)=>({...q,i})).filter(q=>!missedOnly||progress[q.i]===false)
+ if(firstIndex>=0)list.sort((a,b)=>Number(b.i===firstIndex)-Number(a.i===firstIndex))
  if(!list.length)return chartCoach()
  let current=0,score=0
  function show(){
@@ -1930,7 +2430,7 @@ function chartCoach(missedOnly=false){
   ${meter(current+1,list.length)}
   <figure class=labChart lang=da><figcaption>Andel, der cykler på arbejde mindst tre dage om ugen, fordelt efter afstand til jobbet</figcaption>${['Under 5 km','5–10 km','Over 10 km'].map((label,i)=>{let pct=[60,40,15][i];return '<div><span>'+label+'</span><i aria-hidden=true><b style="width:'+pct+'%"></b></i><strong>'+pct+' %</strong></div>'}).join('')}</figure>
   <form id=chartForm><fieldset class=simItem lang=da><legend>${esc(q.prompt)}</legend>${q.choices?q.choices.map((v,j)=>'<label><input required type=radio name=reply value="'+j+'"><span>'+esc(v)+'</span></label>').join(''):'<input name=reply aria-label="Dit svar" autocomplete=off spellcheck=false required placeholder="Skriv ét ord">'}</fieldset><button class="action primary">Check answer</button></form>
-  <div id=chartFeedback role=status></div><div id=chartAsk></div></section>`:
+  <div id=chartFeedback role=status></div><div id=chartAsk data-liv-topic="${esc(chartData+' · '+q.prompt)}"></div></section>`:
   `<section class="panel body"><h2>${score} / ${list.length} correct</h2><p>${wrong?wrong+' to revisit':'All questions in this round answered correctly.'}</p>
   <div class="row wrap gap">${wrong?btn('Retry mistakes','chartCoach(true)','primary'):''}${btn('Try all 12','chartCoach()')}</div>
   <h3>Now write a paragraph</h3><p lang=da>${chartData}</p><p lang=da>Beskriv forskellen mellem to grupper, giv en mulig forklaring, og diskutér, om kommunen bør bygge flere cykelstier.</p>
@@ -2026,8 +2526,9 @@ function formHub(){
  <div class="row wrap">${btn(!p.left?'Practise again':p.left===6?'Start round':'Continue · '+p.left+' left','formRound('+t+','+!!p.left+')','soft')}${p.left>0&&p.left<6?btn('All six','formRound('+t+')','soft compact'):''}</div></section>`
  }).join('')}</div></div>`)
 }
-function formRound(topic,remaining=false){
+function formRound(topic,remaining=false,firstIndex=-1){
  let queue=formRows.map((_,i)=>i).filter(i=>topic===-1?db.formScores?.[i]===false:Math.floor(i/6)===topic&&(!remaining||db.formScores?.[i]===undefined))
+ if(firstIndex>=0)queue.sort((a,b)=>Number(b===firstIndex)-Number(a===firstIndex))
  if(!queue.length)return formHub()
  let step=0,score=0,misses=[],skipped=[]
  function draw(){
@@ -2045,7 +2546,7 @@ function formRound(topic,remaining=false){
   let q=formQuestion(i),[sentence,key,why,trap,tip]=formRows[i]
   coursePage(`<div class="chartCoach formCoach"><div class="row wrap between">${btn('← All rounds','formHub()','soft compact')}${modePicker("miniTest('forms')")}</div>
   <section class="panel body"><div class=eyebrow>Original practice · ${formTopics[Math.floor(i/6)]} · ${step+1} / ${queue.length}</div>${meter(step,queue.length)}
-  <h1 lang=da id=formSentence>${sentence.replace('___','<span class="wordGap">___</span>')}</h1><form id=formTask><label lang=da for=formAnswer>${q.prompt.slice(0,-sentence.length)}</label>
+  <h1 lang=da id=formSentence data-liv-topic="${esc(q.prompt)}">${sentence.replace('___','<span class="wordGap">___</span>')}</h1><form id=formTask><label lang=da for=formAnswer>${q.prompt.slice(0,-sentence.length)}</label>
   <input id=formAnswer aria-describedby=formSentence lang=da required maxlength=60 autocomplete=off autocapitalize=none spellcheck=false pattern=".*\\S.*" placeholder="Skriv dit svar">
   <div class=formButtons><button class="action primary">Check answer</button><button type=button class="action soft" id=skipForm>Skip</button></div></form>
   <div id=formResult role=status></div><div id=formAsk></div></section></div>`)
@@ -2329,7 +2830,7 @@ ${!extra?link(files[4]+'#page='+(n+3),'Original paper ↗'):link(files[13],'Offi
 <div class="row between wrap"><div class=row>${['æ','ø','å','Æ','Ø','Å'].map(v=>`<button class=danishKey data-letter="${v}">${v}</button>`).join('')}</div><b id=labCount></b></div>
 <div id=labMeter></div>
 <div class="row wrap gap">${btn('Check writing','labCheck()','primary')}${btn('Save version','labSnapshot()')}${btn('Copy text','copyDraft(this)')}</div>
-<div id=labFeedback aria-live=polite></div><div id=labRules></div><div id=labAsk></div><div id=versions></div></section></div>
+<div id=labFeedback aria-live=polite></div><div id=labRules></div><div id=labAsk data-liv-topic="${esc(task[0]+' · '+task[1])}"></div><div id=versions></div></section></div>
 <section class="panel body gap"><div class="row between wrap"><div><h2>Summer 2022 · Self-review</h2><p id=labNeed></p></div>${btn('Complete self-review','labFinish()','primary','id=labDone disabled')}</div><small>Self-assessed practice. Checklist completion and word counts do not predict your exam grade.</small></section></div>`
 let t=$('#labText');t.value=db.draft[key]||''
 addAI($('#labAsk'),()=>task[0]+'\n'+task[1]+'\n'+t.value,'PD3 writing',true)
@@ -2448,7 +2949,7 @@ if(pos&&!/(derimod|dog|fordi|selvom|derfor|mens|alligevel|på den|men\b)/iu.test
 $('#tips').innerHTML='<div class=reading><b>Writing checks</b><p>'+ (h.join('</p><p>')||'No issues caught by the basic checks.')+'</p><p class=small>Rule-based suggestions only. Review meaning, accuracy and task coverage yourself.</p></div>'
 }
 document.addEventListener('keydown',ev=>{
-if(ev.target.closest?.('.askWrap,.askNow,#vocabBubble,.vocabRoot')||dialog.open||ev.ctrlKey||ev.altKey||ev.metaKey||!$('#options')||ev.target.tagName==='TEXTAREA'||ev.repeat)return
+if(ev.target.closest?.('#companion,.askWrap,.askNow,#vocabBubble,.vocabRoot')||dialog.open||ev.ctrlKey||ev.altKey||ev.metaKey||!$('#options')||ev.target.tagName==='TEXTAREA'||ev.repeat)return
 if(ev.key==='Enter'&&ev.target===document.body){ev.preventDefault();$('.check')?.click();return}
 let l=ev.key.toUpperCase();if(l.length===1&&letters.includes(l)&&letters.indexOf(l)<bank[k][pos].choices.length)pick(l)
 })
@@ -2759,6 +3260,8 @@ function vocabTrain(due=false,typed=false){
 
 home()
 bindVocab()
+companion=mountLiv()
+companion.greet()
 const studyHash=location.hash
 if(!sessionStorage.getItem(sessionKey))openStudyLink()
 
