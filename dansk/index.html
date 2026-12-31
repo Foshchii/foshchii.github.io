@@ -890,6 +890,57 @@ const livPractice=[
  [5,'Skemaet skal ___ inden fredag. Brug s-passiv.','udfyldes','udfyldt','udfylder','After skal, use the passive infinitive. Compare skal udfyldes with skal blive udfyldt.'],
  [5,'Alle pladser er blevet ___.','besat','besættes','besatte','After er blevet use the participle besat. The number of places does not change it.']
 ]
+const civicTopics=['Danish values','History & society','Residence test']
+// Append only. The row number and unshuffled option index identify attempts in Liv's log.
+// Topic, paper, question, PDF page, original prompt, choices (key first), feedback.
+const livCivicRows=[
+ [0,5,41,11,'En person bruger vold for at blokere en afstemning i Folketinget. Hvad betyder det, at straffen kan være 16 års fængsel?',['Det er en mulig straf','Det er altid straffen'],'Kan means “can”. The 2025 question covers both violence and threats of violence to obstruct a decision in parliament. It asks about a possible sentence.'],
+ [0,5,42,11,'En kvinde og en mand udfører det samme arbejde. Må chefen betale mindre alene på grund af køn?',['Nej','Ja'],'Ligeløn means equal pay. Here the only difference is gender. The original asks whether the rule exists, so its yes/no wording runs the other way.'],
+ [0,5,43,11,'Hvad gælder som hovedregel, hvis man kritiserer en religion?',['Kritik er tilladt','Kritik er strafbar'],'Som udgangspunkt means “as a general rule”. The question concerns criticism itself. It does not say that every kind of speech is permitted.'],
+ [0,5,44,11,'I en EU-undersøgelse fra 2024 tog 94 % i Danmark afstand fra, at en mand af og til slår sin partner. Hvor mange er det?',['Mere end ni ud af ti','Omkring to ud af tre','Under halvdelen'],'Tage afstand fra means to reject something. The Eurobarometer result in this paper was 94%, above nine in ten. Af og til means occasionally.'],
+ [0,5,45,11,'Hvor mange regnede med at få hjælp fra politiet i Tryghedsundersøgelsen fra 2023?',['Omtrent 85 ud af 100','Omtrent 55 ud af 100','Omtrent 25 ud af 100'],'Regne med means to count on. About 85% expressed trust in police assistance. This measures expectations, not how many people actually needed help.'],
+ [1,5,3,3,'Hvilken bro blev åbnet i 1935?',['Den gamle Lillebæltsbro','Øresundsbroen','Storebæltsbroen'],'The 1935 bridge crossed Lillebælt. In the paper, farvand asks for the body of water. Look for its name inside the bridge name.'],
+ [1,5,4,3,'Hvilket land stemte i 1944 om at blive en selvstændig republik i stedet for at bevare forbindelsen til den danske krone?',['Island','Sverige','Norge'],'Island means Iceland. The paper asks for the year of the Icelandic referendum, 1944. Folkeafstemning means referendum.'],
+ [1,5,17,6,'Hvad blev muligt for kvinder i 1953?',['At overtage tronen ved arv','At stemme for første gang','At blive valgt til Folketinget for første gang'],'Arv means inheritance. The 1953 change concerned succession to the throne. Valgret means the right to vote, a different issue.'],
+ [1,5,28,8,'Hvem erobrede England i begyndelsen af 1000-tallet?',['Svend Tveskæg','Christian 4.','Frederik 9.'],'Erobrede means conquered. Pair Svend Tveskæg with England. The original asks for the country and gives you the king.'],
+ [1,5,29,8,'Hvilken by blev grundlagt først?',['Ribe','Aarhus','København'],'Grundlagt først means founded first. The paper identifies Ribe as the oldest Danish town. Ældst is the superlative of gammel.'],
+ [2,7,1,3,'Hvor kan en lønmodtager finde fælles aftaler om arbejdstid på jobbet?',['I en overenskomst','I sit pas','På sit sundhedskort'],'An overenskomst is a collective agreement. Arbejdstid means working hours, one of the conditions such an agreement can cover.'],
+ [2,7,3,3,'Hvilket medlemskab spørges der efter i forbindelse med dagpenge ved ledighed?',['En a-kasse','En idrætsforening','En boligforening'],'Ledighed means unemployment. The paper links unemployment benefits to membership of an a-kasse, an unemployment insurance fund. Membership alone does not establish eligibility.'],
+ [2,7,4,3,'Hvor kommer hovedparten af pengene til det danske sundhedsvæsen fra?',['Skatter og afgifter','Patienternes egne betalinger','Private forsikringsselskaber'],'Hovedparten means most. The paper identifies taxes and duties as the main funding source. It does not ask whether patients ever pay.'],
+ [2,7,7,4,'Hvornår sluttede den tyske besættelse af Danmark?',['I 1945','I 1941','I 1939'],'Besættelse means occupation. Look for befrielse, liberation, in the official question. Both clues point to 1945.'],
+ [2,7,12,5,'En sag skal normalt videre fra byretten efter en anke. Hvilken domstol er næste trin?',['Landsretten','Højesteret'],'At anke means to appeal. The usual next level after byretten (district court) is landsretten (high court). Normalt leaves room for exceptions.']
+]
+function livCivicQueue(group){
+ const log=livStats(30).log,items=[]
+ livCivicRows.forEach(([g,n,num,page,prompt,options,why],i)=>{
+  if(g!==group)return
+  const code='civic:'+i,paper='paper:'+n+':'+(num-1)
+  const last=log.findIndex(x=>x[1]===code||x[1]===paper)
+  const repeat=last>=0&&!log[last][2]
+  const links='<div class="row wrap gap">'+link(paperUrl(archive[n][3])+'#page='+page,'Official question '+num+' ↗')+' · '+link(paperUrl(archive[n][5]),'Answer key ↗')+'</div><small>Original wording and options differ. The key applies to the PDF.</small>'
+  items.push({group,code,topic:civicTopics[g],prompt,options,key:options[0],choices:mixWords(options),why,links,source:archive[n][1]+' · Q'+num,repeat,rank:repeat?last:last<0?301:603-last})
+ })
+ return items.sort((a,b)=>a.rank-b.rank).slice(0,3)
+}
+function civicMeter(g){
+ const log=livStats(30).log
+ const rows=livCivicRows.flatMap(([group],i)=>group===g?[i]:[])
+ const right=rows.filter(i=>log.find(x=>x[1]==='civic:'+i)?.[2]).length
+ return db.livOff?'':meter(right,rows.length)+'<p class=small>'+right+' of '+rows.length+' correct on your latest tries · last 30 days</p>'
+}
+function livCivics(){
+ coursePage(`<div class="panel body"><div class=eyebrow>Liv · Original practice</div><h1>Citizenship &amp; residence</h1>
+ <p>Three questions at a time. Try a new version of a past question, unpack the Danish wording and compare it with the official PDF. Your paper scores stay separate.</p>
+ ${db.livHidden?btn('Enable Liv in settings','mode()'):''}</div>
+ ${civicTopics.map((topic,g)=>{
+  const paper=archive[livCivicRows.find(row=>row[0]===g)[1]]
+  return `<section class="panel body"><div class=eyebrow>${paper[0]} · ${paper[1]}</div><h2>${topic}</h2>
+  <p>${['Equal pay, freedom of expression, violence and trust in the police','Viking kings, Danish towns, bridges and constitutional change','Working conditions, unemployment, health care, liberation and courts'][g]}</p>
+  <div id="civicMeter${g}">${civicMeter(g)}</div>
+  <div class="row wrap">${db.livHidden?'':btn('Practise 3 with Liv','companion.civic('+g+')','primary')}${link(paperUrl(paper[3]),'Official paper ↗')}</div></section>`
+ }).join('')}${btn('Full papers & simulations','paperList()')}`)
+}
+
 function livPlan(){
  const week=livStats(7),today=livStats(),month=livStats(30)
  const seen=new Set(),open=[],later=[],tried=new Set()
@@ -919,6 +970,10 @@ function livPlan(){
 }
 
 function livDrillQueue(plan){
+ const topic=plan.first?.topic||plan.week.rows[0]?.name
+ const missed=plan.open.find(c=>livItem(c).topic===topic)
+ const group=topic==='Medborgerskabsprøven'?2:topic==='Indfødsretsprøven'?(+missed?.split(':')[2]>=40?0:1):civicTopics.indexOf(topic)
+ if(group>=0)return livCivicQueue(group)
  const slots=[]
  // Replay exact missed grammar items, then check transfer with fresh sentences.
  for(const code of plan.open){
@@ -1027,7 +1082,7 @@ function mountLiv(){
   ${p.first?'<button class="action primary" data-liv="retry">Review · '+esc(p.first.topic)+'</button>':''}
   <button class="action ${p.first?'soft':'primary'}" data-liv="play">${lesson&&!lesson.done?'Resume round':'3 questions · '+esc(round[0].topic)}</button>
   ${due?'<button class="action soft" data-liv="words">Review '+due+' words</button>':''}
-  <button class="action soft" data-liv="plan">Plan with AI</button></div>
+  <button class="action soft" data-liv="civics">Citizenship &amp; residence</button><button class="action soft" data-liv="plan">Plan with AI</button></div>
   <div class="row wrap between"><button class=link data-liv="stats">History &amp; insights →</button><button class=link data-liv="prefs">Settings</button></div>`
  }
  function open(next){
@@ -1041,7 +1096,7 @@ function mountLiv(){
    find('.livTabs [data-liv='+name+']').setAttribute('aria-pressed',String(name===next))
   }
   if(next==='home')today()
-  if(next==='play'&&!lesson)start()
+  if(next==='play'&&(!lesson||lesson.done))start()
   if(next==='chat')chat()
   fit()
   if(next!=='chat'||narrow())find('.livTabs [data-liv='+next+']').focus({preventScroll:true})
@@ -1056,15 +1111,15 @@ function mountLiv(){
   if(!q){
    s.done=true
    box.innerHTML=`<h3>${s.right===s.items.length?'Flot klaret!':'Round complete'} · ${s.right} / ${s.items.length}</h3>
-   <p>${s.wrong.length?'Let’s go over these again.':'You matched every sentence. Ready for another round?'}</p>
-   ${s.wrong.map(v=>'<p class="livHint" lang="da">'+esc(v.prompt.replace('___',v.key))+'</p>').join('')}
+   <p>${s.wrong.length?'Let’s go over these again.':'You got every question right. Ready for another round?'}</p>
+   ${s.wrong.map(v=>'<p class="livHint" lang="da">'+esc(v.links?v.prompt+' · '+v.key:v.prompt.replace('___',v.key))+'</p>').join('')}
    <div class=livButtons>${s.wrong.length?'<button data-liv="repeat" class="action primary">Retry missed · '+s.wrong.length+'</button>':''}
    <button data-liv="new" class="action soft">New round</button><button data-liv="explain" class="action soft">Discuss with AI</button></div>`
    if(!s.wrong.length)mood('win')
    return
   }
   s.answered=false
-  box.innerHTML=`<div class=eyebrow>Original practice · ${q.repeat?'Review':'Try it'} · ${s.step+1} / ${s.items.length}</div>
+  box.innerHTML=`<div class=eyebrow>${q.source?'Original practice · '+q.source:'Original practice'} · ${q.repeat?'Review':'Try it'} · ${s.step+1} / ${s.items.length}</div>
   ${meter(s.step,s.items.length)}<p>${esc(q.topic)}</p><h3 lang="da">${esc(q.prompt)}</h3>
   ${q.choices.map((choice,j)=>'<button class="livChoice" lang="da" data-option="'+j+'">'+esc(choice)+'</button>').join('')}
   <div role=status id=livVerdict></div><button class=link data-liv="skip">Skip for now</button>`
@@ -1075,8 +1130,10 @@ function mountLiv(){
   s.answered=true
   if(ok)s.right++;else s.wrong.push(q)
   if(index>=0){
-   livMark(q.code,ok,q.code.startsWith('form:')&&!ok?0:-1,true)
+   livMark(q.code,ok,q.options?q.options.indexOf(pick):q.code.startsWith('form:')&&!ok?0:-1,true)
    if(!db.livOff)save()
+   const progress=q.options&&main.querySelector('#civicMeter'+q.group)
+   if(progress)progress.innerHTML=civicMeter(q.group)
   }
   mood(ok?'win':'think')
   find('#livPlay').querySelectorAll('[data-option]').forEach((el,j)=>{
@@ -1085,7 +1142,7 @@ function mountLiv(){
    else if(j===index){el.dataset.match='no';el.textContent='× '+el.textContent}
   })
   find('[data-liv=skip]').hidden=true
-  find('#livVerdict').innerHTML='<div class="livHint"><b>'+(ok?'Rigtigt!':index<0?'Saved for another try':'Here’s the clue')+'</b><p>'+esc(q.why)+'</p></div><div class=livButtons><button class="action primary" data-liv="next">'+(s.step+1===s.items.length?'See results':'Next sentence')+'</button><button class="action soft" data-liv="explain">Ask Liv about this</button></div>'
+  find('#livVerdict').innerHTML='<div class="livHint"><b>'+(ok?'Rigtigt!':index<0?'Saved for another try':'Here’s the clue')+'</b><p>'+esc(q.why)+'</p>'+(q.links||'')+'</div><div class=livButtons><button class="action primary" data-liv="next">'+(s.step+1===s.items.length?'See results':'Next question')+'</button><button class="action soft" data-liv="explain">Ask Liv about this</button></div>'
   find('[data-liv=next]').focus()
  }
  function context(){
@@ -1162,9 +1219,10 @@ function mountLiv(){
    open('chat')
    if(act==='hint')prep('Give me one small hint about the current exercise. Do not reveal the answer.')
    if(act==='plan')prep('Based on this week’s results, suggest a ten-minute plan. Start by asking me one question on my weakest topic.')
-   if(act==='explain')prep('Explain why the correct form fits this sentence. Then give me a similar one to try on my own.')
+   if(act==='explain')prep('Explain the correct answer and the Danish wording. Then give me a similar one to try on my own.')
    return
   }
+  if(act==='civics'){close(false);livCivics();return}
   if(act==='stats'){close(false);livOpen();return}
   if(act==='words'){close(false);vocabTrain(true);return}
   if(act==='retry'){
@@ -1173,6 +1231,7 @@ function mountLiv(){
    close(false)
    const code=livPlan().open.find(c=>livItem(c).topic===q.topic)
    const [kind,a,b]=code.split(':'),i=+a,j=+b
+   if(kind==='civic')return civic(livCivicRows[i][0])
    if(kind==='coach'){lesson=null;return open('play')}
    if(kind==='exam')return retry(i+':'+j)
    if(kind==='lesson')return drill(i,j)
@@ -1187,7 +1246,7 @@ function mountLiv(){
   if(act==='skip')return answer(-1)
   if(act==='next'){lesson.step++;draw();find('#livPlay button')?.focus();return}
   if(act==='repeat')return start(lesson.wrong.map(q=>({...q,repeat:true,choices:mixWords(q.choices)})))
-  if(act==='new')return start()
+  if(act==='new')return start(lesson.items[0].group==null?undefined:livCivicQueue(lesson.items[0].group))
  })
  root.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();close()}})
  document.addEventListener('pointerdown',e=>{
@@ -1219,12 +1278,22 @@ function mountLiv(){
  window.visualViewport?.addEventListener('resize',fit)
  new MutationObserver(update).observe(main,{childList:true})
  update();fit()
- return {greet,update,respond,recap,mood,open,close}
+ function civic(group){
+  if(blocked()||dialog.open||owner!==epoch)return
+  if(lesson&&!lesson.done&&lesson.items[0].group===group)return open('play')
+  if(lesson&&!lesson.done&&(lesson.step||lesson.answered)&&!confirm('Start a different round? Your checked answers stay in your practice history if tracking is on.'))return
+  open('play');start(livCivicQueue(group))
+ }
+ return {greet,update,respond,recap,mood,open,close,civic}
 }
 
 function livItem(code){
  const [kind,a,b]=code.split(':'),i=+a,j=+b
  const result=(topic,label,action,prompt='',key='')=>({topic,label,action,prompt,key})
+ if(kind==='civic'&&livCivicRows[i]){
+  const [g,n,num,page,prompt,options]=livCivicRows[i]
+  return result(civicTopics[g],'Liv · '+archive[n][1]+' · '+num,'livCivics()',prompt,options[0])
+ }
  if(kind==='coach'&&livPractice[i])return result(formTopics[livPractice[i][0]],'Liv · '+(i+1),'companion.open(\'play\')',livPractice[i][1],livPractice[i][2])
  if(kind==='form'&&formRows[i])return result(formTopics[Math.floor(i/6)],'Grammar · '+(i+1),'formRound('+Math.floor(i/6)+')',...formRows[i].slice(0,2))
  if(kind==='lesson'&&lessons[i]&&j>=0&&j<12){let q=exercise(i,j);return result(lessons[i][1],'Lesson '+(i+1)+' · '+(j+1),'drill('+i+','+j+')',q.prompt,q.key)}
@@ -1248,6 +1317,7 @@ function livTrim(){
 function livChoice(code,index){
  const [kind,a,b]=code.split(':')
  if(kind==='exam')return bank[a]?.[b]?.choices[index]||''
+ if(kind==='civic')return livCivicRows[a]?.[5][index]||''
  if(kind==='form'&&index===0)return formRows[a]?.[3]||''
  return ''
 }
@@ -1787,7 +1857,7 @@ function paperRetry(n,testing=false){
  show()
 }
 function paperList(){
-guidePage(4,`<div class="panel body focusBox"><h2>Official papers · interactive answers</h2><p>PD3 · Summer 2023 includes 15 Danish explanations with page links after submission. Open <strong>Why?</strong> to see how to find each answer.</p><p>Open the authority’s original PDF beside the answer sheet. After submission, choose Review practice or Review simulation to retry missed and blank answers without changing your score. Practice includes Ask AI. Test simulation starts the clock immediately and hides help until submission. Answers stay on this device. Only summary scores can sync.</p>${btn('Adapted exams in Danskdag',"route('exams')")}</div>${archive.map(([name,date,min,,,__,ans],i)=>{
+guidePage(4,`<div class="panel body focusBox"><h2>Official papers · interactive answers</h2><p>PD3 · Summer 2023 includes 15 Danish explanations with page links after submission. Open <strong>Why?</strong> to see how to find each answer.</p><p>Open the authority’s original PDF beside the answer sheet. After submission, choose Review practice or Review simulation to retry missed and blank answers without changing your score. Practice includes Ask AI. Test simulation starts the clock immediately and hides help until submission. Answers stay on this device. Only summary scores can sync.</p>${btn('Citizenship &amp; residence with Liv','livCivics()')} ${btn('Adapted exams in Danskdag',"route('exams')")}</div>${archive.map(([name,date,min,,,__,ans],i)=>{
 let state=db.draft['archive'+i],test=db.draft['archive'+i+'test']||(state?.end&&!state.finished?state:null),result=db.paperScores?.[i];if(test===state)state=null
 return `<div class="panel body row between wrap"><div><div class=eyebrow>${date} · ${min} min</div><h2>${name}</h2><small>${ans.length} questions ${result?'· Last score '+result.total+'/'+ans.length+(paperIsCitizenship(i)?' · Values '+result.values+'/5':''):''}</small></div>${btn(state?.finished?'Review practice':state?'Resume practice':'Practice','paper('+i+')','primary')}${btn(test?.finished?'Review simulation':test?'Resume simulation':'Test simulation','sheetMode('+i+',true)')}</div>`}).join('')}`)
 }
@@ -2322,6 +2392,7 @@ case '#daily':dailyStart();break
 case '#practice':focusHub();break
 case '#course':courses();break
 case '#exams':route('exams');break
+case '#civics':livCivics();break
 case '#coach':livOpen();break
 case '#forms':formHub();break
 case '#grammar':referenceOpen();break
