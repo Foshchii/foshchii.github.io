@@ -912,7 +912,13 @@ const livPractice=[
  [4,'Han cykler, ___ hans kollega tager toget.','hvorimod','derimod','derfor','Hvorimod connects contrasting clauses. With derimod you could write Hans kollega tager derimod toget.'],
  [5,'Fristen blev ___ med en uge.','forlænget','forlænges','forlængede','Blev needs the participle forlænget. In the active voice, someone forlængede fristen.'],
  [5,'Skemaet skal ___ inden fredag. Brug s-passiv.','udfyldes','udfyldt','udfylder','After skal, use the passive infinitive. Compare skal udfyldes with skal blive udfyldt.'],
- [5,'Alle pladser er blevet ___.','besat','besættes','besatte','After er blevet use the participle besat. The number of places does not change it.']
+ [5,'Alle pladser er blevet ___.','besat','besættes','besatte','After er blevet use the participle besat. The number of places does not change it.'],
+ [6,'Sofie pakker ___ egen taske.','sin','sit','sine','En taske is singular and belongs to Sofie, the subject.'],
+ [6,'Viktor maler ___ eget køkken.','sit','sin','sine','Et køkken takes sit when it belongs to the subject.'],
+ [6,'Asta henter begge ___ børn.','sine','sin','sit','Begge signals the plural. Asta is picking up both of her own children.'],
+ [7,'Kan du sige mig, hvor ___?','stationen ligger','ligger stationen','om stationen ligger','After hvor in this embedded question, stationen comes before ligger.'],
+ [7,'Jeg vil gerne vide, ___ en ledig tid.','om du har','om har du','har du','Use om for a yes/no question and put du before har.'],
+ [7,'Ved du, hvorfor ___ endnu?','han ikke er kommet','han er ikke kommet','er han ikke kommet','The embedded question puts ikke before the finite verb er.']
 ]
 const civicTopics=['Danish values','History & society','Residence test']
 // Append only. The row number and unshuffled option index identify attempts in Liv's log.
@@ -981,8 +987,8 @@ function livPlan(){
  const group=formTopics.indexOf(topic)
  const anchor=group>=0?group:topic?.match(/order|sentence|inversion|clause/i)?3:topic?.match(/verb|past|tense/i)?1:topic?.match(/chart|argument|link/i)?4:topic?.match(/adjective/i)?0:3
  const ids=livPractice.map((_,i)=>i)
- const rank=i=>open.includes('coach:'+i)?0:!tried.has(i)&&livPractice[i][0]===anchor?1:later.includes('coach:'+i)?2:!tried.has(i)?3:4
- const picks=ids.sort((a,b)=>rank(a)-rank(b)||((a+18-anchor*3)%18)-((b+18-anchor*3)%18)).slice(0,3)
+ const rank=i=>first&&group>=0&&livPractice[i][0]!==anchor?5:open.includes('coach:'+i)?0:!tried.has(i)&&livPractice[i][0]===anchor?1:later.includes('coach:'+i)?2:!tried.has(i)?3:4
+ const picks=ids.sort((a,b)=>rank(a)-rank(b)||((a+ids.length-anchor*3)%ids.length)-((b+ids.length-anchor*3)%ids.length)).slice(0,3)
  const last=month.log[0],recovered=last?.[2]&&month.log.some(x=>x[1]===last[1]&&!x[2])
  const best=week.rows.filter(t=>t.right).sort((a,b)=>b.right-a.right)[0]
  const title=today.total||month.total?'Velkommen tilbage!':new Date().getHours()<11?'Godmorgen!':new Date().getHours()<18?'Goddag!':'Godaften!'
@@ -1004,7 +1010,7 @@ function livDrillQueue(plan){
   if(!code.startsWith('form:'))continue
   const i=+code.split(':')[1],row=formRows[i]
   if(!row?.[3]||slots.length>0||Math.floor(i/6)!==plan.anchor)continue
-  slots.push({code,topic:formTopics[plan.anchor],prompt:row[0],key:row[1],choices:mixWords([row[1],row[3]]),why:row[4]||row[2],repeat:true})
+  slots.push({code,topic:formTopics[plan.anchor],prompt:formQuestion(i).prompt,key:row[1],choices:mixWords([row[1],row[3]]),why:row[4]||row[2],repeat:true})
  }
  for(const i of plan.picks){
   if(slots.length===3)break
@@ -1319,7 +1325,7 @@ function livItem(code){
   return result(civicTopics[g],'Liv · '+archive[n][1]+' · '+num,'livCivics()',prompt,options[0])
  }
  if(kind==='coach'&&livPractice[i])return result(formTopics[livPractice[i][0]],'Liv · '+(i+1),'companion.open(\'play\')',livPractice[i][1],livPractice[i][2])
- if(kind==='form'&&formRows[i])return result(formTopics[Math.floor(i/6)],'Grammar · '+(i+1),'formRound('+Math.floor(i/6)+')',...formRows[i].slice(0,2))
+ if(kind==='form'&&formRows[i])return result(formTopics[Math.floor(i/6)],'Grammar · '+(i+1),'formRound('+Math.floor(i/6)+')',formQuestion(i).prompt,formRows[i][1])
  if(kind==='lesson'&&lessons[i]&&j>=0&&j<12){let q=exercise(i,j);return result(lessons[i][1],'Lesson '+(i+1)+' · '+(j+1),'drill('+i+','+j+')',q.prompt,q.key)}
  if(kind==='exam'&&bank[i]?.[j]){
   let q=bankRow(i+':'+j),topic=i===2?5:i===3?j<8?3:4:j<35?0:j<40?2:1
@@ -2418,6 +2424,8 @@ case '#course':courses();break
 case '#exams':route('exams');break
 case '#civics':livCivics();break
 case '#coach':livOpen();break
+case '#possessives':formRound(6);break
+case '#indirect':formRound(7);break
 case '#forms':formHub();break
 case '#grammar':referenceOpen();break
 default:return
@@ -2556,7 +2564,7 @@ function chartCoach(missedOnly=false,firstIndex=-1){
  show()
 }
 
-const formTopics=['God, godt or gode?','Verb forms in context','Fixed expressions','Danish word order','Linking ideas','Passive verbs']
+const formTopics=['God, godt or gode?','Verb forms in context','Fixed expressions','Danish word order','Linking ideas','Passive verbs','Sin, sit, sine or someone else’s?','Indirect questions']
 const formRows=[
  ['Hun gav mig en ___ forklaring.','god','Forklaring takes en. In an indefinite singular en phrase, use god.','godt','Godt matches an et noun or describes how something happens. Here you are describing en forklaring.'],
  ['Det er et ___ forslag.','godt','Forslag takes et. Add -t to god in et godt forslag.','god','God would fit en god idé. Here the article is et.'],
@@ -2593,7 +2601,19 @@ const formRows=[
  ['Alle billetter er blevet ___.','solgt','Er blevet is followed by the participle solgt, even with a plural subject.','solgte','Solgte is the simple past in De solgte billetterne. Here you need the participle.','Bøj sælge efter blevet.'],
  ['Reglerne kan ___ næste år.','ændres','Use ændres after kan when the rules are what someone might change.','ændre','Ændre is active. Compare Vi kan ændre reglerne with Reglerne kan ændres.','Brug s-passiv · ændre'],
  ['Forslaget blev ___ på mødet.','vedtaget','The past participle of vedtage is vedtaget, just as tage becomes taget.','vedtog','Vedtog is active simple past. Compare Udvalget vedtog forslaget.','Bøj vedtage efter blev.'],
- ['Dørene må ikke ___ under prøven.','åbnes','After må ikke, use the passive infinitive when the doors receive the action.','åbnet','Åbnet follows blive. You could also say må ikke blive åbnet.','Brug s-passiv · åbne']
+ ['Dørene må ikke ___ under prøven.','åbnes','After må ikke, use the passive infinitive when the doors receive the action.','åbnet','Åbnet follows blive. You could also say må ikke blive åbnet.','Brug s-passiv · åbne'],
+ ['Ida sender ___ ansøgning i dag.','sin','Ida is the subject and the owner. En ansøgning takes sin.','hendes','Hendes would point to another woman. Here Ida sends her own application.','Ansøgningen er Idas egen. Vælg sin, sit, sine eller hendes.'],
+ ['Malik viser ___ pas ved skranken.','sit','Malik shows his own passport. Et pas takes sit.','sin','Match the noun, not the person. Pas is an et-word, so use sit.','Passet er Maliks eget. Vælg sin, sit, sine eller hans.'],
+ ['Sara har vedlagt ___ bilag.','sine','Sara owns the attachments. Plural nouns take sine.','sit','Et bilag takes sit, but there are three attachments here. Bilag looks the same in the plural.','Sara har tre bilag, som er hendes egne. Vælg sin, sit, sine eller hendes.'],
+ ['Maja læser ___ rapport.','hans','The writer is Emil. Hans refers to him even though Maja is the subject.','sin','Sin would make this Maja’s own report. The cue tells you Emil wrote it.','Rapporten tilhører Emil. Vælg sin, hans eller hendes.'],
+ ['Jonas retter ___ tekst.','hendes','The text belongs to Lea. Hendes points to her, outside the subject Jonas.','sin','Sin would mean that Jonas is correcting his own text. Here it belongs to Lea.','Teksten tilhører Lea. Vælg sin, hans eller hendes.'],
+ ['Nora siger, at Emil har glemt ___ kort.','sit','Emil is the subject inside the at-clause. He forgot his own card, et kort.','hans','Start again after at. The owner and local subject are both Emil, so choose sit.','Kortet er Emils eget. Vælg hans, sin, sit eller sine.'],
+ ['Jeg vil gerne vide, ___ i morgen.','om vi har åbent','An indirect yes/no question starts with om, followed by the subject vi and then har.','om har vi åbent','Har vi is direct question order. After om, write vi har.','Omskriv “Har vi åbent i morgen?” Skriv fire ord.'],
+ ['Kan du fortælle mig, hvornår ___?','kurset starter','Hvornår already introduces the indirect question. Put the subject kurset before starter.','starter kurset','Starter kurset works in Hvornår starter kurset? Only the outer question Kan du … keeps inversion.','Omskriv “Hvornår starter kurset?” Skriv to ord.'],
+ ['Jeg vil gerne vide, hvor ___.','jeg skal møde','Place jeg before the modal skal. The infinitive møde comes last.','skal jeg møde','Hvor skal jeg møde? is the direct question. Inside a request use hvor jeg skal møde.','Omskriv “Hvor skal jeg møde?” Skriv tre ord.'],
+ ['Kan du forklare, hvorfor ___?','bussen ikke kommer','In the embedded question, place ikke after bussen and before kommer.','bussen kommer ikke','Bussen kommer ikke is a statement. After hvorfor in this request, move ikke before kommer.','Omskriv “Hvorfor kommer bussen ikke?” Skriv tre ord.'],
+ ['Jeg vil gerne vide, ___ fristen.','om kommunen har ændret','Om introduces the yes/no question. Kommunen comes before har, and ændret stays after har.','om har kommunen ændret','Move kommunen ahead of har when you embed this question after om.','Omskriv “Har kommunen ændret fristen?” Skriv fire ord.'],
+ ['Ved du, hvilken bus ___?','jeg skal tage','Keep hvilken bus together. The subject jeg then comes before skal.','skal jeg tage','Ved du already makes the sentence a question. Inside it, use jeg skal tage.','Omskriv “Hvilken bus skal jeg tage?” Skriv tre ord.']
 ]
 function formQuestion(i){
  const [sentence,key,why]=formRows[i]
@@ -2608,7 +2628,7 @@ function formProgress(t){
 function formHub(){
  const {right,missed,left}=formProgress()
  const next=formTopics.findIndex((_,t)=>formProgress(t).left)
- const tips=['Match the noun or describe an action.','Choose the tense from the time clue.','Complete everyday Danish phrases.','Put the verb and ikke in the right place.','Link reasons, results and contrasts.','Switch between sendes and blev sendt.']
+ const tips=['Match the noun or describe an action.','Choose the tense from the time clue.','Complete everyday Danish phrases.','Put the verb and ikke in the right place.','Link reasons, results and contrasts.','Switch between sendes and blev sendt.','Identify the owner, then check the noun.','Turn a direct question into a polite written request.']
  coursePage(`<div class="chartCoach formCoach"><div class="row wrap between">${btn('← Course','courses()','soft compact')}${modePicker("miniTest('forms')")}</div>
  <div class=eyebrow>Written Danish · Original practice</div><h1>Words in context</h1>
  <section class="panel body focusBox"><div class="row wrap between"><strong>${right} / ${formRows.length} correct</strong><span>${left} unanswered</span></div>${meter(right,formRows.length)}
