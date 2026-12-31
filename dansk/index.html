@@ -416,6 +416,111 @@ body:has(#companion:not([hidden])) main{padding-bottom:118px}
 #livNudge .livButtons .action{padding:9px 11px}
 #companion button:focus-visible{outline-offset:1px}
 body:has(#livMotion:not(:checked)) .livSprite *{animation:none}
+:root{--mint:#00746b;--fog:#e1faf3}
+:root[data-tone=dark]{--mint:#8fe8d8;--fog:#123e40}
+/* Keep Liv’s greeting in the document flow, clear of study controls. */
+#livWelcome:not([hidden]){
+ display:grid;grid-template-columns:58px minmax(0,1fr) auto 40px;
+ align-items:center;gap:14px;padding:14px 16px;margin:0 0 16px;
+ color:var(--fg);background:linear-gradient(110deg,var(--fog),var(--surface) 72%);
+ border:1px solid var(--line);border-radius:20px;overflow-wrap:anywhere
+}
+#livWelcome .livSprite{width:56px}
+#livWelcome .livIcon{grid-column:4;grid-row:1;width:40px;height:40px;border-radius:50%;font-size:23px;line-height:1;color:var(--sub)}
+#livWelcome .livIcon:hover{color:var(--fg);background:var(--faint)}
+#livWelcome strong{font-size:17px}
+#livWelcome p{margin:2px 0 0;font-size:15px;line-height:1.45}
+#livWelcome .livButtons{display:flex;flex-wrap:wrap;gap:8px}
+#livWelcome .action{min-height:44px;font-size:15px;padding:9px 16px}
+#livNudge{max-height:calc(100dvh - 60px - env(safe-area-inset-bottom));overflow-y:auto}
+#companion.compactLiv .livTop{padding:3px 10px}
+#companion.compactLiv .livTop small{display:none}
+#companion.compactLiv .livTop .livSprite{width:32px}
+#companion.compactLiv .livTabs{padding-top:0}
+#companion.compactLiv .livTabs button{min-height:38px}
+#companion.compactLiv .livPane{padding:8px 11px}
+#companion.compactLiv textarea[data-query]{max-height:78px}
+.livStill .livSprite,.livStill .livSprite *{animation:none!important;transition:none!important}
+#livVerdict{scroll-margin:14px}
+.aiTutor .tutorThread,.simItem,.simItem legend,.note,.reviewChoices .item{overflow-wrap:anywhere}
+#stop>div:last-child{margin-left:auto;justify-content:flex-end;gap:8px}
+#stop>div:last-child .action{min-height:44px;white-space:normal}
+#stop .row:has(:only-child){flex:none}
+dialog{max-height:calc(100dvh - 28px);overscroll-behavior:contain}
+.reviewChoices .item .link{flex:none;color:var(--accent)}
+.simComplete{display:inline-block;font-size:14px;font-weight:700;color:var(--mint);background:var(--fog);padding:8px 14px;border-radius:12px;margin-bottom:12px}
+#simForm .simItem[data-retry],#simResult{scroll-margin:16px}
+#simForm .simItem[data-retry]:focus,#simResult:focus{outline:2px solid var(--accent);outline-offset:6px;border-radius:10px}
+#simForm .simItem[data-retry] .reading{background:var(--soft);color:var(--fg);border-color:var(--accent)}
+#simForm .reviewStep{font-weight:700;min-height:44px;text-align:left}
+#simResult:not(:empty){padding:18px 0 6px}
+.sheetButtons{gap:7px}
+.sheetButtons .num{width:39px;height:40px}
+.sheetButtons .num.good{background:var(--fog);color:var(--mint);border:1px solid var(--mint)}
+.sheetButtons .num.marked{background:var(--soft);color:var(--accent);border:1px dashed currentColor}
+.sheetButtons .num.primary{background:#5b42c9;color:white}
+.sheetButtons .num:enabled:hover{outline:2px solid var(--accent);outline-offset:1px}
+.practiceTools .actions>.check{flex:1;min-width:145px;margin:0}
+.practiceTools .actions>.deferBtn{color:var(--sub);background:var(--faint);font-size:15px}
+.practiceTools .actions>.wordToggle{margin:0}
+.practiceTools .actions>.deferBtn:hover{color:var(--accent);border-color:currentColor}
+.practiceTools .sheetJump{min-height:44px;width:100%;margin:8px 0 0;padding:7px}
+@container(max-width:735px){.practiceTools .prevAction span:last-child{display:none}}
+@container(max-width:650px){
+ .practiceTools .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .practiceTools .actions:has(.prevAction){grid-template-columns:44px repeat(2,minmax(0,1fr))}
+ .practiceTools .actions>.check{width:100%;min-width:0;grid-column:1/-1}
+ .practiceTools .actions:has(.deferBtn)>.check{grid-column:1}
+ .practiceTools .actions:has(.prevAction):has(.deferBtn)>.check{grid-column:1/3}
+ .practiceTools .actions>.deferBtn{grid-column:-2/-1}
+ .practiceTools .actions>button{padding:9px 6px}
+}
+@media(max-width:760px){
+ #livWelcome:not([hidden]){grid-template-columns:42px minmax(0,1fr) 40px;gap:10px;padding:12px}
+ #livWelcome .livIcon{grid-column:3;align-self:start}
+ #livWelcome .livSprite{width:42px;align-self:start}
+ #livWelcome .livButtons{grid-column:1/-1}
+ #livWelcome .action{flex:auto}
+ #livWelcome p{font-size:14px}
+ #stop:has(.row button+button){flex-wrap:wrap}
+ #stop .row:has(button+button){width:100%}
+ #stop .row:has(button+button) button{flex:auto}
+ .sheetButtons .num{width:42px;height:44px}
+ .simItem input:not([type=radio]),#formAnswer{font-size:16px;max-width:100%}
+ .simItem label{min-height:44px}
+ .simItem legend{max-width:100%}
+ #simResult .action{width:100%}
+ main{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+}
+@media(max-width:480px){
+ .body>.actions:has(.mobile){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .body>.actions>.check{width:100%;min-width:0;grid-column:1/-1;grid-row:1}
+ .body>.actions>.mobile{margin:0}
+ .body>.actions>.check:first-child+.mobile{grid-column:1/-1}
+ .body>.actions:has(.mobile) .action{min-height:44px;padding:10px 6px}
+ dialog{padding:20px}
+}
+#reviewTab.hasReviews:before{content:'';position:absolute;top:calc(50% - 13px);right:-5px;border-radius:50%;width:7px;height:7px;background:var(--accent);box-shadow:0 0 0 2px var(--surface)}
+#simForm .simItem label:has(input:checked){box-shadow:inset 0 0 0 2px var(--accent);background:var(--soft);color:var(--fg)}
+#simForm .simItem input:disabled{opacity:1;color:var(--fg);-webkit-text-fill-color:var(--fg)}
+#simForm label:has(input:enabled){cursor:pointer}
+#simForm .simReview:empty{display:none}
+#simForm .simReview p:empty{display:none}
+@media(max-width:650px){
+ .tab{min-height:44px}
+ #reviewTab.hasReviews:before{top:7px;right:calc(50% - 3px)}
+ .modeBar>*{min-height:44px}
+}
+@media(max-width:800px){
+ html:has(#companion:not([hidden]) #livDrawer[hidden]){scroll-padding-bottom:calc(94px + env(safe-area-inset-bottom))}
+}
+@media(max-width:370px){
+ #stop:not(:has(.row button+button)) .row:last-child{flex:0 1 98px}
+ #stop .row:last-child .primary{padding-inline:10px}
+ .practiceTools .actions>.check{font-size:14px}
+ .reviewChoices .item{gap:7px;padding-inline:0}
+}
+
 </style>
 <body><header></header><main></main><dialog></dialog>
 <script>
@@ -668,6 +773,7 @@ let db=readDB(guestKey),client,user,localKey=guestKey,revision=0,status='Guest',
 function cloudData(){let {draft,...data}=db;return data}
 function state(msg){status=msg;let el=$('#account');if(el){el.innerHTML=user?'<i class="'+(msg==='Synced'?'':msg==='Saving…'?'pending':'error')+'"></i>Account':connecting?'Loading…':'Log in';el.title=msg;el.disabled=connecting}if($('#state'))$('#state').textContent=msg}
 function save(){
+syncReviewTab()
 livTrim()
 localStorage.setItem(localKey,JSON.stringify(db))
 if(!user)return
@@ -1024,7 +1130,7 @@ function mountLiv(){
  const root=document.createElement('section')
  root.id='companion';root.setAttribute('aria-label','Liv study companion')
  document.body.append(root)
- let idleTimer,idleOffered=false
+ let idleTimer,idleOffered=false,minimized=''
  let owner=-1,pane='',lesson=null,host=null,returnFocus,remindTimer,moodTimer,openTimer,correctRun=0,missRun=0,manual=false,lastPage,chatTopic='',lastNudge=0,unread=false
  const find=s=>root.querySelector(s)
  const blocked=()=>!!main.querySelector('.simLabel')||db.livHidden
@@ -1035,7 +1141,7 @@ function mountLiv(){
  }
  function reset(){
   clearTimeout(remindTimer);clearTimeout(openTimer);clearTimeout(moodTimer);clearTimeout(idleTimer);idleOffered=false
-  owner=epoch;lesson=host=returnFocus=null;pane=chatTopic='';manual=unread=false;correctRun=missRun=lastNudge=0
+  owner=epoch;lesson=host=returnFocus=null;minimized='';pane=chatTopic='';manual=unread=false;correctRun=missRun=lastNudge=0
   root.innerHTML=`<button id="livLaunch" type="button" aria-label="Open Liv, your Viking study coach" aria-controls="livDrawer" aria-expanded="false">${livSprite}<span>Liv</span></button>
   <div id="livNudge" hidden></div>
   <section id="livDrawer" hidden role="region" aria-label="Liv study coach">
@@ -1044,24 +1150,32 @@ function mountLiv(){
    <div class="livTabs" role="group" aria-label="Coach tools"><button data-liv="home">Today</button><button data-liv="play">Practise</button><button data-liv="chat">AI chat</button></div>
    <div id="livToday" class="livPane"></div><div id="livPlay" class="livPane" hidden></div><div id="livTalk" class="livPane askWrap" hidden></div>
   </section>`
-  find('#livLaunch').onclick=()=>open(unread?'chat':lesson&&!lesson.done?'play':'home')
+  find('#livLaunch').onclick=()=>open(unread||minimized==='chat'?'chat':lesson&&!lesson.done?'play':'home')
   mood('hello')
  }
  function dismiss(){
+  const welcome=main.querySelector('#livWelcome')
+  if(welcome)welcome.hidden=true
   clearTimeout(remindTimer);find('#livNudge').hidden=true
  }
  function close(restore=true){
-  dismiss();pane=''
+  minimized=pane;dismiss();pane=''
   find('#livDrawer').hidden=true
   root.style.marginBottom='';const launch=find('#livLaunch');launch.hidden=false;launch.setAttribute('aria-expanded','false')
-  if(restore&&!blocked())(returnFocus?.isConnected?returnFocus:launch).focus({preventScroll:true})
+  if(restore&&!blocked())(returnFocus?.isConnected&&!returnFocus.closest?.('[hidden]')&&returnFocus!==document.body?returnFocus:launch).focus({preventScroll:true})
  }
  function nudge(title,message,action,label,timeout=14000){
   if(db.livQuiet||blocked()||pane||dialog.open||document.hidden||owner!==epoch||main.querySelector('.livPage'))return false
   dismiss()
-  const box=find('#livNudge')
+  const welcome=main.querySelector('#livWelcome')
+  const box=welcome||find('#livNudge')
   box.innerHTML='<button data-liv="dismiss" class="livIcon" aria-label="Dismiss invitation">×</button><div role="status"><strong>'+esc(title)+'</strong><p>'+esc(message)+'</p></div><div class="livButtons"><button class="action primary" data-liv="'+action+'">'+esc(label)+'</button>'+(action==='chat'?'':'<button class="action soft" data-liv="chat">Chat</button>')+'</div>'
   box.hidden=false;lastNudge=Date.now()
+  if(welcome){
+   box.insertAdjacentHTML('afterbegin',livSprite)
+   box.onclick=coachAction
+   return true
+  }
   remindTimer=setTimeout(()=>{if(!box.matches(':hover,:focus-within'))dismiss()},timeout)
   return true
  }
@@ -1069,13 +1183,13 @@ function mountLiv(){
   clearTimeout(openTimer)
   openTimer=setTimeout(()=>{
    if(!signed&&(user||sessionStorage.getItem('danskdag.account')||view!=='map'||sessionStorage.getItem('livGuestHello')))return
-   if(signed&&!user)return
+   if(signed&&(!user||view!=='map'))return
    const plan=livPlan()
    if(nudge(plan.title,plan.message,plan.first?'home':'play',plan.first?'Show my plan':'Try 3 questions',20000)){
     if(!signed)sessionStorage.setItem('livGuestHello','1')
     mood('hello')
    }
-  },signed?460:1100)
+  },main.querySelector('#livWelcome')?0:signed?460:1100)
  }
  function update(){
   if(owner!==epoch)reset()
@@ -1084,7 +1198,7 @@ function mountLiv(){
   root.hidden=!!lock
   root.classList.toggle('quiet',!!db.livStill)
   if(lastPage!==main.firstElementChild){
-   lastPage=main.firstElementChild;dismiss();chatTopic=''
+   lastPage=main.firstElementChild;dismiss();chatTopic='';minimized=''
    clearTimeout(idleTimer)
    if(!lock&&!idleOffered&&main.querySelector('.question,#formAnswer,#controls,#talkInput,#chartForm')){
     idleTimer=setTimeout(()=>{
@@ -1096,6 +1210,7 @@ function mountLiv(){
    if(pane==='chat')host?.refreshSource()
   }
   if(db.livQuiet)dismiss()
+  document.documentElement?.classList?.toggle('livStill',!!db.livStill)
  }
  function today(){
   const p=livPlan(),s=p.today,round=livDrillQueue(p)
@@ -1118,6 +1233,7 @@ function mountLiv(){
  function open(next){
   if(blocked()||dialog.open||owner!==epoch)return
   if(!pane)returnFocus=document.activeElement
+  if(vocabHover)vocabClose()
   dismiss();pane=next
   find('#livLaunch').hidden=true;find('#livLaunch').setAttribute('aria-expanded','true')
   find('#livDrawer').hidden=false
@@ -1125,7 +1241,7 @@ function mountLiv(){
    find('#liv'+id).hidden=name!==next
    find('.livTabs [data-liv='+name+']').setAttribute('aria-pressed',String(name===next))
   }
-  if(next==='home')today()
+  if(next==='home'){today();find('#livToday').scrollTop=0}
   if(next==='play'&&(!lesson||lesson.done))start()
   if(next==='chat')chat()
   fit()
@@ -1173,7 +1289,14 @@ function mountLiv(){
   })
   find('[data-liv=skip]').hidden=true
   find('#livVerdict').innerHTML='<div class="livHint"><b>'+(ok?'Rigtigt!':index<0?'Saved for another try':'Here’s the clue')+'</b><p>'+esc(q.why)+'</p>'+(q.links||'')+'</div><div class=livButtons><button class="action primary" data-liv="next">'+(s.step+1===s.items.length?'See results':'Next question')+'</button><button class="action soft" data-liv="explain">Ask Liv about this</button></div>'
-  find('[data-liv=next]').focus()
+  const verdict=find('#livVerdict')
+  verdict.tabIndex=-1
+  verdict.focus({preventScroll:true})
+  const panel=find('#livPlay')
+  if(verdict.getBoundingClientRect&&panel.getBoundingClientRect){
+   const rect=verdict.getBoundingClientRect(),bounds=panel.getBoundingClientRect()
+   if(rect.bottom>bounds.bottom)panel.scrollTop+=Math.min(rect.top-bounds.top-12,rect.bottom-bounds.bottom+16)
+  }
  }
  function context(){
   const topic=chatTopic||main.querySelector('[data-liv-topic]')?.dataset.livTopic||main.querySelector('.question,#formSentence,.labLayout h2')?.textContent||''
@@ -1232,7 +1355,8 @@ function mountLiv(){
   if(s.total<5||db.livOff||localStorage.getItem(key)===dateKey()||Date.now()-lastNudge<30000)return
   if(nudge('A quick recap?',s.right+' correct today · '+s.miss+' missed. Let’s pick your next step.','home','My recap'))localStorage.setItem(key,dateKey())
  }
- root.addEventListener('click',e=>{
+ root.addEventListener('click',coachAction)
+ function coachAction(e){
   if(blocked()||owner!==epoch)return
   const b=e.target.closest('button')
   if(!b)return
@@ -1277,11 +1401,18 @@ function mountLiv(){
   if(act==='next'){lesson.step++;draw();find('#livPlay button')?.focus();return}
   if(act==='repeat')return start(lesson.wrong.map(q=>({...q,repeat:true,choices:mixWords(q.choices)})))
   if(act==='new')return start(lesson.items[0].group==null?undefined:livCivicQueue(lesson.items[0].group))
+ }
+ root.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.isComposing){e.preventDefault();close()}})
+ document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!dialog.open&&!pane&&!find('#livNudge').hidden)dismiss()
  })
- root.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();close()}})
+ window.addEventListener('scroll',()=>{
+  const note=find('#livNudge')
+  if(!pane&&!note.hidden&&!note.matches(':focus-within'))dismiss()
+ },{passive:true})
  document.addEventListener('pointerdown',e=>{
-  if(!root.contains(e.target)&&!dialog.open){
-   dismiss()
+  if(!root.contains(e.target)&&!dialog.open&&!e.target.closest('#livWelcome')){
+   if(!find('#livNudge').hidden)dismiss()
    if(pane&&!e.target.closest('dialog'))close(false)
   }
  })
@@ -1302,10 +1433,12 @@ function mountLiv(){
   if(!v)return
   const bottom=Math.max(0,innerHeight-v.height-v.offsetTop)
   root.style.marginBottom=pane&&narrow()?bottom+'px':''
-  find('#livDrawer').style.maxHeight=Math.max(180,v.height-36)+'px'
+  find('#livDrawer').style.maxHeight='min('+Math.max(145,v.height-30)+'px, calc(100dvh - 26px - env(safe-area-inset-bottom)))'
+  root.classList.toggle('compactLiv',v.height<470)
   if(pane==='chat'&&host)host.resizeMessage()
  }
  window.visualViewport?.addEventListener('resize',fit)
+ window.visualViewport?.addEventListener('scroll',fit)
  new MutationObserver(update).observe(main,{childList:true})
  update();fit()
  function civic(group){
@@ -1430,13 +1563,35 @@ function livOpen(span=1){
  filter(null)
  addAI($('#livChat'),()=>livContext(span,stats),'Liv · Study coach')
 }
+function reviewSummary(){
+ const counts={
+  exam:Object.keys(db.errors).length,
+  course:Object.keys(db.course?.missed||{}).length,
+  grammar:Object.values(db.formScores||{}).filter(x=>x===false).length,
+  chart:Object.values(db.chartPractice||{}).filter(x=>x===false).length,
+  talk:Object.keys(db.convo?.retry||{}).length
+ }
+ return {...counts,total:Object.values(counts).reduce((a,b)=>a+b,0)}
+}
+function writtenReview(){
+ const counts=reviewSummary()
+ const options=[
+  ['grammar','Words in context','Retry missed sentences','formRound(-1)'],
+  ['chart','PD3 chart practice','Work through missed chart questions','chartCoach(true)'],
+  ['talk','Conversation quests','Try your replies again without hints','talkRetry()']
+ ].filter(([key])=>counts[key])
+ if(!options.length)return ''
+ return '<section class="panel body reviewChoices"><h2>Written practice</h2>'+options.map(([key,title,tip,action])=>
+  '<button class=item onclick="'+action+'"><span><strong>'+title+'</strong><small>'+tip+'</small></span><b class=link>Retry · '+counts[key]+'</b></button>'
+ ).join('')+'</section>'
+}
 function dashboard(){
 clearInterval(timer);dialog.close();profile();daily=false;reviewKey=null;r=null;id=null;view='map';nav();scrollTo(0,0)
 selected=nextTrail()
-let done=oneDay()?.done.length||0,won=trails.filter(i=>db.wins[i]).length,missed=Object.keys(db.errors).length+Object.keys(study().missed||{}).length
+let done=oneDay()?.done.length||0,won=trails.filter(i=>db.wins[i]).length,missed=reviewSummary().total
 let count=Object.keys(db.cards).filter(x=>db.cards[x].level>0).length
 main.innerHTML=`<div class="row between wrap intro"><div><div class=eyebrow>Danish citizenship</div><h1>Quest map</h1></div>${btn(icon('book')+' Written course · '+Object.keys(study().done).length+'/72','courses()','primary')}<div class="row statline"><span>${icon('cup',18)} ${won} / 7 badges</span><span>${icon('check',19)} ${Object.keys(db.mastered).length} / 131 solved</span></div></div>
-${convoTile()}${guideShortcuts()}<div class="islands"><section class="panel adventure"><div class=map>
+<div id=livWelcome hidden></div>${convoTile()}${guideShortcuts()}<div class="islands"><section class="panel adventure"><div class=map>
 <img src="./quest-island.webp" alt="Danish island with a lighthouse, a harbour, a windmill and a castle" fetchpriority="high">
 ${trails.map((n,j)=>`<button class="pin ${db.wins[n]?'gold':''}" data-id="${n}" onclick="selectStop(${n})" aria-label="Quest ${j+1}, ${names[n]}" style="left:${coords[j][0]}%;top:${coords[j][1]}%"><span>${db.wins[n]?icon('check',18):j+1}</span><em>${names[n]}</em></button>`).join('')}
 </div><div id=stop aria-live=polite></div></section>
@@ -1450,13 +1605,14 @@ ${trails.map((n,j)=>`<button class="pin ${db.wins[n]?'gold':''}" data-id="${n}" 
 <button class=tool onclick="route('exams')"><span class=toolicon>${icon('clock')}</span><span>Exam room<small>4 practice papers</small></span></button></section></div></div>
 ${focusIntro()}<div class="row between wrap below"><h2>All quests</h2><small>Choose any topic to begin</small></div><div class=directory>${trails.map(trail).join('')}</div>
 <p class=foot>Independent study tool · Questions adapted from ${link(files[12],'citizenship')} and ${link(files[13],'language')} papers · ${user?'Progress linked to your account':'Guest progress saved on this device'}</p>`
-selectStop(selected);livOffer()
+selectStop(selected);companion?.update();livOffer()
 }
 function selectStop(n){
 selected=n;let j=trails.indexOf(n),[g,from,to,name,desc]=quests[n],run=db.runs[n]
 document.querySelectorAll('.pin').forEach(el=>el.setAttribute('aria-pressed',+el.dataset.id===n))
 let done=Object.keys(run?.locked||{}).length
-$('#stop').innerHTML=`<div class=stopIcon>${icon(glyphs[n],28)}</div><div><div class=eyebrow>Quest 0${j+1} &nbsp; / &nbsp; ${n<3?'Citizenship':'PD3'}</div><h2>${names[n]}</h2><small>${n<5?(done?done+' of '+(to-from)+' answered':(to-from)+' questions')+' · ':''}${desc}</small></div>${btn(run?'Continue':db.wins[n]?'Replay':'Start quest','play('+n+')','primary')}`
+let timed=n<5&&(db.runs['test'+n]?.end||run?.end)
+$('#stop').innerHTML=`<div class=stopIcon>${icon(glyphs[n],28)}</div><div><div class=eyebrow>Quest 0${j+1} &nbsp; / &nbsp; ${n<3?'Citizenship':'PD3'}</div><h2>${names[n]}</h2><small>${n<5?(done?done+' of '+(to-from)+' answered':(to-from)+' questions')+' · ':''}${desc}</small></div><div class="row wrap">${btn(run&&!run.end?'Continue':db.wins[n]?'Replay':'Start quest','play('+n+')','primary')}${timed?btn('Resume simulation','play('+n+',true)','soft compact'):''}</div>`
 }
 function bookmark(key,button){
 profile();if(db.saved[key])delete db.saved[key];else db.saved[key]=true
@@ -1467,7 +1623,7 @@ profile();let key=k+':'+pos,[da,en,uk]=term(key)
 return `<div class=reading><div class="row between wrap"><strong lang=da>${da}</strong><button class=link onclick="bookmark('${key}',this)" aria-pressed="${!!db.saved[key]}">${db.saved[key]?'Saved ✓':'Save word'}</button></div><div>${en}</div><small lang=uk>${uk}</small></div>`
 }
 function wordsOpen(mode='all'){
-clearInterval(timer);profile();view='words';daily=false;r=null;nav();dialog.close();scrollTo(0,0);deckMode=mode;deckIndex=0
+clearInterval(timer);profile();view='words';daily=false;r=reviewKey=id=null;nav();dialog.close();scrollTo(0,0);deckMode=mode;deckIndex=0
 let pool=mode==='today'?db.day.keys:keys.filter(key=>mode==='saved'?db.saved[key]:mode==='due'?db.cards[key]?.date<=dateKey():true)
 deck=pool.slice().sort((x,y)=>(db.cards[x]?.date||'').localeCompare(db.cards[y]?.date||''))
 flash()
@@ -1525,13 +1681,21 @@ const btn=(label,action,style='soft',extra='')=>`<button class="action ${style}"
 const exitBtn='<button class=exit aria-label="Close" onclick="dialog.close()">'+icon('cross')+'</button>'
 const meter=(num,total)=>`<div class=meter><i style="width:${100*num/total}%"></i></div>`
 const qno=(g,i)=>g!==3?i+1:i<3?'2A.'+(i+1):i<8?'2B.'+(i-2):'3.'+(i-7)
+function syncReviewTab(){
+ const tab=$('#reviewTab')
+ if(!tab?.classList)return
+ const n=reviewSummary().total
+ tab.setAttribute('aria-label',n?'Review · '+n+' to retry':'Review')
+ tab.classList.toggle('hasReviews',n>0)
+}
 function nav(){
-$('header').innerHTML=`<nav><button class=logo onclick="home()">${crest}Danskdag</button><div class=break></div>${[['map','map','Map'],['practice','book','Course'],['words','book','Words'],['exams','cup','Exams'],['review','repeat','Review'],['progress','chart','Progress']].map(([v,g,t])=>`<button class="tab ${view===v?'active':''}" onclick="route('${v}')">${icon(g,19)}${t}${v==='review'&&(Object.keys(db.errors).length||Object.keys(study().missed||{}).length)?' •':''}</button>`).join('')}<div class=stats><span class=badge>${icon('star',23)}${xp()} XP</span><span class=level>Level ${1+Math.floor(xp()/200)}</span><button aria-label="Settings" title="Settings" class=theme onclick="mode()"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h4m4 0h10M3 12h10m4 0h4M3 18h4m4 0h10"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="9" cy="18" r="2"/></svg></button><button class=account id=account onclick="account()"></button></div></nav>`
-state(status)
+ if(vocabHover)vocabClose()
+$('header').innerHTML=`<nav><button class=logo onclick="home()">${crest}Danskdag</button><div class=break></div>${[['map','map','Map'],['practice','book','Course'],['words','book','Words'],['exams','cup','Exams'],['review','repeat','Review'],['progress','chart','Progress']].map(([v,g,t])=>`<button class="tab ${view===v?'active':''}" ${v==='review'?'id=reviewTab':''} ${view===v?'aria-current="page"':''} onclick="route('${v}')">${icon(g,19)}${t}</button>`).join('')}<div class=stats><span class=badge>${icon('star',23)}${xp()} XP</span><span class=level>Level ${1+Math.floor(xp()/200)}</span><button aria-label="Settings" title="Settings" class=theme onclick="mode()"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h4m4 0h10M3 12h10m4 0h4M3 18h4m4 0h10"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="9" cy="18" r="2"/></svg></button><button class=account id=account onclick="account()"></button></div></nav>`
+syncReviewTab();state(status)
 }
 function trail(n){
 let [bg,ink]=colors[n%5],count=quests[n][2]-quests[n][1],run=db.runs['test'+n]||db.runs[n]
-return `<button class="trail ${id===n&&!reviewKey?'selected':''}" onclick="dialog.close();${n>=7?'exam':'play'}(${n})"><span class=med style="--t:${bg};--c:${ink}">${icon(glyphs[n])}</span><span>${names[n]}<small>${run?.end?'Resume simulation · ':run&&n!==id?'Resume practice · ':''}${n===5?'Email & essay':n===6?'Written notes':count+' questions'}</small></span>${db.wins[n]?'<span class=won>'+icon('check')+'</span>':'<span class=ring></span>'}</button>`
+return `<button class="trail ${id===n&&!reviewKey?'selected':''}" onclick="dialog.close();${n>=7?'exam':'play'}(${n}${n<5&&run?.end?',true':''})"><span class=med style="--t:${bg};--c:${ink}">${icon(glyphs[n])}</span><span>${names[n]}<small>${run?.end?'Resume simulation · ':run&&n!==id?'Resume practice · ':''}${n===5?'Email & essay':n===6?'Written notes':count+' questions'}</small></span>${db.wins[n]?'<span class=won>'+icon('check')+'</span>':'<span class=ring></span>'}</button>`
 }
 function menu(){return `<div class="row between"><h2>Quest trail</h2><span class=small>${order.slice(0,7).filter(n=>db.wins[n]).length} / 7</span></div><div class=eyebrow>Citizenship</div>${order.slice(0,3).map(trail).join('')}<div class=eyebrow>Prøve i Dansk 3</div>${order.slice(3,7).map(trail).join('')}<div class=gap>${btn(icon('cup')+' Full exams',"dialog.close();route('exams')",'soft','style="width:100%"')}</div>`}
 function showMenu(){dialog.innerHTML='<button class=link style="float:right;margin-left:12px" onclick="dialog.close()">Close</button>'+menu();dialog.showModal()}
@@ -1635,7 +1799,7 @@ if(!sim)$('#unitTest').querySelectorAll('input').forEach((el,j)=>addAI(el.closes
 $('#unitTest').onsubmit=e=>{
 e.preventDefault();let score=0
 e.target.querySelectorAll(':scope > .panel > label > input').forEach((el,j)=>{el.disabled=true;let q=list[j],yes=normDA(el.value)===normDA(q.key);if(el.value.trim())livMark('chapter:'+h+':'+j,yes);score+=Number(yes);el.parentNode.nextElementSibling.innerHTML='<div class=reading>'+(yes?'✓ Correct':'Review · '+q.key)+'<br>'+q.full+(q.rule?'<br>'+q.rule:'')+'</div>'})
-c.tests[h]=Math.max(c.tests[h]||0,score);eventDay('test:'+h);save();nav();e.target.querySelector(':scope > button').remove()
+completeSimulation();e.target.onsubmit=evt=>evt.preventDefault();c.tests[h]=Math.max(c.tests[h]||0,score);eventDay('test:'+h);save();nav();e.target.querySelector(':scope > button').remove()
 $('#grade').innerHTML='<h2 class=gap>'+score+'/6 · '+(score>=5?'Passed':'Review the corrections')+'</h2>'+btn('Retake','chapterTest('+h+')')+' '+(score>=5&&h<23?btn('Next chapter','learn('+(h*3+3)+')','primary'):btn('Course','courses('+Math.floor(h/6)+')','primary'))
 $('#grade').scrollIntoView()
 }
@@ -1651,6 +1815,10 @@ if(!sim)$('#placement').querySelectorAll('input').forEach((el,j)=>addAI(el.close
 $('#placement').onsubmit=e=>{
 e.preventDefault();let scores=[0,0,0,0]
 e.target.querySelectorAll(':scope > .panel > label > input').forEach((el,j)=>{let q=list[j],yes=normDA(el.value)===normDA(q.key);scores[Math.floor(j/4)]+=Number(yes);el.parentNode.nextElementSibling.innerHTML='<div class=reading>'+(yes?'✓ ':'')+q.full+'<br>'+lessons[q.i][2]+'</div>'})
+if(sim){
+ completeSimulation();e.target.onsubmit=evt=>evt.preventDefault()
+ e.target.querySelectorAll('input,button').forEach(el=>el.disabled=true)
+}
 let level=scores.findIndex(n=>n<3);if(level<0)level=3
 $('#suggestion').innerHTML='<div class="panel body"><h2>Try '+stages[level]+'</h2><p>'+scores.map((n,j)=>stages[j].split(' ')[0]+' '+n+'/4').join(' · ')+'</p><p>Start with the first stage below 3/4, or the final stage if you passed all four. Scroll up for solutions.</p>'+btn('Open stage','courses('+level+')','primary')+'</div>'
 $('#suggestion').scrollIntoView()
@@ -2423,6 +2591,7 @@ case '#practice':focusHub();break
 case '#course':courses();break
 case '#exams':route('exams');break
 case '#civics':livCivics();break
+case '#review':route('review');break
 case '#coach':livOpen();break
 case '#possessives':formRound(6);break
 case '#indirect':formRound(7);break
@@ -2437,14 +2606,18 @@ function route(v){dialog.close();daily=false
 if(v==='map')return home()
 if(v==='words')return wordsOpen()
 if(v==='practice')return courses()
-clearInterval(timer);view=v;reviewKey=null;nav();scrollTo(0,0)
+clearInterval(timer);view=v;r=id=reviewKey=null;nav();scrollTo(0,0)
 let html=''
 if(v==='exams')html=`${guideShortcuts()}<h1>Exam room</h1><p>Choose an adapted paper. Timed attempts reveal solutions after submission.</p>${focusIntro()}<div class="panel body"><h2>Indfødsretsprøven</h2><p>Pass with 36 of 45, including 4 of the 5 values questions. Answer as of the date of the exam.</p>${[10,9].map(trail).join('')}</div><div class="panel body"><h2>PD3 & residence</h2>${[7,8].map(trail).join('')}<p class=small>The residence test is separate from citizenship. PD3 here covers reading sections 2A, 2B and 3. Open the writing studio below for an email and essay.</p></div><div class="panel body"><h2>PD3 · Writing</h2><p>Summer 2022 and extra tasks from 2023 · 150-minute practice timer, a chart and draft feedback.</p>${btn('Open writing studio','play(5)','primary')}${btn('Test simulation · 150 min','writingTest()','soft gap')}</div><div class="panel body"><h2>Official resources</h2><p>${link(files[12],'Citizenship syllabus')} · ${link(files[13],'PD3 requirements')} · ${link('https://uim.dk/arbejdsomraader/statsborgerskab/udenlandske-statsborgere/betingelser/danskkundskaber','Language rules and PD2 exceptions')}</p>Practice scores are for study only. Check current eligibility separately.</div>`
-if(v==='review'){let keys=Object.keys(db.errors);html=`<h1>Review mistakes</h1>${courseReview()}<div class="panel body"><h2>Exam practice</h2>${keys.length?keys.map(key=>{let [g,i]=key.split(':');return `<button class=item onclick="retry('${key}')"><span><small>${exams[g][1]} · ${qno(+g,+i)}</small>${bank[g][i].text}</span><strong class=link>Retry</strong></button>`}).join(''):'<h2>No exam mistakes to review</h2><p>Missed questions appear here until you answer them correctly.</p>'+btn('Practise now','resumePractice()','primary')}</div>`}
+if(v==='review'){let keys=Object.keys(db.errors);html=`<h1>Review mistakes</h1>${writtenReview()}${courseReview()}<div class="panel body"><h2>Exam practice</h2>${keys.length?keys.map(key=>{let [g,i]=key.split(':');return `<button class=item onclick="retry('${key}')"><span><small>${exams[g][1]} · ${qno(+g,+i)}</small>${bank[g][i].text}</span><strong class=link>Retry</strong></button>`}).join(''):'<h2>No exam mistakes to review</h2><p>Missed questions appear here until you answer them correctly.</p>'+btn('Practise now','resumePractice()','primary')}</div>`}
 if(v==='progress')html=`<h1>Your progress</h1>${livTile()}<div class="panel body"><h2>Level ${1+Math.floor(xp()/200)} · ${xp()} XP</h2>${meter(xp()%200,200)}<div class=resultbox><div class=metric><strong>${200-xp()%200}</strong><small>XP to level ${2+Math.floor(xp()/200)}</small></div><div class=metric><strong>${Object.keys(db.mastered).length}</strong><small>Solved</small></div><div class=metric><strong>${Object.keys(db.wins).length}</strong><small>Badges</small></div></div>${Object.keys(db.wins).map(n=>`<div class="row gap">${icon('cup')} ${names[n]}</div>`).join('')}</div><div class="panel body"><h2>Written course</h2><p>${Object.keys(study().done).length} / 72 lessons · ${Object.values(study().tests).filter(t=>t>=5).length} / 24 tests passed</p>${meter(Object.keys(study().done).length,72)}${btn('Open course','courses()','soft gap')}</div>${progressDetail()}<div class="panel body"><h2>Attempts</h2>${db.history.map(h=>`<div class=item><span>${names[h.id]}<small>${esc(h.msg)}</small></span><small>${esc(h.date)}</small></div>`).join('')||'Complete a quest to save your first score.'}</div><p class=small>${user?'Cloud progress · drafts stay on this device':'Log in to sync progress across devices.'}</p>`
 let heading=html.match(/<h1>(.*?)<\/h1>/)[1]
 let tagline={review:'Revisit a question until it clicks.',exams:'Choose an exam and practise at your own pace or against the clock.',progress:'5 XP per new correct answer, plus quest bonuses.'}
 main.innerHTML='<div class=page><div class="scene panel">'+scene+'<div class=eyebrow>Danskdag</div><h1>'+heading+'</h1><div class=small style="max-width:62%">'+tagline[v]+'</div></div>'+html.replace(/<h1>.*?<\/h1>/,'').replace('<p>Choose an adapted paper. Timed attempts reveal solutions after submission.</p>','')+'</div>'
+}
+function completeSimulation(){
+ const label=main.querySelector('.simLabel')
+ if(label){label.className='simComplete';label.textContent='Submitted · Review';companion?.update()}
 }
 function modePicker(test,minutes,active=false){
 return active?'<div class="simLabel">'+icon('clock',17)+' Test simulation · Help off</div>':
@@ -2649,7 +2822,8 @@ function formRound(topic,remaining=false,firstIndex=-1){
  function draw(){
   let i=queue[step]
   if(i===undefined){
-   coursePage(`<section class="panel body chartCoach formCoach"><div class=eyebrow>Round complete</div><h1>${score} / ${queue.length} correct</h1>
+   coursePage(`<section class="panel body chartCoach formCoach"><div class=eyebrow>Round complete</div><h1>${queue.length===skipped.length?'All sentences skipped':score+' / '+(queue.length-skipped.length)+' correct'}</h1>
+   ${skipped.length?'<p>Skipped sentences stay available and do not count as mistakes.</p>':''}
    ${skipped.length?btn('Return to skipped · '+skipped.length,'','soft','id=returnForms'):''}
    ${misses.map(n=>'<p class=reading lang=da>'+formRows[n][0].replace('___','<strong>'+formRows[n][1]+'</strong>')+'</p>').join('')}
    <div class="row wrap gap">${misses.length?btn('Retry this round’s mistakes','','primary','id=retryForms'):topic>=0&&topic<formTopics.length-1?btn('Next round','formRound('+(topic+1)+')','primary'):''}${btn('All rounds','formHub()')}</div></section>`)
@@ -2659,7 +2833,7 @@ function formRound(topic,remaining=false,firstIndex=-1){
    return
   }
   let q=formQuestion(i),[sentence,key,why,trap,tip]=formRows[i]
-  coursePage(`<div class="chartCoach formCoach"><div class="row wrap between">${btn('← All rounds','formHub()','soft compact')}${modePicker("miniTest('forms')")}</div>
+  coursePage(`<div class="chartCoach formCoach"><div class="row wrap between">${btn('← All rounds','formHub()','soft compact')}${modePicker("miniTest('forms',"+(topic<0?JSON.stringify(queue):topic)+")")}</div>
   <section class="panel body"><div class=eyebrow>Original practice · ${formTopics[Math.floor(i/6)]} · ${step+1} / ${queue.length}</div>${meter(step,queue.length)}
   <h1 lang=da id=formSentence data-liv-topic="${esc(q.prompt)}">${sentence.replace('___','<span class="wordGap">___</span>')}</h1><form id=formTask><label lang=da for=formAnswer>${q.prompt.slice(0,-sentence.length)}</label>
   <input id=formAnswer aria-describedby=formSentence lang=da required maxlength=60 autocomplete=off autocapitalize=none spellcheck=false pattern=".*\\S.*" placeholder="Skriv dit svar">
@@ -2685,7 +2859,7 @@ function formRound(topic,remaining=false,firstIndex=-1){
 }
 
 function buildTest(type,index){
-if(type==='forms')return formRows.map((_,i)=>formQuestion(i))
+if(type==='forms')return formRows.flatMap((_,i)=>(Array.isArray(index)?index.includes(i):index==null||Math.floor(i/6)===index)?[{...formQuestion(i),formId:i}]:[])
 if(type==='chart')return chartQuestions()
 if(type==='set')return (daily==='set'?db.focus:db.day).keys.map(bankRow)
 if(type==='talk')return dialogues[index].slice(5).map(row=>({prompt:row[0]+' · '+row[1]+(row[2].includes('[')?' '+row[2].replace(/\[.*?\]/,'___'):''),choices:row.length===8?mixWords([row[2],row[4],row[6]]):null,key:talkKey(row),why:row[3],tiles:row.length===4?mixWords(row[2].split(' ')):null}))
@@ -2694,8 +2868,18 @@ if(type==='facts')return sheets.map(([p,t,prompt,key,b,c,why])=>({prompt,key,cho
 if(type==='themes')return themeData.slice(index*6,index*6+6).flatMap(([title,ids,v,x,y,z,q,a,b,c,why])=>[{prompt:v,key:x,choices:mixWords([x,y,z])},{prompt:q,key:a,choices:mixWords([a,b,c]),why}])
 if(type==='words')return [...new Set(deck)].slice(0,20).map(key=>{let [da,en,uk]=term(key);return {prompt:en+' · '+uk,key:da}})
 }
-function miniTest(type,index=0){
-let list=buildTest(type,index)
+function miniTest(type,index=type==='forms'?null:0){
+const list=buildTest(type,index)
+// Keep an unfinished round and its inputs in memory only for this check.
+const wasSet=daily==='set',previousView=view,y=window.scrollY||0,owner=epoch
+const practice=type!=='set'&&main?.firstElementChild
+function returnToPractice(){
+ if(owner!==epoch)return
+ if(type==='set')return wasSet?focusNext():dailyStart()
+ if(!practice)return home()
+ view=previousView;nav();main.replaceChildren(practice);scrollTo(0,y)
+ main.querySelector('.modeBar button')?.focus({preventScroll:true})
+}
 if(!list?.length||!confirm('Start a separate '+list.length+'-question simulation? You can edit answers until submission. Help and results stay hidden. Leaving ends this short attempt.'))return
 coursePage(`<div class="panel body simPage">${modePicker('',0,true)}<h1>${list.length} questions</h1>${type==='forms'?'<p>Original grammar practice</p>':''}${type==='chart'?'<p>Original writing skills check · Fictional figures</p>':''}<p>Untimed skills check. Submit once to see your results.</p><form id=simForm>${list.map((q,j)=>`<fieldset class=simItem><legend>${j+1}. ${esc(q.prompt)}</legend>${q.reading||q.passage?'<div class=reading>'+esc(q.reading||q.passage)+'</div>':''}${q.choices?q.choices.map((v,n)=>'<label><input type=radio name=q'+j+' value='+n+'> '+esc(v)+'</label>').join(''):(q.tiles?'<p>'+esc(q.tiles.join(' · '))+'</p>':'')+'<input autocomplete=off autocorrect=off autocapitalize=none spellcheck=false aria-label="Answer '+(j+1)+'" name=q'+j+'>'}<div class=simReview></div></fieldset>`).join('')}<button class="action primary">Submit test</button></form><div id=simResult role=status></div></div>`)
 $('#simForm').onsubmit=e=>{
@@ -2704,13 +2888,29 @@ let form=e.target,data=new FormData(form),score=0,answers=list.map((q,j)=>{let v
 if(answers.some(s=>!s)&&!confirm('Submit with unanswered questions?'))return
 form.querySelectorAll('fieldset').forEach((el,j)=>{
 let q=list[j],correct=(type==='talk'?talkNorm:normDA)(answers[j])===(type==='talk'?talkNorm:normDA)(q.key)
-if(answers[j])livMark(type==='forms'?'form:'+j:type==='chart'?'chart:'+j:type==='lesson'?'lesson:'+index+':'+j:type==='talk'?'talk:'+index+':'+j:'sim:'+index+':'+j,correct)
-score+=Number(correct);el.disabled=true
-el.querySelector('.simReview').innerHTML='<div class=reading><b>'+(correct?'✓ Correct':'Answer · '+esc(q.key))+'</b><p>'+esc(q.why||q.rule||'')+'</p></div>'
+if(answers[j])livMark(type==='forms'?'form:'+q.formId:type==='chart'?'chart:'+j:type==='lesson'?'lesson:'+index+':'+j:type==='talk'?'talk:'+index+':'+j:'sim:'+index+':'+j,correct)
+if(!correct)el.dataset.retry='true'
+score+=Number(correct);el.querySelectorAll('input').forEach(input=>input.disabled=true)
+el.querySelector('.simReview').innerHTML='<div class=reading><b>'+(correct?'✓ Correct':(answers[j]?'Correction':'Unanswered')+' · '+esc(q.key))+'</b><p>'+esc(q.why||q.rule||'')+'</p></div>'
 })
 form.querySelector('button').remove();form.onsubmit=e=>e.preventDefault()
-$('#simResult').innerHTML='<h2>'+score+' / '+list.length+' correct</h2><p>Review the answers above.</p>'+btn('Back to practice',type==='chart'?'chartCoach()':type==='forms'?'formHub()':'home()')
-$('#simResult').scrollIntoView();eventDay('simulation:'+type+index);save()
+completeSimulation()
+const missed=Array.from(form.querySelectorAll('fieldset[data-retry]'))
+const blanks=answers.filter(v=>!v).length
+for(const [i,el] of missed.entries()){
+ el.tabIndex=-1
+ const next=document.createElement('button')
+ next.type='button';next.className='link reviewStep';next.textContent=i+1<missed.length?'Next correction →':'Back to results'
+ next.onclick=()=>focusCorrection(missed[i+1]||$('#simResult'))
+ el.querySelector('.simReview').append(next)
+}
+function focusCorrection(el){el.focus({preventScroll:true});el.scrollIntoView({block:'start'})}
+$('#simResult').innerHTML='<h2>'+score+' / '+list.length+' correct</h2><p>'+(missed.length?(blanks?blanks+' unanswered. ':'')+'Jump to each correction to see the answer.':'Every answer was correct.')+'</p>'+(missed.length?btn('Review corrections · '+missed.length,'','primary gap','id=simCorrections type=button'):'')+btn('Back to practice','','soft gap','id=simBack type=button')
+$('#simBack').onclick=returnToPractice
+$('#simResult').tabIndex=-1
+if(missed.length)$('#simCorrections').onclick=()=>focusCorrection(missed[0])
+focusCorrection($('#simResult'))
+eventDay('simulation:'+type+(Array.isArray(index)?'retry':index??0));save()
 }
 }
 function sheetMode(n,testing){
@@ -2753,21 +2953,52 @@ let title=daily==='set'?focusTopics[db.focus.topic]:daily?'Five for today':revie
 let page=k<3?3+Math.floor(pos/5):k===3?(pos<3?2:pos<8?3:4):k===4?pos+3:1
 main.innerHTML=`<div class=layout><section><div class="mobile between"><button class="row link" onclick="showMenu()">${icon('list')} Quest trail</button><small>${sub}</small></div><div class=panel><div class=scene>${scene}<div class=eyebrow>${sub} &nbsp; / &nbsp; ${exams[k][1]}</div><h1>${title}</h1><div class="row small">${daily?names[id]:reviewKey?'One more try':r.end&&id!==5?icon('clock',18)+'<span id=time>Timed exam</span>':id===5?'Email and essay':id===6?'Plan a response':(b-a)+' questions &nbsp; · &nbsp; '+reward(id)+' XP badge'}</div></div><div class=body>${content}</div></div><div class=foot>Adapted from ${exams[k][0]} · ${r.end?'Test simulation':link(files[k]+'#page='+page,'Original paper')}${k===3?' · '+link(files[10],'Reading text'):''}${k===5?' · '+link(files[11]+'#page=8','Examiner prompts'):''} · ${user?"Account progress":"Guest progress on this device"}</div></section><aside class="panel side">${daily==='set'?btn('Return to sets','focusHub()'):(id>=7||r.end)&&!reviewKey?examNav():menu()}</aside></div>`
 }
-function examNav(){return '<h2>Answer sheet</h2><div class="row wrap gap">'+Array.from({length:b-a},(_,j)=>`<button class="num ${j+a===pos?'primary':r.answers[j+a]?'good':''}" onclick="jump(${j+a})">${j+1}</button>`).join('')+'</div><p class=small>'+Object.keys(r.answers).length+' of '+(b-a)+' answered</p>'+btn('Back to exams',"route('exams')",'soft gap')}
+function examNav(){
+ const count=Object.keys(r.end?r.answers:r.locked).length
+ const entries=Array.from({length:b-a},(_,j)=>{
+  const i=a+j,state=r.locked[i]?'Checked':r.answers[i]?'Selected':'Unanswered'
+  return '<button class="num '+(i===pos?'primary':state==='Checked'?'good':r.answers[i]?'marked':'')+'" aria-label="Question '+(j+1)+' · '+state+'" '+(i===pos?'aria-current="step"':'')+' onclick="jump('+i+')">'+(j+1)+'</button>'
+ })
+ return '<h2>Answer sheet</h2><div class="row wrap gap sheetButtons">'+entries.join('')+'</div><p class=small>'+count+' of '+(b-a)+(r.end?' answered':' checked')+'</p>'+btn('Back to exams',"route('exams')",'soft gap')
+}
+function nextUnchecked(){
+ for(let step=1;step<b-a;step++){
+  const i=a+(pos-a+step)%(b-a)
+  if(!r.locked[i])return i
+ }
+}
+function deferQuestion(){
+ if(!r||r.end||r.locked[pos])return
+ if(daily){
+  const set=daily==='set'?db.focus:db.day,i=set.done.length
+  if(i+1>=set.keys.length)return daily==='set'?focusHub():home()
+  set.keys.push(set.keys.splice(i,1)[0])
+  save()
+  return daily==='set'?focusNext():dailyStep()
+ }
+ if(reviewKey)return route('review')
+ const next=nextUnchecked()
+ if(next!=null)return jump(next)
+ return id>=7?route('exams'):home()
+}
 function render(){
 profile();
 shown=false;scrollTo(0,0)
 if(k>3)return writeTask()
 let batch=daily==='set'?db.focus:db.day
+const pending=!daily&&!r.end&&!reviewKey?nextUnchecked():undefined
+const skipLabel=daily?(batch.keys.length-batch.done.length>1?'Skip':'Save & exit'):reviewKey?'Back to review':pending==null?'Save & exit':'Skip'
 chosen=r.answers[pos];let item=bank[k][pos],locked=r.locked[pos],key=exams[k][3][pos],first=pos===a,final=pos+1===b
-shell(`${r.end?modePicker('',0,true):daily?modePicker("miniTest('set')"):reviewKey?'':modePicker('exam('+id+')')}<div class="row step">Question ${daily?batch.done.length+(locked?0:1):pos-a+1} of ${daily?batch.keys.length:b-a}${daily?meter(batch.done.length,batch.keys.length):meter(pos-a+(locked?1:0),b-a)}<span class=tag>${r.end?'Timed':daily==='set'?'Practice set':daily?'Daily':reviewKey?'Review':'Practice'}</span></div>
+shell(`${r.end?modePicker('',0,true):daily?modePicker("miniTest('set')"):reviewKey?'':modePicker('exam('+id+')')}<div class="row step">Question ${daily?batch.done.length+(locked?0:1):pos-a+1} of ${daily?batch.keys.length:b-a}${daily?meter(batch.done.length,batch.keys.length):meter(Object.keys(r.end?r.answers:r.locked).length,b-a)}<span class=tag>${r.end?'Timed':daily==='set'?'Practice set':daily?'Daily':reviewKey?'Review':'Practice'}</span></div>
 ${item.reading?'<div class=reading lang=da>'+item.reading+'</div>':''}<h2 class=question lang=da>${item.text}</h2><div id=options lang=da>${item.choices.map((t,i)=>{let l=letters[i],selected=l===chosen,state=locked?(l===key?'good':selected?'bad':''):selected?'pick':''
 return `<button class="answer ${state}" aria-pressed="${selected}" onclick="pick('${l}')" ${locked?'disabled':''}><span class=num>${l}</span><span>${t}</span>${locked?state?'<span class=spacer>'+icon(state==='good'?'check':'cross')+'</span>':'':'<span class=radio></span>'}</button>`}).join('')}</div>
 <div aria-live=polite id=feedback>${locked?feedback():''}</div>
 ${r.end?`<div class="row actions">${!first?btn('Previous','jump(pos-1)','soft compact'):''}${btn(final?'Submit exam':'Next question','advance()','primary check')}${btn('Answer sheet','mobileNav()','soft mobile')}</div>`:`<div class=practiceTools>
-<div class="row actions" role=group aria-label="Question actions">${locked||r.end?btn(daily?(batch.done.length===batch.keys.length?'See results':'Next question'):reviewKey?'Back to review':final?(r.end?'Submit exam':'Finish quest'):'Next question','advance()','primary check'):btn('Check answer','check()','primary check',chosen?'':'disabled')}
+<div class="row actions" role=group aria-label="Question actions">${locked||r.end?btn(daily?(batch.done.length===batch.keys.length?'See results':'Next question'):reviewKey?'Back to review':pending==null?(id>=7?'See results':'Finish quest'):pending<pos?'Return to skipped':'Next question','advance()','primary check'):btn('Check answer','check()','primary check',chosen?'':'disabled')}
+${!locked?btn(skipLabel,'deferQuestion()','soft compact deferBtn','data-defer type=button'):''}
 ${first?'':btn('<span aria-hidden=true>←</span><span>Previous</span>','jump(pos-1)','soft compact prevAction','aria-label="Previous question"')}
 ${btn(icon('book',18)+' Word help','hint()','compact wordToggle','aria-expanded="false" aria-controls="hints"')}</div>
+${id>=7&&!reviewKey?btn('Answer sheet','mobileNav()','link mobile sheetJump'):''}
 <div id=hints aria-live=polite></div><div id=askQuestion></div></div>`}`)
 if(!r.end)addAI($('#askQuestion'),()=>exams[k][1]+'\n'+aiQuestion(item,item.choices[letters.indexOf(chosen)])+(r.locked[pos]?'\nExplanation: '+item.why:''),names[id])
 if(r.end&&$('#time'))clock()
@@ -2788,6 +3019,10 @@ chosen=l;r.answers[pos]=l;save()
 document.querySelectorAll('.answer').forEach((el,i)=>{el.classList.toggle('pick',letters[i]===l);el.setAttribute('aria-pressed',letters[i]===l)})
 $('.check').disabled=false
 if((id>=7||r.end)&&!reviewKey){$('aside').innerHTML=examNav()}
+if(r.end){
+ const progress=main.querySelector('.step .meter i')
+ if(progress)progress.style.width=100*Object.keys(r.answers).length/(b-a)+'%'
+}
 }
 function track(g,i,answer){
 if(answer)record(g,i,answer===exams[g][3][i],answer);
@@ -2801,10 +3036,11 @@ return `<div class="note ${ok?'good':'bad'}"><div class="row between wrap"><stro
 }
 function explain(el){let panel=el.parentNode.nextElementSibling;panel.hidden=!panel.hidden;el.setAttribute('aria-expanded',!panel.hidden);if(!panel.hidden)panel.scrollIntoView({block:'nearest'})}
 function check(){
-if(!chosen||r.locked[pos]||r.end)return
+if(!r||!chosen||r.locked[pos]||r.end)return
 r.locked[pos]=track(k,pos,chosen)||1;if(daily==='set')db.focus.done.push(chosen);else if(daily){db.day.done.push(chosen);if(chosen===exams[k][3][pos])db.day.right++}save();let y=scrollY,tools=$('.practiceTools')
 render()
 if(tools){
+ tools.querySelector('[data-defer]')?.remove()
  tools.querySelector('.check').replaceWith($('.practiceTools .check'))
  $('.practiceTools').replaceWith(tools)
 }
@@ -2816,10 +3052,13 @@ if(r?.end&&Date.now()>=r.end)return clock()
 if(daily==='set')return focusNext()
 if(daily)return dailyStep()
 if(reviewKey)return route('review')
+if(!r.end){
+ if(!r.locked[pos])return
+ const next=nextUnchecked()
+ return next==null?finish():jump(next)
+}
 if(pos+1<b)return jump(pos+1)
-let missing=Array.from({length:b-a},(_,j)=>a+j).find(i=>r.end?!r.answers[i]:!r.locked[i])
-if(missing!==undefined&&!r.end)return jump(missing)
-if(!r.end)return finish()
+let missing=Array.from({length:b-a},(_,j)=>a+j).find(i=>!r.answers[i])
 dialog.innerHTML='<h2>Submit your answers?</h2><p>'+(b-a-Object.keys(r.answers).length)+' unanswered. Unanswered questions count as incorrect.</p><div class="row gap">'+btn('Submit exam','dialog.close();finish()','primary')+btn('Keep reviewing','dialog.close()'+(missing!==undefined?';jump('+missing+')':''))+'</div>';dialog.showModal()
 }
 function finish(){
@@ -3064,7 +3303,7 @@ if(pos&&!/(derimod|dog|fordi|selvom|derfor|mens|alligevel|på den|men\b)/iu.test
 $('#tips').innerHTML='<div class=reading><b>Writing checks</b><p>'+ (h.join('</p><p>')||'No issues caught by the basic checks.')+'</p><p class=small>Rule-based suggestions only. Review meaning, accuracy and task coverage yourself.</p></div>'
 }
 document.addEventListener('keydown',ev=>{
-if(ev.target.closest?.('#companion,.askWrap,.askNow,#vocabBubble,.vocabRoot')||dialog.open||ev.ctrlKey||ev.altKey||ev.metaKey||!$('#options')||ev.target.tagName==='TEXTAREA'||ev.repeat)return
+if(ev.defaultPrevented||ev.isComposing||ev.target.isContentEditable||ev.target.closest?.('input,select,textarea,#companion,.askWrap,.askNow,#vocabBubble,.vocabRoot')||dialog.open||ev.ctrlKey||ev.altKey||ev.metaKey||!$('#options')||ev.target.tagName==='TEXTAREA'||ev.repeat)return
 if(ev.key==='Enter'&&ev.target===document.body){ev.preventDefault();$('.check')?.click();return}
 let l=ev.key.toUpperCase();if(l.length===1&&letters.includes(l)&&letters.indexOf(l)<bank[k][pos].choices.length)pick(l)
 })
@@ -3185,13 +3424,14 @@ function vocabSave(word,lang,meaning,origin){
  v.meaning=meaning.trim().slice(0,200);v.source=origin;save()
  return v
 }
-function vocabBlocked(){return dialog.open||!!main.querySelector('.simLabel')||!!main.querySelector('[data-vocab-training]')}
+function vocabBlocked(){return dialog.open||!!$('#livDrawer:not([hidden])')||!!main.querySelector('.simLabel')||!!main.querySelector('[data-vocab-training]')}
 function vocabHit(x,y){
  let point=document.caretPositionFromPoint?.(x,y),fallback=!point&&document.caretRangeFromPoint?.(x,y)
  let node=point?.offsetNode||fallback?.startContainer,offset=point?.offset??fallback?.startOffset
  if(!node||node.nodeType!==3||!main.contains(node))return
  let el=node.parentElement
- if(el.closest('textarea,input,select,script,style,svg,.askWrap,.modeBar,.guideNav,.vocabRoot,.actions,.labNav,.eyebrow,[hidden],.foot'))return
+ if(el.closest('textarea,input,select,script,style,svg,.askWrap,.modeBar,.guideNav,.vocabRoot,.actions,.labNav,.eyebrow,[hidden],.foot,#livWelcome,.livCounts,.livTile,.talkBanner,.chatBar,.step,.scene,.week,.guideNav,.intro,.statline,.mini,.map,#stop,.trail,.side,.labTitle,.tag,.small,.formButtons,.simComplete'))return
+ if(el.closest('[lang=en],[lang=uk],[lang=ru]')&&!el.closest('[lang=da]')&&!el.closest('.reading,.question,.challenge,.sheetItem,#controls,.study,.labLayout,.cardface,.guide,.details,.item,.talkStage'))return
  let control=el.closest('button,a,summary,label')
  if(control&&!control.matches('.answer,.talkChoice,[data-word],.challenge button,#pool button,#placed button,.item,.topicTiles button,[lang=da],label:has([data-point])')&&!el.closest('[lang=da]'))return
  let range=document.createRange()
@@ -3217,7 +3457,7 @@ function placeVocab(){
  box.style.top=Math.max(margin,Math.min(innerHeight-box.offsetHeight-margin,top))+'px'
 }
 function offerVocab(hit){
- if(!hit.node.isConnected||vocabBlocked())return
+ if(!hit.node.isConnected||vocabBlocked()||!main.contains(hit.node))return
  vocabClose();vocabHover=hit
  let mark=document.createElement('span'),box=document.createElement('div'),rect=hit.rect
  mark.id='vocabMark';Object.assign(mark.style,{left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',height:rect.height+'px'})
@@ -3234,11 +3474,11 @@ function bindVocab(){
    if(vocabTouch&&Math.hypot(e.clientX-vocabTouch.x,e.clientY-vocabTouch.y)>9){clearTimeout(vocabHold);vocabTouch=null}
    return
   }
-  if(e.buttons||vocabHover?.pinned||vocabBlocked())return
+  if(e.buttons||vocabHover?.pinned||vocabBlocked()||e.target.closest('#livWelcome'))return
   clearTimeout(vocabWait)
   let {clientX:x,clientY:y}=e
   vocabWait=setTimeout(()=>{
-   if(vocabHover?.pinned)return
+   if(vocabHover?.pinned||vocabBlocked()||!e.target.isConnected||window.getSelection?.()?.toString())return
    let hit=vocabHit(x,y)
    if(hit&&hit.node===vocabHover?.node&&hit.start===vocabHover.start){clearTimeout(vocabLeave);return}
    if(hit)offerVocab(hit)
@@ -3248,15 +3488,15 @@ function bindVocab(){
  main.addEventListener('pointerleave',()=>{clearTimeout(vocabWait);if(!vocabHover?.pinned)vocabLeave=setTimeout(vocabClose,360)})
  document.addEventListener('pointerdown',e=>{
   if(e.target.closest('#vocabBubble'))return
-  vocabClose();vocabTouch=null
-  if(e.pointerType!=='touch'||vocabBlocked())return
+  vocabClose();vocabTouch=null;vocabMute=0
+  if(!main.contains(e.target)||e.pointerType!=='touch'||vocabBlocked())return
   let hit=vocabHit(e.clientX,e.clientY);if(!hit)return
   vocabTouch={hit,x:e.clientX,y:e.clientY}
   if(hit.control)vocabHold=setTimeout(()=>{vocabMute=Date.now()+850;offerVocab(hit);vocabTouch=null},460)
  },true)
  document.addEventListener('pointerup',e=>{
   clearTimeout(vocabHold)
-  if(vocabTouch&&e.pointerType==='touch'&&!vocabTouch.hit.control)offerVocab(vocabTouch.hit)
+  if(vocabTouch&&e.pointerType==='touch'&&!vocabTouch.hit.control&&Math.hypot(e.clientX-vocabTouch.x,e.clientY-vocabTouch.y)<=9)offerVocab(vocabTouch.hit)
   vocabTouch=null
  },true)
  document.addEventListener('pointercancel',()=>{clearTimeout(vocabHold);vocabTouch=null})
@@ -3303,7 +3543,7 @@ function vocabPanel(box,word,popup=false,lang=db.vocabLang||'en'){
  else {vocabList();box.scrollIntoView({block:'nearest'})}
 }
 function vocabHome(){
- vocabClose();clearInterval(timer);profile();view='words';daily=false;r=null;nav();dialog.close();scrollTo(0,0)
+ vocabClose();clearInterval(timer);profile();view='words';daily=false;r=reviewKey=id=null;nav();dialog.close();scrollTo(0,0)
  main.innerHTML=`<div class="page vocabRoot"><div class="row between wrap"><h1>My vocabulary</h1>${btn('Course cards','wordsOpen()','soft compact')}</div>
  <section class="panel body"><div class=eyebrow>Danish · Personal deck</div>
  <p>Hover over a word in practice and choose Translate. On touchscreens, tap text or hold an answer. Translations are saved automatically.</p>
@@ -3343,6 +3583,7 @@ function vocabGrade(v,known){
  eventDay('vocabulary:'+vocabId(v.word,v.lang));save()
 }
 function vocabTrain(due=false,typed=false){
+ vocabClose();clearInterval(timer);dialog.close();daily=false;r=id=reviewKey=null;view='words';nav();scrollTo(0,0)
  let queue=mixWords(vocabEntries().filter(v=>!due||vocabDue(v))).slice(0,20),total=queue.length,index=0,right=0
  function next(){
   let v=queue[index]
