@@ -250,6 +250,15 @@ dialog{background:var(--surface);color:var(--fg);padding:26px;box-shadow:0 20px 
 .guide .readingClue a{display:inline-block;text-decoration:underline}
 .readingClue :is(summary,a):focus-visible{outline:2px solid currentColor;outline-offset:2px}
 .sheetGrid .sheetItem:has(.readingClue[open]){grid-column:1/-1}
+.essayBalance{margin:16px 0;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--faint);overflow-wrap:anywhere;line-height:1.55}
+.essayBalance summary{cursor:pointer;min-height:44px;padding:10px 0;color:var(--accent);font-weight:750}
+.essayBalance fieldset{border:0;min-width:0;margin:0;padding:0}
+.essayBalance legend{font-weight:700}
+.essayBalance label{display:flex;align-items:flex-start;gap:12px;min-height:48px;cursor:pointer;padding:12px 6px;border-bottom:1px solid var(--line)}
+.essayBalance label:has(:checked){background:var(--surface);border-inline-start:3px solid var(--accent)}
+.essayBalance input[type=checkbox]{width:21px;height:21px;flex:none;margin:3px 0;accent-color:var(--accent)}
+.essayBalance :is(summary,input,a):focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.essayBalance a{color:var(--accent);text-decoration:underline}
 </style>
 <body><header></header><main></main><dialog></dialog>
 <script>
@@ -1826,7 +1835,7 @@ if(!data)data=db.draft.writtenTest={end:Date.now()+150*60000,answers:['','',''],
 function keep(){localStorage.setItem(localKey,JSON.stringify(db))}
 function show(){
 let n=data.part,q=labTasks[n]
-coursePage(`<section class="panel body">${modePicker('',0,true)}<h2>PD3 · Writing</h2><b id=writeTime></b><div class="row wrap gap">${['Email','Essay A','Essay B'].map((l,j)=>btn(l,'',j===n?'primary':'soft','data-part='+j)).join('')}</div>
+coursePage(`<section class="panel body">${modePicker('',0,true)}<h2>PD3 · Writing</h2><small>Adapted practice · Summer 2022</small><br><b id=writeTime></b><div class="row wrap gap">${['Email','Essay A','Essay B'].map((l,j)=>btn(l,'',j===n?'primary':'soft','data-part='+j)).join('')}</div>
 <p>Complete the email and one essay of at least 200 words. Saved on this device.</p><h2>${q[0]}</h2><p>${q[1]}</p>${n===1?labChart():''}<ul>${q[2].map(p=>'<li>'+p+'</li>').join('')}</ul><textarea id=writeExam lang=da rows=12 spellcheck=false autocomplete=off autocorrect=off autocapitalize=none aria-label="Test response"></textarea><p id=writeCount></p>${btn('Submit writing','','primary','id=writeSubmit')}</section>`)
 let t=$('#writeExam');t.value=data.answers[n];$('#writeCount').textContent=words(t.value)+' words'
 t.oninput=()=>{if(Date.now()>=data.end)return done();data.answers[n]=t.value;$('#writeCount').textContent=words(t.value)+' words';keep()}
@@ -1835,7 +1844,8 @@ $('#writeSubmit').onclick=()=>{if(confirm('Submit these drafts and finish the si
 function tick(){let secs=Math.ceil((data.end-Date.now())/1000);if(secs<=0)return done();$('#writeTime').textContent=Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0')+' left'}
 timer=setInterval(tick,500);tick()
 }
-function done(){data.finished=true;keep();coursePage('<h1>Writing submitted</h1><p>Self-review · No official grade</p>'+data.answers.map((v,j)=>'<section class="panel body"><h2>'+labTasks[j][0]+' · '+words(v)+' words</h2><p style="white-space:pre-wrap">'+esc(v)+'</p><div id=writeReview'+j+'></div></section>').join('')+btn('New simulation',"if(confirm(\'Replace this submitted writing test?\')){delete db.draft.writtenTest;writingTest(true)}")+btn('Writing studio','play(5)'))
+function done(){data.finished=true;keep();coursePage('<h1>Writing submitted</h1><p>Adapted from Summer 2022 · Self-review · No official grade</p>'+data.answers.map((v,j)=>'<section class="panel body"><h2>'+labTasks[j][0]+' · '+words(v)+' words</h2><p style="white-space:pre-wrap">'+esc(v)+'</p>'+essayBalance(j,v)+'<div id=writeReview'+j+'></div></section>').join('')+btn('New simulation',"if(confirm(\'Replace this submitted writing test?\')){delete db.draft.writtenTest;writingTest(true)}")+btn('Writing studio','play(5)'))
+bindBalance(main)
 data.answers.forEach((v,j)=>{if(v)addAI($('#writeReview'+j),()=>v,'Writing review',true)})}
 keep();if(data.finished)done();else show()
 }
@@ -2036,7 +2046,7 @@ main.innerHTML=`<div class=lab>${modePicker('writingTest()',150)}<div class="row
 <p class=small>${extra?'Extra practice adapted from summer 2023. These drafts are separate from the 2022 quest.':'Summer 2022 · Complete the email and either essay. The optional timer keeps running when you leave.'}</p>
 <button class="action soft labJump" onclick="document.getElementById('labText').scrollIntoView();document.getElementById('labText').focus({preventScroll:true})">Jump to draft ↓</button><div class=labLayout><section class="panel body"><div class=eyebrow>${extra?'Extra practice':'Your brief'} · ${essay?'Essay':'Email'}</div><h2 lang=da>${task[0]}</h2><p lang=da>${task[1]}</p>${n===1?labChart():''}<div class="row between"><b>Task checklist</b><small id=partCount></small></div>
 ${task[2].map((s,j)=>`<label class=labPoint lang=da><input type=checkbox data-point=${j} ${db.draft[checks][j]?'checked':''}><span>${s}</span></label>`).join('')}
-<p class=small>Tick each point after you cover it. ${essay?'Spend about half the essay on the final point.':''}</p>
+<p class=small>Tick each point after you cover it. ${essay?'Spend about half the essay on the final point. Choose Check writing to measure your discussion.':''}</p>
 ${!extra?link(files[4]+'#page='+(n+3),'Original paper ↗'):link(files[13],'Official PD3 format ↗')}
 <details class=gap><summary>Planning advice</summary><p>${task[3]}</p></details>
 <details class=gap><summary>Example response · ${words(task[4])} words</summary><p class=small>Original model for comparison. Other answers can work.</p><div lang=da style="white-space:pre-line">${task[4]}</div></details></section>
@@ -2066,6 +2076,40 @@ document.querySelectorAll('[data-point]').forEach(x=>x.onchange=()=>{db.draft[ch
 document.querySelectorAll('[data-letter]').forEach(x=>x.onclick=()=>{t.setRangeText(x.dataset.letter,t.selectionStart,t.selectionEnd,'end');t.focus();t.oninput()})
 refresh();labVersions();clearInterval(timer);timer=setInterval(labClock,1000);labClock()
 }
+function essayBalance(task,text){
+ if(![1,2,4].includes(task)||!text.trim())return ''
+ const paragraphs=text.split(/\n+/).map(s=>s.trim()).filter(Boolean)
+ const label=task===1?'society and climate':task===2?'leadership':'health at work'
+ return '<details class="essayBalance" data-essay="'+task+'"><summary>Check discussion length · '+label+'</summary>'+
+ '<p lang="da">'+esc(labTasks[task][2][2])+'</p>'+
+ '<p>Mark the paragraphs that answer this final point. Aim for roughly half the essay. This is a self-check, not a grade.</p>'+
+ (paragraphs.length===1?'<p>One paragraph detected. To measure a shorter section, put a line break before and after the discussion in your practice draft.</p>':'')+
+ '<fieldset><legend>Discussion paragraphs</legend>'+paragraphs.map((s,i)=>
+ '<label><input type="checkbox" data-size="'+words(s)+'"><span><strong>'+(i+1)+' · '+words(s)+' words</strong><br><span lang="da">'+esc(s)+'</span></span></label>').join('')+
+ '</fieldset><div class="reading" role="status" aria-atomic="true"></div>'+
+ '<small>Original Danskdag practice · Selections reset when you edit or leave. '+(task===4?link(files[13],'PD3 format ↗'):link(files[4]+'#page='+(task+3),'Official task ↗'))+'</small></details>'
+}
+function balanceResult(task,total,count){
+ const percent=Math.round(100*count/total)
+ const prompts={
+  1:'Give one social benefit of climate concern and one possible drawback. Which matters more, and why?',
+  2:'Contrast a leader’s professional expertise with their personal qualities. Give an example that shows which matters more.',
+  4:'Weigh the benefits of a workplace health initiative against privacy or pressure to participate. Give a specific example.'
+ }
+ let tip=!count?'Select the paragraphs above to measure your discussion.':count<total*0.45?prompts[task]:count>total*0.55?'Check whether the first two points have enough detail. Keep a concrete example for each.':'Your discussion takes up about half. Check that you explain your position and address another view.'
+ if(total<200)tip+=' Add at least '+(200-total)+' more '+(total===199?'word':'words')+' to reach 200.'
+ return '<b>'+count+' of '+total+' words · '+percent+'%</b>'+meter(count,total)+'<p>'+tip+'</p><small>Half of this draft is about '+Math.round(total/2)+' words. The 45–55% guide is a Danskdag estimate.</small>'
+}
+function bindBalance(root){
+ root.querySelectorAll('.essayBalance').forEach(box=>{
+  const items=Array.from(box.querySelectorAll('[data-size]'))
+  const sum=rows=>rows.reduce((n,x)=>n+Number(x.dataset.size),0)
+  const total=sum(items)
+  const refresh=()=>{box.querySelector('[role=status]').innerHTML=balanceResult(+box.dataset.essay,total,sum(items.filter(x=>x.checked)))}
+  box.onchange=refresh
+  refresh()
+ })
+}
 function labCheck(){
 let t=$('#labText'),s=t.value.trim(),n=words(s),essay=[1,2,4].includes(pos),p=s.split(/\n+/).filter(x=>x.trim()).map(words),advice=[]
 if(n){
@@ -2080,8 +2124,12 @@ if(s.split(/[.!?]/).some(v=>words(v)>35))advice.push('One sentence exceeds 35 wo
 if(!/fordi|derfor|eftersom|skyldes|grund|eksempel|nemlig|blandt andet/iu.test(s))advice.push('Check that the reader can see why you hold your view. Add a reason or an example.')
 }
 $('#labFeedback').innerHTML=n?`<div class=reading><b>Structure · ${p.length} paragraphs</b><p>Words per paragraph · ${p.join(' / ')}</p>${advice.map(x=>'<p>'+x+'</p>').join('')||'<p>Compare your argument and coverage with the task checklist.</p>'}</div>`:''
+if(essay&&n){
+ $('#labFeedback').insertAdjacentHTML('beforeend',essayBalance(pos,s))
+ bindBalance($('#labFeedback'))
+}
 mountCoach(t,$('#labRules'))
-$('#labRules').scrollIntoView({block:'nearest'})
+$(n?'#labFeedback':'#labRules').scrollIntoView({block:'nearest'})
 }
 function labSnapshot(){
 let t=$('#labText'),key=labKey(pos)+'-versions'
