@@ -259,6 +259,15 @@ dialog{background:var(--surface);color:var(--fg);padding:26px;box-shadow:0 20px 
 .essayBalance input[type=checkbox]{width:21px;height:21px;flex:none;margin:3px 0;accent-color:var(--accent)}
 .essayBalance :is(summary,input,a):focus-visible{outline:2px solid currentColor;outline-offset:3px}
 .essayBalance a{color:var(--accent);text-decoration:underline}
+.roundCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px}
+.formCoach .roundCards .panel{display:flex;flex-direction:column;margin:0;min-width:0}
+.roundCards h2{font-size:21px;margin:12px 0 0}
+.roundCards p{flex:1;margin:8px 0 18px;color:var(--sub)}
+.roundCards .action:first-child{flex:1}
+.formButtons{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px}
+.formButtons:empty{display:none}
+.wordGap{display:inline-block;min-width:3em;text-align:center;background:var(--faint);border-radius:8px;color:var(--accent);line-height:1.15;padding:0 6px 6px}
+@media(max-width:370px){.formButtons .action{padding:10px 12px}}
 </style>
 <body><header></header><main></main><dialog></dialog>
 <script>
@@ -677,6 +686,7 @@ ${trails.map((n,j)=>`<button class="pin ${db.wins[n]?'gold':''}" data-id="${n}" 
 </div><div id=stop aria-live=polite></div></section>
 <div class=rail><section class="panel mini daily"><div class="row between"><div class=eyebrow>Daily challenge</div><span class=flame><svg width=16 height=19 viewBox="0 0 20 24"><path fill="#f46826" d="M10 0Q18 7 15 11L18 8C27 26 0 29 1 15Q1 10 5 7L6 12Q11 7 10 0Z"/><path fill="#ffcc57" d="M11 12C9 16 6 16 7 20Q11 26 14 19Z"/></svg>${streak()} day streak</span></div><h2>${done===5?'Daily goal reached':'Five for today'}</h2><p class=small>${done===5?oneDay().right+' correct. Come back tomorrow for a fresh set.':missed?'Revisit missed answers first, then practise new material.':'A short mix of citizenship and Danish reading questions.'}</p>${week()}<button class="action primary" onclick="dailyStart()">${done===5?'See results':done?'Continue challenge':'Start challenge'}<span>${done} / 5</span></button></section>
 <section class="panel mini"> <h3>Study tools</h3>
+<button class=tool onclick="formHub()"><span class=toolicon>${icon('book')}</span><span>Words in context<small>${formProgress().right} / ${formRows.length} correct · Grammar drills</small></span>${icon('list',18)}</button>
 <button class=tool onclick="play(5)"><span class=toolicon>${icon('pen')}</span><span>Writing studio<small>PD3 · Check a draft</small></span>${icon('list',18)}</button>
 <button class=tool onclick="vocabHome()"><span class=toolicon>${icon('book')}</span><span>My vocabulary<small>${vocabEntries().length} saved · ${vocabEntries().filter(vocabDue).length} due</small></span>${icon('list',18)}</button>
 <button class=tool onclick="wordsOpen()"><span class=toolicon>${icon('book')}</span><span>Word cards<small>${count} / 131 learned</small></span>${icon('list',18)}</button>
@@ -782,7 +792,7 @@ main.innerHTML='<div class="page study">'+body+'</div>'
 function courses(stage=Math.floor(study().last/18)){
 let c=study(),n=Object.keys(c.done).length,start=stage*18,next=Array.from({length:18},(_,j)=>start+j).find(i=>!c.done[i])
 if(Math.floor(c.last/18)===stage&&!c.done[c.last])next=c.last
-coursePage(`<div class="row between wrap"><div><div class=eyebrow>Written Danish · ${n} / 72 lessons</div><h1>Learning path</h1></div><div class="row wrap">${btn(icon('book')+' Grammar & words','referenceOpen()')}${btn('Words in context · 18 sentences','formHub()')}</div></div>
+coursePage(`<div class="row between wrap"><div><div class=eyebrow>Written Danish · ${n} / 72 lessons</div><h1>Learning path</h1></div><div class="row wrap">${btn(icon('book')+' Grammar & words','referenceOpen()')}${btn('Words in context · '+formRows.length+' sentences','formHub()')}</div></div>
 ${convoTile()}${guideShortcuts()}<p>Original practice with approximate levels. Choose any starting point. For adapted past papers, open Exams.</p><button class="link" style="margin-bottom:18px" onclick="placement()">Find your starting point · 16 questions →</button>
 <div class=levels>${stages.map((s,j)=>btn(s,'courses('+j+')',j===stage?'primary':'soft')).join('')}</div>
 <div class="panel body focusBox"><div class=eyebrow>${next==null?'Stage complete':'Up next · Lesson '+(next+1)}</div><h2>${next==null?stages[stage]:lessons[next][0]}</h2><p>${next==null?'Revisit a chapter or choose another stage.':lessons[next][1]}</p>${next==null?'':btn(c.steps[next]?'Continue lesson':'Start lesson','learn('+next+')','primary')}${meter(lessons.slice(start,start+18).filter((_,j)=>c.done[start+j]).length,18)}</div>
@@ -792,7 +802,7 @@ return `<section class="panel body"><div class=eyebrow>Chapter ${h+1}</div><h2>$
 }).join('')}</div>`)
 }
 function referenceOpen(){
-coursePage(btn('← Course','courses()')+'<h1 class=gap>Grammar & words</h1>'+btn('Words in context · 18 sentences','formHub()','primary gap')+'<p>Search 72 lessons by rule, example, Danish word or English meaning.</p><input type=search aria-label="Search lessons" placeholder="Try inversion, selvom, rent…" oninput="lookupLesson(this.value)"><div id=refResults></div>')
+coursePage(btn('← Course','courses()')+'<h1 class=gap>Grammar & words</h1>'+btn('Words in context · '+formRows.length+' sentences','formHub()','primary gap')+'<p>Search 72 lessons by rule, example, Danish word or English meaning.</p><input type=search aria-label="Search lessons" placeholder="Try inversion, selvom, rent…" oninput="lookupLesson(this.value)"><div id=refResults></div>')
 lookupLesson('')
 }
 function example(s){return s.split('/')[0].replace('[','<b>').replace(']','</b>')}
@@ -1721,7 +1731,7 @@ function chartCoach(missedOnly=false){
  show()
 }
 
-const formTopics=['God, godt or gode?','Verb forms in context','Fixed expressions']
+const formTopics=['God, godt or gode?','Verb forms in context','Fixed expressions','Danish word order','Linking ideas','Passive verbs']
 const formRows=[
  ['Hun gav mig en ___ forklaring.','god','Forklaring takes en. In an indefinite singular en phrase, use god.','godt','Godt matches an et noun or describes how something happens. Here you are describing en forklaring.'],
  ['Det er et ___ forslag.','godt','Forslag takes et. Add -t to god in et godt forslag.','god','God would fit en god idé. Here the article is et.'],
@@ -1740,52 +1750,85 @@ const formRows=[
  ['Vi er nødt ___ at ændre planen.','til','Være nødt til at means to have to. The word til belongs to the expression, while at introduces ændre.'],
  ['Det kommer ___, hvor meget tid vi har.','an på','Komme an på means to depend on. Keep an and på together before the clause.','på','Compare det afhænger af with det kommer an på. The second expression needs an.'],
  ['Hun har svært ___ at forstå brevet.','ved','Have svært ved at means to have difficulty doing something. The opposite is have let ved at.'],
- ['Vi skal tage hensyn ___ de andre beboere.','til','Tage hensyn til means to take someone or something into consideration.','for','Use for with have respekt for, but til with tage hensyn til.']
+ ['Vi skal tage hensyn ___ de andre beboere.','til','Tage hensyn til means to take someone or something into consideration.','for','Use for with have respekt for, but til with tage hensyn til.'],
+ ['I går ___ en ny cykelsti.','åbnede kommunen','I går takes the first position. Put the finite verb åbnede next, then the subject.','kommunen åbnede','The time phrase already occupies the first position. Move åbnede ahead of kommunen.','Sæt i rækkefølge · kommunen / åbnede'],
+ ['Hun bliver hjemme, fordi ___ i dag.','hun ikke arbejder','In a clause introduced by fordi, put ikke before the finite verb.','hun arbejder ikke','Hun arbejder ikke works on its own. After fordi, move ikke before arbejder.','Sæt i rækkefølge · arbejder / hun / ikke'],
+ ['Hvis bussen er forsinket, ___ til kontoret.','ringer jeg','The entire hvis clause comes first. The main clause starts with its verb.','jeg ringer','Try replacing the whole first clause with så. You would say så ringer jeg.','Sæt i rækkefølge · jeg / ringer'],
+ ['Jeg ved ikke, om ___ brevet.','de allerede har fået','In this indirect question, allerede comes between the subject and har.','de har allerede fået','After om, put allerede before the auxiliary har. Keep fået at the end.','Sæt i rækkefølge · fået / har / allerede / de'],
+ ['På den anden side ___ dyrere.','er det','This introductory phrase counts as one unit. The verb er comes before det.','det er','Read the whole phrase as the first part of the sentence. The verb must come next.','Sæt i rækkefølge · det / er'],
+ ['Vi søger en bolig, som ___ for langt fra skolen.','ikke ligger','Som is the subject of this relative clause. Put ikke before ligger.','ligger ikke','Compare Boligen ligger ikke langt væk with en bolig, som ikke ligger langt væk.','Sæt i rækkefølge · ligger / ikke'],
+ ['Toget blev aflyst. ___ tog jeg bussen.','derfor','Derfor introduces the result. It is followed by the verb and then the subject.','fordi','Fordi introduces a reason. The second sentence gives the result of the cancellation.','Vælg · fordi / derfor'],
+ ['___ det regnede, cyklede vi til arbejde.','selvom','Selvom introduces a fact that makes the outcome surprising.','alligevel','Alligevel would start a main clause with inversion, as in Alligevel cyklede vi.','Vælg · alligevel / selvom'],
+ ['Vi tager af sted tidligt, ___ vi kan nå færgen.','så','Så introduces the purpose of leaving early.','derfor','Derfor needs a main clause with inversion, as in derfor kan vi nå færgen.','Vælg · derfor / så'],
+ ['Flere tager toget, ___ færre kører i bil.','hvorimod','Hvorimod connects two contrasting trends.','derimod','Derimod is an adverb. With it, you could write Derimod kører færre i bil.','Vælg · derimod / hvorimod'],
+ ['Vi mangler både tid ___ penge.','og','Use the pair både … og to include both things.','eller','Eller goes with enten when you present alternatives.','Vælg · eller / og'],
+ ['Hun har hverken bil ___ kørekort.','eller','Hverken … eller rules out both options.','og','Både … og includes two things. Hverken … eller excludes them.','Vælg · og / eller'],
+ ['Ansøgningen skal ___ digitalt.','sendes','After skal, use the passive infinitive sendes. The application receives the action.','sender','Sender is present tense. After skal, choose an infinitive.','Brug s-passiv · sende'],
+ ['Brevet blev ___ i går.','sendt','Blev forms a passive with a past participle. Sende becomes sendt.','sendes','Blev already marks the passive. Follow it with sendt.','Bøj sende efter blev.'],
+ ['Alle billetter er blevet ___.','solgt','Er blevet is followed by the participle solgt, even with a plural subject.','solgte','Solgte is the simple past in De solgte billetterne. Here you need the participle.','Bøj sælge efter blevet.'],
+ ['Reglerne kan ___ næste år.','ændres','Use ændres after kan when the rules are what someone might change.','ændre','Ændre is active. Compare Vi kan ændre reglerne with Reglerne kan ændres.','Brug s-passiv · ændre'],
+ ['Forslaget blev ___ på mødet.','vedtaget','The past participle of vedtage is vedtaget, just as tage becomes taget.','vedtog','Vedtog is active simple past. Compare Udvalget vedtog forslaget.','Bøj vedtage efter blev.'],
+ ['Dørene må ikke ___ under prøven.','åbnes','After må ikke, use the passive infinitive when the doors receive the action.','åbnet','Åbnet follows blive. You could also say må ikke blive åbnet.','Brug s-passiv · åbne']
 ]
 function formQuestion(i){
  const [sentence,key,why]=formRows[i]
- const cue=i<6?'Bøj god.':i<12?'Bøj '+['drømme','drømme','finde','finde','tage','tage'][i-6]+'.':'Skriv '+(key.includes(' ')?'to ord.':'ét ord.')
+ const cue=formRows[i][5]|| (i<6?'Bøj god.':i<12?'Bøj '+['drømme','drømme','finde','finde','tage','tage'][i-6]+'.':'Skriv '+(key.includes(' ')?'to ord.':'ét ord.'))
  return {prompt:cue+' '+sentence,key,why}
 }
+function formProgress(t){
+ const indices=formRows.map((_,i)=>i).filter(i=>t==null||Math.floor(i/6)===t)
+ const count=v=>indices.filter(i=>db.formScores?.[i]===v).length
+ return {right:count(true),missed:count(false),left:count(undefined)}
+}
 function formHub(){
- const results=db.formScores||{},missed=formRows.filter((_,i)=>results[i]===false).length
+ const {right,missed,left}=formProgress()
+ const next=formTopics.findIndex((_,t)=>formProgress(t).left)
+ const tips=['Match the noun or describe an action.','Choose the tense from the time clue.','Complete everyday Danish phrases.','Put the verb and ikke in the right place.','Link reasons, results and contrasts.','Switch between sendes and blev sendt.']
  coursePage(`<div class="chartCoach formCoach"><div class="row wrap between">${btn('← Course','courses()','soft compact')}${modePicker("miniTest('forms')")}</div>
  <div class=eyebrow>Written Danish · Original practice</div><h1>Words in context</h1>
- <p>Type the missing words. Each round has six sentences. Your latest answer counts towards progress.</p>
- ${missed?btn('Retry mistakes · '+missed,'formRound(-1)','primary'):''}
- ${formTopics.map((topic,t)=>{
- let correct=formRows.slice(t*6,t*6+6).filter((_,j)=>results[t*6+j]===true).length
- return `<section class="panel body gap"><div class="row wrap between"><h2>${topic}</h2><strong>${correct} / 6</strong></div>${meter(correct,6)}<p lang=da>${formRows[t*6][0]}</p>${btn(correct===6?'Practise again':'Start round','formRound('+t+')','soft')}</section>`
- }).join('')}</div>`)
+ <section class="panel body focusBox"><div class="row wrap between"><strong>${right} / ${formRows.length} correct</strong><span>${left} unanswered</span></div>${meter(right,formRows.length)}
+ <p>${next>=0?'Up next · '+formTopics[next]:'All sentences attempted. '+(missed?'Revisit the ones you missed.':'Choose any round to practise again.')}</p>
+ <div class="row wrap">${next>=0?btn(right+missed?'Continue practice':'Start practice','formRound('+next+',true)','primary'):''}${missed?btn('Retry mistakes · '+missed,'formRound(-1)',next<0?'primary':'soft'):''}</div></section>
+ <h2 class=gap>Choose a round</h2><p>Six sentences per round. Skip any sentence to leave it for later. Your latest checked answer counts.</p>
+ <div class=roundCards>${formTopics.map((topic,t)=>{
+ const p=formProgress(t)
+ return `<section class="panel body"><div class="row between wrap"><span class=eyebrow>Round 0${t+1}</span><strong>${p.right} / 6</strong></div>${meter(p.right,6)}<h2>${topic}</h2><p>${tips[t]}</p>
+ <div class="row wrap">${btn(!p.left?'Practise again':p.left===6?'Start round':'Continue · '+p.left+' left','formRound('+t+','+!!p.left+')','soft')}${p.left>0&&p.left<6?btn('All six','formRound('+t+')','soft compact'):''}</div></section>`
+ }).join('')}</div></div>`)
 }
-function formRound(topic){
- let queue=formRows.map((_,i)=>i).filter(i=>topic===-1?db.formScores?.[i]===false:Math.floor(i/6)===topic)
+function formRound(topic,remaining=false){
+ let queue=formRows.map((_,i)=>i).filter(i=>topic===-1?db.formScores?.[i]===false:Math.floor(i/6)===topic&&(!remaining||db.formScores?.[i]===undefined))
  if(!queue.length)return formHub()
- let step=0,score=0,misses=[]
+ let step=0,score=0,misses=[],skipped=[]
  function draw(){
   let i=queue[step]
   if(i===undefined){
    coursePage(`<section class="panel body chartCoach formCoach"><div class=eyebrow>Round complete</div><h1>${score} / ${queue.length} correct</h1>
+   ${skipped.length?btn('Return to skipped · '+skipped.length,'','soft','id=returnForms'):''}
    ${misses.map(n=>'<p class=reading lang=da>'+formRows[n][0].replace('___','<strong>'+formRows[n][1]+'</strong>')+'</p>').join('')}
-   <div class="row wrap gap">${misses.length?btn('Retry this round’s mistakes','','primary','id=retryForms'):topic>=0&&topic<2?btn('Next round','formRound('+(topic+1)+')','primary'):''}${btn('All rounds','formHub()')}</div></section>`)
-   if(misses.length)$('#retryForms').onclick=()=>{queue=misses;misses=[];step=score=0;draw()}
+   <div class="row wrap gap">${misses.length?btn('Retry this round’s mistakes','','primary','id=retryForms'):topic>=0&&topic<formTopics.length-1?btn('Next round','formRound('+(topic+1)+')','primary'):''}${btn('All rounds','formHub()')}</div></section>`)
+   function repeat(items){queue=items;misses=[];skipped=[];step=score=0;draw()}
+   if(misses.length)$('#retryForms').onclick=()=>repeat(misses)
+   if(skipped.length)$('#returnForms').onclick=()=>repeat(skipped)
    return
   }
   let q=formQuestion(i),[sentence,key,why,trap,tip]=formRows[i]
   coursePage(`<div class="chartCoach formCoach"><div class="row wrap between">${btn('← All rounds','formHub()','soft compact')}${modePicker("miniTest('forms')")}</div>
-  <section class="panel body"><div class=eyebrow>Original practice · ${step+1} / ${queue.length}</div>${meter(step+1,queue.length)}
-  <h1 lang=da>${sentence}</h1><form id=formTask><label lang=da for=formAnswer>${q.prompt.slice(0,-sentence.length)}</label>
-  <input id=formAnswer lang=da required maxlength=60 autocomplete=off autocapitalize=none spellcheck=false pattern=".*\\S.*" placeholder="Skriv dit svar">
-  <button class="action primary">Check answer</button></form>
+  <section class="panel body"><div class=eyebrow>Original practice · ${formTopics[Math.floor(i/6)]} · ${step+1} / ${queue.length}</div>${meter(step,queue.length)}
+  <h1 lang=da id=formSentence>${sentence.replace('___','<span class="wordGap">___</span>')}</h1><form id=formTask><label lang=da for=formAnswer>${q.prompt.slice(0,-sentence.length)}</label>
+  <input id=formAnswer aria-describedby=formSentence lang=da required maxlength=60 autocomplete=off autocapitalize=none spellcheck=false pattern=".*\\S.*" placeholder="Skriv dit svar">
+  <div class=formButtons><button class="action primary">Check answer</button><button type=button class="action soft" id=skipForm>Skip</button></div></form>
   <div id=formResult role=status></div><div id=formAsk></div></section></div>`)
   let field=$('#formAnswer'),form=$('#formTask'),out=$('#formResult')
+  $('#skipForm').onclick=()=>{if(!field.disabled){skipped.push(i);step++;draw()}}
+  if(step)field.focus()
   addAI($('#formAsk'),()=>q.prompt+'\\nMy answer: '+field.value+(field.disabled?'\\n'+why:''),'Danish grammar')
   form.onsubmit=e=>{
    e.preventDefault()
    let answer=normDA(field.value)
    if(!answer||field.disabled)return
    let ok=answer===key
-   field.disabled=true;form.querySelector('button').remove()
+   field.disabled=true;form.querySelector('button').remove();$('#skipForm').remove()
    if(ok)score++;else misses.push(i)
    db.formScores??={};db.formScores[i]=ok;eventDay('forms:'+i);save()
    out.innerHTML=`<div class=reading><strong>${ok?'✓ Correct':'Correct form · '+key}</strong><p lang=da>${sentence.replace('___','<b>'+key+'</b>')}</p>${answer===trap?tip:why}</div><button class="action primary">${step+1===queue.length?'See results':'Next sentence'}</button>`
