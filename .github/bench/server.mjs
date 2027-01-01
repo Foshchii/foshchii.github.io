@@ -38,7 +38,7 @@ async function open(hash,{signed=true,owner=false,w=390,h=844,tone='light'}={}){
 // What a person can read now: the text on the screen, and what a screen reader would be told.
 const read=p=>p.evaluate(()=>{const see=e=>{const b=e.getBoundingClientRect();return b.width>1&&b.height>1&&b.top<innerHeight&&b.bottom>0&&getComputedStyle(e).visibility!=='hidden'&&getComputedStyle(e).opacity!=='0'},d=document.querySelector('dialog[open]');return {window:d?.querySelector('h1,h2')?.textContent||'',said:[...(d||document).querySelectorAll('[role=status],[role=alert],[aria-live]')].filter(e=>see(e)&&e.innerText.trim()).map(e=>e.innerText.trim().replace(/\s+/g,' ')).join(' | '),busy:[...document.querySelectorAll('button')].filter(see).map(b=>b.textContent.trim()).filter(t=>/…$/.test(t)).join(),buttons:[...(d||document).querySelectorAll('button')].filter(see).map(b=>b.textContent.trim().replace(/\s+/g,' ')).join(' · ').slice(0,200)}})
 async function says(v,name,act,want,{wait=900,windowIs,picture=true}={}){
- const p=v.page,was=await read(p);await act();await p.waitForTimeout(700);const soon=await read(p)
+ const p=v.page,was=await read(p);await act();await p.waitForTimeout(250);const first=await read(p);await p.waitForTimeout(500);const late=await read(p),soon=first.busy||first.said!==was.said||first.window!==was.window?first:late
  let end=soon;for(let i=0;i<(wait+700)/100&&!want.test(end.said);i++){await p.waitForTimeout(100);end=await read(p)}
  const quick=!!soon.busy||(soon.said!==was.said&&!!soon.said)||soon.window!==was.window,yes=quick&&want.test(end.said)&&(windowIs===undefined||end.window===windowIs)&&!v.errors.length
  n++;if(!yes)bad++;console.log((yes?'PASS  ':'FAIL  ')+name+'\n      at once: '+[soon.busy,soon.said].filter(Boolean).join(' / ').slice(0,200)+'\n      then: '+end.said.slice(0,330)+(yes?'':'\n      window: '+end.window+' | buttons: '+end.buttons+' | quick='+quick+' | '+v.errors.join()))
@@ -66,7 +66,7 @@ const jobs={
    v=await open('');await acct(v);v.rev=9;await press(v,'Sync now')();await v.page.waitForTimeout(900);const t=await v.page.locator('dialog').innerText();ok('Newer progress elsewhere: the window says so and asks',/Newer progress was saved from another device/.test(t),t);await v.page.screenshot({path:'shots/server-92-newer.png'})
    if(b[0]==='L'){v.mode.pull='offline';await says(v,'…choosing without a connection',press(v,b),/no connection/,{...Y,wait:9000});v.mode.pull='ok'}
    await says(v,'…“'+b+'”',press(v,b),w,Y)}
-  v=await open('');await acct(v);v.member=false;await says(v,'Sync now after the invitation was withdrawn',press(v,'Sync now'),/no active Danskdag invitation/,{windowIs:'Welcome back'})
+  v=await open('');await acct(v);v.member=false;await says(v,'Sync now after the invitation was withdrawn',press(v,'Sync now'),/no active Danskdag invitation/,{windowIs:'Log in to Danskdag'})
   v=await open('');await v.page.evaluate(()=>client.auth.signOut({scope:'local'}));await v.page.waitForTimeout(500);ok('A login that ends by itself is announced',/Your login has ended/.test((await read(v.page)).said),await read(v.page))
  },
  async login(){

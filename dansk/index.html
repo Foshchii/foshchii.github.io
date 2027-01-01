@@ -100,6 +100,7 @@ dialog{background:var(--surface);color:var(--fg);padding:26px;box-shadow:0 20px 
 .sheetItem{padding:8px;border:1px solid var(--line);border-radius:12px}
 .sheetItem label{display:flex;gap:4px;align-items:center;justify-content:space-between}
 .sheetItem input{min-width:0}
+.sheetItem .noBreak{white-space:normal}.longAnswer .sheetItem .noBreak{white-space:nowrap}
 .sheetBar{position:sticky;top:80px;background:var(--surface);padding:12px 0;z-index:2}
 .challenge{border-top:1px solid var(--line);margin-top:16px;padding:10px 0}
 .challenge button:disabled{opacity:.63}
@@ -1407,9 +1408,11 @@ async function manualSync(){
  if(!user||!button||button.getAttribute('aria-disabled')==='true')return
  button.setAttribute('aria-disabled','true');button.textContent='Syncing…';tellSync('','Checking with the server…')
  const slow=setTimeout(()=>tellSync('','Still waiting for the server. Your answers are safe on this device.'),5000)
+ // Shown for a moment even when the answer comes at once. Otherwise a second press would only seem to blink.
+ const seen=new Promise(r=>setTimeout(r,800))
  let said,kind='good'
- try{const done=await inTime(syncAll());said=done==='saved'?'Synced at '+clockNow()+'. Your latest answers are in your account.':'Already up to date. Checked at '+clockNow()+'.'}
- catch(e){kind='bad';said=syncProblem(e);if(here===epoch&&!conflict)state('Saved on this device · not synced')}
+ try{const done=await inTime(syncAll());await seen;said=done==='saved'?'Synced at '+clockNow()+'. Your latest answers are in your account.':'Already up to date. Checked at '+clockNow()+'.'}
+ catch(e){await seen;kind='bad';said=syncProblem(e);if(here===epoch&&!conflict)state('Saved on this device · not synced')}
  clearTimeout(slow)
  if(here!==epoch)return
  if(conflict)return account()

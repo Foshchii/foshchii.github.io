@@ -12,7 +12,7 @@ await new Promise(r=>server.listen(0,'127.0.0.1',r));const U='http://127.0.0.1:'
 const browser=await chromium.launch({channel:'chrome'}),errors=new Map(),odd=new Map();let steps=0
 async function walk(seed){let n=seed*7919;const rnd=()=>(n=(n*1103515245+12345)%2147483648)/2147483648,pick=a=>a[Math.floor(rnd()*a.length)]
  const ctx=await browser.newContext({viewport:seed%3?{width:390,height:844}:{width:1280,height:800},reducedMotion:'reduce'});await ctx.route('**/*',r=>r.request().url().startsWith(U.slice(0,-7))?r.continue():r.abort());const p=await ctx.newPage(),trail=[]
- p.on('pageerror',e=>{const k=e.message.slice(0,140);if(!errors.has(k))errors.set(k,'seed '+seed+': '+trail.slice(-7).join(' › '))});p.on('dialog',d=>(rnd()<.7?d.accept():d.dismiss()).catch(()=>{}))
+ p.on('pageerror',e=>{const k=e.message.slice(0,140);if(!errors.has(k))errors.set(k,'seed '+seed+': '+trail.slice(-7).join(' › ')+' || '+String(e.stack).split('\n').slice(1,6).map(l=>l.trim().replace(/http:[^ )]*?index.html|http:\/\/127[^ )]*?dansk\//,'')).join(' < '))});p.on('dialog',d=>(rnd()<.7?d.accept():d.dismiss()).catch(()=>{}))
  await p.goto(U);const t0=Date.now()
  while(Date.now()-t0<MIN*6e4){steps++;try{const r=rnd()
   if(r<.07){trail.push('Back');await p.goBack({timeout:1500}).catch(()=>{})}else if(r<.09){trail.push('Forward');await p.goForward({timeout:1500}).catch(()=>{})}else if(r<.1){trail.push('reload');await p.reload()}
