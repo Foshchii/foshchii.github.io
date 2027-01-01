@@ -537,9 +537,8 @@ dialog{max-height:calc(100dvh - 28px);overscroll-behavior:contain}
 }
 /* Two rows on a tablet held upright: Liv, a five-digit XP total and the account button need the room. */
 @media(min-width:801px) and (max-width:960px){nav{flex-wrap:wrap;justify-content:space-between;gap:0;height:auto;padding-top:13px}.break{display:block;order:1;flex-basis:100%}.tab{order:1;height:52px;font-size:14px}.tab svg{display:block}.stats{gap:10px}.logo{font-size:22px}}
-@media(min-width:961px) and (max-width:1180px){.stats .xpUnit{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.stats{gap:8px}}
+@media(min-width:961px) and (max-width:1239px){.stats .xpUnit{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.stats{gap:8px}}
 @media(min-width:1051px) and (max-width:1180px){nav{gap:11px}}
-@media(max-width:400px){nav:has(#livHead):has(.account i) .logo svg{display:none}}
 @media(max-width:340px){.stats:has(#livHead) .account{padding-inline:7px}}
 @media(min-width:651px){.smallOnly{display:none!important}}
 /* A phone's menu: five tabs of equal width, and the star as a button beside Settings. */
@@ -552,14 +551,18 @@ dialog{max-height:calc(100dvh - 28px);overscroll-behavior:contain}
  .star.active{background:var(--soft);border-color:var(--accent);color:var(--accent)}
  .star svg{width:18px;height:18px}
  .courseTabs{flex-basis:100%}
+ .wordsPage .courseTabs{margin-top:6px}
+ /* The name wraps out of sight when the crest and the buttons need the whole row. */
+ nav .logo{flex:1 1 26px;min-width:0;height:40px;gap:0 6px;flex-wrap:wrap;align-content:flex-start;overflow:hidden;margin:0}
+ nav .logo svg{height:40px}
+ nav .stats{flex:none}
+ .brand{line-height:40px}
  .whole{white-space:nowrap;flex:none}
  .wordsPage .row>h1{margin:5px 0 0}
 }
 @media(max-width:375px){nav .tab{font-size:14px}}
 @media(max-width:340px){nav .tab{font-size:13px}}
-@media(max-width:360px){nav:has(#livHead) .logo svg{display:none}}
-@media(max-width:375px){nav:has(#livHead):has(.account i) .logo svg{display:block}nav:has(.account i) .brand{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
-@media(max-width:340px){nav:has(#livHead) .logo svg{display:block}nav .brand{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@media(max-width:340px){.stats:has(#livHead){gap:4px}.star{padding:0 5px;gap:3px}.star svg{width:16px}}
 @media(max-width:370px){
  #stop:not(:has(.row button+button)) .row:last-child{flex:0 1 98px}
  #stop .row:last-child .primary{padding-inline:10px}
