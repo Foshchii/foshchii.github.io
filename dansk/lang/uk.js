@@ -1773,7 +1773,7 @@ danskdagLang.texts({
  "× Missed":"× Помилка",
  "{#} correct · {#} missed today":"сьогодні правильно: {1}, помилок: {2}",
  "Made for you":"Створено для вас",
- "Made for you by AI":"Створив для вас ШІ",
+ "Made for you by AI":"Створено ШІ для вас",
  "Strengthen my weak spots":"Підтягнути слабкі місця",
  "Liv looks at your latest mistakes, explains the rule in easy words and makes new questions for you.":"Лів подивиться на ваші останні помилки, простими словами пояснить правило і складе для вас нові питання.",
  "{#} · {#} missed":"{1} · {2} {2~помилка|помилки|помилок}",
