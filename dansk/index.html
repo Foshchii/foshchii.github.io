@@ -1902,7 +1902,7 @@ function mountLiv(){
   hello.innerHTML=(note&&note.action!=='chat'?'<h2>'+esc(note.title)+'</h2><p>'+esc(note.message)+'</p><div class=livButtons>'+go(note.action,esc(note.label),'primary')+'</div>':
    '<h2>Hej!</h2><p>'+(user?'Ask me about a word, a rule or an answer.':'I can answer here once you are signed in. Accounts are by invitation.')+'</p>')+
    (topic?'<p class=livNow><small>On your screen now</small><span lang=da>'+esc(topic.length>150?topic.slice(0,149)+'…':topic)+'</span></p>':'')+
-   (!user?'<div class=livButtons>'+go('signin','Sign in','primary')+(note?'':alone)+'</div><p>No account? Write your question below and press Copy question. It takes the exercise along, ready to paste into any AI chat you use.</p>':
+   (!user?'<div class=livButtons>'+go('signin','Sign in','primary')+(note?'':alone)+'</div><p>No account? Write your question below and press Copy question. It takes the exercise and your recent results along, ready to paste into any AI chat you use.</p>':
    failed?'<p>You can practise without the chat in the meantime.</p><div class=livButtons>'+alone+'</div>':'')+
    '<small class=livPrivacy>'+(user?'Each message uses your allowance and goes to Mindgarden and its AI provider, with this exercise, a summary of your week and up to four earlier exchanges. ':'')+'AI can make mistakes.</small>'
   hello.querySelector('.livPrivacy').before(hello.starters)
@@ -1957,7 +1957,10 @@ function mountLiv(){
  }
  root.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.isComposing){e.preventDefault();close()}})
  document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&!dialog.open&&!pane&&!find('#livNudge').hidden)dismiss()
+  if(e.key!=='Escape'||dialog.open)return
+  if(!pane&&!find('#livNudge').hidden)dismiss()
+  // A button that was switched off while it was sending leaves the focus on the page.
+  if(pane&&document.activeElement===document.body)close()
  })
  window.addEventListener('scroll',()=>{
   const note=find('#livNudge')
@@ -2669,7 +2672,7 @@ function wordBuilder(box,{words,bank=words.map((_,n)=>n),order=[],label='Your se
   const b=e.target.closest('[data-word]')
   if(!b||b.disabled||e.button||!e.isPrimary||drag)return
   const r=b.getBoundingClientRect()
-  drag={b,n:+b.dataset.word,id:e.pointerId,finger:e.pointerType==='touch',x:e.clientX,y:e.clientY,px:e.clientX,py:e.clientY,dx:e.clientX-r.left,dy:e.clientY-r.top,ready:e.pointerType!=='touch',at:null}
+  drag={b,n:+b.dataset.word,id:e.pointerId,finger:e.pointerType==='touch',x:e.clientX,y:e.clientY,px:e.clientX,py:e.clientY,dx:e.clientX-r.left,dy:e.clientY-r.top,h:r.height,ready:e.pointerType!=='touch',at:null}
   if(drag.finger)drag.wait=setTimeout(()=>{if(drag){drag.ready=true;b.classList.add('pressed')}},120)
   document.addEventListener('pointermove',follow);document.addEventListener('pointerup',drop)
   document.addEventListener('pointercancel',stop);document.addEventListener('keydown',quit,true)
@@ -2697,21 +2700,36 @@ function wordBuilder(box,{words,bank=words.map((_,n)=>n),order=[],label='Your se
   try{b.setPointerCapture(drag.id)}catch{}
   getSelection?.()?.removeAllRanges()
   const copy=kind=>{const c=b.cloneNode(true);c.className='action soft compact wordTile '+kind;c.removeAttribute('data-word');c.setAttribute('aria-hidden','true');c.tabIndex=-1;return c}
+  drag.wide=tiles.map(t=>t.getBoundingClientRect().width)
   drag.ghost=copy('wordGhost');drag.slot=copy('wordSlot');drag.from=order.indexOf(n)
-  drag.ghost.style.width=b.getBoundingClientRect().width+'px';drag.ghost.style.fontSize=getComputedStyle(b).fontSize
+  drag.ghost.style.width=drag.wide[n]+'px';drag.ghost.style.fontSize=getComputedStyle(b).fontSize
   document.body.append(drag.ghost);document.documentElement.classList.add('wordDragging')
   b.classList.remove('pressed');b.classList.add('lifted')
   edge()
  }
- // Where the word would land: a place in the sentence, or null outside it.
+ // Where the word would land: the place in the sentence that ends up nearest to the word being dragged, or null outside
+ // the sentence. It lays the words out in rows for each place, so the answer never depends on what is moving right now.
  function landing(){
-  const r=line.getBoundingClientRect(),others=order.filter(n=>n!==drag.n).map(n=>tiles[n])
+  const r=line.getBoundingClientRect(),css=getComputedStyle(line),px=name=>parseFloat(css[name])||0
   if(drag.py<r.top-24||drag.py>r.bottom+12||drag.px<r.left-40||drag.px>r.right+40)return null
-  if(!others.length)return 0
-  const top=t=>r.top+line.clientTop+t.offsetTop,low=t=>top(t)+t.offsetHeight,last=others.at(-1)
-  const y=Math.max(top(others[0])+1,Math.min(low(last)-1,drag.py))
-  const at=others.findIndex(t=>y<top(t)-3||(y<=low(t)+4&&drag.px<r.left+line.clientLeft+t.offsetLeft+t.offsetWidth/2))
-  return at<0?others.length:at
+  const {n,h,wide}=drag,others=order.filter(x=>x!==n),room=line.clientWidth-px('paddingLeft')-px('paddingRight')
+  const cx=drag.px-drag.dx+wide[n]/2-r.left-line.clientLeft-px('paddingLeft'),cy=drag.py-drag.dy-r.top-line.clientTop-px('paddingTop')
+  const off=(x,row)=>Math.hypot(cx-x,2.5*(cy-row*(h+px('rowGap'))))
+  let best=0,near=Infinity
+  for(let at=0;at<=others.length;at++){
+   let x=0,row=0
+   for(const word of [...others.slice(0,at),n]){
+    const end=x
+    if(x&&x+wide[word]>room+1){x=0;row++}
+    if(word===n){
+     // The start of a row is also the end of the row above.
+     const away=Math.min(off(x+wide[n]/2,row),!x&&row?off(Math.min(end+wide[n]/2,room),row-1):Infinity)
+     if(away<near-.5){near=away;best=at}
+    }
+    x+=wide[word]+px('columnGap')
+   }
+  }
+  return best
  }
  function aim(){
   drag.ghost.style.transform='translate('+(drag.px-drag.dx)+'px,'+(drag.py-drag.dy-(drag.finger?12:0))+'px) scale(1.05)'
@@ -4223,7 +4241,7 @@ function tutorPanel(host,source,title,writing=false){
  copy.onclick=async()=>{
   host.refreshSource()
   let prompt=['Act as a Danish tutor. Reply in '+tutorLanguages[tutorLanguage()]+'.',box.value,...recent().map(t=>'Me: '+t.question+'\nTutor: '+t.answer),ask.value.trim()||suggestion].join('\n')
-  try{await navigator.clipboard.writeText(prompt);out.textContent='Prompt copied.'}catch{out.textContent=prompt}
+  try{await navigator.clipboard.writeText(prompt);out.textContent=isLiv?'Copied. Paste it into your AI chat.':'Prompt copied.'}catch{out.textContent=prompt}
  }
  if(send)send.onclick=async()=>{
   if(!user)return account()
