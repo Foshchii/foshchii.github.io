@@ -139,9 +139,9 @@ dialog{background:var(--surface);color:var(--fg);padding:26px;box-shadow:0 20px 
 .wordTile.pressed{border-color:var(--accent);background:var(--soft)}
 .talkPool .wordTile.lifted{opacity:.35;box-shadow:none}
 .talkLine .wordTile.lifted{position:absolute;visibility:hidden}
-.wordSlot{border:2px dashed var(--accent);background:var(--soft);color:var(--accent);box-shadow:none;opacity:.8;min-height:44px;pointer-events:none}
+button.action.wordTile.wordSlot{outline:2px dashed var(--accent);outline-offset:-1px;border-color:transparent;background:var(--surface);color:var(--accent);box-shadow:none;pointer-events:none}
 .talkLine:has(.wordSlot) small{display:none}
-.wordGhost{position:fixed;left:0;top:0;margin:0;z-index:90;pointer-events:none;color:var(--accent);border-color:var(--accent);box-shadow:0 12px 28px #0006;transition:none!important}
+button.action.wordTile.wordGhost{position:fixed;left:0;top:0;margin:0;z-index:90;pointer-events:none;color:var(--accent);border-color:var(--accent);box-shadow:0 12px 28px #0006;transition:none!important}
 .wordDragging,.wordDragging *{cursor:grabbing!important;user-select:none!important;-webkit-user-select:none!important}
 .wordTools .action{min-height:44px}
 .wordTools .action[aria-disabled=true]{opacity:.45;cursor:default}
@@ -1810,7 +1810,7 @@ function mountLiv(){
    if(!signed&&(user||sessionStorage.getItem('danskdag.account')||view!=='map'||id!=null||main.querySelector('.startCard')||sessionStorage.getItem('livGuestHello')))return
    if(signed&&(!user||view!=='map'||id!=null||main.querySelector('.startCard')))return
    const plan=livPlan()
-   if(nudge(plan.title,plan.message,plan.first?'review':'round',plan.first?'Open Review':'Try 3 questions',20000)){
+   if(nudge(plan.title,plan.message,'round','Try 3 questions',20000)){
     if(!signed)sessionStorage.setItem('livGuestHello','1')
     mood('hello')
    }
@@ -2770,7 +2770,12 @@ function wordBuilder(box,{words,bank=words.map((_,n)=>n),order=[],label='Your se
   hush=true;setTimeout(()=>hush=false,60)
   if(at!==null)put(n,at);else if(from>=0)take(n);else mark()
  }
- function quit(e){if(e.key==='Escape'&&drag?.ghost){e.preventDefault();e.stopPropagation();stop()}}
+ function quit(e){
+  if(e.key!=='Escape'||!drag?.ghost)return
+  e.preventDefault();e.stopPropagation();stop()
+  // Letting go afterwards is not a press on the word.
+  hush=true;document.addEventListener('pointerup',()=>setTimeout(()=>hush=false,60),{once:true})
+ }
  place()
 }
 function cloze(s){let [da,en]=s.split('/'),key=da.match(/\[(.+?)\]/)[1];return {prompt:da.replace('['+key+']','_____'),key,cue:en||'',full:example(s)}}
