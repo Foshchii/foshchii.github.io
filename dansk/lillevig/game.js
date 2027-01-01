@@ -67,12 +67,14 @@ function nextMail(x) {
   return x.number ? (x.number % 3 === 0 ? bottles[x.chapter - 1] : signals[x.number]) : signals[x.chapter * 3];
 }
 
+// The bar that shows while nobody is logged in covers the top of the screen.
+const barHeight = () => document.getElementById("loginBar")?.offsetHeight || 0;
 function focus(el) {
   if (!el) return;
   if (/^H\d$/.test(el.tagName)) el.tabIndex = -1;
   el.focus({ preventScroll: true });
   const r = el.getBoundingClientRect();
-  if (r.top < 0 || r.bottom > innerHeight) el.scrollIntoView({ block: "nearest" });
+  if (r.top < barHeight() || r.bottom > innerHeight) el.scrollIntoView({ block: "nearest" });
 }
 const wide = "page study playPage";
 function page(html, css = "page study") {
@@ -208,7 +210,7 @@ function card(move = true) {
   }
   if (move) {
     focus($("#lvTitle"));
-    const top = el.getBoundingClientRect().top;
+    const top = el.getBoundingClientRect().top - barHeight();
     if (top < 0 || top > innerHeight * .6) scrollTo(0, scrollY + top - 12);
   }
   host.save();
