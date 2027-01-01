@@ -71,7 +71,7 @@ dialog{background:var(--surface);color:var(--fg);padding:26px;box-shadow:0 20px 
 #labText{background:var(--faint);color:var(--fg);font:17px/1.76 system-ui;min-height:320px;height:41vh;margin:16px 0 10px;padding:18px;border:1px solid var(--line)}
 .labChart,.coach{background:var(--faint);border-radius:16px;padding:18px;margin:18px 0;overflow-wrap:anywhere}
 .labChart figcaption{font-weight:700;font-size:15px;margin-bottom:16px}.labChart div{display:grid;grid-template-columns:62px 1fr 38px;align-items:center;gap:10px;font-size:14px;margin:9px 0}.labChart i,.labChart b{display:block;height:12px;border-radius:4px;background:var(--line)}.labChart b{background:#7854e8}.labChart div:last-of-type b{background:#129683}
-.panel .eyebrow,.talkStage h1,.step{scroll-margin-top:14px}.letterKeys{display:flex;gap:8px;margin:10px 0 0}.letterKeys .danishKey{min-width:44px;min-height:44px;font-size:18px;touch-action:manipulation}:is(input:disabled,label:has(input:disabled))+.letterKeys{display:none}.answer.tried,.talkChoice.tried{opacity:1;border-color:var(--bad,#ec7365);color:var(--sub);cursor:default}.answer.tried .spacer,.talkChoice.tried .spacer{margin-left:auto;color:#d2483e}.talkChoice.tried>span:nth-child(2){text-decoration:line-through}
+.panel .eyebrow,.talkStage h1,.step{scroll-margin-top:14px}.letterKeys{display:flex;gap:8px;margin:10px 0}.letterKeys .danishKey{min-width:44px;min-height:44px;font-size:18px;touch-action:manipulation}:is(input:disabled,label:has(input:disabled))+.letterKeys{display:none}.answer.tried,.talkChoice.tried{opacity:1;border-color:var(--bad,#ec7365);color:var(--sub);cursor:default}.answer.tried .spacer,.talkChoice.tried .spacer{margin-left:auto;color:#d2483e}.talkChoice.tried>span:nth-child(2){text-decoration:line-through}
 .danishKey{color:var(--accent);border-radius:8px;background:var(--soft);min-width:32px;min-height:36px;font-size:16px}
 .coach section{border-top:1px solid var(--line);padding:16px 0 4px;margin-top:14px}.coach strong{color:var(--accent)}.coach p{font-size:15px}.coach del{text-decoration-color:#ec6652}
 @media(max-width:850px){.labLayout{grid-template-columns: minmax(0,1fr)}.lab .action{font-size:14px;padding:10px 12px}.labLayout .panel{padding:18px}.labChart{padding:12px}.lab .row{gap:7px}}
@@ -1795,7 +1795,7 @@ function livRound(kind=''){
    else if(j===at){b.dataset.match='no';b.textContent='× '+b.textContent}
   })
   s.step++
-  $('#roundResult').innerHTML='<div class=reading><strong>'+(ok?'Rigtigt!':at<0?'Here is the answer':'Not quite')+'</strong><p>'+esc(q.why)+'</p>'+(q.links||'')+'</div>'
+  $('#roundResult').innerHTML='<div class="'+(ok?'note good':at<0?'reading':'note bad')+'"><strong>'+(ok?'Rigtigt!':at<0?'Here is the answer':'Not quite')+'</strong><p>'+esc(q.why)+'</p>'+(q.links||'')+'</div>'
   $('#roundNext').innerHTML=btn(s.step===s.items.length?'See results':'Next question','','primary','id=roundGo')+askButton()
   bindAsk(q)
   $('#roundGo').onclick=draw;$('#roundGo').focus({preventScroll:true})
@@ -2728,7 +2728,7 @@ document.addEventListener('keydown',e=>{
  if(!main.contains(from)||from.closest('input,textarea,select,[contenteditable],.wordTile'))return
  const seen=el=>el.getClientRects().length>0
  if(/^[1-9]$/.test(e.key)){
-  const choices=[...main.querySelectorAll('#options .answer,#controls .answer,#talkInput .talkChoice,#lvQuest .talkChoice')].filter(seen),b=choices[e.key-1]
+  const choices=[...main.querySelectorAll('#options .answer,#controls .answer,#talkInput .talkChoice,#lvQuest .talkChoice,#roundChoices button')].filter(seen),b=choices[e.key-1]
   if(!b||b.disabled)return
   e.preventDefault();b.focus({preventScroll:true});b.click()
   if(b.closest('#options'))$('.check:not(:disabled)')?.focus({preventScroll:true})
@@ -4658,9 +4658,9 @@ function chartCoach(missedOnly=false,firstIndex=-1){
    let ok=normDA(q.choices?q.choices[value]:value)===normDA(q.key)
    if(ok)score++
    livMark('chart:'+q.i,ok);progress[q.i]=ok;db.chartPractice=progress;eventDay('chart:'+q.i);save()
-   form.querySelector('fieldset').disabled=true;form.querySelector('button').remove()
+   form.querySelector('fieldset').disabled=true;form.querySelector('button.primary').remove()
    let out=$('#chartFeedback')
-   out.innerHTML='<div class=reading><strong>'+(ok?'✓ Correct':'Review this answer')+'</strong><p lang=da>'+esc(q.key)+'</p>'+esc(q.why)+'</div><button class="action primary">'+(current+1===list.length?'See results':'Next question')+'</button>'
+   out.innerHTML='<div class="note '+(ok?'good':'bad')+'"><strong>'+(ok?'✓ Correct':'Review this answer')+'</strong><p lang=da>'+esc(q.key)+'</p>'+esc(q.why)+'</div><button class="action primary">'+(current+1===list.length?'See results':'Next question')+'</button>'
    let next=out.querySelector('button');next.onclick=()=>{current++;show()};next.focus()
   }
  }
@@ -4780,7 +4780,7 @@ function formRound(topic,remaining=false,firstIndex=-1){
    let answer=normDA(field.value)
    if(!answer||field.disabled)return
    let ok=answer===key
-   field.disabled=true;form.querySelector('button').remove();$('#skipForm').remove()
+   field.disabled=true;form.querySelector('button.primary').remove();$('#skipForm').remove()
    if(ok)score++;else misses.push(i)
    livMark('form:'+i,ok,answer===trap?0:-1);db.formScores??={};db.formScores[i]=ok;eventDay('forms:'+i);save()
    out.innerHTML=`<div class="note ${ok?'good':'bad'}"><strong>${ok?'✓ Correct':'Correct form · '+key}</strong><p lang=da>${sentence.replace('___','<b>'+key+'</b>')}</p>${answer===trap?tip:why}</div><button class="action primary">${step+1===queue.length?'See results':'Next sentence'}</button>`
