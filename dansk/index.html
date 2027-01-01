@@ -57,7 +57,7 @@ dialog{background:var(--surface);color:var(--fg);padding:26px;box-shadow:0 20px 
 .study .pair{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:11px 0}
 .study input:not([type=checkbox]),.study textarea{width:100%;background:var(--faint);border:1px solid var(--line);border-radius:12px;color:var(--fg);padding:15px;margin-top:12px;font-size:17px}
 .study small{display:block;color:var(--sub);margin-top:5px}.study .meter{margin:18px 0 0}.study .answer{display:flex;padding:16px;background:var(--surface);color:var(--fg);border-color:var(--line)}.study .answer:hover{border-color:var(--accent)}.study .answer:disabled{opacity:.5}
-.study summary{color:var(--accent);font-weight:700;cursor:pointer;padding:9px 0}.study #placed{min-height:84px}.study .focusBox{background:linear-gradient(115deg,var(--surface),var(--soft))}.study .reading b{color:inherit;text-decoration:underline;text-underline-offset:3px}.study h1,.study h2{overflow-wrap:anywhere}
+.study summary{color:var(--accent);font-weight:700;cursor:pointer;padding:9px 0}.study .focusBox{background:linear-gradient(115deg,var(--surface),var(--soft))}.study .reading b{color:inherit;text-decoration:underline;text-underline-offset:3px}.study h1,.study h2{overflow-wrap:anywhere}
 @media(min-width:850px){.study .levels{grid-template-columns:repeat(4,1fr)}.study .levels button{padding:10px;font-size:14px}}
 @media(max-width:650px){.study .units{grid-template-columns:1fr}.study .levels button{font-size:14px;padding:8px}.study .action{white-space:normal}}
 .labTitle{margin:18px 0}.labLayout{display:grid;grid-template-columns: minmax(0, .87fr) minmax(0,1.3fr);gap:20px;align-items:start;margin-top:18px}
@@ -127,8 +127,26 @@ dialog{background:var(--surface);color:var(--fg);padding:26px;box-shadow:0 20px 
 .talkLine{min-height:72px;background:var(--faint);border:1px dashed var(--accent);border-radius:15px;padding:12px}
 .talkPool{margin:16px 0;min-height:45px}
 .talkLine.row,.talkPool.row{gap:7px}
-.talkPool .action,.talkLine .action{border:1px solid var(--line);box-shadow:0 2px var(--line);font-size:16px;background:var(--surface);color:var(--fg)}
-.talkLine .action{color:var(--accent)}
+.wordTile{border:1px solid var(--line);box-shadow:0 2px var(--line);font-size:16px;background:var(--surface);color:var(--fg)}
+.talkLine .wordTile{color:var(--accent)}
+/* Words in order: tap, drag or move them with the arrow keys. */
+.wordTile{min-height:44px;cursor:grab;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.wordTile:focus-visible,.wordTools .action:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.talkLine{position:relative}
+.talkLine.over{border-style:solid;background:var(--soft)}
+.talkLine .wordTile.held{border-color:var(--accent)}
+.wordTile.pressed{border-color:var(--accent);background:var(--soft)}
+.talkPool .wordTile.lifted{opacity:.35;box-shadow:none}
+.talkLine .wordTile.lifted{position:absolute;visibility:hidden}
+.wordSlot{border:2px dashed var(--accent);background:var(--soft);color:var(--accent);box-shadow:none;opacity:.8;min-height:44px;pointer-events:none}
+.talkLine:has(.wordSlot) small{display:none}
+.wordGhost{position:fixed;left:0;top:0;margin:0;z-index:90;pointer-events:none;color:var(--accent);border-color:var(--accent);box-shadow:0 12px 28px #0006;transition:none!important}
+.wordDragging,.wordDragging *{cursor:grabbing!important;user-select:none!important;-webkit-user-select:none!important}
+.wordTools .action{min-height:44px}
+.wordTools .action[aria-disabled=true]{opacity:.45;cursor:default}
+.wordTools .moveWord{min-width:44px;padding-inline:10px;font-size:18px;line-height:1}
+.wordBuilder:has(.wordTile:disabled) :is(.talkPool,.wordTools,.talkLine:has(small)){display:none}
+.srOnly{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .talkNote,.aiTutor{background:var(--faint);border-radius:16px;padding:15px;margin-top:16px;overflow-wrap:anywhere}
 .talkNote p{margin:6px 0}
 .aiTutor textarea,.aiTutor select,.aiTutor input{width:100%;color:var(--fg);background:var(--surface);padding:10px;border:1px solid var(--line);border-radius:12px;margin:6px 0;font-size:16px}
@@ -364,52 +382,53 @@ body:has(#companion:not([hidden])) main{padding-bottom:118px}
 #livNudge .livIcon{position:absolute;top:3px;right:4px}
 #companion button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 #companion .action{min-height:42px;padding:9px 14px;font-size:14px;white-space:normal}
-#livDrawer{width:min(410px,calc(100vw - 32px));max-height:calc(100dvh - 40px);display:flex;flex-direction:column;border-radius:24px;overflow:hidden}
+#livDrawer{width:min(480px,calc(100vw - 32px));height:min(760px,calc(100dvh - 40px));display:flex;flex-direction:column;border-radius:24px;overflow:hidden}
 .livTop{display:flex;align-items:center;gap:10px;padding:12px 13px;background:linear-gradient(112deg,var(--fog),var(--surface))}
 .livTop .livSprite{width:58px;flex-shrink:0}
 .livTop strong{display:block;font-size:19px;letter-spacing:-.4px}
 .livTop small{display:block;color:var(--mint);font-weight:600}
 .livTop .livIcon{margin-left:auto;background:var(--surface)}
-.livTabs{display:flex;padding:5px 10px 0;gap:6px;border-bottom:1px solid var(--line)}
-.livTabs button{flex:1;min-height:45px;color:var(--sub);border-bottom:3px solid transparent;font-size:14px}
-.livTabs button[aria-pressed=true]{color:var(--accent);border-color:currentColor}
-.livPane{overflow:auto;overscroll-behavior:contain;min-height:0;padding:16px;scrollbar-width:thin}
 #companion p{color:inherit;line-height:1.55}
-.livPane h3{margin:0 0 6px;font-size:19px;line-height:1.3}
-.livPane p{margin:5px 0 14px}
-.livPane .livCounts{margin:12px 0;padding:12px 4px;background:var(--faint);border-radius:16px}
-.livPane .livCounts strong{font-size:21px}
-.livPane .livCounts small{font-size:12px}
 #companion .livButtons{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.livPane .livButtons>button{flex:auto}
-.livPane .livChoice{display:block;border:1px solid var(--line);padding:11px 14px;color:var(--fg);width:100%;margin:7px 0;text-align:left;border-radius:12px;min-height:44px;background:var(--surface)}
-.livPane .livChoice:enabled:hover{border-color:var(--accent);background:var(--soft)}
-.livPane .livChoice[data-match=yes]{color:var(--mint);background:var(--fog);border-color:var(--mint)}
-.livPane .livChoice[data-match=no]{color:var(--accent);background:var(--soft)}
-.livPane .livHint{padding:12px;border-radius:14px;background:var(--fog);color:var(--mint);margin:12px 0}
-#livTalk{padding:10px 14px}
-#livTalk .aiTutor{border:0;padding:0;background:transparent;margin:0}
-#livTalk .tutorThread{max-height:min(32dvh,310px)}
-#livTalk .aiTutor .chatBar strong{font-size:14px}
-#livTalk .aiTutor small{font-size:12px}
-#livTalk .chatCompose{position:sticky;bottom:0;z-index:1}
-#livTalk .aiTutor [role=status]{font-size:14px;color:var(--mint)}
-#livTalk .aiTutor .tutorThread p{margin:3px 0}
-#companion .livPane .eyebrow{font-size:11px;letter-spacing:1px;margin-bottom:8px}
-#companion .livPane .link{min-height:42px;font-size:14px}
-#companion .livPane .action.primary{width:100%}
+/* The chat: the conversation takes all the room that the message box leaves. */
+#livTalk{flex:1;min-height:0;display:flex}
+#livTalk .aiTutor{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px;border:0;border-radius:0;padding:14px 16px;background:transparent;margin:0}
+#livTalk :is(.tutorThread,.livHello){flex:1 1 0;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#livTalk .tutorThread:empty,#livTalk .aiTutor:has(.tutorThread:not(:empty)) .livHello{display:none}
+#livTalk .aiTutor small{font-size:13px;line-height:1.45;margin:0}
+#livTalk .aiTutor [role=status]{font-size:14px;color:var(--mint);margin:0}
+#livTalk .aiTutor .tutorThread p{margin:3px 0;white-space:pre-line}
+#livTalk .chatCompose{flex:none}
+#livTalk .chatStarters.guest{display:none}
+#livTalk.askWrap .aiTutor .chatCompose textarea[data-query]{min-height:72px;max-height:min(220px,34dvh)}
+#livTalk .chatStarters{margin:0;gap:8px}
+.livHello{display:flex;flex-direction:column;gap:14px}
+#companion .livHello :is(p,h2){margin:0}
+.livHello h2{font-size:19px;line-height:1.3}
+.livNow{background:var(--fog);border-radius:14px;padding:11px 14px}
+.livNow small,.livNow span{display:block}
+.livNow span{font-weight:600;overflow-wrap:anywhere}
+.livHello .livPrivacy{margin-top:auto!important}
+.livFoot{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;flex:none}
+#livTalk .livFoot>button{min-height:44px}
+#livTalk .livFoot [data-context]{margin:0 auto 0 0}
+#livTalk .livFoot [data-context] summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--sub);padding:0 4px}
+#livTalk .livFoot [data-context][open]{flex-basis:100%;max-height:34dvh;overflow-y:auto}
+#livTalk .livFoot [data-context] textarea{width:100%}
+#livPresence{min-height:1.5em}
 #companion.quiet *{animation:none!important;transition:none!important}
 @media(max-width:680px){
  #companion{right:10px;bottom:max(10px,env(safe-area-inset-bottom))}
  #livLaunch{width:58px}
  #livLaunch span{padding:2px 8px;font-size:12px}
  #livNudge{right:62px;width:min(295px,calc(100vw - 86px));padding:12px}
- #livDrawer{width:calc(100vw - 20px);max-height:calc(100dvh - 24px - env(safe-area-inset-bottom))}
- #companion:has(#livDrawer:not([hidden])){bottom:max(8px,env(safe-area-inset-bottom))}
+ /* On a phone the chat takes the screen, and the page behind it stays still. */
+ #livDrawer{width:100vw;height:calc(100dvh - 8px);border-radius:20px 20px 0 0;border-width:1px 0 0}
+ #companion:has(#livDrawer:not([hidden])){right:0;bottom:0}
+ html:has(#livDrawer:not([hidden])){overflow:hidden}
+ #livTalk .aiTutor{padding:12px 14px max(10px,env(safe-area-inset-bottom))}
  #companion .livTop{padding:8px 12px}
  #companion .livTop .livSprite{width:47px}
- #companion .livPane{padding:12px}
- #companion .livTabs{padding-top:0}
  #companion:has(#livDrawer[hidden]):has(#livNudge[hidden]) #livLaunch{width:52px}
  body:has(main :is(input,textarea):focus) #companion:has(#livDrawer[hidden]){display:none}
 }
@@ -423,7 +442,13 @@ body:has(#companion:not([hidden])) main{padding-bottom:118px}
  body:has(#companion[hidden]) #livHead,body:has(main .simLabel) #livHead{display:none}
 }
 @media(prefers-reduced-motion:reduce){#companion *, .livSprite *{animation:none!important;transition:none!important}}
-.livPane .livHint summary{cursor:pointer;font-weight:650}
+.livTip{margin-top:14px}.livTip p{margin:6px 0}
+/* The choices in a round of three. */
+.roundChoice{display:block;width:100%;min-height:50px;margin:9px 0;padding:13px 16px;text-align:left;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--fg);font-size:17px}
+.roundChoice:enabled:hover{border-color:var(--accent);background:var(--soft)}
+.roundChoice[data-match=yes]{color:var(--mint);background:var(--fog);border-color:var(--mint)}
+.roundChoice[data-match=no]{color:var(--accent);background:var(--soft)}
+.roundChoice:disabled{opacity:1}
 #livNudge .livButtons .action{padding:9px 11px}
 #companion button:focus-visible{outline-offset:1px}
 body:has(#livMotion:not(:checked)) .livSprite *{animation:none}
@@ -447,12 +472,10 @@ body:has(#livMotion:not(:checked)) .livSprite *{animation:none}
 #companion.compactLiv .livTop{padding:3px 10px}
 #companion.compactLiv .livTop small{display:none}
 #companion.compactLiv .livTop .livSprite{width:32px}
-#companion.compactLiv .livTabs{padding-top:0}
-#companion.compactLiv .livTabs button{min-height:38px}
-#companion.compactLiv .livPane{padding:8px 11px}
-#companion.compactLiv textarea[data-query]{max-height:78px}
+#companion.compactLiv #livTalk .aiTutor{padding:8px 11px;gap:6px}
+#companion.compactLiv #livTalk.askWrap .aiTutor .chatCompose textarea[data-query]{min-height:44px;max-height:78px}
+#companion.compactLiv .livFoot [data-context]{display:none}
 .livStill .livSprite,.livStill .livSprite *{animation:none!important;transition:none!important}
-#livVerdict{scroll-margin:14px}
 .aiTutor .tutorThread,.simItem,.simItem legend,.note,.reviewChoices .item{overflow-wrap:anywhere}
 #stop>div:last-child{margin-left:auto;justify-content:flex-end;gap:8px}
 #stop>div:last-child .action{min-height:44px;white-space:normal}
@@ -562,7 +585,8 @@ dialog{max-height:calc(100dvh - 28px);overscroll-behavior:contain}
 }
 @media(max-width:375px){nav .tab{font-size:14px}}
 @media(max-width:340px){nav .tab{font-size:13px}}
-@media(max-width:340px){.stats:has(#livHead){gap:4px}.star{padding:0 5px;gap:3px}.star svg{width:16px}}
+@media(max-width:360px){.stats:has(#livHead){gap:4px}.star{padding:0 5px;gap:3px}.star svg{width:16px}}
+@media(max-width:330px){.star{font-size:13px;padding:0 4px}nav .logo{margin-right:4px}}
 @media(max-width:370px){
  #stop:not(:has(.row button+button)) .row:last-child{flex:0 1 98px}
  #stop .row:last-child .primary{padding-inline:10px}
@@ -1541,15 +1565,36 @@ const livCivicRows=[
 ]
 function livCivicQueue(group){
  const log=livStats(30).log,items=[]
- livCivicRows.forEach(([g,n,num,page,prompt,options,why],i)=>{
+ livCivicRows.forEach(([g,n,num],i)=>{
   if(g!==group)return
   const code='civic:'+i,paper='paper:'+n+':'+(num-1)
   const last=log.findIndex(x=>x[1]===code||x[1]===paper)
   const repeat=last>=0&&!log[last][2]
-  const links='<div class="row wrap gap">'+link(paperUrl(archive[n][3])+'#page='+page,'Official question '+num+' ↗')+' · '+link(paperUrl(archive[n][5]),'Answer key ↗')+'</div><small>Original wording and options differ. The key applies to the PDF.</small>'
-  items.push({group,code,topic:civicTopics[g],prompt,options,key:options[0],choices:mixWords(options),why,links,source:archive[n][1]+' · Q'+num,repeat,rank:repeat?last:last<0?301:603-last})
+  items.push({...livQuestion(code,repeat),rank:repeat?last:last<0?301:603-last})
  })
  return items.sort((a,b)=>a.rank-b.rank).slice(0,3)
+}
+// One question of a round, from the code that the practice history keeps.
+function livQuestion(code,repeat=false){
+ const [kind,n]=code.split(':')
+ if(kind==='coach'&&livPractice[n]){
+  const [g,prompt,key,a,b,why]=livPractice[n]
+  return {code,topic:formTopics[g],prompt,key,choices:mixWords([key,a,b]),why,repeat}
+ }
+ if(kind!=='civic'||!livCivicRows[n])return
+ const [group,at,num,page,prompt,options,why]=livCivicRows[n]
+ const links='<div class="row wrap gap">'+link(paperUrl(archive[at][3])+'#page='+page,'Official question '+num+' ↗')+' · '+link(paperUrl(archive[at][5]),'Answer key ↗')+'</div><small>Original wording and options differ. The key applies to the PDF.</small>'
+ return {group,code,topic:civicTopics[group],prompt,options,key:options[0],choices:mixWords(options),why,links,source:archive[at][1]+' · Q'+num,repeat}
+}
+// The questions of a round whose latest answer was wrong, the newest first.
+function livMissed(){
+ const from=dateKey(-29),seen=new Set(),missed=[]
+ if(!db.livOff)for(const [day,code,ok] of (db.liv?.log||[]).slice().reverse()){
+  if(day<from||seen.has(code)||!/^(coach|civic):/.test(code))continue
+  seen.add(code)
+  if(!ok&&livQuestion(code))missed.push(code)
+ }
+ return missed
 }
 function civicMeter(g){
  const log=livStats(30).log
@@ -1559,15 +1604,15 @@ function civicMeter(g){
 }
 function livCivics(){
  address('civics')
- coursePage(`<div class="panel body"><div class=eyebrow>Liv · Original practice</div><h1>Citizenship &amp; residence</h1>
+ coursePage(`<div class="panel body"><div class=eyebrow>Original practice</div><h1>Citizenship &amp; residence</h1>
  <p>Three questions at a time. Try a new version of a past question, unpack the Danish wording and compare it with the official PDF. Your paper scores stay separate.</p>
- ${db.livHidden?btn('Enable Liv in settings','mode()'):''}</div>
+ </div>
  ${civicTopics.map((topic,g)=>{
   const paper=archive[livCivicRows.find(row=>row[0]===g)[1]]
   return `<section class="panel body"><div class=eyebrow>${paper[0]} · ${paper[1]}</div><h2>${topic}</h2>
   <p>${['Equal pay, freedom of expression, violence and trust in the police','Viking kings, Danish towns, bridges and constitutional change','Working conditions, unemployment, health care, liberation and courts'][g]}</p>
   <div id="civicMeter${g}">${civicMeter(g)}</div>
-  <div class="row wrap">${db.livHidden?'':btn('Practise 3 with Liv','companion.civic('+g+')','primary')}${link(paperUrl(paper[3]),'Official paper ↗')}</div></section>`
+  <div class="row wrap">${btn('Practise 3 questions','livRound(\''+roundNames[g]+'\')','primary')}${link(paperUrl(paper[3]),'Official paper ↗')}</div></section>`
  }).join('')}${btn('Full papers & simulations','paperList()')}`)
 }
 
@@ -1595,7 +1640,7 @@ function livPlan(){
  const message=first?'Let’s revisit '+first.topic+'. You still have '+open.length+' recent '+(open.length===1?'item':'items')+' to work on.':
   recovered?'You corrected your last miss in '+livItem(last[1]).topic+'. Let’s try a new example.':
   best?'You got '+best.right+' right in '+best.name+' this week. Ready to build on that?':
-  'Hej! I’m Liv, your Viking guide. Try three short questions with me here, or ask me about a Danish sentence.'
+  'Hej! I’m Liv, your Viking guide. Try three short questions, or ask me about a Danish sentence.'
  return {today,week,first,picks,title,message,best,open,anchor}
 }
 
@@ -1614,18 +1659,77 @@ function livDrillQueue(plan){
  }
  for(const i of plan.picks){
   if(slots.length===3)break
-  const [g,prompt,key,a,b,why]=livPractice[i]
-  slots.push({code:'coach:'+i,topic:formTopics[g],prompt,key,choices:mixWords([key,a,b]),why,repeat:plan.open.includes('coach:'+i)})
+  slots.push(livQuestion('coach:'+i,plan.open.includes('coach:'+i)))
  }
  return slots
+}
+// Three short questions on a page of their own: #round, #round/missed for the ones to try again, and #round/values,
+// #round/history and #round/residence for the official tests. A round under way waits until the learner comes back.
+const roundNames=['values','history','residence']
+let rounds={}
+function livRound(kind=''){
+ const g=roundNames.indexOf(kind)
+ if(g<0&&kind!=='missed')kind=''
+ if(kind==='missed'&&!livMissed().length)kind=''
+ address('round'+(kind&&'/'+kind))
+ if(rounds.owner!==epoch)rounds={owner:epoch}
+ const begin=items=>{rounds[kind]={items,step:0,right:0,wrong:[],done:false};draw()}
+ const fresh=()=>begin(g>=0?livCivicQueue(g):kind==='missed'?livMissed().slice(0,6).map(code=>livQuestion(code,true)):livDrillQueue(livPlan()))
+ const page=body=>coursePage('<div class="chartCoach formCoach"><div class="row wrap between">'+(g>=0?btn('← Citizenship &amp; residence','livCivics()','soft compact'):btn('← Review',"route('review')",'soft compact'))+'</div><section class="panel body">'+body+'</section></div>',g>=0?'practice':'review')
+ const askButton=()=>db.livHidden?'':btn('Ask Liv about this','','soft','id=askLiv')
+ function bindAsk(q){
+  const b=$('#askLiv')
+  if(b)b.onclick=()=>companion.ask(q.prompt+' · Correct: '+q.key+' · '+q.why,'Explain the correct answer and the Danish wording, with one more example.')
+ }
+ function draw(){
+  const s=rounds[kind],q=s.items[s.step],n=s.items.length
+  if(!q){
+   s.done=true
+   page(`<div class=eyebrow>Round complete</div><h1>${s.right===n?'Flot klaret! ':''}${s.right} / ${n} correct</h1>
+   <p>${s.wrong.length?db.livOff?'Have another go at the ones you missed.':'The ones you missed are kept in Review.':'You got every question right. Ready for another round?'}</p>
+   ${s.wrong.map(v=>'<p class=reading lang=da>'+esc(v.links?v.prompt+' · '+v.key:v.prompt.replace('___',v.key))+'</p>').join('')}
+   <div class="row wrap gap">${s.wrong.length?btn('Retry missed · '+s.wrong.length,'','primary','id=roundAgain'):''}${btn('New round','',s.wrong.length?'soft':'primary','id=roundNew')}${s.wrong.length===1?askButton():''}</div>`)
+   if(s.wrong.length){$('#roundAgain').onclick=()=>begin(s.wrong.map(v=>({...v,repeat:true,choices:mixWords(v.choices)})));bindAsk(s.wrong[0])}
+   $('#roundNew').onclick=()=>{if(kind==='missed'&&!livMissed().length)return livRound();fresh()}
+   return
+  }
+  page(`<div class=eyebrow>${q.source?'Original practice · '+q.source:'Original practice'} · ${s.step+1} / ${n}</div>${meter(s.step,n)}
+  <p class=gap>${esc(q.topic)}${q.repeat?' · Try again':''}</p><h1 lang=da data-liv-topic="${esc(q.prompt)}">${esc(q.prompt)}</h1>
+  <div id=roundChoices lang=da>${q.choices.map(choice=>'<button class=roundChoice>'+esc(choice)+'</button>').join('')}</div>
+  <div id=roundResult role=status></div><div class="row wrap gap" id=roundNext>${btn('Skip','','soft','id=roundSkip')}</div>`)
+  $('#roundSkip').onclick=()=>answer(-1)
+  $('#roundChoices').querySelectorAll('button').forEach((b,j)=>b.onclick=()=>answer(j))
+ }
+ function answer(at){
+  const s=rounds[kind],q=s.items[s.step],pick=q.choices[at],ok=pick===q.key
+  if(ok)s.right++;else s.wrong.push(q)
+  if(at>=0){
+   livMark(q.code,ok,q.options?q.options.indexOf(pick):q.code.startsWith('form:')&&!ok?0:-1,true)
+   if(!db.livOff)save()
+   syncReviewTab()
+  }
+  companion?.mood(ok?'win':'think')
+  $('#roundChoices').querySelectorAll('button').forEach((b,j)=>{
+   b.disabled=true
+   if(q.choices[j]===q.key){b.dataset.match='yes';b.textContent='✓ '+b.textContent}
+   else if(j===at){b.dataset.match='no';b.textContent='× '+b.textContent}
+  })
+  s.step++
+  $('#roundResult').innerHTML='<div class=reading><strong>'+(ok?'Rigtigt!':at<0?'Here is the answer':'Not quite')+'</strong><p>'+esc(q.why)+'</p>'+(q.links||'')+'</div>'
+  $('#roundNext').innerHTML=btn(s.step===s.items.length?'See results':'Next question','','primary','id=roundGo')+askButton()
+  bindAsk(q)
+  $('#roundGo').onclick=draw;$('#roundGo').focus({preventScroll:true})
+  $('#roundGo').scrollIntoView({block:'nearest'})
+ }
+ if(rounds[kind]&&!rounds[kind].done)draw();else fresh()
 }
 let companion=null
 function mountLiv(){
  const root=document.createElement('section')
  root.id='companion';root.setAttribute('aria-label','Liv study companion')
  document.body.append(root)
- let idleTimer,idleOffered=false,minimized=''
- let owner=-1,pane='',lesson=null,host=null,returnFocus,remindTimer,moodTimer,openTimer,correctRun=0,missRun=0,manual=false,lastPage,chatTopic='',lastNudge=0,unread=false
+ let idleTimer,idleOffered=false,who=null,kept=''
+ let owner=-1,pane='',host=null,hello=null,returnFocus,remindTimer,moodTimer,openTimer,correctRun=0,missRun=0,lastPage,chatTopic='',lastNudge=0,unread=false
  const find=s=>root.querySelector(s)
  const blocked=()=>!!main.querySelector('.simLabel')||db.livHidden
  const narrow=()=>window.matchMedia('(max-width:680px)').matches
@@ -1643,8 +1747,7 @@ function mountLiv(){
  }
  function launch(){
   if(pane)return close()
-  if(invite)return perform(invite.action)
-  open(unread||minimized==='chat'?'chat':lesson&&!lesson.done?'play':'home')
+  open()
  }
  function mood(value){
   clearTimeout(moodTimer);root.dataset.mood=value
@@ -1652,14 +1755,15 @@ function mountLiv(){
  }
  function reset(){
   clearTimeout(remindTimer);clearTimeout(openTimer);clearTimeout(moodTimer);clearTimeout(idleTimer);idleOffered=false
-  owner=epoch;lesson=host=returnFocus=null;minimized='';pane=chatTopic='';manual=unread=false;correctRun=missRun=lastNudge=0
+  // A question typed before signing in is still there afterwards.
+  kept=!who&&user?host?.querySelector('[data-query]')?.value||'':''
+  owner=epoch;who=user?.id;host=hello=returnFocus=null;pane=chatTopic='';unread=false;correctRun=missRun=lastNudge=0
   root.innerHTML=`<button id="livLaunch" type="button" aria-label="Open Liv, your Viking study coach" aria-controls="livDrawer" aria-expanded="false">${livSprite}<span>Liv</span></button>
   <div id="livNudge" hidden></div>
-  <section id="livDrawer" hidden role="region" aria-label="Liv study coach">
-   <div class="livTop">${livSprite}<div><strong>Liv</strong><small id="livPresence">Viking guide · Danish</small></div>
+  <section id="livDrawer" hidden role="region" aria-label="Chat with Liv">
+   <div class="livTop">${livSprite}<div><strong id="livName" tabindex="-1">Liv</strong><small id="livPresence">Ask me about Danish</small></div>
    <button class="livIcon" aria-label="Minimize Liv" title="Minimize (Esc)" data-liv="close">−</button></div>
-   <div class="livTabs" role="group" aria-label="Coach tools"><button data-liv="home">Today</button><button data-liv="play">Practise</button><button data-liv="chat">AI chat</button></div>
-   <div id="livToday" class="livPane"></div><div id="livPlay" class="livPane" hidden></div><div id="livTalk" class="livPane askWrap" hidden></div>
+   <div id="livTalk" class="askWrap"></div>
   </section>`
   find('#livLaunch').onclick=launch
   invite=null;sign()
@@ -1672,7 +1776,9 @@ function mountLiv(){
   invite=null;sign()
  }
  function close(restore=true){
-  minimized=pane;dismiss();pane=''
+  dismiss();pane=''
+  // Without this the hidden button would keep the focus, and the next page's heading would not get it.
+  if(!restore&&root.contains(document.activeElement))document.activeElement.blur()
   find('#livDrawer').hidden=true
   root.style.marginBottom='';const floating=find('#livLaunch');floating.hidden=false;floating.setAttribute('aria-expanded','false');sign()
   if(restore&&!blocked())(returnFocus?.isConnected&&!returnFocus.closest?.('[hidden]')&&returnFocus!==document.body?returnFocus:launcher()).focus({preventScroll:true})
@@ -1683,7 +1789,7 @@ function mountLiv(){
   const welcome=main.querySelector('#livWelcome')
   if(!welcome&&docked()){
    // No pop-up over the answers on a phone: the header button carries the note until it is opened or the page changes.
-   invite={title,action};lastNudge=Date.now();sign()
+   invite={title,message,action,label};lastNudge=Date.now();sign()
    return true
   }
   const box=welcome||find('#livNudge')
@@ -1703,7 +1809,7 @@ function mountLiv(){
    if(!signed&&(user||sessionStorage.getItem('danskdag.account')||view!=='map'||id!=null||main.querySelector('.startCard')||sessionStorage.getItem('livGuestHello')))return
    if(signed&&(!user||view!=='map'||id!=null||main.querySelector('.startCard')))return
    const plan=livPlan()
-   if(nudge(plan.title,plan.message,plan.first?'home':'play',plan.first?'Show my plan':'Try 3 questions',20000)){
+   if(nudge(plan.title,plan.message,plan.first?'review':'round',plan.first?'Open Review':'Try 3 questions',20000)){
     if(!signed)sessionStorage.setItem('livGuestHello','1')
     mood('hello')
    }
@@ -1716,135 +1822,94 @@ function mountLiv(){
   root.hidden=!!lock
   root.classList.toggle('quiet',!!db.livStill)
   if(lastPage!==main.firstElementChild){
-   lastPage=main.firstElementChild;dismiss();chatTopic='';minimized=''
+   lastPage=main.firstElementChild;dismiss();chatTopic=''
    clearTimeout(idleTimer)
-   if(!lock&&!idleOffered&&main.querySelector('.question,#formAnswer,#controls,#talkInput,#lvInput,#chartForm')){
+   // The hint comes from the chat, so it is offered to those who can use the chat.
+   if(user&&!lock&&!idleOffered&&main.querySelector('.question,#formAnswer,#controls,#talkInput,#lvInput,#chartForm')){
     idleTimer=setTimeout(()=>{
      if(idleOffered||Date.now()-lastNudge<45000||document.activeElement?.matches('input,textarea,select')||main.querySelector('#formAnswer:disabled,#feedback:not(:empty),#formResult:not(:empty),#reply:not(:empty),#talkFeedback:not(:empty),#lvFeedback:not(:empty),#chartFeedback:not(:empty),.askNow[aria-expanded=true]'))return
      idleOffered=nudge('Want a small hint?','I can help you think through this question without giving away the answer.','hint','Prepare a hint')
     },60000)
    }
-   if(pane==='home')today()
-   if(pane==='chat')host?.refreshSource()
+   if(pane)greeting()
   }
   if(db.livQuiet)dismiss()
   document.documentElement?.classList?.toggle('livStill',!!db.livStill)
  }
- function today(){
-  const p=livPlan(),s=p.today,round=livDrillQueue(p)
-  const due=vocabEntries().filter(vocabDue).length
-  const issue=p.open.find(c=>c.startsWith('form:')||c.startsWith('coach:'))
-  const sample=issue&&livItem(issue)
-  const tip=issue&&(issue.startsWith('form:')?formRows[+issue.split(':')[1]][2]:livPractice[+issue.split(':')[1]][5])
-  const hint=p.first?'I’d start with the question you missed. Then try my short round.':due?'You have '+due+' saved words due for review.':'I’ll check each answer and explain the rule as we go.'
-  find('#livToday').innerHTML=`<h3>${esc(p.title)}</h3><p>${esc(p.message)}</p>
-  <div class=livCounts>${[[s.total,'Today'],[s.right,'Correct'],[s.miss,'Missed']].map(([n,t])=>'<div><strong>'+n+'</strong><small>'+t+'</small></div>').join('')}</div>
-  ${sample?'<details class="livHint"><summary>Unpack one mistake · '+esc(sample.topic)+'</summary><p lang="da">'+esc(sample.prompt.replace('___',sample.key))+'</p>'+esc(tip)+'</details>':''}
-  <div class=eyebrow>Your next step</div>
-  <p>${esc(hint)}</p><div class=livButtons>
-  ${p.first?'<button class="action primary" data-liv="retry">Review · '+esc(p.first.topic)+'</button>':''}
-  <button class="action ${p.first?'soft':'primary'}" data-liv="play">${lesson&&!lesson.done?'Resume round':'3 questions · '+esc(round[0].topic)}</button>
-  ${due?'<button class="action soft" data-liv="words">Review '+due+' words</button>':''}
-  <button class="action soft" data-liv="civics">Citizenship &amp; residence</button><button class="action soft" data-liv="plan">Plan with AI</button></div>
-  <div class="row wrap between"><button class=link data-liv="stats">History &amp; insights →</button><button class=link data-liv="prefs">Settings</button></div>`
- }
- function open(next){
+ function open(){
   if(blocked()||dialog.open||owner!==epoch)return
   if(!pane)returnFocus=document.activeElement
   if(vocabHover)vocabClose()
-  dismiss();pane=next
+  const note=invite
+  dismiss();pane='chat'
   find('#livLaunch').hidden=true;find('#livLaunch').setAttribute('aria-expanded','true')
-  find('#livDrawer').hidden=false;sign()
-  for(const [name,id] of [['home','Today'],['chat','Talk'],['play','Play']]){
-   find('#liv'+id).hidden=name!==next
-   find('.livTabs [data-liv='+name+']').setAttribute('aria-pressed',String(name===next))
-  }
-  if(next==='home'){today();find('#livToday').scrollTop=0}
-  if(next==='play'&&(!lesson||lesson.done))start()
-  if(next==='chat')chat()
-  fit()
-  if(next!=='chat'||narrow())find('.livTabs [data-liv='+next+']').focus({preventScroll:true})
+  find('#livDrawer').hidden=false
+  chat(note);fit()
+  // On a phone the keyboard waits until the message box is pressed.
+  const field=host.querySelector('[data-query]')
+  ;(narrow()?find('#livName'):field).focus({preventScroll:true})
  }
- function start(items=livDrillQueue(livPlan())){
-  lesson={items,step:0,right:0,wrong:[],answered:false,done:false}
-  draw()
- }
- function draw(){
-  const box=find('#livPlay'),s=lesson,q=s.items[s.step]
-  box.scrollTop=0
-  if(!q){
-   s.done=true
-   box.innerHTML=`<h3>${s.right===s.items.length?'Flot klaret!':'Round complete'} · ${s.right} / ${s.items.length}</h3>
-   <p>${s.wrong.length?'Let’s go over these again.':'You got every question right. Ready for another round?'}</p>
-   ${s.wrong.map(v=>'<p class="livHint" lang="da">'+esc(v.links?v.prompt+' · '+v.key:v.prompt.replace('___',v.key))+'</p>').join('')}
-   <div class=livButtons>${s.wrong.length?'<button data-liv="repeat" class="action primary">Retry missed · '+s.wrong.length+'</button>':''}
-   <button data-liv="new" class="action soft">New round</button><button data-liv="explain" class="action soft">Discuss with AI</button></div>`
-   if(!s.wrong.length)mood('win')
-   return
-  }
-  s.answered=false
-  box.innerHTML=`<div class=eyebrow>${q.source?'Original practice · '+q.source:'Original practice'} · ${q.repeat?'Review':'Try it'} · ${s.step+1} / ${s.items.length}</div>
-  ${meter(s.step,s.items.length)}<p>${esc(q.topic)}</p><h3 lang="da">${esc(q.prompt)}</h3>
-  ${q.choices.map((choice,j)=>'<button class="livChoice" lang="da" data-option="'+j+'">'+esc(choice)+'</button>').join('')}
-  <div role=status id=livVerdict></div><button class=link data-liv="skip">Skip for now</button>`
- }
- function answer(index){
-  if(pane!=='play'||lesson.answered||lesson.done)return
-  const s=lesson,q=s.items[s.step],pick=q.choices[index],ok=pick===q.key
-  s.answered=true
-  if(ok)s.right++;else s.wrong.push(q)
-  if(index>=0){
-   livMark(q.code,ok,q.options?q.options.indexOf(pick):q.code.startsWith('form:')&&!ok?0:-1,true)
-   if(!db.livOff)save()
-   const progress=q.options&&main.querySelector('#civicMeter'+q.group)
-   if(progress)progress.innerHTML=civicMeter(q.group)
-  }
-  mood(ok?'win':'think')
-  find('#livPlay').querySelectorAll('[data-option]').forEach((el,j)=>{
-   el.disabled=true
-   if(q.choices[j]===q.key){el.dataset.match='yes';el.textContent='✓ '+el.textContent}
-   else if(j===index){el.dataset.match='no';el.textContent='× '+el.textContent}
-  })
-  find('[data-liv=skip]').hidden=true
-  find('#livVerdict').innerHTML='<div class="livHint"><b>'+(ok?'Rigtigt!':index<0?'Saved for another try':'Here’s the clue')+'</b><p>'+esc(q.why)+'</p>'+(q.links||'')+'</div><div class=livButtons><button class="action primary" data-liv="next">'+(s.step+1===s.items.length?'See results':'Next question')+'</button><button class="action soft" data-liv="explain">Ask Liv about this</button></div>'
-  const verdict=find('#livVerdict')
-  verdict.tabIndex=-1
-  verdict.focus({preventScroll:true})
-  const panel=find('#livPlay')
-  if(verdict.getBoundingClientRect&&panel.getBoundingClientRect){
-   const rect=verdict.getBoundingClientRect(),bounds=panel.getBoundingClientRect()
-   if(rect.bottom>bounds.bottom)panel.scrollTop+=Math.min(rect.top-bounds.top-12,rect.bottom-bounds.bottom+16)
-  }
- }
+ const task=()=>chatTopic||main.querySelector('[data-liv-topic]')?.dataset.livTopic||main.querySelector('.question,#formSentence,.labLayout h2')?.textContent||''
  function context(){
-  const topic=chatTopic||main.querySelector('[data-liv-topic]')?.dataset.livTopic||main.querySelector('.question,#formSentence,.labLayout h2')?.textContent||''
+  const topic=task()
   const head='You are Liv, my Danish study coach. Be concise and kind. Use the record below. Never invent results. Give hints before answers.\n'+(topic?'Current task: '+topic.slice(0,395)+'\n':'')
   return (head+livContext(7,livStats(7))).slice(0,1200)
  }
- function chat(){
+ function chat(note){
   unread=false;find('#livLaunch').classList.remove('hasNews');sign()
   if(!host){
    host=find('#livTalk')
    tutorPanel(host,context,'Liv · Study coach')
-   host.querySelector('details').open=true;host.querySelector('summary').hidden=true
-   host.querySelector('[data-context] summary').textContent='Practice context · Preview'
-   host.querySelector('.chatBar strong').textContent='Chat with Liv'
-   host.querySelector('[data-example]').textContent='Hint for this task'
-   host.querySelector('[data-example]').onclick=()=>prep('Give me one hint about the current task without revealing the answer.')
-   host.querySelector('[data-query]').placeholder='Ask Liv anything about Danish…'
+   const part=s=>host.querySelector(s),box=document.createElement('div'),foot=document.createElement('div')
+   const field=part('[data-query]'),starters=part('.chatStarters'),about=part('[data-context]')
+   box.className='aiTutor';foot.className='livFoot'
+   hello=document.createElement('div');hello.className='livHello'
+   about.querySelector('summary').textContent='What Liv sees'
+   about.append(part('[data-limit]'))
+   part('[data-copy]').textContent='Copy question'
+   foot.append(about,part('[data-clear]'),part('[data-copy]'))
+   part('[data-hint]').textContent='Sum up my week'
+   part('[data-example]').textContent='Hint for this question'
+   part('[data-example]').onclick=()=>prep('Give me one hint about the current task without revealing the answer.')
+   for(const [name,label,text] of [['mistake','Explain a mistake I made','Pick one exercise that I missed in the attached practice record. Explain the mistake and the rule behind it.'],['plan','Plan ten minutes for me','Based on this week’s results, suggest a ten-minute plan for today. Say which topic to start with and why.']]){
+    const b=document.createElement('button')
+    b.type='button';b.dataset.starter=name;b.textContent=label;b.onclick=()=>prep(text);starters.append(b)
+   }
+   hello.starters=starters
+   box.append(part('[role=log]'),hello,part('[role=status]'),part('.chatCompose'),foot)
+   host.replaceChildren(box)
+   if(kept){field.value=kept;kept=''}
    const session=owner
    host.onTutorState=state=>{
     if(owner!==session)return
-    find('#livPresence').textContent=state==='thinking'?'Thinking…':'Viking guide · Danish'
+    find('#livPresence').textContent=state==='thinking'?'Thinking…':'Ask me about Danish'
     mood(state==='thinking'?'thinking':'hello')
-    if(state==='reply'&&pane!=='chat'){
+    if(state==='failed')greeting(null,true)
+    if(state==='reply'&&!pane){
      unread=true;find('#livLaunch').classList.add('hasNews')
      nudge('Your reply is ready','We can pick up where we left off.','chat','Read reply')
     }
    }
   }
-  host.refreshSource();host.resizeMessage()
-  if(!narrow())host.querySelector('[data-query]').focus({preventScroll:true})
+  greeting(note);host.resizeMessage()
+ }
+ // What the chat shows before the first message: what Liv can do here, what is on the screen, and for someone who can't
+ // send yet, the way in and what to do without it.
+ function greeting(note,failed=false){
+  host.refreshSource()
+  const topic=task(),week=livStats(7),go=(act,label,style='soft')=>'<button class="action '+style+'" data-liv="'+act+'">'+label+'</button>'
+  const alone=go('round','Try 3 questions')+go('review','Open Review')
+  hello.innerHTML=(note&&note.action!=='chat'?'<h2>'+esc(note.title)+'</h2><p>'+esc(note.message)+'</p><div class=livButtons>'+go(note.action,esc(note.label),'primary')+'</div>':
+   '<h2>Hej!</h2><p>'+(user?'Ask me about a word, a rule or an answer.':'I can answer here once you are signed in. Accounts are by invitation.')+'</p>')+
+   (topic?'<p class=livNow><small>On your screen now</small><span lang=da>'+esc(topic.length>150?topic.slice(0,149)+'…':topic)+'</span></p>':'')+
+   (!user?'<div class=livButtons>'+go('signin','Sign in','primary')+(note?'':alone)+'</div><p>No account? Write your question below and press Copy question. It takes the exercise along, ready to paste into any AI chat you use.</p>':
+   failed?'<p>You can practise without the chat in the meantime.</p><div class=livButtons>'+alone+'</div>':'')+
+   '<small class=livPrivacy>'+(user?'Each message uses your allowance and goes to Mindgarden and its AI provider, with this exercise, a summary of your week and up to four earlier exchanges. ':'')+'AI can make mistakes.</small>'
+  hello.querySelector('.livPrivacy').before(hello.starters)
+  const show=(name,on)=>hello.starters.querySelector(name).hidden=!on
+  show('[data-example]',topic);show('[data-hint]',week.total);show('[data-starter=mistake]',week.miss);show('[data-starter=plan]',true)
+  hello.starters.classList.toggle('guest',!user)
+  hello.scrollTop=0
  }
  function prep(message){
   const field=host.querySelector('[data-query]')
@@ -1859,68 +1924,36 @@ function mountLiv(){
   if(code.startsWith('paper:')||code.startsWith('chapter:')){mood(ok?'win':'think');return}
   correctRun=ok?correctRun+1:0;missRun=ok?0:missRun+1
   mood(ok?'win':'think')
-  if(pane==='home')today()
-  if(pane==='chat')host.refreshSource()
+  if(pane)host.refreshSource()
   if(pane||db.livQuiet)return
   const first=missRun>=2,celebrate=correctRun===3
   if(!first&&!celebrate||Date.now()-lastNudge<15000)return
   const canDrill=formTopics.includes(q.topic)
-  if(first)nudge('Let’s slow it down',canDrill?'Try a short round with me on '+q.topic+'. I’ll explain each step.':'Two tricky answers. Want to look at '+q.topic+' together?',canDrill?'play':'home',canDrill?'Try together':'My plan')
-  else nudge('Tre i træk!','Three right in a row. Want to see how today is going?','home','See today')
+  if(first)nudge('Let’s slow it down',canDrill?'Three short questions on '+q.topic+' can help. Each answer comes with the rule.':'Two tricky answers. Review keeps them for you, so you can try '+q.topic+' again.',canDrill?'round':'review',canDrill?'Try 3 questions':'Open Review')
+  else nudge('Tre i træk!','Three right in a row. Want to see how today is going?','stats','See today')
  }
  function recap(){
   const s=livStats(),key=localKey+'.livOffer'
   if(s.total<5||db.livOff||localStorage.getItem(key)===dateKey()||Date.now()-lastNudge<30000)return
-  if(nudge('A quick recap?',s.right+' correct today · '+s.miss+' missed. Let’s pick your next step.','home','My recap'))localStorage.setItem(key,dateKey())
+  if(nudge('A quick recap?',s.right+' correct today · '+s.miss+' missed. Want to see them by topic?','stats','My recap'))localStorage.setItem(key,dateKey())
  }
  root.addEventListener('click',coachAction)
  function coachAction(e){
   if(blocked()||owner!==epoch)return
   const b=e.target.closest('button')
   if(!b)return
-  if(b.hasAttribute('data-option'))return answer(+b.dataset.option)
   if(b.dataset.liv)perform(b.dataset.liv)
  }
  function perform(act){
   if(act==='dismiss'){dismiss();launcher().focus({preventScroll:true});return}
   if(act==='close')return close()
-  if(act==='prefs')return mode()
-  if(act==='play'||act==='home')return open(act)
-  if(act==='chat'||act==='plan'||act==='explain'||act==='hint'){
-   const q=lesson?.items[lesson.step]||lesson?.wrong[0]||lesson?.items.at(-1)
-   chatTopic=act==='explain'&&q?q.prompt+' · Correct: '+q.key+' · '+q.why:''
-   open('chat')
-   if(act==='hint')prep('Give me one small hint about the current exercise. Do not reveal the answer.')
-   if(act==='plan')prep('Based on this week’s results, suggest a ten-minute plan. Start by asking me one question on my weakest topic.')
-   if(act==='explain')prep('Explain the correct answer and the Danish wording. Then give me a similar one to try on my own.')
-   return
-  }
-  if(act==='civics'){close(false);livCivics();return}
-  if(act==='stats'){close(false);livOpen();return}
-  if(act==='words'){close(false);vocabTrain(true);return}
-  if(act==='retry'){
-   const q=livPlan().first
-   if(!q)return today()
-   close(false)
-   const code=livPlan().open.find(c=>livItem(c).topic===q.topic)
-   const [kind,a,b]=code.split(':'),i=+a,j=+b
-   if(kind==='civic')return civic(livCivicRows[i][0])
-   if(kind==='coach'){lesson=null;return open('play')}
-   if(kind==='exam')return retry(i+':'+j)
-   if(kind==='lesson')return drill(i,j)
-   if(kind==='form')return formRound(Math.floor(i/6),false,i)
-   if(kind==='traffic')return trafficRetry(i)
-   if(kind==='chart')return chartCoach(false,i)
-   if(kind==='talk')return talkPlay(i,j,true)
-   if(kind==='paper')return paperList()
-   if(kind==='chapter')return chapterTest(i)
-   if(kind==='vocab')return vocabHome()
-   return courses()
-  }
-  if(act==='skip')return answer(-1)
-  if(act==='next'){lesson.step++;draw();find('#livPlay button')?.focus();return}
-  if(act==='repeat')return start(lesson.wrong.map(q=>({...q,repeat:true,choices:mixWords(q.choices)})))
-  if(act==='new')return start(lesson.items[0].group==null?undefined:livCivicQueue(lesson.items[0].group))
+  if(act==='signin')return account()
+  if(act==='chat')return open()
+  if(act==='hint'){open();return prep('Give me one small hint about the current exercise. Do not reveal the answer.')}
+  close(false)
+  if(act==='round')livRound()
+  if(act==='review')route('review')
+  if(act==='stats')livOpen()
  }
  root.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.isComposing){e.preventDefault();close()}})
  document.addEventListener('keydown',e=>{
@@ -1953,21 +1986,21 @@ function mountLiv(){
   if(!v)return
   const bottom=Math.max(0,innerHeight-v.height-v.offsetTop)
   root.style.marginBottom=pane&&narrow()?bottom+'px':''
-  find('#livDrawer').style.maxHeight='min('+Math.max(145,v.height-30)+'px, calc(100dvh - 26px - env(safe-area-inset-bottom)))'
+  // A phone's keyboard takes its room from the chat, never from the message box.
+  find('#livDrawer').style.maxHeight=Math.max(145,v.height-(narrow()?8:30))+'px'
   root.classList.toggle('compactLiv',v.height<470)
-  if(pane==='chat'&&host)host.resizeMessage()
+  if(pane&&host)host.resizeMessage()
  }
  window.visualViewport?.addEventListener('resize',fit)
  window.visualViewport?.addEventListener('scroll',fit)
  new MutationObserver(update).observe(main,{childList:true})
  update();fit()
- function civic(group){
-  if(blocked()||dialog.open||owner!==epoch)return
-  if(lesson&&!lesson.done&&lesson.items[0].group===group)return open('play')
-  if(lesson&&!lesson.done&&(lesson.step||lesson.answered)&&!confirm('Start a different round? Your checked answers stay in your practice history if tracking is on.'))return
-  open('play');start(livCivicQueue(group))
+ // Opens the chat about one thing, with a question ready to send.
+ function ask(topic,message){
+  chatTopic=topic;open()
+  if(pane)prep(message)
  }
- return {greet,update,respond,recap,mood,open,close,civic,sign}
+ return {greet,update,respond,recap,mood,open,close,ask,sign}
 }
 
 function livItem(code){
@@ -1975,9 +2008,9 @@ function livItem(code){
  const result=(topic,label,action,prompt='',key='')=>({topic,label,action,prompt,key})
  if(kind==='civic'&&livCivicRows[i]){
   const [g,n,num,page,prompt,options]=livCivicRows[i]
-  return result(civicTopics[g],'Liv · '+archive[n][1]+' · '+num,'livCivics()',prompt,options[0])
+  return result(civicTopics[g],archive[n][1]+' · '+num,'livCivics()',prompt,options[0])
  }
- if(kind==='coach'&&livPractice[i])return result(formTopics[livPractice[i][0]],'Liv · '+(i+1),'companion.open(\'play\')',livPractice[i][1],livPractice[i][2])
+ if(kind==='coach'&&livPractice[i])return result(formTopics[livPractice[i][0]],'Short question · '+(i+1),'livRound(\'missed\')',livPractice[i][1],livPractice[i][2])
  if(kind==='form'&&formRows[i])return result(formTopics[Math.floor(i/6)],'Grammar · '+(i+1),'formRound('+Math.floor(i/6)+')',formQuestion(i).prompt,formRows[i][1])
  if(kind==='lesson'&&lessons[i]&&j>=0&&j<12){let q=exercise(i,j);return result(lessons[i][1],'Lesson '+(i+1)+' · '+(j+1),'drill('+i+','+j+')',q.prompt,q.key)}
  if(kind==='exam'&&bank[i]?.[j]){
@@ -2045,7 +2078,7 @@ function livStats(span=1){
 }
 function livTile(){
  const {total,right,miss}=livStats()
- return '<button class="panel livTile" onclick="livOpen()">'+livFace+'<span><strong>Liv · Study coach</strong><small>'+(total?right+' correct · '+miss+' missed today':'See your day, review mistakes or chat')+'</small></span><b>Open →</b></button>'
+ return '<button class="panel livTile" onclick="livOpen()">'+livFace+'<span><strong>Practice history</strong><small>'+(total?right+' correct · '+miss+' missed today':'Every answer you check, by topic and by day')+'</small></span><b>Open →</b></button>'
 }
 function livOffer(){companion?.recap()}
 function livContext(span,stats){
@@ -2068,18 +2101,18 @@ function livOpen(span=1){
  address('coach')
  const stats=livStats(span),{right,miss,total,retry,log,rows}=stats
  const best=rows.filter(t=>t.right).sort((a,b)=>b.right-a.right)[0]
- const recap=total?(best?'You got '+best.right+' right in '+esc(best.name)+'. ':'')+(retry?'Try '+esc(retry.topic)+' again while it’s fresh.':miss?'Every missed exercise in the recent log has a later match.':'You matched every checked answer. Try a new topic.'):'Start with six sentences. I’ll show your strengths and mistakes as you practise.'
- coursePage(`<div class="chartCoach livPage"><div class="row between wrap">${btn('← Map','home()','soft compact')}${btn('Settings','mode()','soft compact')}</div>
- <div class="row gap">${livFace}<div><div class=eyebrow>Viking guide · Danish</div><h1>Liv</h1></div></div>
+ const recap=total?(best?'You got '+best.right+' right in '+esc(best.name)+'. ':'')+(retry?'Try '+esc(retry.topic)+' again while it’s fresh.':miss?'Every missed exercise in the recent log has a later match.':'You matched every checked answer. Try a new topic.'):'Nothing checked yet. Your answers appear here as you practise.'
+ coursePage(`<div class="chartCoach livPage"><div class="row between wrap">${btn('← Progress',"route('progress')",'soft compact')}${btn('Settings','mode()','soft compact')}</div>
+ <div class="row gap">${livFace}<div><div class=eyebrow>Progress</div><h1>Practice history</h1></div></div>
  <div class="row wrap gap">${[1,7,30].map(n=>btn(n===1?'Today':n+' days','livOpen('+n+')',(span===n?'primary':'soft')+' compact','aria-pressed="'+(span===n)+'"')).join('')}</div>
  <section class="panel body gap"><div class="livCounts">${[[total,'Checked'],[right,'Correct'],[miss,'Missed']].map(([n,label])=>'<div><strong>'+n+'</strong><small>'+label+'</small></div>').join('')}</div>
  ${total?meter(right,total):''}<p>${db.livOff?'Activity tracking is paused in Settings. ':''}${recap}</p>
- ${btn(retry?'Practise · '+esc(retry.topic):'Grammar sentences',retry?.action||'formHub()','primary')}
+ <div class="row wrap">${btn(retry?'Practise · '+esc(retry.topic):'Grammar sentences',esc(retry?.action||'formHub()'),'primary')}${btn('3 short questions','livRound()')}</div>
  <p class=small>${user?'Uses your account progress.':'Guest progress stays on this device.'} Each check counts, including retries. No essay grades.</p></section>
- <section class="panel body gap"><h2>Chat with Liv</h2><p>Ask for a recap or a short practice plan. Sending includes the selected period’s totals and sample exercises. Preview the attachment first if you like.</p><div id=livChat></div></section>
+ <section class="panel body gap"><h2>Ask about these results</h2><p>Ask for a recap or a short practice plan. Sending includes the selected period’s totals and sample exercises. Preview the attachment first if you like.</p><div id=livChat></div></section>
  ${rows.length?'<section class="panel body gap"><h2>By topic</h2>'+rows.map(t=>'<div class="row between wrap livRow"><b>'+esc(t.name)+'</b><span>'+t.right+' right · '+t.miss+' missed</span></div>').join('')+'</section>':''}
  <section class="panel body gap"><h2>Attempt log</h2><small>Up to 300 recent checks across 30 days. Dates use your device clock. Earlier activity is not reconstructed.</small>
- <div class="row wrap gap">${btn('All','','soft compact','id=livAll')}${btn('Missed','','soft compact','id=livMiss')}${btn('Correct','','soft compact','id=livRight')}</div><div id=livRows></div></section></div>`)
+ <div class="row wrap gap">${btn('All','','soft compact','id=livAll')}${btn('Missed','','soft compact','id=livMiss')}${btn('Correct','','soft compact','id=livRight')}</div><div id=livRows></div></section></div>`,'progress')
  function filter(which,limit=12){
   const list=log.filter(x=>which===null||x[2]===which)
   $('#livRows').innerHTML=list.slice(0,limit).map(([d,c,ok,index])=>{
@@ -2273,9 +2306,31 @@ function reviewSummary(){
   grammar:Object.values(db.formScores||{}).filter(x=>x===false).length,
   traffic:trafficRows.filter((_,i)=>db.trafficPractice?.[i]===false).length,
   chart:Object.values(db.chartPractice||{}).filter(x=>x===false).length,
-  talk:Object.keys(db.convo?.retry||{}).length
+  talk:Object.keys(db.convo?.retry||{}).length,
+  short:livMissed().length,
+  words:wordsDue().filter(v=>!(v.added>=new Date().setHours(0,0,0,0))).length
  }
  return {...counts,total:Object.values(counts).reduce((a,b)=>a+b,0)}
+}
+// Words wait in Review from the moment they are due. One saved today doesn't light the mark on the Review tab yet.
+function wordsDue(){return vocabEntries().filter(vocabDue)}
+function wordReview(){
+ const n=wordsDue().length
+ return n?'<section class="panel body reviewChoices"><h2>Words to review · '+n+'</h2><button class=item onclick="vocabTrain(true)"><span><strong>Flashcards</strong><small>From your saved words</small></span><b class=link>Start →</b></button></section>':''
+}
+// One clear first step, and the rule behind one mistake.
+function firstReview(){
+ const plan=livPlan()
+ if(db.livOff||!plan.first)return ''
+ const code=plan.open.find(c=>livItem(c).topic===plan.first.topic),[kind,a,b]=code.split(':')
+ const action=kind==='form'?'formRound('+Math.floor(a/6)+',false,'+a+')':kind==='coach'||kind==='civic'?"livRound('missed')":livItem(code).action
+ const issue=plan.open.find(c=>/^(form|coach):/.test(c)),n=+issue?.split(':')[1],tip=issue&&(issue.startsWith('form:')?formRows[n]?.[2]:livPractice[n]?.[5])
+ return `<section class="panel body focusBox"><div class=eyebrow>Start here</div><h2>${esc(plan.first.topic)}</h2><p>${plan.open.length===1?'One question from your recent practice is':plan.open.length+' questions from your recent practice are'} still unsolved.</p>
+ <div class="row wrap">${btn('Try again',esc(action),'primary')}${btn('3 short questions','livRound()')}</div>
+ ${tip?'<details class=livTip><summary>The rule behind one mistake · '+esc(livItem(issue).topic)+'</summary><p lang=da>'+esc(livItem(issue).prompt.replace('___',livItem(issue).key))+'</p><p>'+esc(tip)+'</p></details>':''}</section>`
+}
+function shortPractice(){
+ return '<section class="panel body"><h2>Short practice</h2><p>Three questions at a time, with the rule after each answer.</p>'+btn('Try 3 questions','livRound()')+'</section>'
 }
 function writtenReview(){
  const counts=reviewSummary()
@@ -2283,7 +2338,8 @@ function writtenReview(){
   ['grammar','Grammar sentences','Retry missed sentences','formRound(-1)'],
   ['traffic','Traffic safety · PD3','Compare shares in the summer 2023 chart','trafficRetry()'],
   ['chart','PD3 chart practice','Work through missed chart questions','chartCoach(true)'],
-  ['talk','Conversation quests','Try your replies again without hints','talkRetry()']
+  ['talk','Conversation quests','Try your replies again without hints','talkRetry()'],
+  ['short','Short questions','The ones you missed in a round of three',"livRound('missed')"]
  ].filter(([key])=>counts[key])
  if(!options.length)return ''
  return '<section class="panel body reviewChoices"><h2>Written practice</h2>'+options.map(([key,title,tip,action])=>
@@ -2512,10 +2568,190 @@ function chapterHead(h){return btn('← Course','courses('+Math.floor(h/6)+','+h
 function lessonHead(i){return btn('← '+chapters[Math.floor(i/3)],'courses('+Math.floor(i/18)+','+Math.floor(i/3)+')')+`<div class="eyebrow gap">Lesson ${i+1} · ${stages[Math.floor(i/18)]}</div><h1>${lessons[i][0]}</h1>`}
 function learn(i){
 let c=study(),l=lessons[i];c.last=i;save();address('lesson/'+(i+1))
-coursePage(lessonHead(i)+`<section class="panel body"><h2>${l[1]}</h2><p>${l[2]}</p>${examples(l)}<div class="eyebrow gap">Read in Danish</div><div class=reading lang=da>${l[4]}</div>${btn(c.steps[i]?'Resume · '+c.steps[i]+'/12':c.done[i]?'Practise again':'Start 12 activities','drill('+i+')','primary')} ${btn(icon('lantern')+(playHas('signals',lessonId(i))?' Play the game again':' Play the game'),"playOpen('"+lessonId(i)+"')",'soft gap')} ${btn('Writing','composeLesson('+i+')','soft gap')}</section>`)
+coursePage(lessonHead(i)+`<section class="panel body"><h2 data-liv-topic="${esc('Lesson '+(i+1)+' · '+l[0]+' · '+l[1])}">${l[1]}</h2><p>${l[2]}</p>${examples(l)}<div class="eyebrow gap">Read in Danish</div><div class=reading lang=da>${l[4]}</div>${btn(c.steps[i]?'Resume · '+c.steps[i]+'/12':c.done[i]?'Practise again':'Start 12 activities','drill('+i+')','primary')} ${btn(icon('lantern')+(playHas('signals',lessonId(i))?' Play the game again':' Play the game'),"playOpen('"+lessonId(i)+"')",'soft gap')} ${btn('Writing','composeLesson('+i+')','soft gap')}</section>`)
 }
 const normDA=s=>s.normalize('NFC').trim().toLowerCase().replace(/\s+/g,' ').replace(/[.?!]$/,'')
 function mixWords(a){let b=a.slice();for(let j=b.length-1;j>0;j--){let k=Math.floor(Math.random()*(j+1));[b[j],b[k]]=[b[k],b[j]]}return b}
+// Puts words in order, the same way in lessons, conversations, skills checks and Lillevig. A press adds or removes a word,
+// a drag puts it anywhere, and the arrow keys or the two arrow buttons move it one place. `bank` is the order the words
+// wait in, `order` the sentence so far, both as numbers into `words`. `changed(order)` hears about every change.
+function wordBuilder(box,{words,bank=words.map((_,n)=>n),order=[],label='Your sentence',changed}){
+ const calm=matchMedia('(prefers-reduced-motion: reduce)'),past=[]
+ let held=null,drag=null,hush=false
+ order=order.slice()
+ box.classList.add('wordBuilder')
+ box.innerHTML=`<div class="talkLine row wrap" role=group aria-label="${esc(label)}" lang=da></div><div class="row wrap talkPool" role=group aria-label="Words to use" lang=da></div>
+ <div class="row wrap wordTools" lang=en>${[['undo','Undo'],['clear','Clear'],['left','←'],['right','→']].map(([id,name])=>'<button type=button class="action soft compact'+(name.length<2?' moveWord':'')+'" data-tool='+id+'>'+name+'</button>').join('')}</div><p class=srOnly role=status lang=en></p>`
+ const line=box.querySelector('.talkLine'),pool=box.querySelector('.talkPool'),status=box.querySelector('[role=status]')
+ const tool=name=>box.querySelector('[data-tool='+name+']')
+ const tiles=words.map((word,n)=>{
+  const b=document.createElement('button')
+  b.type='button';b.className='action soft compact wordTile';b.dataset.word=n;b.textContent=word
+  return b
+ })
+ const empty=document.createElement('small')
+ empty.lang='en';empty.textContent='Tap or drag words here'
+ const spot=n=>'“'+words[n]+'” is word '+(order.indexOf(n)+1)+' of '+order.length
+ // Lets the words glide to their new places.
+ function glide(move){
+  const was=calm.matches?null:new Map(tiles.map(t=>[t,t.isConnected&&t.getBoundingClientRect()]))
+  move()
+  if(was)for(const [t,a] of was){
+   const b=a&&a.width&&t.getBoundingClientRect()
+   if(b&&b.width&&(Math.abs(a.left-b.left)>1||Math.abs(a.top-b.top)>1))t.animate?.([{transform:'translate('+(a.left-b.left)+'px,'+(a.top-b.top)+'px)'},{transform:'none'}],{duration:130,easing:'ease-out'})
+  }
+ }
+ function mark(){
+  const at=order.indexOf(held)
+  if(at<0)held=null
+  tiles.forEach((t,n)=>t.classList.toggle('held',n===held))
+  for(const [name,off] of [['undo',!past.length&&!order.length],['clear',!order.length],['left',at<1],['right',at<0||at===order.length-1]])tool(name).setAttribute('aria-disabled',String(off))
+  for(const [name,way] of [['left','left'],['right','right']])tool(name).setAttribute('aria-label','Move '+(held===null?'a word':'“'+words[held]+'”')+' '+way)
+ }
+ function place(){
+  const at=document.activeElement
+  glide(()=>{
+   line.replaceChildren(...(order.length?order.map(n=>tiles[n]):[empty]))
+   pool.replaceChildren(...bank.filter(n=>!order.includes(n)).map(n=>tiles[n]))
+  })
+  mark()
+  if(at!==document.activeElement&&box.contains(at))at.focus({preventScroll:true})
+ }
+ function set(next,said,undoing=false){
+  if(!undoing)past.push(order)
+  order=next;place();status.textContent=said
+  changed?.(order.slice())
+ }
+ const without=n=>order.filter(x=>x!==n)
+ function put(n,at){
+  const next=without(n)
+  next.splice(at,0,n);held=n
+  if(next.join()===order.join())return mark()
+  set(next,'');status.textContent=spot(n)
+ }
+ function take(n){if(order.includes(n))set(without(n),'“'+words[n]+'” removed')}
+ function shift(by){
+  const at=order.indexOf(held)
+  if(at<0)return
+  if(at+by<0||at+by>=order.length){status.textContent=spot(held);return}
+  put(held,at+by)
+ }
+ box.addEventListener('click',e=>{
+  if(hush)return
+  const b=e.target.closest('button'),n=b?.dataset.word
+  if(!b||b.disabled)return
+  if(n!==undefined)return order.includes(+n)?take(+n):put(+n,order.length)
+  if(b.getAttribute('aria-disabled')==='true')return
+  const act=b.dataset.tool
+  if(act==='undo')set(past.length?past.pop():order.slice(0,-1),'Undone',true)
+  if(act==='clear')set([],'Sentence cleared')
+  if(act==='left')shift(-1)
+  if(act==='right')shift(1)
+ })
+ box.addEventListener('focusin',e=>{
+  const n=e.target.dataset.word
+  if(n!==undefined&&order.includes(+n)&&!drag){held=+n;mark()}
+ })
+ box.addEventListener('keydown',e=>{
+  const n=e.target.dataset.word
+  if(n===undefined||!order.includes(+n)||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return
+  const at=order.indexOf(+n),to={ArrowLeft:at-1,ArrowRight:at+1,Home:0,End:order.length-1}[e.key]
+  if(to===undefined&&e.key!=='Delete'&&e.key!=='Backspace')return
+  e.preventDefault()
+  if(to===undefined){take(+n);(tiles[order[Math.min(at,order.length-1)]]||pool.firstChild)?.focus();return}
+  held=+n
+  if(to<0||to>=order.length)status.textContent=spot(+n)
+  else put(+n,to)
+ })
+ // A mouse lifts a word as soon as it moves. A finger lifts it after a short rest or a sideways move, so a quick swipe
+ // up or down that starts on a word still scrolls the page.
+ box.addEventListener('pointerdown',e=>{
+  const b=e.target.closest('[data-word]')
+  if(!b||b.disabled||e.button||!e.isPrimary||drag)return
+  const r=b.getBoundingClientRect()
+  drag={b,n:+b.dataset.word,id:e.pointerId,finger:e.pointerType==='touch',x:e.clientX,y:e.clientY,px:e.clientX,py:e.clientY,dx:e.clientX-r.left,dy:e.clientY-r.top,ready:e.pointerType!=='touch',at:null}
+  if(drag.finger)drag.wait=setTimeout(()=>{if(drag){drag.ready=true;b.classList.add('pressed')}},120)
+  document.addEventListener('pointermove',follow);document.addEventListener('pointerup',drop)
+  document.addEventListener('pointercancel',stop);document.addEventListener('keydown',quit,true)
+ })
+ box.addEventListener('touchmove',e=>{if(drag?.ready&&e.cancelable)e.preventDefault()},{passive:false})
+ function follow(e){
+  if(!drag||e.pointerId!==drag.id)return
+  if(!box.isConnected||drag.b.disabled)return stop()
+  const x=Math.abs(e.clientX-drag.x),y=Math.abs(e.clientY-drag.y),far=Math.hypot(x,y)
+  drag.px=e.clientX;drag.py=e.clientY
+  if(!drag.ghost){
+   if(!drag.ready){
+    if(far<8)return
+    if(y>x)return stop()
+    drag.ready=true
+   }
+   if(far<5)return
+   lift()
+  }
+  aim()
+ }
+ function lift(){
+  const {b,n}=drag
+  clearTimeout(drag.wait);vocabClose();vocabTouch=null
+  try{b.setPointerCapture(drag.id)}catch{}
+  getSelection?.()?.removeAllRanges()
+  const copy=kind=>{const c=b.cloneNode(true);c.className='action soft compact wordTile '+kind;c.removeAttribute('data-word');c.setAttribute('aria-hidden','true');c.tabIndex=-1;return c}
+  drag.ghost=copy('wordGhost');drag.slot=copy('wordSlot');drag.from=order.indexOf(n)
+  drag.ghost.style.width=b.getBoundingClientRect().width+'px';drag.ghost.style.fontSize=getComputedStyle(b).fontSize
+  document.body.append(drag.ghost);document.documentElement.classList.add('wordDragging')
+  b.classList.remove('pressed');b.classList.add('lifted')
+  edge()
+ }
+ // Where the word would land: a place in the sentence, or null outside it.
+ function landing(){
+  const r=line.getBoundingClientRect(),others=order.filter(n=>n!==drag.n).map(n=>tiles[n])
+  if(drag.py<r.top-24||drag.py>r.bottom+12||drag.px<r.left-40||drag.px>r.right+40)return null
+  if(!others.length)return 0
+  const top=t=>r.top+line.clientTop+t.offsetTop,low=t=>top(t)+t.offsetHeight,last=others.at(-1)
+  const y=Math.max(top(others[0])+1,Math.min(low(last)-1,drag.py))
+  const at=others.findIndex(t=>y<top(t)-3||(y<=low(t)+4&&drag.px<r.left+line.clientLeft+t.offsetLeft+t.offsetWidth/2))
+  return at<0?others.length:at
+ }
+ function aim(){
+  drag.ghost.style.transform='translate('+(drag.px-drag.dx)+'px,'+(drag.py-drag.dy-(drag.finger?12:0))+'px) scale(1.05)'
+  const at=landing()
+  line.classList.toggle('over',at!==null)
+  if(at===drag.at&&(drag.slot.isConnected||at===null&&drag.from<0))return
+  drag.at=at
+  glide(()=>{
+   if(at!==null)line.insertBefore(drag.slot,order.filter(n=>n!==drag.n).map(n=>tiles[n])[at]||null)
+   else if(drag.from<0)drag.slot.remove()
+   else pool.insertBefore(drag.slot,bank.slice(bank.indexOf(drag.n)).map(n=>tiles[n]).find(t=>t.parentNode===pool)||null)
+  })
+ }
+ // Near the top or bottom of the screen the page moves along.
+ function edge(){
+  if(!drag?.ghost)return
+  const by=drag.py<56?-8:drag.py>innerHeight-56?8:0
+  if(by){const y=scrollY;scrollBy(0,by);if(scrollY!==y)aim()}
+  requestAnimationFrame(edge)
+ }
+ function stop(){
+  if(!drag)return
+  clearTimeout(drag.wait)
+  document.removeEventListener('pointermove',follow);document.removeEventListener('pointerup',drop)
+  document.removeEventListener('pointercancel',stop);document.removeEventListener('keydown',quit,true)
+  drag.b.classList.remove('pressed','lifted');drag.ghost?.remove();drag.slot?.remove()
+  document.documentElement.classList.remove('wordDragging');line.classList.remove('over')
+  drag=null
+ }
+ function drop(e){
+  if(!drag||e.pointerId!==drag.id)return
+  const {ghost,n,at,from}=drag
+  stop()
+  if(!ghost)return
+  hush=true;setTimeout(()=>hush=false,60)
+  if(at!==null)put(n,at);else if(from>=0)take(n);else mark()
+ }
+ function quit(e){if(e.key==='Escape'&&drag?.ghost){e.preventDefault();e.stopPropagation();stop()}}
+ place()
+}
 function cloze(s){let [da,en]=s.split('/'),key=da.match(/\[(.+?)\]/)[1];return {prompt:da.replace('['+key+']','_____'),key,cue:en||'',full:example(s)}}
 function exercise(i,j){
 let l=lessons[i],v=l[3].split(';').map(x=>x.split('='))
@@ -2534,7 +2770,7 @@ if(q.tiles&&items.join(' ')===q.key)items.reverse()
 coursePage(lessonHead(i)+`<section class="panel body"><div class=eyebrow>${j+1} / 12 · ${q.type}</div>${meter(j,12)}${q.passage?'<div class=reading lang=da>'+q.passage+'</div>':''}<h2 class=gap data-here>${q.prompt}</h2><p>${q.cue||''}</p><div id=controls></div><div id=reply role=status></div><details class=gap id=hintStudy><summary>Hint & explanation</summary><p>${q.rule|| (q.passage?'Look for the sentence that answers the question.':'Use the term from this lesson.')} ${!q.choices?cueWord(q.key):''}</p><details><summary>Show model answer</summary><div class=reading>${q.full}</div></details></details></section>`)
 $('#controls').insertAdjacentHTML('beforebegin',modePicker("miniTest('lesson',"+i+")",0,false,'Skills check'))
 $('#reply').insertAdjacentHTML('afterend','<div id=drillAsk data-liv-topic="'+esc(q.prompt+' '+(q.cue||''))+'"></div>')
-addAI($('#drillAsk'),()=>aiQuestion(q,$('#controls input')?.value||$('#placed')?.innerText||'')+'\n'+(q.cue||''),lessons[i][0],false,()=>usedHint=true)
+addAI($('#drillAsk'),()=>aiQuestion(q,$('#controls input')?.value||(q.tiles?picked.map(n=>items[n]).join(' '):''))+'\n'+(q.cue||''),lessons[i][0],false,()=>usedHint=true)
 let controls=$('#controls'),reply=$('#reply')
 $('#hintStudy').ontoggle=e=>{if(e.target.open)usedHint=true}
 function check(s){
@@ -2548,12 +2784,9 @@ reply.querySelector('button').focus()
 }
 if(q.choices){items.forEach((s,n)=>{let b=document.createElement('button');b.className='answer';b.textContent=s;b.onclick=()=>{b.disabled=true;check(s)};controls.append(b)})}
 else if(q.tiles){
-function tiles(){
-controls.innerHTML='<p>Tap words in order. Tap a placed word to remove it.</p><div class="row wrap reading" id=placed></div><div class="row wrap" id=pool></div>'+btn('Check sentence','','primary gap','id=sentence')
-function tile(n,used){let b=document.createElement('button');b.className='action soft';b.textContent=items[n];b.onclick=()=>{if(used)picked.splice(picked.indexOf(n),1);else picked.push(n);reply.innerHTML='';tiles()};$(used?'#placed':'#pool').append(b)}
-picked.forEach(n=>tile(n,true));items.forEach((_,n)=>{if(!picked.includes(n))tile(n,false)})
-$('#sentence').disabled=picked.length!==items.length;$('#sentence').onclick=()=>check(picked.map(n=>items[n]).join(' '))
-}tiles()
+controls.innerHTML='<p>Tap or drag the words into order. Tap a placed word to take it out.</p><div id=sentenceWords></div>'+btn('Check sentence','','primary gap','id=sentence disabled')
+wordBuilder($('#sentenceWords'),{words:items,changed:order=>{picked=order;reply.innerHTML='';$('#sentence').disabled=picked.length!==items.length}})
+$('#sentence').onclick=()=>check(picked.map(n=>items[n]).join(' '))
 }else{
 controls.innerHTML='<form><input lang=da autocomplete=off autocapitalize=none spellcheck=false aria-label="Danish answer" required placeholder="Skriv på dansk…">'+btn('Check answer','','primary gap')+'</form>'
 controls.querySelector('form').onsubmit=e=>{e.preventDefault();check(e.target.querySelector('input').value)}
@@ -3403,7 +3636,7 @@ function paperRetry(n,testing=false){
  show()
 }
 function paperList(){
-guidePage(4,`<div class="panel body focusBox"><h2>Official papers · interactive answers</h2><p>PD3 · Summer 2023 includes 15 Danish explanations with page links after submission. Open <strong>Why?</strong> to see how to find each answer.</p><p>Open the authority’s original PDF beside the answer sheet. After submission, choose Review practice or Review simulation to retry missed and blank answers without changing your score. Practice includes Ask AI. Test simulation starts the clock immediately and hides help until submission. Answers stay on this device. Only summary scores can sync.</p>${btn('PD3 · Both reading booklets','readingHub()','primary')} ${btn('Citizenship &amp; residence with Liv','livCivics()')} ${btn('Adapted exams in Danskdag',"route('exams')")}</div>${archive.map(([name,date,min,,,__,ans],i)=>{
+guidePage(4,`<div class="panel body focusBox"><h2>Official papers · interactive answers</h2><p>PD3 · Summer 2023 includes 15 Danish explanations with page links after submission. Open <strong>Why?</strong> to see how to find each answer.</p><p>Open the authority’s original PDF beside the answer sheet. After submission, choose Review practice or Review simulation to retry missed and blank answers without changing your score. Practice includes Ask AI. Test simulation starts the clock immediately and hides help until submission. Answers stay on this device. Only summary scores can sync.</p>${btn('PD3 · Both reading booklets','readingHub()','primary')} ${btn('Citizenship &amp; residence, 3 questions at a time','livCivics()')} ${btn('Adapted exams in Danskdag',"route('exams')")}</div>${archive.map(([name,date,min,,,__,ans],i)=>{
 let state=db.draft['archive'+i],test=db.draft['archive'+i+'test']||(state?.end&&!state.finished?state:null),result=db.paperScores?.[i];if(test===state)state=null
 return `<div class="panel body row between wrap"><div><div class=eyebrow>${date} · ${min} min</div><h2>${name}</h2><small>${ans.length} questions ${result?'· Last score '+result.total+'/'+ans.length+(paperIsCitizenship(i)?' · Values '+result.values+'/5':''):''}</small></div>${btn(state?.finished?'Review practice':state?'Resume practice':'Practice','paper('+i+')','primary')}${btn(test?.finished?'Review simulation':test?'Resume simulation':paperIsCitizenship(i)?'Full exam simulation':'Test simulation','sheetMode('+i+',true)')}</div>`}).join('')}`)
 }
@@ -3649,7 +3882,7 @@ ${history?'<details><summary>Earlier messages</summary><div lang=da>'+history+'<
 <div id=talkFeedback role=status></div><div class="row wrap gap" id=talkActions>${btn('Hint','','soft compact','id=talkHint')}${btn('Show answer','','soft compact','id=talkReveal')}</div>
 <div id=talkAI data-liv-topic="${esc(question+' · '+task)}"></div></section>`,'play')
 $('#talkInput').insertAdjacentHTML('beforebegin',modePicker("miniTest('talk',"+i+")",0,false,'Skills check'))
-let input=$('#talkInput'),feedback=$('#talkFeedback'),actions=$('#talkActions'),draft='',chosen=[],pool=mixWords(target.split(' ')),hintLevel=0
+let input=$('#talkInput'),feedback=$('#talkFeedback'),actions=$('#talkActions'),draft='',pool=mixWords(target.split(' ')),hintLevel=0
 if(pool.join(' ')===target)pool.reverse()
 function retryLater(){helped=true;delete s.retry[key];s.retry[key]=true;save()}
 function respond(v,reason=''){
@@ -3688,15 +3921,9 @@ let t=$('#talkText');t.oninput=()=>draft=t.value
 input.querySelectorAll('button[type=button]').forEach(b=>b.onclick=()=>{t.setRangeText(b.textContent,t.selectionStart,t.selectionEnd,'end');draft=t.value;t.focus()})
 $('#talkForm').onsubmit=e=>{e.preventDefault();respond(t.value)}
 }else{
-function tiles(){
-draft=chosen.map(n=>pool[n]).join(' ')
-let tile=n=>'<button class="action soft compact" data-word="'+n+'">'+esc(pool[n])+'</button>'
-input.innerHTML='<div class="talkLine row wrap">'+(chosen.map(tile).join('')||'<small lang=en>Tap words below to build your reply</small>')+'</div><div class="row wrap talkPool">'+pool.map((w,n)=>chosen.includes(n)?'':tile(n)).join('')+'</div><div class="row wrap" lang=en>'+btn('Undo','','soft compact','id=talkUndo')+btn('Clear','','soft compact','id=talkClear')+btn('Check','','primary','id=talkCheck')+'</div>'
-input.querySelectorAll('[data-word]').forEach(b=>b.onclick=()=>{let n=+b.dataset.word;if(chosen.includes(n))chosen.splice(chosen.indexOf(n),1);else chosen.push(n);tiles()})
-$('#talkUndo').onclick=()=>{chosen.pop();tiles()};$('#talkClear').onclick=()=>{chosen=[];tiles()}
-$('#talkCheck').disabled=chosen.length!==pool.length;$('#talkCheck').onclick=()=>respond(draft)
-}
-tiles()
+wordBuilder(input,{words:pool,label:'Your reply',changed:order=>{draft=order.map(n=>pool[n]).join(' ');$('#talkCheck').disabled=order.length!==pool.length}})
+input.querySelector('.wordTools').insertAdjacentHTML('beforeend',btn('Check','','primary','id=talkCheck disabled'))
+$('#talkCheck').onclick=()=>respond(draft)
 }
 addAI($('#talkAI'),()=>question+'\nTask: '+task+'\n'+(typed?line.replace(/\[.*?\]/,'___'):'')+'\nAttempt: '+draft+(finished?'\nExample: '+answer:''),d[0],false,()=>{if(!finished)retryLater()})
 }
@@ -3779,7 +4006,7 @@ function playOffer(){
 
 let game=null,gameLoad=null,gameTries=0,playing=false
 const gameHost={
- main,esc,icon,btn,meter,link,shuffle:mixWords,today:dateKey,lessonHead,chapterHead,
+ main,esc,icon,btn,meter,link,shuffle:mixWords,words:wordBuilder,today:dateKey,lessonHead,chapterHead,
  stage:i=>Math.floor(i/18),head:playHead,due:playDue,lessonDone:i=>!!study().done[i],testPassed:h=>study().tests[h]>=5,offer:playOffer,state:playState,xp,save,
  // The header shows XP, so draw it again without leaving the game.
  refresh(){playing=false;nav();playing=true},
@@ -3908,7 +4135,7 @@ const res=await fetch('https://mindgarden.foshchii.com/api/'+route,{method:'POST
 if(!res.ok){
 await res.body?.cancel()
 if(route==='chat'&&[401,403].includes(res.status))activeTutor=null
-throw Error(({401:'Could not verify access. Try again or sign back in.',403:'AI access is unavailable for this account.',429:'Usage limit reached. Try again later.',502:'The provider could not finish. This request may count toward your allowance.',503:'Mindgarden AI is currently unavailable.'})[res.status]||'Request failed. Check your text and try again.')
+throw Error(({401:'Could not verify access. Try again or sign back in.',403:'AI access is unavailable for this account.',429:'Usage limit reached. Try again later.',502:'The provider could not finish. This request may count toward your allowance.',503:'The AI service is not available right now.'})[res.status]||'Request failed. Check your text and try again.')
 }
 return res
 }
@@ -3937,7 +4164,7 @@ async function livStream(response,update,valid){
  }finally{reader.releaseLock()}
 }
 function tutorPanel(host,source,title,writing=false){
- const isLiv=title==='Liv · Study coach'
+ const isLiv=title==='Liv · Study coach',first=isLiv?'Ask Liv anything about Danish…':'Message AI tutor…'
  const initial=source(),pdf=initial.trim().endsWith('Paste the question from the PDF here:'),owner=epoch
  host.innerHTML=`<details class=aiTutor><summary>Ask AI</summary>
  <div class=chatBar><strong>AI tutor</strong><button type=button data-clear hidden>New chat</button></div>
@@ -3947,7 +4174,7 @@ function tutorPanel(host,source,title,writing=false){
  <small data-limit></small>
  <div role=log aria-label="Tutor conversation" aria-live=polite class=tutorThread></div>
  <div class=chatCompose>
- <textarea rows=1 maxlength=720 data-query aria-label="Message AI tutor" placeholder="Message AI tutor…"></textarea>
+ <textarea rows=1 maxlength=720 data-query aria-label="Message ${isLiv?'Liv':'AI tutor'}" placeholder="${first}"></textarea>
  ${tutorLive?'<button type=button data-send-ai aria-label="'+(user?'Send message':'Sign in to send')+'" title="'+(user?'Send message':'Sign in to send')+'"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button>':''}</div>
  <div class=chatBar><small>${tutorLive?(user?'Ctrl / ⌘ + Enter to send':'Sign in to send · Invite required'):'Use your preferred AI chat'}</small><button type=button data-copy>Copy prompt</button></div>
  <div class=chatStarters><button type=button data-hint>${title==='Liv · Study coach'?'Summarize my practice':writing?'Review my draft':'Give me a hint'}</button><button type=button data-example>Show an example</button></div>
@@ -3955,7 +4182,7 @@ function tutorPanel(host,source,title,writing=false){
  ${tutorLive?'<small>Each send uses your allowance and shares the exercise, message and up to four previous exchanges with Mindgarden and its AI provider. AI can make mistakes.</small>':''}</details>`
  const get=s=>host.querySelector(s),box=get('[data-body]'),ask=get('[data-query]'),out=get('[role=status]'),send=get('[data-send-ai]'),copy=get('[data-copy]'),log=get('[role=log]'),clear=get('[data-clear]'),refresh=get('[data-refresh]'),context=get('[data-context]')
  let turns=[],custom=false
- const suggestion=title==='Liv · Study coach'?'Summarize my successes and recurring mistakes from the attached practice record. Use only the evidence provided. Suggest one short exercise and wait for my answer.':writing?'Correct my Danish, explain the two most important edits and suggest one natural alternative.':/values|citizenship|history|current affairs|residence|medborgerskabs|indfødsrets|civic/i.test(title)?'Explain what the Danish question is asking and give a historical or civic hint. Consider the paper date. Only explain the correct answer if I have already answered.':'Explain the key Danish words and grammar. Give a hint first, then a different example.'
+ const suggestion=title==='Liv · Study coach'?'Summarize my successes and recurring mistakes from the attached practice record. Use only the evidence provided. Then say what to practise next.':writing?'Correct my Danish, explain the two most important edits and suggest one natural alternative.':/values|citizenship|history|current affairs|residence|medborgerskabs|indfødsrets|civic/i.test(title)?'Explain what the Danish question is asking and give a historical or civic hint. Consider the paper date. Only explain the correct answer if I have already answered.':'Explain the key Danish words and grammar. Give a hint first, then a different example.'
  const starters=get('.chatStarters')
  ask.value=''
  function resize(){
@@ -3990,7 +4217,7 @@ function tutorPanel(host,source,title,writing=false){
  const recent=()=>turns.slice(-4).map(({question,answer})=>({question,answer:answer.slice(0,1500)}))
  clear.onclick=()=>{
   turns=[];log.replaceChildren();out.textContent='';clear.hidden=true
-  ask.value='';ask.placeholder='Message AI tutor…';starters.hidden=false;resize()
+  ask.value='';ask.placeholder=first;starters.hidden=false;resize()
   ask.focus();ask.select()
  }
  copy.onclick=async()=>{
@@ -4035,10 +4262,10 @@ function tutorPanel(host,source,title,writing=false){
    ask.placeholder='Ask a follow-up…'
    log.scrollTop=log.scrollHeight
    if(!host.hidden&&document.activeElement===send)ask.focus({preventScroll:true})
-  }catch(e){out.textContent=e.name==='Error'?e.message:'Connection interrupted. Your question is still here.'}
+  }catch(e){out.textContent=(e.name==='Error'?e.message:'Connection interrupted.')+' Your question is still here.'}
   finally{
    if(!delivered){pending.remove();ask.value=question;starters.hidden=!!turns.length}
-   ask.readOnly=false;resize();controls.forEach(el=>el.disabled=false);host.onTutorState?.(delivered?'reply':'idle')
+   ask.readOnly=false;resize();controls.forEach(el=>el.disabled=false);host.onTutorState?.(delivered?'reply':'failed')
   }
  }
 }
@@ -4056,7 +4283,7 @@ function openStudyLink(){
   quest:()=>questOpen(questPlaces.indexOf(number)),
   words:()=>wordsOpen(),vocabulary:vocabHome,
   exams:()=>route('exams'),review:()=>route('review'),progress:()=>route('progress'),
-  attempts:attemptHistory,reading:()=>readingRoute(number),coach:()=>livOpen(),civics:livCivics,practice:focusHub,forms:formHub,daily:dailyStart,
+  attempts:attemptHistory,reading:()=>readingRoute(number),coach:()=>livOpen(),round:()=>livRound(number),civics:livCivics,practice:focusHub,forms:formHub,daily:dailyStart,
   resources:()=>faq(),topics:themes,residence,citizenship:nationality,papers:paperList,oral:()=>rehearsal(),
   dates:()=>examPlanner(),'dates-pd3':()=>examPlanner('pd3'),'dates-pd2':()=>examPlanner('pd2'),'dates-residence':()=>examPlanner('residence'),'dates-citizenship':()=>examPlanner('citizenship')
  }
@@ -4098,11 +4325,11 @@ if(v==='practice')return courses()
 if(v==='play')return playOpen()
 clearInterval(timer);view=v;r=id=reviewKey=null;nav();scrollTo(0,0);address(v)
 let html=''
-if(v==='exams')html=`${guideShortcuts()}<h1>Exam room</h1><p>Choose an adapted paper. Timed attempts reveal solutions after submission.</p>${plannerLink()}${focusIntro()}<div class="panel body"><h2>Indfødsretsprøven</h2><p>Pass with 36 of 45, including 4 of the 5 values questions. Answer as of the date of the exam.</p>${[10,9].map(trail).join('')}</div><div class="panel body"><h2>PD3 · Reading</h2><p>Use the summer 2023 booklets with two interactive answer sheets, or work on shorter extracts.</p>${btn('Official booklets · 25 + 65 min','readingHub()','primary')}${trail(7)}</div><div class="panel body"><h2>Residence</h2>${trail(8)}<p class=small>The residence test is separate from citizenship.</p></div><div class="panel body"><h2>PD3 · Writing</h2><p>Summer 2022 and 2023 · Practise an email and one essay per paper. Choose the year in the studio.</p>${btn('Open writing studio','play(5)','primary')}${writingShortcut()}</div><div class="panel body"><h2>Official resources</h2><p>${link(files[12],'Citizenship syllabus')} · ${link(files[13],'PD3 requirements')} · ${link('https://uim.dk/arbejdsomraader/statsborgerskab/udenlandske-statsborgere/betingelser/danskkundskaber','Language rules and PD2 exceptions')}</p>Practice scores are for study only. Check current eligibility separately.</div>`
+if(v==='exams')html=`${guideShortcuts()}<h1>Exam room</h1><p>Choose an adapted paper. Timed attempts reveal solutions after submission.</p>${plannerLink()}${focusIntro()}<div class="panel body"><h2>Indfødsretsprøven</h2><p>Pass with 36 of 45, including 4 of the 5 values questions. Answer as of the date of the exam.</p>${[10,9].map(trail).join('')}${btn('Past questions, 3 at a time','livCivics()','soft gap')}</div><div class="panel body"><h2>PD3 · Reading</h2><p>Use the summer 2023 booklets with two interactive answer sheets, or work on shorter extracts.</p>${btn('Official booklets · 25 + 65 min','readingHub()','primary')}${trail(7)}</div><div class="panel body"><h2>Residence</h2>${trail(8)}<p class=small>The residence test is separate from citizenship.</p></div><div class="panel body"><h2>PD3 · Writing</h2><p>Summer 2022 and 2023 · Practise an email and one essay per paper. Choose the year in the studio.</p>${btn('Open writing studio','play(5)','primary')}${writingShortcut()}</div><div class="panel body"><h2>Official resources</h2><p>${link(files[12],'Citizenship syllabus')} · ${link(files[13],'PD3 requirements')} · ${link('https://uim.dk/arbejdsomraader/statsborgerskab/udenlandske-statsborgere/betingelser/danskkundskaber','Language rules and PD2 exceptions')}</p>Practice scores are for study only. Check current eligibility separately.</div>`
 if(v==='review'){
 // What is ready comes first. "Nothing to review" shows only when it is true of everything.
-const ready=playReview()+writtenReview()+courseReview(),exam=examMistakes()
-html=`<h1>Review</h1>${ready}${ready&&!Object.keys(db.errors).length?'':exam}${reviewAttempts()}`
+const first=firstReview(),ready=first+playReview()+wordReview()+writtenReview()+courseReview(),exam=examMistakes()
+html=`<h1>Review</h1>${ready}${ready&&!Object.keys(db.errors).length?'':exam}${first?'':shortPractice()}${reviewAttempts()}`
 }
 if(v==='progress')html=`<h1>Your progress</h1>${livTile()}<div class="panel body"><h2>Level ${1+Math.floor(xp()/200)} · ${xp()} XP</h2>${meter(xp()%200,200)}<div class=resultbox><div class=metric><strong>${200-xp()%200}</strong><small>XP to level ${2+Math.floor(xp()/200)}</small></div><div class=metric><strong>${Object.keys(db.mastered).length}</strong><small>Solved</small></div><div class=metric><strong>${Object.keys(db.wins).length}</strong><small>Badges</small></div></div>${Object.keys(db.wins).map(n=>`<div class="row gap">${icon('cup')} ${names[n]}</div>`).join('')}</div><div class="panel body"><h2>Written course</h2><p>${Object.keys(study().done).length} / 72 lessons · ${Object.values(study().tests).filter(t=>t>=5).length} / 24 tests passed</p>${meter(Object.keys(study().done).length,72)}${btn('Open course','courses()','soft gap')}</div>${playProgress()}${progressDetail()}${attemptList(3)}<p class=small>${user?'Cloud progress · drafts stay on this device':'Log in to sync progress across devices.'}</p>`
 let heading=html.match(/<h1>(.*?)<\/h1>/)[1]
@@ -4382,7 +4609,11 @@ function returnToPractice(){
  main.querySelector('.modeBar button')?.focus({preventScroll:true})
 }
 if(!list?.length||!confirm('Start a separate '+list.length+'-question skills check? You can edit answers until submission. Help and results stay hidden. Leaving ends this short attempt.'))return
-coursePage(`<div class="panel body simPage">${modePicker('',0,true,'Skills check')}<h1>${list.length} questions</h1>${type==='forms'?'<p>Original grammar practice</p>':''}${type==='chart'?'<p>Original writing skills check · Fictional figures</p>':''}<p>Untimed skills check. Submit once to see your results.</p><form id=simForm>${list.map((q,j)=>`<fieldset class=simItem><legend>${j+1}. ${esc(q.prompt)}</legend>${q.reading||q.passage?'<div class=reading>'+esc(q.reading||q.passage)+'</div>':''}${q.choices?q.choices.map((v,n)=>'<label><input type=radio name=q'+j+' value='+n+'> '+esc(v)+'</label>').join(''):(q.tiles?'<p>'+esc(q.tiles.join(' · '))+'</p>':'')+'<input autocomplete=off autocorrect=off autocapitalize=none spellcheck=false aria-label="Answer '+(j+1)+'" name=q'+j+'>'}<div class=simReview></div></fieldset>`).join('')}<button class="action primary">Submit test</button></form><div id=simResult role=status></div></div>`)
+coursePage(`<div class="panel body simPage">${modePicker('',0,true,'Skills check')}<h1>${list.length} questions</h1>${type==='forms'?'<p>Original grammar practice</p>':''}${type==='chart'?'<p>Original writing skills check · Fictional figures</p>':''}<p>Untimed skills check. Submit once to see your results.</p><form id=simForm>${list.map((q,j)=>`<fieldset class=simItem><legend>${j+1}. ${esc(q.prompt)}</legend>${q.reading||q.passage?'<div class=reading>'+esc(q.reading||q.passage)+'</div>':''}${q.choices?q.choices.map((v,n)=>'<label><input type=radio name=q'+j+' value='+n+'> '+esc(v)+'</label>').join(''):q.tiles?'<div data-tiles='+j+'></div><input type=hidden name=q'+j+'>':'<input autocomplete=off autocorrect=off autocapitalize=none spellcheck=false aria-label="Answer '+(j+1)+'" name=q'+j+'>'}<div class=simReview></div></fieldset>`).join('')}<button class="action primary">Submit test</button></form><div id=simResult role=status></div></div>`)
+main.querySelectorAll('[data-tiles]').forEach(el=>{
+const j=+el.dataset.tiles,words=list[j].tiles,answer=main.querySelector('[name=q'+j+']')
+wordBuilder(el,{words,label:'Answer '+(j+1),changed:order=>answer.value=order.map(n=>words[n]).join(' ')})
+})
 $('#simForm').onsubmit=e=>{
 e.preventDefault()
 let form=e.target,data=new FormData(form),score=0,answers=list.map((q,j)=>{let v=data.get('q'+j);return q.choices?q.choices[v]||'':v.trim()})
@@ -4391,7 +4622,7 @@ form.querySelectorAll('fieldset').forEach((el,j)=>{
 let q=list[j],correct=(type==='talk'?talkNorm:normDA)(answers[j])===(type==='talk'?talkNorm:normDA)(q.key)
 if(answers[j])livMark(type==='forms'?'form:'+q.formId:type==='chart'?'chart:'+j:type==='lesson'?'lesson:'+index+':'+j:type==='talk'?'talk:'+index+':'+j:'sim:'+index+':'+j,correct)
 if(!correct)el.dataset.retry='true'
-score+=Number(correct);el.querySelectorAll('input').forEach(input=>input.disabled=true)
+score+=Number(correct);el.querySelectorAll('input,.wordTile').forEach(input=>input.disabled=true)
 el.querySelector('.simReview').innerHTML='<div class=reading><b>'+(correct?'✓ Correct':(answers[j]?'Correction':'Unanswered')+' · '+esc(q.key))+'</b><p>'+esc(q.why||q.rule||'')+'</p></div>'
 })
 form.querySelector('button').remove();form.onsubmit=e=>e.preventDefault()
@@ -5176,7 +5407,7 @@ function vocabHit(x,y){
  if(el.closest('textarea,input,select,script,style,svg,.askWrap,.modeBar,.guideNav,.vocabRoot,#examPlanner,.plannerLink,.actions,.paperBar,.paperYears,.paperTasks,.labUtilities,.roadLab,.eyebrow,[hidden],.foot,#livWelcome,.livCounts,.livTile,.talkBanner,.chatBar,.step,.scene,.week,.guideNav,.intro,.statline,.mini,.map,#stop,.trail,.side,.labTitle,.tag,.small,.formButtons,.simComplete'))return
  if(el.closest('[lang=en],[lang=uk],[lang=ru]')&&!el.closest('[lang=da]')&&!el.closest('.reading,.question,.challenge,.sheetItem,#controls,.study,.labLayout,.cardface,.guide,.details,.item,.talkStage'))return
  let control=el.closest('button,a,summary,label')
- if(control&&!control.matches('.answer,.talkChoice,[data-word],.challenge button,#pool button,#placed button,.item,.topicTiles button,[lang=da],label:has([data-point])')&&!el.closest('[lang=da]'))return
+ if(control&&!control.matches('.answer,.talkChoice,[data-word],.challenge button,.item,.topicTiles button,[lang=da],label:has([data-point])')&&!el.closest('[lang=da]'))return
  let range=document.createRange()
  for(let m of node.data.matchAll(vocabPattern)){
   if(m.index>offset)break
