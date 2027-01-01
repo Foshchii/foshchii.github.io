@@ -147,7 +147,7 @@ button.action.wordTile.wordGhost{position:fixed;left:0;top:0;margin:0;z-index:90
 .wordTools .action{min-height:44px}
 .wordTools .action[aria-disabled=true]{opacity:.45;cursor:default}
 .wordTools .moveWord{min-width:44px;padding-inline:10px;font-size:18px;line-height:1}
-.wordBuilder.closed :is(.talkPool,.wordTools),.wordBuilder.closed.empty{display:none}
+.wordBuilder.closed :is(.talkPool,.wordTools),.wordBuilder.blank{display:none}
 .srOnly{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .talkNote,.aiTutor{background:var(--faint);border-radius:16px;padding:15px;margin-top:16px;overflow-wrap:anywhere}
 .talkNote p{margin:6px 0}
@@ -883,6 +883,7 @@ main :is(h1,h2)[tabindex="-1"]:focus{outline:none}
 .playTabs .action{min-height:40px;padding:9px 13px;font-size:14px;margin:0}
 .playTiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0 18px}
 .playTiles .talkBanner{margin:0;height:100%}
+@media(max-width:720px){.playTiles .talkStamp{display:none}}
 .harbourBanner{background:linear-gradient(100deg,#123f57 20%,#14506aeb 58%,#14506a40),url(./quest-island.webp) 94% 68%/230% auto}
 .harbourBanner b{color:#123f57}
 .lessonRow{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line)}
@@ -4658,7 +4659,7 @@ let q=list[j],correct=(type==='talk'?talkNorm:normDA)(answers[j])===(type==='tal
 if(answers[j])livMark(type==='forms'?'form:'+q.formId:type==='chart'?'chart:'+j:type==='lesson'?'lesson:'+index+':'+j:type==='talk'?'talk:'+index+':'+j:'sim:'+index+':'+j,correct)
 if(!correct)el.dataset.retry='true'
 score+=Number(correct);el.querySelectorAll('input,.wordTile').forEach(input=>input.disabled=true)
-el.querySelector('.wordBuilder')?.classList.add('closed',answers[j]?'done':'empty')
+el.querySelector('.wordBuilder')?.classList.add(answers[j]?'closed':'blank')
 el.querySelector('.simReview').innerHTML='<div class=reading><b>'+(correct?'✓ Correct':(answers[j]?'Correction':'Unanswered')+' · '+esc(q.key))+'</b><p>'+esc(q.why||q.rule||'')+'</p></div>'
 })
 form.querySelector('button').remove();form.onsubmit=e=>e.preventDefault()
