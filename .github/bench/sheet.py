@@ -13,6 +13,10 @@ def sheet(files,name,w,per,maxh):
         H=max(i.height for _,i in ims)+18;S=Image.new('RGB',((w+10)*len(ims),H),'#8890a8');d=ImageDraw.Draw(S)
         for k,(n,i) in enumerate(ims):S.paste(i,(k*(w+10),18));d.text((k*(w+10)+3,3),n,fill='white')
         out(f'{name}-{s//per+1}',S)
+if sys.argv[1:]==['single']:
+    for f in fs:
+        im=Image.open(f).convert('RGB');w=min(im.width,1500);out(os.path.basename(f)[:-4],im.resize((w,round(im.height*w/im.width)),Image.LANCZOS),80)
+    fs=full=[]
 if fs:
     wide=Image.open(fs[0]).width
     narrow=wide<=860

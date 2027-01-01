@@ -7,7 +7,7 @@ export const serve=(p,b)=>{
  if(out.split('__en').length!==3)throw Error('language.js has changed: '+out.split('__en').length)
  return Buffer.from(out)
 }
-export const choose=ctx=>NATIVE?ctx.addInitScript(n=>{localStorage['danskdag.native']??=n},NATIVE):null
+export const choose=ctx=>NATIVE?ctx.addInitScript(n=>{try{localStorage['danskdag.native']??=n}catch{}},NATIVE):null
 function helpers(){
  const shown=e=>e.checkVisibility?.({visibilityProperty:true,opacityProperty:false})&&e.getClientRects().length>0
  const attr=(e,n)=>{const v=e.getAttribute(n),k=e.__en?.[n];return v!==null&&k&&k[1]===v?k[0]:v}

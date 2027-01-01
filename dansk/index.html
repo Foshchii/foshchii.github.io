@@ -1389,6 +1389,9 @@ function nativeAsk(then){
  if(!dialog.open)dialog.showModal()
  const first=dialog.querySelector('.nativeAsk');first.tabIndex=-1;first.focus()
 }
+// A new account without a choice is asked once, when its page is already open behind the window.
+let nativeNew=false
+function askNative(){if(nativeNew&&user&&!db.native&&!dialog.open)nativeAsk();nativeNew=false}
 // An invitation opens the login window. Someone who hasn't said what their native language is gets that question first.
 function joinOpen(){if(user||localStorage.getItem('danskdag.native'))account();else nativeAsk(account)}
 // At a login the newest choice counts: the account's own, or one made on this device while logged out. An account without
@@ -1604,7 +1607,7 @@ connecting=false;state('Synced')
 dialog.close();if(redraw)returnTo(place);companion?.update();setTimeout(reopenChat,50,place);if(view==='map')companion?.greet(true)
 if(fresh)toast('You are logged in as '+u.email+'. '+(added?'The progress from this device is now in your account.':'Your progress is loaded.'),place?.chat!=null||place?.asking>=0)
 if(dirty)save();if(inviteRequested&&isInviteOwner)showInvites();inviteRequested=false
-if(!data&&!db.native&&!dialog.open)nativeAsk()
+nativeNew=!data;if(started)askNative()
 }
 // Where the learner is, with what they have typed, so that logging in brings them back to the same exercise.
 function keepPlace(){
@@ -1716,9 +1719,9 @@ function offerLogin(){
  dialog.showModal();$('#offerLogin').focus()
 }
 // Questions for someone who has just arrived. They come one after the other, each when the window before it is closed,
-// so add a new one to this list instead of opening it on its own. The question about the native language comes before them:
-// it belongs to an invitation's address, #join.
-const arrival=[offerLogin]
+// so add a new one to this list instead of opening it on its own. The question about the native language comes before them
+// when the address is an invitation's, #join.
+const arrival=[offerLogin,askNative]
 async function welcome(){
  for(const ask of arrival){
   ask()

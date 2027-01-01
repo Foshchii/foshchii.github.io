@@ -7,6 +7,7 @@ uk+=press+['random.mjs . 1 5','random.mjs . 2 5']
 en=['weak.mjs . '+s for s in ('phone','tablet','computer')]+[ 'after.mjs . '+x for x in 'header find beginner returning back links keyboard lesson cover scan play order worder chat wchat round small stale'.split()]+['old29.mjs . '+x for x in ('lessons','finales','stories','flow','layout light','layout dark')]+[f'first.mjs . after D0{i}' for i in range(1,5)]+[f'random.mjs . {i} 5' for i in (1,2,3)]+['server.mjs . '+x for x in 'sync login invites ai stay bar places axe'.split()]+[u for u in uk if u.startswith('do.mjs')]+press+[f'layout.mjs . {w}:{i}/2' for w in (320,360,390,820) for i in (0,1)]
 kit=['after.mjs . '+x for x in 'worder chat wchat find header round beginner returning links lesson play small stale'.split()]+['server.mjs . '+x for x in ('places','stay','sync','login')]
 parts=['NATIVE=uk node .github/bench/'+x for x in uk]+([] if sys.argv[1]=='uk' else ['node .github/bench/'+x for x in en])
+parts+=['SHEET=560 NATIVE=uk node .github/bench/gallery.mjs . phone','SHEET=900 NATIVE=uk node .github/bench/gallery.mjs . computer'] if len(sys.argv)>2 and 'gallery' in sys.argv[2] else []
 if len(sys.argv)>2: parts=[p for p in parts if any(k in p for k in sys.argv[2].split(','))]
 wk=['ENGINE=webkit NATIVE=uk node .github/bench/joining.mjs . phone','ENGINE=webkit node .github/bench/joining.mjs . computer']+([] if sys.argv[1]=='uk' else ['ENGINE=webkit node .github/bench/'+x for x in kit])
 q=lambda l:'['+', '.join('"'+x+'"' for x in l)+']'
@@ -17,7 +18,7 @@ steps='''      - uses: actions/checkout@v7
       - run: mkdir bench && echo '{"private":true}' > bench/package.json && npm install --prefix bench playwright-core@1.56.1 axe-core@4.10.3
 '''
 end='''      - run: ${{ matrix.part }}
-      - run: python3 -m pip -q install pillow && python3 .github/bench/sheet.py x
+      - run: python3 -m pip -q install pillow && python3 .github/bench/sheet.py ${{ contains(matrix.part,'gallery') && 'single' || 'x' }}
         if: always()
 '''
 out='''# Temporary: simulated walkthroughs of Danskdag in Ukrainian. Never merged.
