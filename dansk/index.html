@@ -343,6 +343,11 @@ button:focus-visible,.replySetting select:focus-visible{outline:3px solid var(--
 .livOption{display:flex;align-items:center;gap:10px;margin:12px 0;cursor:pointer}
 .livOption input{width:20px;height:20px;accent-color:var(--accent)}
 @media(max-width:480px){.livTile,.livOffer{gap:9px;padding:12px}.livTile .livFace,.livOffer .livFace{width:36px;height:36px}.livPage .panel{padding:14px}.livPage .compact{padding:9px 10px}}
+#toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translate(-50%,20px);z-index:95;width:max-content;max-width:min(560px,calc(100vw - 32px));padding:13px 20px;border-radius:16px;background:#213054;color:#fff;box-shadow:0 10px 30px #0005;font-size:15px;line-height:1.45;opacity:0;visibility:hidden;transition:opacity .2s,transform .2s,visibility 0s .2s}
+#toast.on{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity .2s,transform .2s}
+@media(prefers-reduced-motion:reduce){#toast,#toast.on{transition:none}}
+#syncSaid:not(:empty){margin:12px 0 0}
+#syncNow[aria-disabled=true]{opacity:.7;cursor:progress}
 /* Liv lives outside the exercise renderer so a chat can stay mounted. */
 #companion{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));z-index:74;color:var(--fg);font-size:15px;line-height:1.45;--mint:#00746b;--fog:#e1faf3;--lift:0 12px 48px #13255325,0 2px 6px #13255310}
 [data-tone=dark] #companion{--mint:#8fe8d8;--fog:#123e40;--lift:0 12px 55px #0006}
@@ -1301,8 +1306,13 @@ dirty=true;localStorage.setItem(localKey+'.dirty','1')
 if(conflict)return
 state('Saving…');clearTimeout(syncTimer);syncTimer=setTimeout(push,450)
 }
-async function push(){
-if(!user||busy||conflict||!dirty)return
+// The request under way, so that Sync now and Log out can wait for it, and why the last one failed.
+let sending=Promise.resolve(),syncFault=null
+function push(){
+if(!user||busy||conflict||!dirty)return sending
+return sending=sendProgress()
+}
+async function sendProgress(){
 busy=true;let ticket=epoch,uid=user.id,payload=cloudData(),rev=revision;dirty=false
 try{
 let table=client.from('danskdag_progress'),query=rev?table.update({progress:payload,revision:rev+1,updated_at:new Date().toISOString()}).eq('user_id',uid).eq('revision',rev):table.insert({user_id:uid,progress:payload})
@@ -1311,11 +1321,12 @@ if(ticket!==epoch)return
 if(error?.code==='23505'||(!error&&!data)){conflict=true;dirty=true;state('Newer cloud progress found');return}
 if(error)throw error
 revision=data.revision;localStorage.setItem(localKey+'.rev',revision)
+syncFault=null
 if(!dirty){localStorage.removeItem(localKey+'.dirty');state('Synced')}
-}catch{if(ticket===epoch){dirty=true;state('Saved locally · retry sync')}}finally{if(ticket===epoch){busy=false;if(dirty&&!conflict&&status==='Saving…')syncTimer=setTimeout(push,250)}}
+}catch(e){if(ticket===epoch){syncFault=e;dirty=true;state('Saved on this device · not synced')}}finally{if(ticket===epoch){busy=false;if(dirty&&!conflict&&status==='Saving…')syncTimer=setTimeout(push,250)}}
 }
 async function pull(uid){let {data,error}=await client.from('danskdag_progress').select('progress,revision').eq('user_id',uid).maybeSingle();if(error)throw error;return data}
-async function connect(u,importGuest=false){
+async function connect(u,importGuest=false,fresh=false){
 let permission=await membership()
 if(!permission.member)return denyMembership()
 let data=await pull(u.id)
@@ -1329,45 +1340,109 @@ if(!data&&!unsaved&&importGuest){db={...readDB(guestKey),draft:local.draft};dirt
 localStorage.setItem(localKey,JSON.stringify(db))
 if(!conflict)localStorage.setItem(localKey+'.rev',revision)
 connecting=false;state(conflict?'Newer cloud progress found':'Synced')
-dialog.close();home();companion?.update();companion?.greet(true);if(dirty&&!conflict)save();if(inviteRequested&&isInviteOwner)showInvites();inviteRequested=false
+dialog.close();home();companion?.update();companion?.greet(true);if(conflict)account();else if(fresh)toast('You are logged in as '+u.email+'. Your progress is loaded.');if(dirty&&!conflict)save();if(inviteRequested&&isInviteOwner)showInvites();inviteRequested=false
 }
 async function refreshProgress(force=false){
 if(!user||busy||dirty||conflict||dialog.open||(!force&&($('main textarea')||$('#livDrawer:not([hidden])')||r?.end)))return
 let uid=user.id,rev=revision,here=epoch
 try{let access=await membership();if(here!==epoch)return;if(!access.member)return denyMembership();let data=await pull(uid);if(here!==epoch||dirty||busy||revision!==rev)return;if(!data||data.revision===rev){state('Synced');return}
 conflict=true;state('Newer cloud progress found');account()
-}catch{state('Offline · saved on device')}
+}catch{state('Saved on this device · not synced')}
 }
 async function resolveSync(local){
-let data;try{data=await pull(user.id)}catch{state('Offline · retry when connected');return}revision=data?.revision||0
-if(!local){db={...readDB('danskdag.empty'),...data?.progress,draft:db.draft};dirty=false;localStorage.removeItem(localKey+'.dirty')}
-conflict=false;localStorage.setItem(localKey+'.rev',revision);state('Synced');dialog.close();if(local)save();home()
+ const here=epoch,buttons=dialog.querySelectorAll('button:not(.exit)'),text=local?'This device’s progress is now the one in your account.':'This device now has the newer progress.'
+ buttons.forEach(b=>b.disabled=true);tellSync('',local?'Saving this device’s progress…':'Loading the newer progress…')
+ let data
+ try{data=await inTime(pull(user.id))}catch(e){
+  if(here!==epoch)return
+  buttons.forEach(b=>b.disabled=false);tellSync('bad',syncProblem(e));return
+ }
+ if(here!==epoch)return
+ revision=data?.revision||0
+ if(!local){db={...readDB('danskdag.empty'),...data?.progress,draft:db.draft};dirty=false;localStorage.removeItem(localKey+'.dirty')}
+ conflict=false;localStorage.setItem(localKey+'.rev',revision);localStorage.setItem(localKey,JSON.stringify(db));state('Synced')
+ if(local){save();clearTimeout(syncTimer);await push()}
+ if(here!==epoch)return
+ home();account();if(conflict)return
+ if(dirty)tellSync('bad',syncProblem(syncFault));else tellSync('good','Done at '+clockNow()+'. '+text)
+}
+const clockNow=()=>new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})
+// A request that gets no answer counts as failed after twenty seconds.
+function inTime(work){let timer;return Promise.race([work,new Promise((_,no)=>timer=setTimeout(()=>no(Error('timeout')),20000))]).finally(()=>clearTimeout(timer))}
+// What went wrong, in words for the learner, and what to do next.
+const offline=e=>navigator.onLine===false||/fetch|network|load failed/i.test([e?.message,e?.cause?.message].join(' '))
+const serverProblem=(e,what,next)=>what+(offline(e)?': there is no connection. Try again when you are online.':'. '+next)
+function syncProblem(e){
+ const text=[e?.message,e?.cause?.message].join(' '),safe=' Your answers are safe on this device.'
+ if(offline(e))return 'Not synced: there is no connection.'+safe+' Try again when you are online.'
+ if(/timeout/i.test(text))return 'Not synced: the server did not answer.'+safe+' Try again in a moment.'
+ if(/jwt|token|expired/i.test(text))return 'Not synced: your login has ended.'+safe+' Log out, and log in again.'
+ return 'Not synced: the server could not do it just now.'+safe+' Try again in a moment.'
+}
+function tellSync(kind,text){const out=$('#syncSaid');if(out){out.className=kind?'note '+kind:'small';out.textContent=text}}
+// One line at the foot of the page, for what happens without a window of its own.
+let toastTimer
+function toast(text){
+ const box=document.getElementById('toast');clearTimeout(toastTimer)
+ box.textContent=text;box.classList.add('on');toastTimer=setTimeout(()=>box.classList.remove('on'),6000)
 }
 function account(){
-dialog.innerHTML=exitBtn+(user?`<h2>Your account</h2>${isInviteOwner?btn('Manage invitations','showInvites()','primary gap'):''}<p class=small>AI is included with your approved account. No separate code is needed.</p><p class=gap>${esc(user.email)}</p><p id=state class=tag>${status}</p><p class="small gap">Answers, mistakes, XP and results sync to your Mindgarden account. Writing drafts stay on this device.</p>${conflict?'<p>Choose the progress to keep. This replaces the other copy.</p>'+btn('Load cloud progress','resolveSync(false)','primary')+btn('Use this device instead','resolveSync(true)','soft gap'):btn('Sync now','manualSync()','primary')}${btn('Log out','logout()','soft gap')}<div id=err></div>`:`<h2>Log in to Danskdag</h2><form method="post" onsubmit="authenticateLearner(event)"><p>Membership is invite-only. Sign in with the verified Mindgarden email that received your invitation. Guest practice stays available without AI.</p><label for=email>Email</label><input id=email name=email autocapitalize=none spellcheck=false type=email autocomplete=username required><label for=pw>Password</label><input id=pw name=password type=password autocomplete=current-password required><label><input type=checkbox onchange="document.getElementById('pw').type=this.checked?'text':'password'"> Show password</label><label><input type=checkbox id=import checked> Import guest progress if this is my first sync</label><p id=err role=alert></p><button class="action primary" id=signButton>Log in</button></form><details class="gap" open><summary style="cursor:pointer;font-weight:700">Invited for the first time or forgot your password?</summary><p>For a new invitation, register in Mindgarden with the invited email, confirm it and sign in here within seven days. Existing users can choose Forgot password in Mindgarden.</p><a class="action soft" href="https://mindgarden.foshchii.com/" rel="noopener noreferrer" target="_blank">Open Mindgarden ↗</a></details>`)
+dialog.innerHTML=exitBtn+(user?`<h2>Your account</h2>${isInviteOwner?btn('Manage invitations','showInvites()','primary gap'):''}<p class=small>AI is included with your approved account. No separate code is needed.</p><p class=gap>${esc(user.email)}</p><p id=state class=tag>${status}</p><p class="small gap">Answers, mistakes, XP and results sync to your Mindgarden account. Writing drafts stay on this device.</p>${conflict?'<p><b>Newer progress was saved from another device.</b> Choose the one to keep. It replaces the other.</p>'+btn('Load the newer progress','resolveSync(false)','primary')+btn('Keep this device’s progress','resolveSync(true)','soft gap'):btn('Sync now','manualSync()','primary','id=syncNow')}<p id=syncSaid role=status></p>${btn('Log out','logout()','soft gap','id=logoutNow')}<div id=err role=alert></div>`:`<h2>Log in to Danskdag</h2><form method="post" onsubmit="authenticateLearner(event)"><p>Membership is invite-only. Sign in with the verified Mindgarden email that received your invitation. Guest practice stays available without AI.</p><label for=email>Email</label><input id=email name=email autocapitalize=none spellcheck=false type=email autocomplete=username required><label for=pw>Password</label><input id=pw name=password type=password autocomplete=current-password required><label><input type=checkbox onchange="document.getElementById('pw').type=this.checked?'text':'password'"> Show password</label><label><input type=checkbox id=import checked> Import guest progress if this is my first sync</label><p id=err role=alert></p><button class="action primary" id=signButton>Log in</button></form><details class="gap" open><summary style="cursor:pointer;font-weight:700">Invited for the first time or forgot your password?</summary><p>For a new invitation, register in Mindgarden with the invited email, confirm it and sign in here within seven days. Existing users can choose Forgot password in Mindgarden.</p><a class="action soft" href="https://mindgarden.foshchii.com/" rel="noopener noreferrer" target="_blank">Open Mindgarden ↗</a></details>`)
 dialog.showModal()
 }
-async function manualSync(){if(dirty){state('Saving…');await push()}else{dialog.close();await refreshProgress(true);if(!dialog.open)account()}if(conflict)account()}
+// Sends what this device still has, or else asks whether another device saved something newer.
+async function syncAll(){
+ clearTimeout(syncTimer);await sending
+ if(dirty){await push();if(dirty&&!conflict)throw syncFault||Error('failed');return 'saved'}
+ const rev=revision,access=await membership()
+ if(!access.member){await denyMembership();return 'refused'}
+ const data=await pull(user.id)
+ if(data&&data.revision!==rev){conflict=true;state('Newer cloud progress found')}
+ else state('Synced')
+ return 'same'
+}
+async function manualSync(){
+ const button=$('#syncNow'),here=epoch
+ if(!user||!button||button.getAttribute('aria-disabled')==='true')return
+ button.setAttribute('aria-disabled','true');button.textContent='Syncing…';tellSync('','Checking with the server…')
+ const slow=setTimeout(()=>tellSync('','Still waiting for the server. Your answers are safe on this device.'),5000)
+ let said,kind='good'
+ try{const done=await inTime(syncAll());said=done==='saved'?'Synced at '+clockNow()+'. Your latest answers are in your account.':'Already up to date. Checked at '+clockNow()+'.'}
+ catch(e){kind='bad';said=syncProblem(e);if(here===epoch&&!conflict)state('Saved on this device · not synced')}
+ clearTimeout(slow)
+ if(here!==epoch)return
+ if(conflict)return account()
+ if(!button.isConnected||!dialog.open)return toast(said)
+ button.removeAttribute('aria-disabled');button.textContent=kind==='bad'?'Try again':'Sync now';tellSync(kind,said)
+}
 async function authenticateLearner(ev){
 ev.preventDefault();let out=$('#err'),submit=$('#signButton'),inc=$('#import').checked
 if(!client){out.textContent='Sign-in service unavailable. Reload to try again.';return}
 submit.disabled=true;submit.textContent='Connecting…'
-try{let {data,error}=await client.auth.signInWithPassword({email:$('#email').value.trim().toLowerCase(),password:$('#pw').value.trim()});if(error){if(error.code==='invalid_credentials'||error.message==='Invalid login credentials'){out.textContent='Email or password didn’t match Mindgarden. Check the saved account or reset your password below.';dialog.querySelector('details').open=true}else out.textContent=error.message;return}await connect(data.user,inc)}
-catch{out.textContent='Could not finish connecting to cloud progress. Check your connection and retry.'}
+try{let {data,error}=await client.auth.signInWithPassword({email:$('#email').value.trim().toLowerCase(),password:$('#pw').value.trim()});if(error){if(error.code==='invalid_credentials'||error.message==='Invalid login credentials'){out.textContent='Email or password didn’t match Mindgarden. Check the saved account or reset your password below.';dialog.querySelector('details').open=true}else out.textContent=offline(error)?'There is no connection to the login server. Check your connection and try again.':error.status>=500?'The login server has a problem just now. Try again in a moment.':error.message;return}await connect(data.user,inc,true)}
+catch{out.textContent='Could not reach your progress. Check your connection and try again.'}
 finally{submit.disabled=false;submit.textContent='Log in'}
 }
 function guest(){activeTutor=null;accessTask=null;isInviteOwner=false;epoch++;clearTimeout(syncTimer);busy=dirty=conflict=connecting=false;user=null;localKey=guestKey;db=readDB(guestKey);state('Guest');dialog.close();home()}
+let leaving=false // while the learner logs out, or is turned away, which have words of their own
 async function logout(){
-if(busy){$('#err').textContent='Saving changes. Try again in a moment.';return}
-if(dirty&&!conflict)await push();if(dirty){$('#err').textContent='Your unsynced work will stay on this device for your next login.'}
-let {error}=await client.auth.signOut({scope:'local'})
-if(error){$('#err').textContent='Unable to end session. Reconnect and retry.';return}
-guest()
+ const button=$('#logoutNow'),out=$('#err')
+ if(button.disabled)return
+ button.disabled=true;button.textContent='Logging out…';out.textContent=''
+ clearTimeout(syncTimer);await sending
+ if(dirty&&!conflict)await inTime(push()).catch(()=>{})
+ const left=dirty
+ leaving=true
+ const {error}=await inTime(client.auth.signOut({scope:'local'})).catch(error=>({error}))
+ leaving=false
+ if(error){button.disabled=false;button.textContent='Log out';out.textContent='You are still logged in: the server could not be reached. Try again when you are online.';return}
+ if(user)guest()
+ toast('You are logged out. '+(left?'Your latest answers are not synced. They wait on this device for your next login.':'Your progress is in your account. New answers stay on this device.'))
 }
 async function initAuth(){
 if(!window.supabase)return
 client=window.supabase.createClient('https://yjxhgmtynginwlwmsuga.supabase.co','sb_publishable_BfSoYkNH5U1HuirLz4m3MA_Cb3_uXh9',{auth:{storageKey:sessionKey,storage:sessionStorage,detectSessionInUrl:false}})
-client.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'&&user)guest()})
+client.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'&&user){guest();if(!leaving)toast('Your login has ended. Log in again to sync your progress.')}})
 try{let {data}=await client.auth.getSession();if(data.session){connecting=true;state('Loading…');await connect(data.session.user)}}catch{connecting=false;state('Guest');if(!user){account();$('#err').textContent='Cloud unavailable. You can practise as a guest.'}}
 }
 window.addEventListener('online',()=>dirty?push():refreshProgress())
@@ -4084,11 +4159,11 @@ if(typeof sessionStorage!=='undefined')sessionStorage.removeItem(guestKey+'.tuto
 let isInviteOwner=false,activeTutor=null,accessTask=null,inviteRequested=false
 async function membership(action='join',email=null){
  const {data,error}=await client.rpc('danskdag_access',{p_action:action,p_email:email})
- if(error||!data)throw Error('Could not verify access. Try again in a moment.')
+ if(error||!data)throw Error('Could not verify access. Try again in a moment.',{cause:error})
  return data
 }
 async function denyMembership(){
- await client.auth.signOut({scope:'local'}).catch(()=>{})
+ leaving=true;await client.auth.signOut({scope:'local'}).catch(()=>{});leaving=false
  guest();account()
  $('#err').textContent='This account has no active Danskdag invitation. Use the exact email your invitation was sent to, or ask the owner to invite you.'
 }
@@ -4100,8 +4175,7 @@ async function showInvites(message=''){
  <p id=inviteStatus role=status></p><div id=inviteList></div>${btn('← Account','account()','soft gap')}`
  if(!dialog.open)dialog.showModal()
  let list=$('#inviteList'),status=$('#inviteStatus'),form=$('#inviteForm')
- status.textContent=message||'Loading invitations…'
- function display(people){
+  function display(people){
  list.replaceChildren()
  if(!people.length){list.textContent='No invitations yet.';return}
  for(let person of people){
@@ -4136,15 +4210,19 @@ async function showInvites(message=''){
  if(!(await response.json()).sent)throw Error()
  status.textContent='Invitation sent to '+email
  form.reset()
- }catch{status.textContent=saved?'Invitation saved. Email delivery was not confirmed. Resend or share https://foshchii.com/dansk/#join directly.':'Could not update access. Check the email and try again.'}
+ }catch(e){if(list.isConnected)status.textContent=saved?'Invitation saved, but the email may not have been sent. Press Resend, or send them the address https://foshchii.com/dansk/#join yourself.':serverProblem(e,action==='invite'?'The invitation was not saved':'Access was not changed','Check the email address and try again.')}
  finally{pending=false;if(list.isConnected)dialog.querySelectorAll('button').forEach(b=>b.disabled=false)}
  }
  form.onsubmit=e=>{e.preventDefault();change('invite',form.querySelector('input').value.trim().toLowerCase())}
+ async function load(){
+ status.textContent=message||'Loading invitations…'
  try{
  let record=await membership('list')
  if(!record.owner)throw Error()
  if(!pending&&list.isConnected){display(record.people);status.textContent=message}
- }catch{if(!pending)status.textContent='Could not load invitations. Reopen this panel to try again.'}
+ }catch(e){if(!pending&&list.isConnected){status.textContent=serverProblem(e,'The invitations could not be loaded','Try again in a moment.');const again=document.createElement('button');again.type='button';again.className='action soft compact';again.textContent='Try again';again.onclick=()=>{list.replaceChildren();load()};list.replaceChildren(again)}}
+ }
+ await load()
 }
 function aiSettings(){return user?'<span class=tag>Member · AI included</span>':btn('Member sign-in','account()','soft compact')}
 async function memberTutor(){
@@ -4310,6 +4388,9 @@ function parseTutor(s){return s.split(/\r?\n/).filter(l=>l.startsWith('data: '))
 function home(){dashboard();address()}
 // Opens the screen that the address names: a link, a bookmark, a reload, or the browser's Back and Forward.
 function openStudyLink(){
+ // A window that belongs to the screen before would otherwise stay on top of this one.
+ if(dialog.open)dialog.close()
+ if($('#livDrawer:not([hidden])'))companion.close(false)
  const place=location.hash.slice(1),[page,number,part]=place.split('/'),i=number-1
  const places={
   '':home,course:()=>courses(stages[i]?i:undefined),grammar:referenceOpen,placement:()=>placement(),
@@ -4757,6 +4838,7 @@ if(n<7)db.last=n
 address('quest/'+questPlaces[n])
 r=runFor(n,timed,a,runMinutes(n));r.locked??={};if(n===6)r.pos=0
 if(n===5&&Number.isInteger(writingPart)&&labTasks[writingPart])r.pos=writingPart
+if(k<4&&!(r.pos>=a&&r.pos<b))r.pos=a
 pos=r.pos;if(id===5)delete r.end;save();if(r.end)timer=setInterval(clock,500);render()
 }
 function retry(key,isDaily=false,round=null){daily=isDaily;profile();clearInterval(timer);reviewKey=key;[k,pos]=key.split(':').map(Number);a=pos;b=pos+1;id=k===0?(pos<35?1:pos<40?2:0):k===1?9:k===2?8:pos<8?4:3;r={answers:{},locked:{},round};view=daily==='set'?'exams':daily?'map':'review';render()}
@@ -4867,7 +4949,7 @@ if(tools){
 }
 scrollTo(0,y);$('.check').focus({preventScroll:true});$('#feedback').scrollIntoView({block:'nearest'});$('.actions').scrollIntoView({block:'nearest'})
 }
-function jump(i){if(r?.end&&Date.now()>=r.end)return clock();dialog.close();r.pos=pos=i;save();render()}
+function jump(i){if(!r||i<a||i>=b)return;if(r.end&&Date.now()>=r.end)return clock();dialog.close();r.pos=pos=i;save();render()}
 function advance(){
 if(r?.end&&Date.now()>=r.end)return clock()
 if(daily==='set')return focusNext()
@@ -5629,6 +5711,7 @@ function vocabTrain(due=false,typed=false){
 if(adoptPilot())save()
 home()
 bindVocab()
+document.body.insertAdjacentHTML('beforeend','<div id=toast role=status></div>')
 companion=mountLiv()
 companion.greet()
 // Follow the address the page was opened with. A signed-in learner's waits until their own progress has loaded.

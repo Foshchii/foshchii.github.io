@@ -6,22 +6,19 @@ on:
 permissions:
   contents: read
 jobs:
-  webkit:
-    runs-on: ubuntu-24.04
+  check:
+    runs-on: ubuntu-latest
     timeout-minutes: 15
-    env:
-      ENGINE: webkit
     strategy:
       fail-fast: false
       matrix:
-        part: ["after.mjs . twice"]
+        part: ["press.mjs . practised:0/4", "press.mjs . practised:1/4", "press.mjs . practised:2/4", "press.mjs . practised:3/4", "press.mjs . desk:0/3", "press.mjs . desk:1/3", "press.mjs . desk:2/3", "press.mjs . member:0/3", "press.mjs . member:1/3", "press.mjs . member:2/3", "press.mjs . owner:0/2", "press.mjs . owner:1/2", "press.mjs . new:0/2", "press.mjs . new:1/2", "press.mjs old member:0/2", "press.mjs old practised:0/2"]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: 22
       - run: mkdir bench && echo '{"private":true}' > bench/package.json && npm install --prefix bench playwright-core@1.56.1 axe-core@4.10.3
-      - run: cd bench && npx playwright-core install --with-deps webkit
       - run: node .github/bench/${{ matrix.part }}
       - run: python3 -m pip -q install pillow && python3 .github/bench/sheet.py x
         if: always()
