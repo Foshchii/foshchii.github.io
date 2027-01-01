@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: ["after.mjs . back 1", "after.mjs . back 2", "after.mjs . back 3", "after.mjs . chat", "after.mjs . links 2"]
+        part: ["after.mjs . reload", "after.mjs old reload"]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
