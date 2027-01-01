@@ -12,13 +12,32 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: ["after.mjs . order", "after.mjs . worder"]
+        part: ["after.mjs . header", "after.mjs . find", "after.mjs . beginner", "after.mjs . returning", "after.mjs . back", "after.mjs . links", "after.mjs . keyboard", "after.mjs . lesson", "after.mjs . cover", "after.mjs . scan", "after.mjs . play", "after.mjs . order", "after.mjs . worder", "after.mjs . chat", "after.mjs . wchat", "after.mjs . round", "old29.mjs . lessons", "old29.mjs . finales", "old29.mjs . stories", "old29.mjs . flow", "old29.mjs . layout light", "old29.mjs . layout dark", "first.mjs . after D01", "first.mjs . after D02", "first.mjs . after D03", "first.mjs . after D04"]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: 22
       - run: mkdir bench && echo '{"private":true}' > bench/package.json && npm install --prefix bench playwright-core@1.56.1 axe-core@4.10.3
+      - run: node .github/bench/${{ matrix.part }}
+      - run: python3 -m pip -q install pillow && python3 .github/bench/sheet.py x
+        if: always()
+  webkit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ENGINE: webkit
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ["after.mjs . worder", "after.mjs . chat", "after.mjs . wchat", "after.mjs . find", "after.mjs . header", "after.mjs . round", "after.mjs . beginner", "after.mjs . returning"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: mkdir bench && echo '{"private":true}' > bench/package.json && npm install --prefix bench playwright-core@1.56.1 axe-core@4.10.3
+      - run: cd bench && npx playwright-core install --with-deps webkit
       - run: node .github/bench/${{ matrix.part }}
       - run: python3 -m pip -q install pillow && python3 .github/bench/sheet.py x
         if: always()
