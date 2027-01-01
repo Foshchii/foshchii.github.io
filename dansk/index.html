@@ -141,13 +141,13 @@ dialog{background:var(--surface);color:var(--fg);padding:26px;box-shadow:0 20px 
 .talkPool .wordTile.lifted{opacity:.35;box-shadow:none}
 .talkLine .wordTile.lifted{position:absolute;visibility:hidden}
 button.action.wordTile.wordSlot{outline:2px dashed var(--accent);outline-offset:-1px;border-color:transparent;background:var(--surface);color:var(--accent);box-shadow:none;pointer-events:none}
-.talkLine:has(.wordSlot) small{display:none}
+.talkLine.over small{display:none}
 button.action.wordTile.wordGhost{position:fixed;left:0;top:0;margin:0;z-index:90;pointer-events:none;color:var(--accent);border-color:var(--accent);box-shadow:0 12px 28px #0006;transition:none!important}
 .wordDragging,.wordDragging *{cursor:grabbing!important;user-select:none!important;-webkit-user-select:none!important}
 .wordTools .action{min-height:44px}
 .wordTools .action[aria-disabled=true]{opacity:.45;cursor:default}
 .wordTools .moveWord{min-width:44px;padding-inline:10px;font-size:18px;line-height:1}
-.wordBuilder:has(.wordTile:disabled) :is(.talkPool,.wordTools,.talkLine:has(small)){display:none}
+.wordBuilder.closed :is(.talkPool,.wordTools),.wordBuilder.closed.empty{display:none}
 .srOnly{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .talkNote,.aiTutor{background:var(--faint);border-radius:16px;padding:15px;margin-top:16px;overflow-wrap:anywhere}
 .talkNote p{margin:6px 0}
@@ -396,7 +396,7 @@ body:has(#companion:not([hidden])) main{padding-bottom:118px}
 #livTalk{flex:1;min-height:0;display:flex}
 #livTalk .aiTutor{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px;border:0;border-radius:0;padding:14px 16px;background:transparent;margin:0}
 #livTalk :is(.tutorThread,.livHello){flex:1 1 0;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
-#livTalk .tutorThread:empty,#livTalk .aiTutor:has(.tutorThread:not(:empty)) .livHello{display:none}
+#livTalk .tutorThread:empty{display:none}
 #livTalk .aiTutor small{font-size:13px;line-height:1.45;margin:0}
 #livTalk .aiTutor [role=status]{font-size:14px;color:var(--mint);margin:0}
 #livTalk .aiTutor .tutorThread p{margin:3px 0;white-space:pre-line}
@@ -416,7 +416,7 @@ body:has(#companion:not([hidden])) main{padding-bottom:118px}
 #livTalk .livFoot [data-context]{margin:0 auto 0 0}
 #livTalk .livFoot [data-context] summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--sub);padding:0 4px}
 #livTalk .livFoot [data-context][open]{flex-basis:100%;max-height:34dvh;overflow-y:auto}
-#livTalk .livFoot [data-context] textarea{width:100%}
+#livTalk .livFoot [data-context] textarea{width:100%;font-weight:400}
 #livPresence{min-height:1.5em}
 #companion.quiet *{animation:none!important;transition:none!important}
 @media(max-width:680px){
@@ -1689,7 +1689,7 @@ function livRound(kind=''){
   if(!q){
    s.done=true
    page(`<div class=eyebrow>Round complete</div><h1>${s.right===n?'Flot klaret! ':''}${s.right} / ${n} correct</h1>
-   <p>${s.wrong.length?db.livOff?'Have another go at the ones you missed.':'The ones you missed are kept in Review.':'You got every question right. Ready for another round?'}</p>
+   <p>${s.wrong.length?'Have another go at these.'+(db.livOff?'':' Wrong answers are kept in Review too.'):'You got every question right. Ready for another round?'}</p>
    ${s.wrong.map(v=>'<p class=reading lang=da>'+esc(v.links?v.prompt+' · '+v.key:v.prompt.replace('___',v.key))+'</p>').join('')}
    <div class="row wrap gap">${s.wrong.length?btn('Retry missed · '+s.wrong.length,'','primary','id=roundAgain'):''}${btn('New round','',s.wrong.length?'soft':'primary','id=roundNew')}${s.wrong.length===1?askButton():''}</div>`)
    if(s.wrong.length){$('#roundAgain').onclick=()=>begin(s.wrong.map(v=>({...v,repeat:true,choices:mixWords(v.choices)})));bindAsk(s.wrong[0])}
@@ -1881,6 +1881,8 @@ function mountLiv(){
    hello.starters=starters
    box.append(part('[role=log]'),hello,part('[role=status]'),part('.chatCompose'),foot)
    host.replaceChildren(box)
+   const log=part('[role=log]')
+   new MutationObserver(()=>{hello.hidden=!!log.childElementCount}).observe(log,{childList:true})
    if(kept){field.value=kept;kept=''}
    const session=owner
    host.onTutorState=state=>{
@@ -4656,6 +4658,7 @@ let q=list[j],correct=(type==='talk'?talkNorm:normDA)(answers[j])===(type==='tal
 if(answers[j])livMark(type==='forms'?'form:'+q.formId:type==='chart'?'chart:'+j:type==='lesson'?'lesson:'+index+':'+j:type==='talk'?'talk:'+index+':'+j:'sim:'+index+':'+j,correct)
 if(!correct)el.dataset.retry='true'
 score+=Number(correct);el.querySelectorAll('input,.wordTile').forEach(input=>input.disabled=true)
+el.querySelector('.wordBuilder')?.classList.add('closed',answers[j]?'done':'empty')
 el.querySelector('.simReview').innerHTML='<div class=reading><b>'+(correct?'✓ Correct':(answers[j]?'Correction':'Unanswered')+' · '+esc(q.key))+'</b><p>'+esc(q.why||q.rule||'')+'</p></div>'
 })
 form.querySelector('button').remove();form.onsubmit=e=>e.preventDefault()
