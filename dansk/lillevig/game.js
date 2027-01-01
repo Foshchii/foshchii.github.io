@@ -72,6 +72,7 @@ function focus(el) {
   const r = el.getBoundingClientRect();
   if (r.top < 0 || r.bottom > innerHeight) el.scrollIntoView({ block: "nearest" });
 }
+const wide = "page study playPage";
 function page(html, css = "page study") {
   stopSound();
   main.innerHTML = `<div class="${css} lv">${html}</div>`;
@@ -190,7 +191,7 @@ function card(move = true) {
     el.innerHTML = `<div class="eyebrow">${label} · ${da(p.location)}</div>${steps}<div class="lvWon">${art("lantern")}</div>${title(p.name)}<p>${esc(p.ending)}</p>
       <div class="talkNote"><b>${r.gain ? "✓ Lantern lit · +" + r.gain + " XP" : "✓ Lantern lit"}</b><p class="lvCue" lang="da">${esc(p.phrase)}</p><p>${esc(p.gloss)}</p>${voice(p.id)}
         <details><summary>Say it your way</summary><p>${esc(p.speak)}</p><details><summary>Compare with an example</summary><p lang="da">${esc(p.example)}</p></details></details></div>
-      <div class="row wrap gap">${host.btn(esc(next.label) + " →", `playOpen('${next.id}')`, "primary")}${act(esc(other.choice), "other")}${act("Play again", "replay", "", "link compact")}</div>`;
+      <div class="row wrap gap">${host.btn("Next: " + esc(next.label) + " →", `playOpen('${next.id}')`, "primary")}${act(esc(other.choice), "other")}${act("Play again", "replay", "", "link compact")}</div>`;
   } else {
     prepare(x, a);
     const heading = now.kind === "story" || now.kind === "encore" ? `<div class="eyebrow">${label}${now.kind === "story" ? ` · ${[1, 0, 2, 3][r.step]} / 3` : ""}</div>${steps}` : `<div class="eyebrow">${label}</div>`;
@@ -222,17 +223,23 @@ function done() {
     ${entry ? `<small>Comes back for review ${when(entry.due)}.</small>` : now.message ? `<small>${esc(now.message)}</small>` : ""}</div>`;
   const buttons = [];
   if (kind === "story") buttons.push(act(["Choose a path", "", "Continue", "Light the lantern"][r.step] + " →", "advance", "", "primary"));
-  else if (kind === "encore") buttons.push(host.btn("My lanterns →", "playOpen('lanterns')", "primary"));
   else {
-    const next = nextMail(item);
-    buttons.push(next ? host.btn((next.number ? "Next lesson game" : "Chapter finale") + " →", `playOpen('${next.id}')`, "primary") : host.btn("Course →", `courses(${host.stage(lessonOf(item))})`, "primary"));
-    if (item.number) buttons.push(host.btn("Role-play", `playOpen('twist/${item.id}')`), host.btn("Lesson activities", `learn(${item.number - 1})`));
+    // One main step: the next review while there are any, then the lesson or test this game belongs to, then the next game.
+    const due = now.due ? host.due() : [], choices = [];
+    if (now.due) choices.push(due.length ? [`Next review · ${due.length} left →`, `playOpen('${due[0][0]}')`] : ["Back to Review →", "route('review')"]);
+    if (kind === "encore") choices.push(["My lanterns", "playOpen('lanterns')"]);
     else {
+      const next = nextMail(item), lesson = lessonOf(item), chapter = item.chapter - 1;
+      const own = item.number ? ["Lesson activities", `learn(${lesson})`] : ["Chapter test", `chapterTest(${chapter})`];
+      const onward = next ? [next.number ? "Next lesson game" : "Chapter finale", `playOpen('${next.id}')`] : ["Course", `courses(${host.stage(lesson)})`];
+      choices.push(...((item.number ? host.lessonDone(lesson) : host.testPassed(chapter)) ? [onward, own] : [own, onward]));
+      if (item.number) choices.push(["Role-play", `playOpen('twist/${item.id}')`]);
+    }
+    buttons.push(...choices.map(([label, go], i) => host.btn(label + (i || label.endsWith("→") ? "" : " →"), go, i ? "soft" : "primary")));
+    if (kind === "lesson" && !item.number)
       $("#lvFeedback").insertAdjacentHTML("beforeend", `<details class="talkNote" ${host.draft("reply-" + item.id) ? "open" : ""}><summary>Make it your own</summary><p>${esc(item.turn)}</p>${writing("reply-" + item.id)}
         <details><summary>Compare with an example</summary><p lang="da">${esc(item.model)}</p>${voice(item.id + "a")}</details></details>`);
-      buttons.push(host.btn("Chapter test", `chapterTest(${item.chapter - 1})`));
-    }
-    buttons.push(act("Play again", "again", "", "link compact"));
+    if (kind === "lesson") buttons.push(act("Play again", "again", "", "link compact"));
   }
   $("#lvActions").innerHTML = buttons.join("");
 }
@@ -288,23 +295,21 @@ function check(showing = false) {
 const places = { bakery: [76, 54], ferry: [29, 55], garden: [14, 31], radio: [54, 28] };
 function harbour(move) {
   const lit = state().lit, n = paths.filter(p => lit[p.id]).length, s = byId(stories, state().at) || stories[0];
-  page(`<div class="row between wrap intro"><div><div class="eyebrow">The harbour on your quest map</div><h1>Lillevig</h1></div>
-      <div class="row statline"><span>${icon("lantern", 18)} ${n} / 8 lanterns</span><span>${icon("check", 19)} ${stories.filter(z => z.paths.every(p => lit[p.id])).length} / 4 places</span></div></div>
-    ${host.tabs("harbour")}${host.offer()}
+  page(`${host.head("Lillevig harbour", "harbour")}${host.offer()}
     <div class="lvWorld"><section class="panel adventure" aria-label="Choose a place in the harbour"><div class="map lvMap" style="--dusk:${n / 8}">
       ${stories.map((z, i) => {
         const count = z.paths.filter(p => lit[p.id]).length, [x, y] = places[z.id];
         return `<button type="button" class="pin ${count === 2 ? "gold" : ""}" style="left:${x}%;--y:${y}%" aria-pressed="${z === s}" aria-label="${z.label}, ${z.level}, ${count} of 2 lanterns" onclick="playOpen('${z.id}')"><span>${i + 1}</span><em>${z.label}${count ? " " + "●".repeat(count) : ""}</em></button>`;
       }).join("")}</div>
-      <div class="lvString"><div><strong>${n === 8 ? "The harbour is glowing" : "Light up the harbour"}</strong><small>${n ? `${n} of 8 lanterns. They stay lit if you take a break.` : "Each place has a story with two endings."}</small></div><div aria-hidden="true">${paths.map(p => art("lantern", lit[p.id] ? "" : "off")).join("")}</div></div></section>
-    <section class="panel body talkStage" id="lvQuest" aria-labelledby="lvTitle"></section></div>${note}`, "study");
+      <div class="lvString"><div><strong>${n === 8 ? "The harbour is glowing" : n ? `${n} of 8 lanterns lit` : "Light up the harbour"}</strong><small>${n ? "They stay lit if you take a break." : "Each place has a story with two endings."}</small></div><div aria-hidden="true">${paths.map(p => art("lantern", lit[p.id] ? "" : "off")).join("")}</div></div></section>
+    <section class="panel body talkStage" id="lvQuest" aria-labelledby="lvTitle"></section></div>${note}`, wide);
   now = { ...story(), label: `${s.label} · ${s.level}` };
   card(move);
 }
 function lessonGame(x) {
   const saved = x.number ? null : state().bottles[x.id];
   // A finale that was already solved opens on its reply, so the learner's own text is at hand.
-  now = { kind: "lesson", item: x, task: x.task, label: x.number ? "Lesson game · " + esc(x.skill) : "Chapter finale",
+  now = { kind: "lesson", item: x, task: x.task, due: isDue(state().signals[x.id]), label: x.number ? "Lesson game · " + esc(x.skill) : "Chapter finale",
     round: saved && !state().partial[x.id] ? { helped: saved.helped, attempt: { passed: true, shown: saved.shown } } : partial(x.id) };
   page(`${x.number ? host.lessonHead(x.number - 1) : host.chapterHead(x.chapter - 1)}<section class="panel body talkStage" id="lvQuest" aria-labelledby="lvTitle"></section>${note}`);
   card(false);
@@ -313,8 +318,8 @@ function lessonGame(x) {
 function encore(path) {
   const s = storyOf(path);
   state().at = s.id;
-  now = { kind: "encore", path, task: path.echo, round: partial(path.echo.id), label: `Encore · ${esc(path.name)}` };
-  page(`<h1 tabindex="-1">A new situation</h1>${host.tabs("lanterns")}<section class="panel body talkStage" id="lvQuest" aria-labelledby="lvTitle"></section>${note}`);
+  now = { kind: "encore", path, task: path.echo, due: isDue(state().lit[path.id]), round: partial(path.echo.id), label: `Encore · ${esc(path.name)}` };
+  page(`${host.head("A new situation", "lanterns")}<section class="panel body talkStage" id="lvQuest" aria-labelledby="lvTitle"></section>${note}`, wide);
   card(false);
   focus($("h1"));
 }
@@ -325,17 +330,17 @@ function rolePlay(x) {
     <div class="talkFrom"><span class="talkAvatar">${art("pip")}</span><div><small>Your turn</small><p class="lvCue">${esc(t.brief)}</p></div></div>
     <p>Say it out loud, or write it here.</p>${writing("twist-" + x.id)}
     <details class="gap"><summary>Compare with an example</summary><p class="lvCue" lang="da">${esc(t.model)}</p>${voice(x.id + "a")}<p>Other words can work too. Change one detail and try again.</p></details>
-    <div class="row wrap gap">${state().signals[x.id] ? host.btn("Lesson activities", `learn(${x.number - 1})`, "primary") : host.btn("Play lesson game", `playOpen('${x.id}')`, "primary")}${act("Another role at " + esc(x.level), "deal", x.id)}</div></section>${note}`);
+    <div class="row wrap gap">${state().signals[x.id] ? host.btn("Lesson activities", `learn(${x.number - 1})`, "primary") : host.btn("Play lesson game", `playOpen('${x.id}')`, "primary")}${act("Role-play from another lesson", "deal", x.id)}</div></section>${note}`);
   focus($("h1"));
 }
 function lanterns() {
   const lit = state().lit, earned = paths.filter(p => lit[p.id]), due = earned.filter(p => isDue(lit[p.id]));
-  page(`<h1 tabindex="-1">Lanterns</h1>${host.tabs("lanterns")}<p>Each story ending lights a lantern and leaves you a phrase. Come back another day and use the phrase in a new situation.</p>
+  page(`${host.head("Lanterns", "lanterns")}<p>Each story ending lights a lantern and leaves you a phrase. Come back another day and use the phrase in a new situation.</p>
     <section class="panel body"><div class="eyebrow">${earned.length} / 8 lit · ${due.length} ready today</div>${meter(earned.length, 8)}
-    ${paths.map(p => {
+    <div class="lanternList">${paths.map(p => {
       const entry = lit[p.id], s = storyOf(p);
       return `<button type="button" class="item" onclick="playOpen('${entry ? "encore/" + p.id : s.id}')"><span class="row">${art("lantern", entry ? "lvLamp" : "lvLamp off")}<span>${entry ? da(p.phrase) : esc(p.choice)}<small>${s.label} · ${entry ? esc(p.gloss.replace(/\.$/, "")) + " · " + (isDue(entry) ? "ready today" : "comes back " + when(entry.due)) : "not lit yet"}</small></span></span><strong class="link">${entry ? "Encore →" : "Play →"}</strong></button>`;
-    }).join("")}</section>${note}`);
+    }).join("")}</div></section>${note}`, wide);
   focus($("h1"));
 }
 let match = null;
@@ -345,9 +350,9 @@ function pairs(target) {
     const p = m[side][i], key = side + p.id, paired = m.done.includes(p.id);
     return `<button type="button" class="talkChoice" data-x="${key}" aria-pressed="${m.chosen === key}" ${paired ? "disabled" : ""} onclick="game.act('pair','${key}')">${side === "a" ? da(p.phrase) : `<span>${esc(p.gloss)}</span>`}</button>`;
   };
-  page(`<h1 tabindex="-1">Quick pairs</h1>${host.tabs("pairs")}<section class="panel body"><div class="eyebrow">${m.done.length} / 4 paired</div>${meter(m.done.length, 4)}
+  page(`${host.head("Quick pairs", "pairs")}<section class="panel body"><div class="eyebrow">${m.done.length} / 4 paired</div>${meter(m.done.length, 4)}
     <p role="status">${esc(m.info)}</p><div class="lvPairs">${m.a.map((_, i) => tile("a", i) + tile("b", i)).join("")}</div>
-    ${finished ? `<div class="row wrap gap">${act("New mix", "mix", "", "primary")}${host.btn("Harbour", "playOpen()")}</div>` : ""}</section>${note}`);
+    ${finished ? `<div class="row wrap gap">${act("New mix", "mix", "", "primary")}${host.btn("Harbour", "playOpen()")}</div>` : ""}</section>${note}`, wide);
   focus(target ? $(`[data-x="${target}"]:not(:disabled)`) || $(".lvPairs button:not(:disabled)") || $(".primary") : $("h1"));
 }
 function newPairs() {
