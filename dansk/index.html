@@ -1462,7 +1462,7 @@ function guestWork(){
  const was=db,g=readDB(guestKey)
  db=g
  try{
-  const points=xp(),traces=g.history.length+Object.keys(g.errors).length+[g.runs,g.cards,g.vocabulary,g.course?.steps,g.formScores,g.convo?.retry].reduce((n,x)=>n+Object.keys(x||{}).length,0)+Object.values(g.draft).filter(x=>typeof x==='string'&&/\s/.test(x.trim())).length
+  const points=xp(),traces=g.history.length+Object.keys(g.errors).length+(g.focus?1:0)+[g.runs,g.cards,g.vocabulary,g.course?.steps,g.formScores,g.convo?.retry].reduce((n,x)=>n+Object.keys(x||{}).length,0)+Object.values(g.draft).filter(x=>typeof x==='string'&&/\s/.test(x.trim())).length
   return points||traces?points:null
  }finally{db=was}
 }
@@ -1678,8 +1678,8 @@ client.auth.onAuthStateChange((event,session)=>{
   else if(Date.now()-localStorage.getItem('danskdag.left')<15000){loginStore.removeItem(sessionKey);guest();toast('You logged out in another tab.')}
   else lapse()
  }
- // Logged in from another tab of this browser.
- else if(event==='SIGNED_IN'&&session&&!connecting&&!signing&&session.user.id!==user?.id){if(user)guest();setTimeout(rejoin)}
+ // Logged in from another tab of this browser, or the connection is back.
+ else if(/SIGNED_IN|TOKEN_REFRESHED/.test(event)&&session&&!connecting&&!signing&&session.user.id!==user?.id){if(user)guest();setTimeout(rejoin)}
 })
 if(savedLogin())await rejoin()
 }
