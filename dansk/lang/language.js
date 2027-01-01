@@ -41,7 +41,7 @@ window.danskdagLanguage=(code,options={})=>{
   return parts(s)
  }
  function parts(s){
-  for(const [cut,join] of [[/\n/,'\n'],[/ {2,}/,'  '],[/ · /,' · '],[/(?<=[.!?…]|(?:^|[.!?…] )[A-Z][a-z]+(?: [a-z]+)?:) /,' '],[/ \/ /,' / '],[/, /,', '],[/ → /,' → ']]){
+  for(const [cut,join] of [[/\n/,'\n'],[/ {2,}/,'  '],[/ · /,' · '],[/(?<=[.!?…]|(?:^|[.!?…] )(?:[A-Z][a-z]*(?: [A-Za-z]+){0,5}|[A-Z]+(?: [A-Z]+)*):) /,' '],[/ \/ /,' / '],[/, /,', '],[/ → /,' → ']]){
    const list=s.split(cut)
    if(list.length<2)continue
    // The longest run of parts that is known together wins, because an instruction can be several sentences.

@@ -205,7 +205,7 @@ function card(move = true) {
     else {
       controls();
       if (a.hint) feedback("Hint", x.hint);
-      host.ai($("#lvAsk"), () => `${x.cue}\nTask: ${x.instruction}${x.options ? "\n" + x.options.join("\n") : ""}${now.round.attempt.passed ? "\nAnswer: " + solution(x) : ""}`, x.title, () => { if (!a.passed) r.helped = true; });
+      host.ai($("#lvAsk"), () => `${x.cue}\nTask: ${x.instruction}${x.options ? "\n" + x.options.join("\n") : ""}\n${now.round.attempt.passed ? "Answer: " + solution(x) : "I have not solved it yet."}`, x.title, () => { if (!a.passed) r.helped = true; });
     }
   }
   if (move) {
