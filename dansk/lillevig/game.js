@@ -9,6 +9,8 @@
 const file = name => new URL(name, import.meta.url);
 
 export async function createGame(host) {
+// A page that was open before the sentence builder came has none to lend: load it again, once.
+if (!host.words && !sessionStorage.getItem("lillevig.fresh")) { sessionStorage.setItem("lillevig.fresh", "1"); location.reload(); }
 const [data, sprite] = await Promise.all(["content.json", "art.svg"].map(async name => {
   const reply = await fetch(file(name));
   if (!reply.ok) throw new Error(name + " did not load");
@@ -142,11 +144,9 @@ function controls(target) {
     box.innerHTML = x.options.map((text, i) => `<button type="button" class="talkChoice" data-x="${i}" ${a.tried?.includes(i) ? "disabled" : ""}
       onclick="game.act('pick','${i}')"><b aria-hidden="true">${"ABC"[i]}</b>${da(text)}</button>`).join("");
   } else if (x.kind === "tiles") {
-    const tile = (i, name) => `<button type="button" class="action soft compact" data-word="${i}" lang="da" onclick="game.act('${name}','${i}')">${esc(x.answer[i])}</button>`;
-    box.innerHTML = `<div class="talkLine row wrap" role="group" aria-label="Your sentence">${v.map(i => tile(i, "takeWord")).join("") || "<small>Tap words below to build your reply</small>"}</div>
-      <div class="row wrap talkPool">${a.bank.filter(i => !v.includes(i)).map(i => tile(i, "putWord")).join("")}</div>`;
-    $("#lvCheck").disabled = v.length !== x.answer.length;
-    said = v.map(i => x.answer[i]).join(" ") || "Empty sentence";
+    const full = order => { $("#lvCheck").disabled = order.length !== x.answer.length; };
+    host.words(box, { words: x.answer, bank: a.bank, order: v, changed(order) { a.value = order; $("#lvFeedback").innerHTML = ""; full(order); host.save(); if (order.length === x.answer.length) host.bring($("#lvCheck")); } });
+    full(v);
   } else if (x.kind === "basket") {
     const n = counts(x, v);
     box.innerHTML = `<div class="lvTray">${x.items.map((name, i) => `<button type="button" data-x="${i}" onclick="game.act('add','${i}')" aria-label="Add ${esc(name)}. In the bag: ${n[i]}">${art(name)}<b lang="da">${esc(name)}</b></button>`).join("")}</div>
@@ -163,7 +163,7 @@ function controls(target) {
     said = `Row ${Math.floor(at / 3) + 1}, column ${at % 3 + 1} · ${v ? [...v].map(k => ways[k][1]).join(" → ") : "Choose a direction"}`;
     const go = k => act(icon(ways[k][0]), "step", k, "soft compact lvGo" + k, `data-x="${k}" aria-label="Go ${ways[k][1]}"`);
     box.innerHTML = `<div class="lvWalk"><div class="lvGrid" aria-hidden="true">${Array.from({ length: 9 }, (_, i) => `<span class="${i === at ? "here" : cells.includes(i) ? "used" : ""}">${i === at ? art("pip") : ""}</span>`).join("")}</div>
-      <div class="lvPad">${go("N")}${go("W")}${act(icon("undo"), "undo", "", "soft compact lvGoBack", 'aria-label="Undo the last step"')}${go("E")}${go("S")}</div></div><small>${said}</small>`;
+      <div class="lvPad">${go("N")}${go("W")}${act(icon("undo"), "undo", "", "soft compact lvGoBack", 'aria-label="Undo the last step"' + (v ? "" : " disabled"))}${go("E")}${go("S")}</div></div><small>${said}</small>`;
   }
   host.save();
   if (!target) return;
@@ -391,8 +391,6 @@ const actions = {
     host.studied(now.path.id); host.save(); host.refresh(); harbour(true);
   },
   pick(i) { now.round.attempt.value = +i; check(); },
-  putWord(i) { now.round.attempt.value.push(+i); changed("[data-word]"); },
-  takeWord(i) { const a = now.round.attempt; a.value = a.value.filter(n => n !== +i); changed(`[data-word="${i}"]`); },
   add(i) { const v = now.round.attempt.value; if (v.length >= 6) return say("The bag is full. Undo to take something out."); v.push(+i); changed(`[data-x="${i}"]`); },
   undo() { const a = now.round.attempt; a.value = a.value.slice(0, -1); changed(now.task.kind === "basket" ? ".lvBag button" : ".lvGoBack"); },
   time(n) { const a = now.round.attempt; a.value = 720 + ((a.value + +n) % 720 + 720) % 720; changed(`[data-x="${n}"]`); },
