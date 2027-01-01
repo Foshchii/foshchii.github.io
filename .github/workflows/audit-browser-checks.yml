@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: ["after.mjs . cover", "after.mjs . scan", "old29.mjs . layout light", "old29.mjs . layout dark", "after.mjs . play"]
+        part: ["first.mjs .", "after.mjs . beginner", "after.mjs . returning", "after.mjs . back", "after.mjs . links", "after.mjs . keyboard", "after.mjs . lesson", "old29.mjs . flow"]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
