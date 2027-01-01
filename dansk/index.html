@@ -2008,9 +2008,9 @@ function livRound(kind=''){
  const fresh=()=>begin(g>=0?livCivicQueue(g):kind==='missed'?livMissed().slice(0,6).map(code=>livQuestion(code,true)):livDrillQueue(livPlan()))
  const page=body=>coursePage('<div class="chartCoach formCoach"><div class="row wrap between">'+(g>=0?btn('← Citizenship &amp; residence','livCivics()','soft compact'):btn('← Review',"route('review')",'soft compact'))+'</div><section class="panel body">'+body+'</section></div>',g>=0?'practice':'review')
  const askButton=()=>db.livHidden?'':btn('Ask Liv about this','','soft','id=askLiv')
- function bindAsk(q){
+ function bindAsk(q,pick){
   const b=$('#askLiv')
-  if(b)b.onclick=()=>companion.ask(q.prompt+' · Correct: '+q.key+' · '+q.why,'Explain the correct answer and the Danish wording, with one more example.')
+  if(b)b.onclick=()=>companion.ask(q.prompt+' · Correct: '+q.key+(pick&&pick!==q.key?' · I chose: '+pick:'')+' · '+q.why,'Explain the correct answer and the Danish wording, with one more example.')
  }
  function draw(){
   const s=rounds[kind],q=s.items[s.step],n=s.items.length
@@ -2048,7 +2048,7 @@ function livRound(kind=''){
   s.step++
   $('#roundResult').innerHTML='<div class="'+(ok?'note good':at<0?'reading':'note bad')+'"><strong>'+(ok?'Rigtigt!':at<0?'Here is the answer':'Not quite')+'</strong><p>'+esc(q.why)+'</p>'+(q.links||'')+'</div>'
   $('#roundNext').innerHTML=btn(s.step===s.items.length?'See results':'Next question','','primary','id=roundGo')+askButton()
-  bindAsk(q)
+  bindAsk(q,pick)
   $('#roundGo').onclick=draw;$('#roundGo').focus({preventScroll:true})
   $('#roundGo').scrollIntoView({block:'nearest'})
  }
@@ -2183,17 +2183,18 @@ function mountLiv(){
  const task=()=>chatTopic||main.querySelector('[data-liv-topic]')?.dataset.livTopic||main.querySelector('.question,#formSentence,.labLayout h2')?.textContent||''
  // The choices under the question, and how far I am with it. Without these Liv can only guess what is being asked.
  function choices(){
-  if(chatTopic)return ''
-  const all=[...main.querySelectorAll('#roundChoices .roundChoice,#options .answer,#controls .answer')]
+  const all=[...main.querySelectorAll('#roundChoices .roundChoice')]
   if(!all.length)return ''
-  const name=b=>(b.querySelector('span:not(.num):not(.spacer):not(.radio)')||b).textContent.replace(/^[✓×] /,'').trim().slice(0,70)
-  const named=s=>all.filter(b=>b.matches(s)).map(name).join(' / ')
-  const right=named('[data-match=yes],.good'),wrong=named('[data-match=no],.bad,.tried'),picked=named('.pick')
-  return 'Choices: '+all.map(name).join(' / ')+'\n'+(wrong?'I chose wrong: '+wrong+'\n':'')+(right?'Right answer: '+right+'\n':(picked?'I picked, not checked yet: '+picked+'\n':'')+'I have not solved it yet.\n')
+  const name=b=>b.textContent.replace(/^[✓×] /,'')
+  const named=s=>all.filter(b=>b.matches(s)).map(name).join('')
+  const right=named('[data-match=yes]'),wrong=named('[data-match=no]')
+  return 'Choices: '+all.map(name).join(' / ')+'\n'+(wrong?'I chose wrong: '+wrong+'\n':'')+(right?'Right answer: '+right:unsolved)
  }
  function context(){
-  const topic=task()
-  const head=topic?'ON MY SCREEN NOW: '+topic.slice(0,395)+'\n'+choices()+'\nOLD PRACTICE, only for questions about my progress or mistakes:\n':'No exercise is open. Never invent results.\n'
+  // The same words Ask AI gets, when the page has one exercise. A draft is left out: it is shared only from its own panel.
+  const panels=[...main.querySelectorAll('.askWrap')].filter(x=>x.read),topic=task(),me=learnerLine()
+  const now=chatTopic?chatTopic.slice(0,700):panels.length===1?panels[0].read().trim().slice(0,800):topic?topic.slice(0,395)+'\n'+choices():''
+  const head=(now?'ON MY SCREEN NOW: '+now.trim()+'\n\n':'No exercise is open. Never invent results.\n')+(me?'ABOUT ME: '+me+'\n':'')+(now?'OLD PRACTICE, only for questions about my progress or mistakes:\n':'')
   return (head+livContext(7,livStats(7))).slice(0,1200)
  }
  function chat(note){
@@ -2247,7 +2248,7 @@ function mountLiv(){
    (topic?'<p class=livNow><small>On your screen now</small><span>'+esc(topic.length>150?topic.slice(0,149)+'…':topic)+'</span></p>':'')+
    (!user?'<div class=livButtons>'+go('signin','Log in','primary')+(note?'':alone)+'</div><p>No account? Write your question below and press Copy question. It takes the exercise and your recent results along, ready to paste into any AI chat you use.</p>':
    failed?'<p>You can practise without the chat in the meantime.</p><div class=livButtons>'+alone+'</div>':'')+
-   '<small class=livPrivacy>'+(user?'Each message uses your allowance and goes to Mindgarden and its AI provider, with this exercise, a summary of your week and up to four earlier exchanges. ':'')+'AI can make mistakes.</small>'
+   '<small class=livPrivacy>'+(user?'Each message uses your allowance and goes to Mindgarden and its AI provider, with this exercise, your course level, a summary of your week and up to four earlier exchanges. ':'')+'AI can make mistakes.</small>'
   hello.querySelector('.livPrivacy').before(hello.starters)
   const show=(name,on)=>hello.starters.querySelector(name).hidden=!on
   show('[data-example]',topic);show('[data-hint]',week.total);show('[data-starter=mistake]',week.miss);show('[data-starter=plan]',true)
@@ -2443,6 +2444,13 @@ function livContext(span,stats){
  }
  return lines.join('\n').slice(0,1200)
 }
+// What every tutor is told about the learner: the place in the course, and the topics missed most this week.
+function learnerLine(){
+ const c=study(),hard=db.livOff?[]:livStats(7).rows.filter(t=>t.miss).slice(0,2).map(t=>t.name)
+ const started=Object.keys(c.done).length||Object.keys(c.steps).length
+ return [started?'My course level: '+stages[Math.floor(c.last/18)]+', lesson '+(c.last+1)+' of 72.':'',hard.length?'This week I missed most in: '+hard.join(', ')+'.':''].filter(Boolean).join(' ').slice(0,220)
+}
+const unsolved='I have not solved it yet.'
 function livOpen(span=1){
  address('coach')
  const stats=livStats(span),{right,miss,total,retry,log,rows}=stats
@@ -2619,7 +2627,7 @@ function showSheet(index,celebration='',recap=''){
   el.parentNode.addEventListener('toggle',function(){
    if(!this.open||el.childElementCount)return
    if(h.booklet)return addAI(el,()=>bookPrompt(i,s.picks[i],true),bookItem(i))
-   addAI(el,()=>aiQuestion(q,q.choices[letters.indexOf(s.picks[i-start])])+'\n'+q.why,names[h.id])
+   addAI(el,()=>aiQuestion(q,q.choices[letters.indexOf(s.picks[i-start])],'Right answer: '+q.choices[letters.indexOf(exams[g][3][i])]+'\nExplanation: '+q.why),names[h.id])
   })
  })
 }
@@ -2789,7 +2797,7 @@ body=`<div class="row between small"><span>Card ${deckIndex+1} of ${deck.length}
 <div class="row wrap center" id=flip style="flex-wrap:wrap">${btn('Reveal meaning','flip()','primary')+btn('Type the Danish','recallWord()')}</div>${modePicker("miniTest('words')",0,false,'Skills check')}`
 }else body=`<h2>${deck.length?'Deck complete':deckMode==='saved'?'No saved words yet':'Nothing due today'}</h2><p>${deck.length?'Cards you know return after a longer interval.':deckMode==='saved'?'Select Save word in a question or on a card.':'Keep learning with the full deck.'}</p>${btn('Quest map','home()','primary gap')}`
 main.innerHTML=`<div class="page wordsPage"><div class="eyebrow smallOnly">Course</div><div class="row between wrap"><h1>Word cards</h1>${courseTabs('cards')}${btn('My vocabulary · '+vocabEntries().length,'vocabHome()','primary compact wideOnly')}${btn('Quest map','home()','soft compact wideOnly')}</div><div class="row wrap gap">${actions.map(([key,title])=>btn(title,"wordsOpen('"+key+"')",key===deckMode?'primary compact':'soft compact','aria-pressed='+(key===deckMode))).join('')}</div><div class="panel body">${body}</div><p class="foot">Recall the English or Ukrainian meaning before you flip. Choose Again for another look this session.</p></div>`
-if($('.cardface'))addAI($('.cardface'),()=>term(deck[deckIndex])[0],'Word card')
+if($('.cardface'))addAI($('.cardface'),()=>{const [g,i]=deck[deckIndex].split(':').map(Number),item=bank[g][i];return 'Danish word: '+term(deck[deckIndex])[0]+'\nFrom: '+(item.reading||item.text)},'Word card')
 }
 function flip(){
 $('#meaning').hidden=false
@@ -2805,7 +2813,7 @@ eventDay('card:'+key);save();deckIndex++;flash()
 function recallWord(){
 let [da,en,uk]=term(deck[deckIndex])
 $('.cardface').innerHTML=`<div class=eyebrow>Write in Danish</div><h2 class=gap>${en}</h2><p lang=uk>${uk}</p><form onsubmit="testWord(event)"><input id=recall lang=da placeholder="Skriv på dansk …" aria-label="Danish word or phrase" required spellcheck=false autocomplete=off autocapitalize=none><div class="row wrap center gap">${['æ','ø','å'].map(c=>btn(c,"insertLetter('"+c+"')","soft compact",'type=button')).join('')}<button class="action primary">Check</button></div></form><div id=wordResult aria-live=polite></div>`
-addAI($('.cardface'),()=>en+' · '+uk+'\n'+$('#recall').value,'Danish vocabulary');$('#flip').innerHTML=btn('Show flashcard','flash()','link')
+addAI($('.cardface'),()=>'Write this in Danish: '+en+' · '+uk+'\nMy answer: '+($('#recall').value||'none yet'),'Danish vocabulary');$('#flip').innerHTML=btn('Show flashcard','flash()','link')
 $('#recall').focus()
 }
 function insertLetter(c){let input=$('#recall');input.setRangeText(c,input.selectionStart,input.selectionEnd,'end');input.focus()}
@@ -3221,7 +3229,11 @@ coursePage(lessonHead(i)+`<section class="panel body">${modePicker("miniTest('le
 if(again==null)startAt(main.querySelector('.panel .eyebrow'))
 $('#reply').insertAdjacentHTML('afterend','<div id=drillAsk data-liv-topic="'+esc(q.prompt+' '+(q.cue||''))+'"></div>')
 if(again!=null)reopens(()=>drill(i,again))
-addAI($('#drillAsk'),()=>aiQuestion(q,$('#controls input')?.value||(q.tiles?picked.map(n=>items[n]).join(' '):''))+'\n'+(q.cue||''),lessons[i][0],false,()=>usedHint=true)
+const drillState=()=>{
+ const wrong=[...$('#controls').querySelectorAll('.tried')].map(b=>b.textContent).join(' / ')
+ return [q.type,q.cue,q.tiles?'Words to put in order: '+items.join(' / '):'',q.rule?'Lesson rule: '+q.rule:'',wrong?'I chose wrong: '+wrong:'',$('#controls').childElementCount?unsolved:'Solved. Right answer: '+q.key].filter(Boolean).join('\n')
+}
+addAI($('#drillAsk'),()=>aiQuestion(q,$('#controls input')?.value||(q.tiles?picked.map(n=>items[n]).join(' '):''),drillState()),lessons[i][0],false,()=>usedHint=true)
 let controls=$('#controls'),reply=$('#reply')
 $('#hintStudy').ontoggle=e=>{if(e.target.open)usedHint=true}
 function check(s){
@@ -3263,7 +3275,7 @@ address('chapter/'+(h+1))
 let c=study(),list=[]
 for(let j=0;j<3;j++){let i=h*3+j;list.push({...cloze(lessons[i][9]),rule:lessons[i][2],i},{...exercise(i,9+j),i})}
 coursePage(btn('← Course','courses('+Math.floor(h/6)+','+h+')')+`<h1 class=gap>${chapters[h]}</h1><p>Chapter test · Use the exact terms from the lessons. ${sim?'':'Initial letters and length are given.'} Pass with 5 of 6 for 50 XP once.</p>${modePicker('chapterTest('+h+',true)',0,sim)}<form id=unitTest>${list.map((q,j)=>`<div class="panel body"><label>${j+1}. ${q.prompt}<small>${sim?taskMeaning(q):q.cue||'Write in Danish'}${sim?'':' · '+cueWord(q.key)}</small><input autocomplete=off autocapitalize=none spellcheck=false lang=da></label><div class=correction></div></div>`).join('')}${btn('Submit test','','primary gap')}</form><div id=grade role=status></div>`)
-if(!sim)$('#unitTest').querySelectorAll('input').forEach((el,j)=>addAI(el.closest('.panel'),()=>list[j].prompt+'\n'+(list[j].cue||'')+'\nMy answer: '+el.value,'Danish grammar'))
+if(!sim)$('#unitTest').querySelectorAll('input').forEach((el,j)=>addAI(el.closest('.panel'),()=>gapAsk(list[j],el),'Danish grammar'))
 nextBox($('#unitTest'));letterKeys($('#unitTest'))
 $('#unitTest').onsubmit=e=>{
 e.preventDefault();const blank=[...e.target.querySelectorAll(':scope > .panel > label > input')].filter(x=>!x.value.trim()).length;if(blank&&!confirm('Submit with '+blank+' unanswered question'+(blank===1?'':'s')+'?'))return
@@ -3278,11 +3290,16 @@ function courseReview(){
 let keys=Object.keys(study().missed||{})
 return keys.length?`<section class="panel body"><h2>Course practice · ${keys.length}</h2><p>Retry these without hints to clear them. Your lesson position stays the same.</p>${keys.map(k=>{let [i,j]=k.split(':').map(Number);return `<button class=item onclick="drill(${i},${j})"><span><small>Lesson ${i+1} · ${lessons[i][0]}</small>${exercise(i,j).prompt}</span><strong class=link>Retry</strong></button>`}).join('')}</section>`:''
 }
+// A gap in a test: once it is checked, the correction on the page says what was right and why.
+function gapAsk(q,el){
+ const checked=el.closest('.panel').querySelector('.correction').innerText.trim()
+ return q.prompt+'\n'+(q.cue||'')+'\nMy answer: '+(el.value||'none yet')+'\n'+(checked?'After checking: '+checked:unsolved)
+}
 function placement(sim=false){
 address('placement')
 let list=[3,7,9,16,19,24,28,34,36,39,45,50,54,60,63,69].map(i=>({...cloze(lessons[i][9]),i}))
 coursePage(btn('← Course','courses()')+`<h1 class=gap>Find your level</h1><p>16 short grammar gaps. ${sim?'':'Use the first letters and lengths to recall the target forms.'} Skip any you don’t know. This is a study suggestion, not a language certificate.</p>${modePicker('placement(true)',0,sim)}<form id=levelTest>${list.map((q,j)=>`<div class="panel body"><label>${j+1}. ${q.prompt}<small>${sim?taskMeaning(q):q.cue}${sim?'':' · '+cueWord(q.key)}</small><input autocomplete=off spellcheck=false lang=da></label><div class=correction></div></div>`).join('')}${btn('See recommendation','','primary gap')}</form><div id=suggestion></div>`)
-if(!sim)$('#levelTest').querySelectorAll('input').forEach((el,j)=>addAI(el.closest('.panel'),()=>list[j].prompt+'\n'+(list[j].cue||'')+'\nMy answer: '+el.value,'Danish grammar'))
+if(!sim)$('#levelTest').querySelectorAll('input').forEach((el,j)=>addAI(el.closest('.panel'),()=>gapAsk(list[j],el),'Danish grammar'))
 nextBox($('#levelTest'));letterKeys($('#levelTest'))
 $('#levelTest').onsubmit=e=>{
 e.preventDefault();let scores=[0,0,0,0]
@@ -3527,7 +3544,7 @@ function guidePage(section,body,readingPath){
 address(['resources','topics','residence','citizenship','papers','oral'][section])
 clearInterval(timer);daily=false;profile();dialog.close();id=r=reviewKey=null;view='exams';nav();scrollTo(0,0)
 main.innerHTML=`<div class="page guide"><div class="row wrap between"><div class=eyebrow>Denmark · Study plan</div>${btn('← Map','home()','soft compact')}</div><h1>${planLabels[section]}</h1><div class="guideNav">${planLabels.map((s,i)=>btn(s,'guide('+i+')',(section===i?'primary':'soft')+' compact',section===i?'aria-current=page':'')).join('')}</div>${body}</div>`
-document.querySelectorAll('.challenge').forEach(el=>addAI(el,()=>el.querySelector('h3').textContent+'\n'+[...el.querySelectorAll('button:not(.askNow)')].slice(0,3).map(b=>b.textContent).join(' / '),section===2?'Danish civic facts':'Danish topic'))
+document.querySelectorAll('.challenge').forEach(el=>addAI(el,()=>el.querySelector('h3').textContent+'\nChoices: '+[...el.querySelectorAll('button:not(.askNow)')].slice(0,3).map(b=>b.textContent).join(' / ')+'\n'+(el.querySelector('[role=status]').textContent.startsWith('✓')?'Solved. '+el.querySelector('[role=status]').textContent:unsolved),section===2?'Danish civic facts':'Danish topic'))
 }
 function guide(i=0){
 if(i===0)return faq()
@@ -3642,7 +3659,7 @@ function bookExplanation(i){
  return `<div class=rdExplain><b>${bookNotes[i][1]}</b><p lang=da>${bookNotes[i][3]}</p><small>Original Danskdag explanation</small></div>`
 }
 function bookPrompt(i,l,review=false){
- return bookItem(i)+' · '+bookNotes[i][1]+'\n'+bookNotes[i][2]+(l?'\nMy choice: '+l:'')+(review?'\nKey: '+exams[3][3][i]+'\n'+bookNotes[i][3]:'')
+ return bookItem(i)+' · '+bookNotes[i][1]+'\n'+bookNotes[i][2]+(l?'\nMy choice: '+l:'')+'\n'+(review?'Key: '+exams[3][3][i]+'\n'+bookNotes[i][3]:unsolved)
 }
 function bookResultRow(sheet,i){
  const choice=sheet.s.picks[i],answer=sheet.s.key[i]
@@ -4387,7 +4404,7 @@ wordBuilder(input,{words:pool,label:'Your reply',changed:order=>{draft=order.map
 input.querySelector('.wordTools').insertAdjacentHTML('beforeend',btn('Check','','primary','id=talkCheck disabled'))
 $('#talkCheck').onclick=()=>respond(draft)
 }
-addAI($('#talkAI'),()=>question+'\nTask: '+task+'\n'+(typed?line.replace(/\[.*?\]/,'___'):'')+'\nAttempt: '+draft+(finished?'\nExample: '+answer:''),d[0],false,()=>{if(!finished)retryLater()})
+addAI($('#talkAI'),()=>question+'\nTask: '+task+'\n'+(typed?line.replace(/\[.*?\]/,'___'):'')+(choice?'\nChoices: '+[...input.querySelectorAll('.talkChoice > span')].map(x=>x.textContent).join(' / '):'')+'\nAttempt: '+(draft||'none yet')+'\n'+(finished?'Example: '+answer:unsolved),d[0],false,()=>{if(!finished)retryLater()})
 }
 function talkResult(i){
 let s=convoState(),d=dialogues[i],n=[0,1,2,3].filter(j=>s.solved[i+'-'+j]).length
@@ -4637,7 +4654,7 @@ function tutorPanel(host,source,title,writing=false){
  <div class=chatBar><strong>AI tutor</strong><button type=button data-clear hidden>New chat</button></div>
  <details data-context ${pdf?'open':''}><summary>${pdf?'Paste PDF question':'Exercise attached'}</summary>
  <label>Text shared with the tutor<textarea rows=4 maxlength=1200 data-body></textarea></label>
- <button type=button data-refresh>Use latest text</button></details>
+ <small data-me></small><button type=button data-refresh>Use latest text</button></details>
  <small data-limit></small>
  <div role=log aria-label="Tutor conversation" aria-live=polite class=tutorThread></div>
  <div class=chatCompose>
@@ -4646,9 +4663,13 @@ function tutorPanel(host,source,title,writing=false){
  <div class=chatBar><small>${tutorLive?(user?'Ctrl / ⌘ + Enter to send':'No account? Copy it into another AI chat.'):'Use your preferred AI chat'}</small><button type=button data-copy>Copy prompt</button></div>
  <div class=chatStarters><button type=button data-hint>${title==='Liv · Study coach'?'Summarize my practice':writing?'Review my draft':'Give me a hint'}</button><button type=button data-example>Show an example</button></div>
  <p role=status></p>
- ${tutorLive?'<small>Each send uses your allowance and shares the exercise, message and up to four previous exchanges with Mindgarden and its AI provider. AI can make mistakes.</small>':''}</details>`
+ ${tutorLive?'<small>Each send uses your allowance and shares the exercise, your course level and hardest topics this week, your message and up to four previous exchanges with Mindgarden and its AI provider. AI can make mistakes.</small>':''}</details>`
  // Said before anything is typed, and the way in is the first button.
  if(!user&&!isLiv)host.querySelector('.chatBar').insertAdjacentHTML('afterend','<div class=aiLogin><p><strong>Log in to use AI</strong><br>You stay at this exercise. Accounts are by invitation.</p><button type=button class="action primary compact" onclick="account()">Log in</button></div>')
+ const rules=isLiv?'Be my Danish coach. No greeting or intro. Unless I ask something else, I mean the task on my screen. Talk as if I am 10: short sentences, easy words, no grammar terms. Say the exact rule and one tiny Danish example. If I have not solved the task, do not tell me its answer. ':
+  'Be my Danish tutor. No greeting or intro. Explain as if I am 10: short sentences, easy words, no grammar terms. '+(writing?'Show my sentence, then the better one, then why. ':'If there is a rule, say it exactly and show one tiny Danish example. If I have not solved the task, do not tell me its answer. ')
+ // Liv's record already says who is asking. Anything that would not fit the 1,000 characters leaves the learner line out.
+ const lead=question=>{const me=isLiv?'':learnerLine();return rules+(me&&rules.length+me.length+question.length<990?'About me: '+me+' ':'')}
  const get=s=>host.querySelector(s),box=get('[data-body]'),ask=get('[data-query]'),out=get('[role=status]'),send=get('[data-send-ai]'),copy=get('[data-copy]'),log=get('[role=log]'),clear=get('[data-clear]'),refresh=get('[data-refresh]'),context=get('[data-context]')
  let turns=[],custom=false
  // Under an exercise the panel can be longer than the screen, so its reply is brought into view. Liv's window scrolls by itself.
@@ -4679,6 +4700,8 @@ function tutorPanel(host,source,title,writing=false){
  function fill(){
   let s=source()
   box.value=s.slice(0,1200)
+  const me=isLiv?'':learnerLine()
+  get('[data-me]').textContent=me?'Also shared · '+me:''
   get('[data-limit]').textContent=s.length>1200?'Only the first 1,200 characters fit. Edit the attached excerpt if needed.':''
  }
  fill()
@@ -4693,7 +4716,7 @@ function tutorPanel(host,source,title,writing=false){
  }
  copy.onclick=async()=>{
   host.refreshSource()
-  let prompt=['Act as a Danish tutor. Reply in '+tutorLanguages[tutorLanguage()]+'.',box.value,...recent().map(t=>'Me: '+t.question+'\nTutor: '+t.answer),ask.value.trim()||suggestion].join('\n')
+  let prompt=[lead('')+'Reply in '+tutorLanguages[tutorLanguage()]+'.',box.value,...recent().map(t=>'Me: '+t.question+'\nTutor: '+t.answer),ask.value.trim()||suggestion].join('\n')
   try{await navigator.clipboard.writeText(prompt);out.textContent=isLiv?'Copied. Paste it into your AI chat.':'Prompt copied.'}catch{out.textContent=prompt}
   show()
  }
@@ -4714,7 +4737,7 @@ function tutorPanel(host,source,title,writing=false){
   try{
    let token=await memberTutor()
    if(!host.isConnected||owner!==epoch)return
-   let r=await tutorRequest('chat',{language,idea:{title:'Danish language practice · '+title.slice(0,65),body},question:(isLiv?'Be my Danish coach. No greeting or intro. Unless I ask something else, I mean the task on my screen. Talk as if I am 10: short sentences, easy words, no grammar terms. Say the exact rule and one tiny Danish example. If I have not solved the task, do not tell me its answer. ':'Act as my Danish language tutor. ')+question,history:recent()},{'X-Access-Token':token})
+   let r=await tutorRequest('chat',{language,idea:{title:'Danish language practice · '+title.slice(0,65),body},question:lead(question)+question,history:recent()},{'X-Access-Token':token})
    let part
    const answer=await livStream(r,text=>{
     const near=log.scrollHeight-log.scrollTop-log.clientHeight<70
@@ -4825,7 +4848,7 @@ return active?'<div class="simLabel">'+icon('clock',17)+' '+label+' · Help off<
 function addAI(el,read,title='Danish practice',writing=false,used=null){
 if(!el)return
 let wrap=document.createElement('div'),button=document.createElement('button'),host=document.createElement('div')
-wrap.className='askWrap';button.className='askNow';button.type='button';button.innerHTML='<span aria-hidden=true>✦</span> Ask AI';button.setAttribute('aria-expanded','false')
+wrap.className='askWrap';if(!writing&&!title.startsWith('Liv'))wrap.read=read;button.className='askNow';button.type='button';button.innerHTML='<span aria-hidden=true>✦</span> Ask AI';button.setAttribute('aria-expanded','false')
 button.onclick=()=>{
 if(host.childNodes.length){host.hidden=!host.hidden;if(!host.hidden)host.refreshSource()}
 else{
@@ -4850,8 +4873,9 @@ if(el.id==='askQuestion'){
 }else wrap.append(button,host)
 el.append(wrap)
 }
-function aiQuestion(q,answer=''){
-return [q.text||q.prompt,(q.choices||[]).map((v,i)=>letters[i]+'. '+v).join('\n'),answer?'My answer: '+answer:'',q.reading||q.passage||''].filter(Boolean).join('\n')
+// The passage goes last, so a long one can only shorten itself.
+function aiQuestion(q,answer='',state=''){
+return [q.text||q.prompt,(q.choices||[]).map((v,i)=>letters[i]+'. '+v).join('\n'),answer?'My answer: '+answer:'',state,q.reading||q.passage||''].filter(Boolean).join('\n')
 }
 function exam(n){
 let [g,start,end]=quests[n],practice=db.runs[n],sim=db.runs['test'+n]||(practice?.end?practice:null),drill=isDrill(n),label=runLabel(n)
@@ -4926,7 +4950,11 @@ function chartCoach(missedOnly=false,firstIndex=-1){
   }
   let form=$('#chartForm')
   letterKeys(form)
-  addAI($('#chartAsk'),()=>chartData+'\n'+q.prompt+'\n'+(q.choices||[]).join('\n'),'PD3 chart practice')
+  const chartState=()=>{
+   const value=form.querySelector('[name=reply]:checked,[name=reply]:not([type=radio])')?.value?.trim(),mine=value?'My answer: '+(q.choices?q.choices[value]:value)+'\n':''
+   return mine+(form.querySelector('fieldset').disabled?'Right answer: '+q.key+'\n'+q.why:unsolved)
+  }
+  addAI($('#chartAsk'),()=>chartData+'\n'+q.prompt+'\n'+(q.choices||[]).join('\n')+'\n'+chartState(),'PD3 chart practice')
   form.onsubmit=e=>{
    e.preventDefault()
    if(form.querySelector('fieldset').disabled)return
@@ -5052,7 +5080,7 @@ function formRound(topic,remaining=false,firstIndex=-1){
   letterKeys(form)
   if(step)field.focus()
   reopens(()=>formRound(topic,remaining,i))
-  addAI($('#formAsk'),()=>q.prompt+'\\nMy answer: '+field.value+(field.disabled?'\\n'+why:''),'Danish grammar')
+  addAI($('#formAsk'),()=>q.prompt+'\nMy answer: '+(field.value||'none yet')+'\n'+(field.disabled?'Right answer: '+key+'\n'+why:unsolved),'Danish grammar')
   form.onsubmit=e=>{
    e.preventDefault()
    let answer=normDA(field.value)
@@ -5274,7 +5302,7 @@ ${first?'':btn('<span aria-hidden=true>←</span><span>Previous</span>','goOn(()
 ${btn(icon('book',18)+' Word help','hint()','compact wordToggle','aria-expanded="false" aria-controls="hints"')}</div>
 ${id>=7&&!reviewKey?btn('Answer sheet','mobileNav()','link mobile sheetJump'):''}
 <div id=hints aria-live=polite></div><div id=askQuestion></div>${round?btn('Back to result','stepSheetRound(true)','link sheetBack'):''}</div>`}`)
-if(!r.end)addAI($('#askQuestion'),()=>exams[k][1]+'\n'+aiQuestion(item,item.choices[letters.indexOf(chosen)])+(r.locked[pos]?'\nExplanation: '+item.why:''),names[id])
+if(!r.end)addAI($('#askQuestion'),()=>exams[k][1]+'\n'+aiQuestion(item,item.choices[letters.indexOf(chosen)],r.locked[pos]?'Right answer: '+item.choices[letters.indexOf(key)]+'\nExplanation: '+item.why:unsolved),names[id])
 if(r.end&&$('#time'))clock()
 // The question is new on the page: start there, so the next Tab reaches its first answer.
 if(r)$('#quizTitle')?.focus({preventScroll:true})
@@ -5529,7 +5557,7 @@ function bindTraffic(){
   $('#roadPair').textContent=q.age+' år · Trafikofre '+q.v+' % · Befolkning '+q.p+' %'
   result.replaceChildren()
   $('#roadAsk').replaceChildren()
-  addAI($('#roadAsk'),()=>trafficItem(i).prompt,'PD3 · Reading a chart')
+  addAI($('#roadAsk'),()=>trafficItem(i).prompt+'\n'+(direction.value?'My answer: '+amount.value+' procentpoint '+direction.value+'\n':'')+(check.disabled?'Right answer: '+trafficItem(i).key:unsolved),'PD3 · Reading a chart')
  }
  age.onchange=()=>show(+age.value)
  skip.onclick=()=>{
