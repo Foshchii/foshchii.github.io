@@ -794,7 +794,9 @@ button.sheetEntry:hover,button.sheetEntry:focus-visible{background:var(--faint)}
 /* Lillevig: the harbour corner of the quest map, and the lesson games. Everything else reuses the styles above. */
 .account,.stats .badge,.stats .level{white-space:nowrap}
 .pin.gold[aria-pressed=true] span{color:#fff}
-@media(min-width:1181px){nav{gap:15px}.tab{gap:6px}.stats{gap:9px}.logo{margin-right:4px}}
+/* Seven tabs leave no room for the level, which Progress shows. */
+.stats .level{display:none}
+@media(min-width:1181px){nav{gap:17px}.tab{gap:7px}.stats{gap:10px}.logo{margin-right:4px}}
 .playTabs{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}
 .playTabs .action{min-height:40px;padding:9px 13px;font-size:14px;margin:0}
 .playTiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0 18px}
@@ -828,6 +830,7 @@ button.sheetEntry:hover,button.sheetEntry:focus-visible{background:var(--faint)}
 .study .lvVoice [role=alert][hidden]{display:none}
 .study.lv textarea,.lv textarea{height:130px}
 .lv :is(h1,h2):focus{outline:none}
+.lv .talkStage{max-width:none}
 .lv .talkStage h2{margin:12px 0 4px}
 .lv .talkChoice[aria-pressed=true]{border-color:var(--accent);background:var(--soft)}
 .lvTray{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
@@ -864,7 +867,7 @@ button.sheetEntry:hover,button.sheetEntry:focus-visible{background:var(--faint)}
 @media(prefers-reduced-motion:no-preference){.lvWon svg{animation:lvGlow .5s ease-out}@keyframes lvGlow{from{transform:scale(.6);opacity:0}}}
 @media(max-width:920px){.lvWorld{grid-template-columns:minmax(0,1fr);gap:14px;max-width:640px;margin:auto}.map.lvMap{aspect-ratio:615/330;--tall:1.303;background-position:100% 73.8%}}
 @media(max-width:650px){.playTiles{gap:8px}.playTiles .talkBanner{flex-direction:column;align-items:flex-start;padding:12px}.playTiles .talkBanner strong{font-size:16px;line-height:1.25;display:block}.playTiles .talkBanner b{margin:auto 0 0;padding:6px 12px}
-.lvMap .pin em{font-size:12px;padding:2px 8px;top:calc(100% - 2px)}.playTabs{gap:6px;margin:14px 0}.playTabs .action{padding:8px 10px;font-size:13px}.lvString{padding:8px 14px;flex-wrap:nowrap}.lvString small{display:none}.lvString strong{font-size:14px}.lvString svg{width:18px;height:23px}.lvCue{font-size:18px}.lvWorld .panel.body{padding:16px}.lvTray svg{width:58px;height:54px}.lvClock{gap:10px;padding:12px 6px}.lvFace{width:84px;height:84px}.lv .talkAvatar svg{width:28px;height:28px}}
+.lvMap .pin em{font-size:12px;padding:2px 8px;top:calc(100% - 2px)}.playTabs{gap:5px;margin:14px 0}.playTabs .action{padding:8px;font-size:13px}.lvString{padding:8px 14px;flex-wrap:nowrap}.lvString small{display:none}.lvString strong{font-size:14px}.lvString svg{width:18px;height:23px}.lvCue{font-size:18px}.lvWorld .panel.body{padding:16px}.lvTray svg{width:58px;height:54px}.lvClock{gap:10px;padding:12px 6px}.lvFace{width:84px;height:84px}.lv .talkAvatar svg{width:28px;height:28px}}
 @media(max-width:650px){.lvWorld{margin-top:-6px}.intro .statline{display:flex;gap:16px}}
 </style>
 <body><header></header><main></main><dialog></dialog>

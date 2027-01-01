@@ -34,6 +34,7 @@ function schedule(old, helped) {
   return { n, due: today([1, 3, 7, 14, 30][n]), seen: today(), first: old?.first || today(),
     recalled: !!old?.recalled || (!helped && !!old && old.seen < today()) };
 }
+const when = due => due === today(1) ? "tomorrow" : "on " + new Date(due + "T12:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 const isDue = entry => !!entry && entry.due <= today();
 // Seeing the answer is fine, but it earns no XP until the learner solves it.
 function credit(entry, old, shown) {
@@ -218,7 +219,7 @@ function done() {
   const entry = item && (item.number ? state().signals[item.id] : null);
   $("#lvInput").innerHTML = `<div class="talkMine" lang="da">${esc(solution(x))}</div>`;
   $("#lvFeedback").innerHTML = `<div class="talkNote"><b>${a.shown ? "Model reply" : a.gain ? "✓ Correct · +" + a.gain + " XP" : "✓ Correct"}</b><p>${esc(x.why)}</p>
-    ${entry ? `<small>Comes back for review on ${esc(entry.due)}.</small>` : now.message ? `<small>${esc(now.message)}</small>` : ""}</div>`;
+    ${entry ? `<small>Comes back for review ${when(entry.due)}.</small>` : now.message ? `<small>${esc(now.message)}</small>` : ""}</div>`;
   const buttons = [];
   if (kind === "story") buttons.push(act(["Choose a path", "", "Continue", "Light the lantern"][r.step] + " →", "advance", "", "primary"));
   else if (kind === "encore") buttons.push(host.btn("My lanterns →", "playOpen('lanterns')", "primary"));
@@ -273,7 +274,7 @@ function check(showing = false) {
     const old = p.lit[now.path.id];
     if (isDue(old)) {
       p.lit[now.path.id] = credit(schedule(old, r.helped), old, showing);
-      now.message = r.helped ? "Good practice. Try it without help another day." : `Remembered on another day. Comes back on ${p.lit[now.path.id].due}.`;
+      now.message = r.helped ? "Good practice. Try it without help another day." : `Remembered on another day. Comes back ${when(p.lit[now.path.id].due)}.`;
     } else now.message = "A free rehearsal. It does not move the review date.";
   }
   a.gain = host.xp() - before;
@@ -284,7 +285,7 @@ function check(showing = false) {
 }
 
 // ---------- screens ----------
-const places = { bakery: [76, 58], ferry: [29, 59], garden: [14, 31], radio: [54, 28] };
+const places = { bakery: [76, 54], ferry: [29, 55], garden: [14, 31], radio: [54, 28] };
 function harbour(move) {
   const lit = state().lit, n = paths.filter(p => lit[p.id]).length, s = byId(stories, state().at) || stories[0];
   page(`<div class="row between wrap intro"><div><div class="eyebrow">The harbour on your quest map</div><h1>Lillevig</h1></div>
@@ -333,7 +334,7 @@ function lanterns() {
     <section class="panel body"><div class="eyebrow">${earned.length} / 8 lit · ${due.length} ready today</div>${meter(earned.length, 8)}
     ${paths.map(p => {
       const entry = lit[p.id], s = storyOf(p);
-      return `<button type="button" class="item" onclick="playOpen('${entry ? "encore/" + p.id : s.id}')"><span class="row">${art("lantern", entry ? "lvLamp" : "lvLamp off")}<span>${entry ? da(p.phrase) : esc(p.choice)}<small>${s.label} · ${entry ? esc(p.gloss) + " · " + (isDue(entry) ? "ready today" : "comes back " + entry.due) : "not lit yet"}</small></span></span><strong class="link">${entry ? "Encore →" : "Play →"}</strong></button>`;
+      return `<button type="button" class="item" onclick="playOpen('${entry ? "encore/" + p.id : s.id}')"><span class="row">${art("lantern", entry ? "lvLamp" : "lvLamp off")}<span>${entry ? da(p.phrase) : esc(p.choice)}<small>${s.label} · ${entry ? esc(p.gloss.replace(/\.$/, "")) + " · " + (isDue(entry) ? "ready today" : "comes back " + when(entry.due)) : "not lit yet"}</small></span></span><strong class="link">${entry ? "Encore →" : "Play →"}</strong></button>`;
     }).join("")}</section>${note}`);
   focus($("h1"));
 }
