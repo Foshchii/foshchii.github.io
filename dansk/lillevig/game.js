@@ -36,7 +36,7 @@ function schedule(old, helped) {
   return { n, due: today([1, 3, 7, 14, 30][n]), seen: today(), first: old?.first || today(),
     recalled: !!old?.recalled || (!helped && !!old && old.seen < today()) };
 }
-const when = due => due === today(1) ? "tomorrow" : "on " + new Date(due + "T12:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+const when = due => due === today(1) ? "tomorrow" : (host.locale ? "" : "on ") + new Date(due + "T12:00").toLocaleDateString(host.locale || "en-GB", { day: "numeric", month: (host.locale || "en-GB") === "en-GB" ? "short" : "long" });
 const isDue = entry => !!entry && entry.due <= today();
 // Seeing the answer is fine, but it earns no XP until the learner solves it.
 function credit(entry, old, shown) {
