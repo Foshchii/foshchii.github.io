@@ -2181,9 +2181,19 @@ function mountLiv(){
   ;(narrow()?find('#livName'):field).focus({preventScroll:true})
  }
  const task=()=>chatTopic||main.querySelector('[data-liv-topic]')?.dataset.livTopic||main.querySelector('.question,#formSentence,.labLayout h2')?.textContent||''
+ // The choices under the question, and how far I am with it. Without these Liv can only guess what is being asked.
+ function choices(){
+  if(chatTopic)return ''
+  const all=[...main.querySelectorAll('#roundChoices .roundChoice,#options .answer,#controls .answer')]
+  if(!all.length)return ''
+  const name=b=>(b.querySelector('span:not(.num):not(.spacer):not(.radio)')||b).textContent.replace(/^[✓×] /,'').trim().slice(0,70)
+  const named=s=>all.filter(b=>b.matches(s)).map(name).join(' / ')
+  const right=named('[data-match=yes],.good'),wrong=named('[data-match=no],.bad,.tried'),picked=named('.pick')
+  return 'Choices: '+all.map(name).join(' / ')+'\n'+(wrong?'I chose wrong: '+wrong+'\n':'')+(right?'Right answer: '+right+'\n':(picked?'I picked, not checked yet: '+picked+'\n':'')+'I have not solved it yet.\n')
+ }
  function context(){
   const topic=task()
-  const head='You are Liv, my Danish study coach. Be kind and brief. Use words a 10-year-old knows. Use the record below. Never invent results. Explain the rule, but let me find the answer.\n'+(topic?'Current task: '+topic.slice(0,395)+'\n':'')
+  const head=topic?'ON MY SCREEN NOW: '+topic.slice(0,395)+'\n'+choices()+'\nOLD PRACTICE, only for questions about my progress or mistakes:\n':'No exercise is open. Never invent results.\n'
   return (head+livContext(7,livStats(7))).slice(0,1200)
  }
  function chat(note){
@@ -4704,7 +4714,7 @@ function tutorPanel(host,source,title,writing=false){
   try{
    let token=await memberTutor()
    if(!host.isConnected||owner!==epoch)return
-   let r=await tutorRequest('chat',{language,idea:{title:'Danish language practice · '+title.slice(0,65),body},question:(isLiv?'You are Liv, my Danish coach. Talk as if I am 10: short sentences, easy words, no grammar terms. When you explain, say the exact rule and show one short Danish example with its meaning. If my task is unanswered, use another example, not its answer. End with one easy question. ':'Act as my Danish language tutor. ')+question,history:recent()},{'X-Access-Token':token})
+   let r=await tutorRequest('chat',{language,idea:{title:'Danish language practice · '+title.slice(0,65),body},question:(isLiv?'Be my Danish coach. No greeting or intro. Unless I ask something else, I mean the task on my screen. Talk as if I am 10: short sentences, easy words, no grammar terms. Say the exact rule and one tiny Danish example. If I have not solved the task, do not tell me its answer. ':'Act as my Danish language tutor. ')+question,history:recent()},{'X-Access-Token':token})
    let part
    const answer=await livStream(r,text=>{
     const near=log.scrollHeight-log.scrollTop-log.clientHeight<70
