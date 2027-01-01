@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true">
+  <symbol id="badge" viewBox="0 0 60 60">
+    <rect x="1" y="1" width="58" height="58" rx="18" fill="#264971"/>
+    <circle cx="43" cy="15" r="6.5" fill="#ffcf6b"/>
+    <path d="M28 8L10 34l18-3Z" fill="#ff826c"/><path d="M32 16l16 18-16-2Z" fill="#fff1d6"/>
+    <path d="M8 37h44l-7 8H17Z" fill="#fff4dd"/>
+    <path d="M6 46q7-5 12-1t12 0q7-4 12 0t12 0M13 52q6-3 11 0t11 0q7-3 12 0" stroke="#63d5ce" stroke-width="3" fill="none" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="pip" viewBox="0 0 96 96">
+    <path d="M8 77q-6-4-4-11l11-18Q20 8 53 10q27 1 29 31l-1 22q2 11-9 19Q41 97 8 77Z" fill="#fffdf5" stroke="#294354" stroke-width="3"/>
+    <path d="M6 69q8-21 27-14-8 14-23 21Z" fill="#92c8d4"/>
+    <path d="M24 66q23 9 52-3l-3 11q-20 11-47 2Z" fill="#f36c50" stroke="#294354" stroke-width="3"/>
+    <path d="M30 75l-7 15 9-3 5 5 6-14" fill="#e55b45" stroke="#294354" stroke-width="3"/>
+    <path d="M65 44l27 8-10 6-19-3Z" fill="#ffc253" stroke="#294354" stroke-width="2.8" stroke-linejoin="round"/>
+    <ellipse cx="50" cy="43" rx="4" ry="5.3" fill="#233846"/><circle cx="51.5" cy="41.5" r="1.3" fill="#fff"/>
+    <ellipse cx="40" cy="52" rx="7" ry="4" fill="#ffb797"/>
+    <path d="M21 28l6-14Q49-4 70 10l8 13" fill="#ffca50" stroke="#294354" stroke-width="3"/>
+    <path d="M37 14l-3 9m14-13-1 11m12-11 3 9" stroke="#dc9134" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M16 28q32-12 65-8l3 9q-31-3-65 9Z" fill="#ffdc74" stroke="#294354" stroke-width="3" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="lantern" viewBox="0 0 64 76">
+    <path d="M20 20v-3a12 12 0 0124 0v3" fill="none" stroke="#795041" stroke-width="4"/>
+    <rect x="13" y="16" width="38" height="47" rx="17" fill="#ffbd45" stroke="#994f39" stroke-width="3"/>
+    <rect x="23" y="19" width="18" height="41" rx="9" fill="#fff0a3"/>
+    <path d="M18 19h28M18 60h28m-14 1v9" fill="none" stroke="#82433b" stroke-width="6" stroke-linecap="round"/>
+    <path d="M15 32h34m-34 14h34" fill="none" stroke="#eb8f43" stroke-width="2"/>
+  </symbol>
+  <symbol id="bolle" viewBox="0 0 100 96">
+    <ellipse cx="50" cy="80" rx="39" ry="6" fill="#d7b578" opacity=".4"/>
+    <path d="M8 55C8 32 25 15 50 15c27 0 43 18 43 42 0 15-15 24-42 24C21 81 8 73 8 55Z" fill="#e99748" stroke="#9a5337" stroke-width="3.5"/>
+    <path d="M12 49Q19 17 50 17q31 0 40 32c-3 9-20 15-39 15-18 0-34-6-39-15" fill="#ffbd69"/>
+    <path d="M23 48q5-15 19-20M42 52q6-16 19-21M62 52q4-9 11-12" stroke="#bc6637" stroke-linecap="round" stroke-width="7" fill="none"/>
+    <path d="M23 44q5-13 16-18M41 47q5-13 17-18M61 48l7-9" stroke="#ffe1a1" stroke-linecap="round" stroke-width="4" fill="none"/>
+    <path d="M18 62l4 2m9 5 3 1m36-5 3-2m9-9 2-2" stroke="#ba622e" stroke-width="2.5" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="æble" viewBox="0 0 100 96">
+    <ellipse cx="50" cy="84" rx="32" ry="5" fill="#d6998a" opacity=".42"/>
+    <path d="M49 34Q21 19 15 47c-4 15 10 41 24 37 6-2 10-4 20 0 16 5 29-23 26-39C80 23 65 25 49 34Z" fill="#e85045" stroke="#9b3c38" stroke-width="3.4"/>
+    <path d="M48 34Q21 21 17 49t30 26c11-3 33-20 30-38Q68 27 48 34" fill="#fb6c55"/>
+    <path d="M50 36Q48 19 40 11" fill="none" stroke="#693e2b" stroke-linecap="round" stroke-width="5"/>
+    <path d="M48 26Q53 6 79 10q-8 22-31 16Z" fill="#68ae6c" stroke="#257263" stroke-width="3.2"/>
+    <path d="M35 39q-9 3-9 13" stroke="#ffb388" stroke-width="6" fill="none" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="mælk" viewBox="0 0 100 96">
+    <ellipse cx="50" cy="85" rx="34" ry="5" fill="#82bace" opacity=".42"/>
+    <path d="M29 32L41 15V8h31v9l8 13v49l-17 7H29Z" fill="#6fc2de" stroke="#2d648c" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M62 31l10-13 7 13-1 46-16 7Z" fill="#3890bc"/>
+    <path d="M30 32h31l10-15H41ZM30 43h31v27H30Z" fill="#f4fffa"/>
+    <path d="M44 46Q27 64 45 66q15-2-1-20" fill="#549dc7"/>
+    <path d="M29 32h33v53M41 16h31" fill="none" stroke="#2d648c" stroke-width="3"/>
+  </symbol>
+  <symbol id="picMarket" viewBox="0 0 300 160">
+    <rect width="300" height="160" fill="#bee1ec"/><rect y="100" width="300" height="60" fill="#accd85"/>
+    <rect x="13" y="32" width="152" height="95" fill="#8ea68b"/>
+    <path d="M25 125V35h126v90" stroke="#764c36" stroke-width="6" fill="#fdf2c8"/>
+    <path d="M23 13h130l28 36H3Z" fill="#fff9e4"/>
+    <path d="M44 13L29 49h26l12-36m21 0-5 36h29l-2-36m22 0 9 36h27l-19-36" fill="#ed7253"/>
+    <circle cx="95" cy="71" r="15" fill="#b6693b"/><path d="M72 106V87q23-13 46 0v19" fill="#d25945"/>
+    <path d="M22 97h132v42H22Z" fill="#b07950"/><path d="M22 119h132" stroke="#9c593a" stroke-width="3"/>
+    <use href="#æble" x="24" y="68" width="36" height="36"/><use href="#æble" x="42" y="68" width="36" height="36"/>
+    <use href="#bolle" x="76" y="79" width="39" height="30"/><use href="#bolle" x="110" y="77" width="39" height="30"/>
+    <path d="M211 91l-11 58m15-54 19 54" stroke="#263b55" stroke-width="13" stroke-linecap="round"/>
+    <circle cx="210" cy="49" r="16" fill="#edb383"/><path d="M193 51q-3-26 22-20 18 3 9 24l-9-13-22 1" fill="#6c3731"/>
+    <path d="M186 109l5-39q20-13 37 0l9 39Z" fill="#267778"/>
+    <path d="M201 74l-28 8-11-6m60 0 20 16" fill="none" stroke="#ecae82" stroke-width="9" stroke-linecap="round"/>
+    <path d="M221 94h49l-6 41h-36Z" fill="#ffc870"/><path d="M236 98q4-24 17 0" fill="none" stroke="#875846" stroke-width="3"/>
+  </symbol>
+  <symbol id="picKitchen" viewBox="0 0 300 160">
+    <rect width="300" height="160" fill="#ffe1af"/>
+    <rect x="157" y="10" width="123" height="74" fill="#8bcdd5" stroke="#fff7e0" stroke-width="6"/>
+    <circle cx="247" cy="33" r="15" fill="#ffdb75"/>
+    <path d="M219 10v74m-61-37h122" stroke="#fff7e0" stroke-width="5"/>
+    <circle cx="89" cy="46" r="20" fill="#ad6440"/><path d="M68 46q-14-37 22-34 18 3 23 28l-31-7Z" fill="#35334a"/>
+    <path d="M52 119l11-47q26-14 52-1l8 48" fill="#6c92c0"/>
+    <path d="M71 71l-13 20 32 9m19-26 32 14 7 12" stroke="#ad6440" stroke-linecap="round" stroke-width="10" fill="none"/>
+    <path d="M0 107h300v53H0" fill="#479478"/><path d="M0 111h300" stroke="#98583b" stroke-width="12"/>
+    <path d="M78 88h79q-6 26-43 26T78 88Z" fill="#fff"/><path d="M108 93l41-43" stroke="#9b613b" stroke-width="5"/>
+    <use href="#mælk" x="166" y="51" width="57" height="62"/><use href="#æble" x="214" y="71" width="44" height="46"/>
+    <path d="M12 126h270" stroke="#286865" stroke-dasharray="72 25" stroke-width="6"/>
+  </symbol>
+</svg>
