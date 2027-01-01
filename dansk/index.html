@@ -792,9 +792,14 @@ button.sheetEntry:hover,button.sheetEntry:focus-visible{background:var(--faint)}
 .sheetPapers .action:hover{border-color:var(--accent);background:var(--soft)}
 @media(max-width:550px){.sheetPapers .action{flex-basis:100%}}
 /* Lillevig: the harbour corner of the quest map, and the lesson games. Everything else reuses the styles above. */
+.account,.stats .badge,.stats .level{white-space:nowrap}
+.pin.gold[aria-pressed=true] span{color:#fff}
+@media(min-width:1181px){nav{gap:15px}.tab{gap:6px}.stats{gap:9px}.logo{margin-right:4px}}
+.playTabs{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}
+.playTabs .action{min-height:40px;padding:9px 13px;font-size:14px;margin:0}
 .playTiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0 18px}
 .playTiles .talkBanner{margin:0;height:100%}
-.harbourBanner{background:linear-gradient(100deg,#123f57 8%,#14506ae0 46%,#14506a4d),url(./quest-island.webp) 94% 68%/230% auto}
+.harbourBanner{background:linear-gradient(100deg,#123f57 20%,#14506aeb 58%,#14506a40),url(./quest-island.webp) 94% 68%/230% auto}
 .harbourBanner b{color:#123f57}
 .lessonRow{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line)}
 .lessonRow .item{border-top:0;flex:1;min-width:0}
@@ -819,7 +824,9 @@ button.sheetEntry:hover,button.sheetEntry:focus-visible{background:var(--faint)}
 .lvCue{font-size:20px;font-weight:650;line-height:1.4;letter-spacing:-.015em;margin:4px 0}
 .study .lvVoice{gap:8px;margin-top:10px}
 .lvVoice [aria-pressed=true]{background:var(--soft);color:var(--accent);border-color:var(--accent)}
-.lvVoice [role=alert]:not([hidden]){flex-basis:100%}
+.study .lvVoice [role=alert]{flex-basis:100%;margin:0}
+.study .lvVoice [role=alert][hidden]{display:none}
+.study.lv textarea,.lv textarea{height:130px}
 .lv :is(h1,h2):focus{outline:none}
 .lv .talkStage h2{margin:12px 0 4px}
 .lv .talkChoice[aria-pressed=true]{border-color:var(--accent);background:var(--soft)}
@@ -857,7 +864,7 @@ button.sheetEntry:hover,button.sheetEntry:focus-visible{background:var(--faint)}
 @media(prefers-reduced-motion:no-preference){.lvWon svg{animation:lvGlow .5s ease-out}@keyframes lvGlow{from{transform:scale(.6);opacity:0}}}
 @media(max-width:920px){.lvWorld{grid-template-columns:minmax(0,1fr);gap:14px;max-width:640px;margin:auto}.map.lvMap{aspect-ratio:615/330;--tall:1.303;background-position:100% 73.8%}}
 @media(max-width:650px){.playTiles{gap:8px}.playTiles .talkBanner{flex-direction:column;align-items:flex-start;padding:12px}.playTiles .talkBanner strong{font-size:16px;line-height:1.25;display:block}.playTiles .talkBanner b{margin:auto 0 0;padding:6px 12px}
-.lvMap .pin em{font-size:12px;padding:2px 8px;top:calc(100% - 2px)}.lvString{padding:10px 14px}.lvString svg{width:18px;height:23px}.lvCue{font-size:18px}.lvWorld .panel.body{padding:16px}.lvTray svg{width:58px;height:54px}.lvClock{gap:10px;padding:12px 6px}.lvFace{width:84px;height:84px}.lv .talkAvatar svg{width:28px;height:28px}}
+.lvMap .pin em{font-size:12px;padding:2px 8px;top:calc(100% - 2px)}.playTabs{gap:6px;margin:14px 0}.playTabs .action{padding:8px 10px;font-size:13px}.lvString{padding:8px 14px;flex-wrap:nowrap}.lvString small{display:none}.lvString strong{font-size:14px}.lvString svg{width:18px;height:23px}.lvCue{font-size:18px}.lvWorld .panel.body{padding:16px}.lvTray svg{width:58px;height:54px}.lvClock{gap:10px;padding:12px 6px}.lvFace{width:84px;height:84px}.lv .talkAvatar svg{width:28px;height:28px}}
 @media(max-width:650px){.lvWorld{margin-top:-6px}.intro .statline{display:flex;gap:16px}}
 </style>
 <body><header></header><main></main><dialog></dialog>
@@ -3169,7 +3176,7 @@ const playCount=part=>Object.keys(db.lillevig?.[part]||{}).length
 const playHas=(part,id)=>!!db.lillevig?.[part]?.[id]
 function playXP(){return 5*['lit','signals','bottles'].flatMap(part=>Object.values(db.lillevig?.[part]||{})).filter(x=>!x.shown).length}
 function playTabs(on){
- return '<div class="row wrap gap">'+[['harbour','Harbour','playOpen()'],['lanterns','Lanterns',"playOpen('lanterns')"],['pairs','Quick pairs',"playOpen('pairs')"],['talk','Conversations','talkHub()']].map(([id,name,go])=>btn(name,go,id===on?'primary compact':'soft compact',id===on?'aria-current=true':'')).join('')+'</div>'
+ return '<div class=playTabs>'+[['harbour','Harbour','playOpen()'],['lanterns','Lanterns',"playOpen('lanterns')"],['pairs','Pairs',"playOpen('pairs')"],['talk','Conversations','talkHub()']].map(([id,name,go])=>btn(name,go,id===on?'primary compact':'soft compact',id===on?'aria-current=true':'')).join('')+'</div>'
 }
 function playTiles(){
  const n=playCount('lit')
@@ -3540,7 +3547,7 @@ if(v==='play')return playOpen()
 clearInterval(timer);view=v;r=id=reviewKey=null;nav();scrollTo(0,0)
 let html=''
 if(v==='exams')html=`${guideShortcuts()}<h1>Exam room</h1><p>Choose an adapted paper. Timed attempts reveal solutions after submission.</p>${plannerLink()}${focusIntro()}<div class="panel body"><h2>Indfødsretsprøven</h2><p>Pass with 36 of 45, including 4 of the 5 values questions. Answer as of the date of the exam.</p>${[10,9].map(trail).join('')}</div><div class="panel body"><h2>PD3 & residence</h2>${[7,8].map(trail).join('')}<p class=small>The residence test is separate from citizenship. PD3 here covers reading sections 2A, 2B and 3. Open the writing studio below for an email and essay.</p></div><div class="panel body"><h2>PD3 · Writing</h2><p>Summer 2022 and 2023 · Practise an email and one essay per paper. Choose the year in the studio.</p>${btn('Open writing studio','play(5)','primary')}${writingShortcut()}</div><div class="panel body"><h2>Official resources</h2><p>${link(files[12],'Citizenship syllabus')} · ${link(files[13],'PD3 requirements')} · ${link('https://uim.dk/arbejdsomraader/statsborgerskab/udenlandske-statsborgere/betingelser/danskkundskaber','Language rules and PD2 exceptions')}</p>Practice scores are for study only. Check current eligibility separately.</div>`
-if(v==='review')html=`<h1>Review mistakes</h1>${writtenReview()}${playReview()}${courseReview()}${reviewAttempts()}${examMistakes()}`
+if(v==='review')html=`<h1>Review mistakes</h1>${writtenReview()}${courseReview()}${reviewAttempts()}${examMistakes()}${playReview()}`
 if(v==='progress')html=`<h1>Your progress</h1>${livTile()}<div class="panel body"><h2>Level ${1+Math.floor(xp()/200)} · ${xp()} XP</h2>${meter(xp()%200,200)}<div class=resultbox><div class=metric><strong>${200-xp()%200}</strong><small>XP to level ${2+Math.floor(xp()/200)}</small></div><div class=metric><strong>${Object.keys(db.mastered).length}</strong><small>Solved</small></div><div class=metric><strong>${Object.keys(db.wins).length}</strong><small>Badges</small></div></div>${Object.keys(db.wins).map(n=>`<div class="row gap">${icon('cup')} ${names[n]}</div>`).join('')}</div><div class="panel body"><h2>Written course</h2><p>${Object.keys(study().done).length} / 72 lessons · ${Object.values(study().tests).filter(t=>t>=5).length} / 24 tests passed</p>${meter(Object.keys(study().done).length,72)}${btn('Open course','courses()','soft gap')}</div>${playProgress()}${progressDetail()}${attemptList(3)}<p class=small>${user?'Cloud progress · drafts stay on this device':'Log in to sync progress across devices.'}</p>`
 let heading=html.match(/<h1>(.*?)<\/h1>/)[1]
 let tagline={review:'Revisit a question until it clicks.',exams:'Choose an exam and practise at your own pace or against the clock.',progress:'5 XP per new correct answer, plus quest bonuses.'}

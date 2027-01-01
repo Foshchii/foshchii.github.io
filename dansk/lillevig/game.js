@@ -284,7 +284,7 @@ function check(showing = false) {
 }
 
 // ---------- screens ----------
-const places = { bakery: [76, 58], ferry: [29, 74], garden: [14, 31], radio: [54, 28] };
+const places = { bakery: [76, 58], ferry: [29, 59], garden: [14, 31], radio: [54, 28] };
 function harbour(move) {
   const lit = state().lit, n = paths.filter(p => lit[p.id]).length, s = byId(stories, state().at) || stories[0];
   page(`<div class="row between wrap intro"><div><div class="eyebrow">The harbour on your quest map</div><h1>Lillevig</h1></div>
