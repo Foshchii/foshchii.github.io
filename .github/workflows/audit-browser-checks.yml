@@ -1,4 +1,4 @@
-# Temporary: runs the audit's acceptance checks in real Chrome. Never merged.
+# Temporary: browser checks for Lillevig inside Danskdag, in real Chrome. Never merged.
 name: Audit browser checks (temporary)
 on:
   push:
@@ -8,26 +8,21 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 14
     strategy:
       fail-fast: false
       matrix:
-        part: ["browser.mjs . after D02", "browser.mjs . after D0", "browser.mjs . after P0", "browser.mjs . after G0", "lillevig.mjs . lessons", "lillevig.mjs . finales", "lillevig.mjs . stories", "lillevig.mjs . page"]
+        part: [lessons, finales, stories, layout, flow]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: 22
       - run: mkdir bench && echo '{"private":true}' > bench/package.json && npm install --prefix bench playwright-core@1.56.1 axe-core@4.10.3
-      - run: node .github/bench/${{ matrix.part }}
-      - run: |
-          cd shots && python3 -m pip -q install pillow && python3 - <<'P'
-          import glob,base64,io
-          from PIL import Image
-          for n in ['dansk-map-320','dansk-map-390','dansk-stale','lillevig-320','lillevig-390','lillevig-1280','lillevig-lesson-390']:
-              if not glob.glob(f'after-{n}.png'):continue
-              im=Image.open(f'after-{n}.png').convert('RGB');im=im.crop((0,0,im.width,min(im.height,1100)));im.thumbnail((700,1000))
-              b=io.BytesIO();im.save(b,'JPEG',quality=60);e=base64.b64encode(b.getvalue()).decode()
-              for i in range(0,len(e),3000):print('IMG',n,e[i:i+3000])
-          P
+      - run: node .github/bench/lv.mjs . ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
         if: always()
+        with:
+          name: shots-${{ matrix.part }}
+          path: shots
+          if-no-files-found: ignore
