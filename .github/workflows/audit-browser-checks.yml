@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [lessons, finales, stories, layout, flow]
+        part: [lessons, finales, stories, layout light, layout dark, flow]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -20,9 +20,12 @@ jobs:
           node-version: 22
       - run: mkdir bench && echo '{"private":true}' > bench/package.json && npm install --prefix bench playwright-core@1.56.1 axe-core@4.10.3
       - run: node .github/bench/lv.mjs . ${{ matrix.part }}
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: shots-${{ matrix.part }}
-          path: shots
-          if-no-files-found: ignore
+      - if: always()
+        run: |
+          python3 -m pip -q install pillow && python3 - <<'P'
+          import glob,base64,io,os
+          from PIL import Image
+          for f in sorted(glob.glob('shots/*.png')):
+              im=Image.open(f).convert('RGB');b=io.BytesIO();im.save(b,'JPEG',quality=62);e=base64.b64encode(b.getvalue()).decode()
+              for i in range(0,len(e),4000):print('IMG',os.path.basename(f)[:-4],e[i:i+4000])
+          P
