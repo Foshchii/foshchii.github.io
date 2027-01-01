@@ -2581,12 +2581,13 @@ function mixWords(a){let b=a.slice();for(let j=b.length-1;j>0;j--){let k=Math.fl
 // Puts words in order, the same way in lessons, conversations, skills checks and Lillevig. A press adds or removes a word,
 // a drag puts it anywhere, and the arrow keys or the two arrow buttons move it one place. `bank` is the order the words
 // wait in, `order` the sentence so far, both as numbers into `words`. `changed(order)` hears about every change.
+let wordHelps=0
 function wordBuilder(box,{words,bank=words.map((_,n)=>n),order=[],label='Your sentence',changed}){
- const calm=matchMedia('(prefers-reduced-motion: reduce)'),past=[]
+ const help='wordHelp'+ ++wordHelps,calm=matchMedia('(prefers-reduced-motion: reduce)'),past=[]
  let held=null,drag=null,hush=false
  order=order.slice()
  box.classList.add('wordBuilder')
- box.innerHTML=`<div class="talkLine row wrap" role=group aria-label="${esc(label)}" lang=da></div><div class="row wrap talkPool" role=group aria-label="Words to use" lang=da></div>
+ box.innerHTML=`<p class=srOnly id=${help}>Press a word to take it out. The left and right arrow keys move it.</p><div class="talkLine row wrap" role=group aria-label="${esc(label)}" aria-describedby=${help} lang=da></div><div class="row wrap talkPool" role=group aria-label="Words to use" lang=da></div>
  <div class="row wrap wordTools" lang=en>${[['undo','Undo'],['clear','Clear'],['left','←'],['right','→']].map(([id,name])=>'<button type=button class="action soft compact'+(name.length<2?' moveWord':'')+'" data-tool='+id+'>'+name+'</button>').join('')}</div><p class=srOnly role=status lang=en></p>`
  const line=box.querySelector('.talkLine'),pool=box.querySelector('.talkPool'),status=box.querySelector('[role=status]')
  const tool=name=>box.querySelector('[data-tool='+name+']')
