@@ -535,6 +535,10 @@ dialog{max-height:calc(100dvh - 28px);overscroll-behavior:contain}
  nav:has(#livHead) .logo{font-size:18px}nav:has(#livHead) .logo svg{width:22px}
  .stats .xpUnit{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 }
+/* Two rows on a tablet held upright: Liv, a five-digit XP total and the account button need the room. */
+@media(min-width:801px) and (max-width:960px){nav{flex-wrap:wrap;justify-content:space-between;gap:0;height:auto;padding-top:13px}.break{display:block;order:1;flex-basis:100%}.tab{order:1;height:52px;font-size:14px}.tab svg{display:block}.stats{gap:10px}.logo{font-size:22px}}
+@media(min-width:961px) and (max-width:1180px){.stats .xpUnit{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.stats{gap:8px}}
+@media(min-width:1051px) and (max-width:1180px){nav{gap:11px}}
 @media(max-width:400px){nav:has(#livHead):has(.account i) .logo svg{display:none}}
 @media(max-width:385px){.stats:has(#livHead) .badge{display:none}}
 @media(max-width:340px){.stats:has(#livHead) .account{padding-inline:7px}}
