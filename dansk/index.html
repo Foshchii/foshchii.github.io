@@ -71,7 +71,7 @@ dialog{background:var(--surface);color:var(--fg);padding:26px;box-shadow:0 20px 
 #labText{background:var(--faint);color:var(--fg);font:17px/1.76 system-ui;min-height:320px;height:41vh;margin:16px 0 10px;padding:18px;border:1px solid var(--line)}
 .labChart,.coach{background:var(--faint);border-radius:16px;padding:18px;margin:18px 0;overflow-wrap:anywhere}
 .labChart figcaption{font-weight:700;font-size:15px;margin-bottom:16px}.labChart div{display:grid;grid-template-columns:62px 1fr 38px;align-items:center;gap:10px;font-size:14px;margin:9px 0}.labChart i,.labChart b{display:block;height:12px;border-radius:4px;background:var(--line)}.labChart b{background:#7854e8}.labChart div:last-of-type b{background:#129683}
-.letterKeys{display:flex;gap:8px;margin:10px 0 0}.letterKeys .danishKey{min-width:44px;min-height:44px;font-size:18px;touch-action:manipulation}:is(input:disabled,label:has(input:disabled))+.letterKeys{display:none}.answer.tried,.talkChoice.tried{opacity:1;border-color:var(--bad,#ec7365);color:var(--sub);cursor:default}.answer.tried .spacer,.talkChoice.tried .spacer{margin-left:auto;color:#d2483e}.talkChoice.tried>span:nth-child(2){text-decoration:line-through}
+.panel .eyebrow,.talkStage h1,.step{scroll-margin-top:14px}.letterKeys{display:flex;gap:8px;margin:10px 0 0}.letterKeys .danishKey{min-width:44px;min-height:44px;font-size:18px;touch-action:manipulation}:is(input:disabled,label:has(input:disabled))+.letterKeys{display:none}.answer.tried,.talkChoice.tried{opacity:1;border-color:var(--bad,#ec7365);color:var(--sub);cursor:default}.answer.tried .spacer,.talkChoice.tried .spacer{margin-left:auto;color:#d2483e}.talkChoice.tried>span:nth-child(2){text-decoration:line-through}
 .danishKey{color:var(--accent);border-radius:8px;background:var(--soft);min-width:32px;min-height:36px;font-size:16px}
 .coach section{border-top:1px solid var(--line);padding:16px 0 4px;margin-top:14px}.coach strong{color:var(--accent)}.coach p{font-size:15px}.coach del{text-decoration-color:#ec6652}
 @media(max-width:850px){.labLayout{grid-template-columns: minmax(0,1fr)}.lab .action{font-size:14px;padding:10px 12px}.labLayout .panel{padding:18px}.labChart{padding:12px}.lab .row{gap:7px}}
@@ -2670,6 +2670,10 @@ function bring(...parts){
  const by=top<8?top-16:low>room?Math.min(low-room,top-16):0
  if(by)scrollBy({top:by,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})
 }
+// On a phone, the next question of the same exercise starts at the question, without the page's head above it.
+let onward=false
+function goOn(go){onward=true;try{go()}finally{onward=false}}
+function startAt(el){if(onward&&innerWidth<=720)el?.scrollIntoView({block:'start',behavior:'instant'})}
 // A choice that was wrong: it shows that, and keeps the keyboard where it is.
 function tried(b){b.classList.add('tried');b.setAttribute('aria-disabled','true');b.insertAdjacentHTML('beforeend','<span class=spacer>'+icon('cross')+'</span><span class=planReader> Not this one.</span>')}
 // Typed nearly right: the wrong letters are worth a word of their own, before the rule.
@@ -2683,6 +2687,11 @@ function almost(typed,key){
  let x=a.length,y=b.length;while(x>i&&y>i&&a[x-1]===b[y-1]){x--;y--}
  const p=a.slice(i,x),q=b.slice(i,y)
  return p.length+q.length<3&&p.length<2&&q.length<2||p.length===2&&q.length===2&&p[0]===q[1]&&p[1]===q[0]?'Almost. Check the spelling.':''
+}
+// How far a built sentence is right from its start.
+function wordsRight(made,key){
+ const a=normDA(made).split(' '),b=normDA(key).split(' ');let n=0;while(n<b.length&&a[n]===b[n])n++
+ return n?'The first '+(n===1?'word is':n+' words are')+' right. ':'Start with another word. '
 }
 // The lesson's own word for the choice that was wrong.
 function otherWord(i,s){
@@ -2947,17 +2956,18 @@ if(again==null)address('lesson/'+(i+1)+'/practice')
 c.missed??={};let key=i+':'+j,usedHint=false;let q=exercise(i,j),items=mixWords(q.choices||q.tiles||[]),picked=[]
 if(q.tiles&&items.join(' ')===q.key)items.reverse()
 coursePage(lessonHead(i)+`<section class="panel body">${modePicker("miniTest('lesson',"+i+")",0,false,'Skills check')}<div class="eyebrow gap">${j+1} / 12 · ${q.type}</div>${meter(j,12)}${q.passage?'<div class=reading lang=da>'+q.passage+'</div>':''}<h2 class=gap data-here>${q.prompt}</h2><p>${q.cue||''}</p><div id=controls></div><div id=reply role=status></div><details class=gap id=hintStudy><summary>Hint & explanation</summary><p>${q.rule|| (q.passage?'Look for the sentence that answers the question.':'Use the term from this lesson.')} ${!q.choices?cueWord(q.key):''}</p><details><summary>Show model answer</summary><div class=reading>${q.full}</div></details></details></section>`)
+if(again==null)startAt(main.querySelector('.panel .eyebrow'))
 $('#reply').insertAdjacentHTML('afterend','<div id=drillAsk data-liv-topic="'+esc(q.prompt+' '+(q.cue||''))+'"></div>')
 addAI($('#drillAsk'),()=>aiQuestion(q,$('#controls input')?.value||(q.tiles?picked.map(n=>items[n]).join(' '):''))+'\n'+(q.cue||''),lessons[i][0],false,()=>usedHint=true)
 let controls=$('#controls'),reply=$('#reply')
 $('#hintStudy').ontoggle=e=>{if(e.target.open)usedHint=true}
 function check(s){
 if(normDA(s))livMark('lesson:'+key,normDA(s)===normDA(q.key))
-if(normDA(s)!==normDA(q.key)){usedHint=true;c.missed[key]=true;save();reply.innerHTML='<div class="note bad"><b>Try again.</b> '+((q.choices?otherWord(i,s):q.tiles?'':almost(s,q.key))||q.rule||(q.passage?'Read the passage again.':'Match the word used in this lesson.'))+'</div>';bring(reply);return}
+if(normDA(s)!==normDA(q.key)){usedHint=true;c.missed[key]=true;save();reply.innerHTML='<div class="note bad"><b>Try again.</b> '+(q.tiles?wordsRight(s,q.key):'')+((q.choices?otherWord(i,s):q.tiles?'':almost(s,q.key))||q.rule||(q.passage?'Read the passage again.':'Match the word used in this lesson.'))+'</div>';bring(reply);return}
 if(again!=null){if(!usedHint)delete c.missed[key];eventDay('retry:'+key);save();controls.innerHTML='';reply.innerHTML='<div class="note good"><b>✓ Correct</b><br>'+q.full+'<br>'+(usedHint?'Try this once more without help to clear it.':'Removed from your review queue.')+'</div>'+btn('Back to review',"route('review')",'primary');bring(reply);reply.querySelector('.primary').focus({preventScroll:true});return}
 c.steps[i]=j+1;eventDay('study:'+i+':'+j);save()
 controls.innerHTML=''
-reply.innerHTML=`<div class="note good"><b>✓ Correct</b><br>${q.full}${q.rule?'<br>'+q.rule:''}</div>${btn(j===11?'Go to writing':'Continue','drill('+i+')','primary')}`
+reply.innerHTML=`<div class="note good"><b>✓ Correct</b><br>${q.full}${q.rule?'<br>'+q.rule:''}</div>${btn(j===11?'Go to writing':'Continue','goOn(()=>drill('+i+'))','primary')}`
 reply.querySelector('button').focus({preventScroll:true});bring(reply)
 }
 if(q.choices){items.forEach((s,n)=>{let b=document.createElement('button');b.className='answer';b.textContent=s;b.onclick=()=>{if(b.classList.contains('tried'))return;if(normDA(s)!==normDA(q.key))tried(b);check(s)};controls.append(b)})}
@@ -4065,6 +4075,7 @@ ${history?'<details><summary>Earlier messages</summary><div lang=da>'+history+'<
 <p><strong>${task}</strong></p><div id=talkInput lang=da></div>
 <div id=talkFeedback role=status></div><div class="row wrap gap" id=talkActions>${btn('Hint','','soft compact','id=talkHint')}${btn('Show answer','','soft compact','id=talkReveal')}</div>
 <div id=talkAI data-liv-topic="${esc(question+' · '+task)}"></div></section>`,'play')
+startAt(main.querySelector('.talkStage h1'))
 let input=$('#talkInput'),feedback=$('#talkFeedback'),actions=$('#talkActions'),draft='',pool=mixWords(target.split(' ')),hintLevel=0
 if(pool.join(' ')===target)pool.reverse()
 function retryLater(){helped=true;delete s.retry[key];s.retry[key]=true;save()}
@@ -4092,7 +4103,7 @@ input.innerHTML='<div class=talkMine>'+answer+'</div>'
 feedback.innerHTML='<div class="talkNote"><b>'+(reveal?'Model reply':gain?'✓ Correct · +5 XP':'✓ Correct')+'</b><p>'+rule+'</p>'+(helped?'<small>Saved for another try without help.</small>':'')+'</div>'
 actions.innerHTML=btn(retry?'Back to quests':j===3?'See results':'Continue →','','primary','id=talkNext')
 if(retry&&Object.keys(s.retry).length)actions.insertAdjacentHTML('beforeend',btn('Next retry','talkRetry()'))
-$('#talkNext').onclick=()=>retry?talkHub():j===3?talkResult(i):talkPlay(i,j+1)
+$('#talkNext').onclick=()=>retry?talkHub():j===3?talkResult(i):goOn(()=>talkPlay(i,j+1))
 $('#talkNext').focus({preventScroll:true});bring(feedback,actions)
 }
 $('#talkHint').onclick=()=>{retryLater();hintLevel++;feedback.innerHTML='<div class=talkNote>'+esc(hintLevel===1?(typed?row[4]:choice?rule:'Start with “'+target.split(' ')[0]+'”. '+rule):cueWord(target))+'</div>';bring(feedback)}
@@ -4323,7 +4334,7 @@ const res=await fetch('https://mindgarden.foshchii.com/api/'+route,{method:'POST
 if(!res.ok){
 await res.body?.cancel()
 if(route==='chat'&&[401,403].includes(res.status))activeTutor=null
-throw Error(({401:'Could not verify access. Try again or sign back in.',403:'AI access is unavailable for this account.',429:'Usage limit reached. Try again later.',502:'The provider could not finish. This request may count toward your allowance.',503:'The AI service is not available right now.'})[res.status]||'Request failed. Check your text and try again.')
+throw Error(({401:'Could not verify access. Try again or sign back in.',403:'AI access is unavailable for this account.',429:'Usage limit reached. Try again later.',502:'The provider could not finish. This request may count toward your allowance.',503:'The AI service is not available right now.'})[res.status]||(res.status>=500?'The AI service has a problem just now. Try again in a moment.':'Request failed. Check your text and try again.'))
 }
 return res
 }
@@ -4969,10 +4980,10 @@ shell(`${r.end?modePicker('',0,true,runLabel(id)):daily?modePicker("miniTest('se
 ${item.reading?'<div class=reading id=quizReading lang=da>'+item.reading+'</div>':''}<div id=quiz role=group aria-labelledby=quizTitle><h2 class=question id=quizTitle tabindex=-1 ${item.reading?'aria-describedby=quizReading':''}><span class=planReader lang=en>${place}. </span><span lang=da>${item.text}</span></h2><div id=options lang=da>${item.choices.map((t,i)=>{let l=letters[i],selected=l===chosen,state=locked?(l===key?'good':selected?'bad':''):selected?'pick':''
 return `<button class="answer ${state}" aria-pressed="${selected}" onclick="pick('${l}')" ${locked?'disabled':''}><span class=num>${l}</span><span>${t}</span>${locked?state?'<span class=spacer>'+icon(state==='good'?'check':'cross')+'</span>':'':'<span class=radio></span>'}</button>`}).join('')}</div></div>
 <div aria-live=polite id=feedback>${locked?feedback():''}</div>
-${r.end?`<div class="row actions">${!first?btn('Previous','jump(pos-1)','soft compact'):''}${btn(final?(isDrill(id)?'Submit drill':'Submit exam'):'Next question','advance()','primary check')}${btn('Answer sheet','mobileNav()','soft mobile')}</div>`:`<div class=practiceTools>
-<div class="row actions" role=group aria-label="Question actions">${locked||r.end?btn(round?(lastInRound?'Finish round':'Next question'):daily?(batch.done.length===batch.keys.length?'See results':'Next question'):reviewKey?'Back to review':pending==null?(id>=7?'See results':'Finish quest'):pending<pos?'Return to skipped':'Next question','advance()','primary check'):btn('Check answer','check()','primary check',chosen?'':'disabled')}
-${!locked?btn(skipLabel,'deferQuestion()','soft compact deferBtn','data-defer type=button'):''}
-${first?'':btn('<span aria-hidden=true>←</span><span>Previous</span>','jump(pos-1)','soft compact prevAction','aria-label="Previous question"')}
+${r.end?`<div class="row actions">${!first?btn('Previous','jump(pos-1)','soft compact'):''}${btn(final?(isDrill(id)?'Submit drill':'Submit exam'):'Next question','goOn(advance)','primary check')}${btn('Answer sheet','mobileNav()','soft mobile')}</div>`:`<div class=practiceTools>
+<div class="row actions" role=group aria-label="Question actions">${locked||r.end?btn(round?(lastInRound?'Finish round':'Next question'):daily?(batch.done.length===batch.keys.length?'See results':'Next question'):reviewKey?'Back to review':pending==null?(id>=7?'See results':'Finish quest'):pending<pos?'Return to skipped':'Next question','goOn(advance)','primary check'):btn('Check answer','check()','primary check',chosen?'':'disabled')}
+${!locked?btn(skipLabel,'goOn(deferQuestion)','soft compact deferBtn','data-defer type=button'):''}
+${first?'':btn('<span aria-hidden=true>←</span><span>Previous</span>','goOn(()=>jump(pos-1))','soft compact prevAction','aria-label="Previous question"')}
 ${btn(icon('book',18)+' Word help','hint()','compact wordToggle','aria-expanded="false" aria-controls="hints"')}</div>
 ${id>=7&&!reviewKey?btn('Answer sheet','mobileNav()','link mobile sheetJump'):''}
 <div id=hints aria-live=polite></div><div id=askQuestion></div>${round?btn('Back to result','stepSheetRound(true)','link sheetBack'):''}</div>`}`)
@@ -4980,6 +4991,7 @@ if(!r.end)addAI($('#askQuestion'),()=>exams[k][1]+'\n'+aiQuestion(item,item.choi
 if(r.end&&$('#time'))clock()
 // The question is new on the page: start there, so the next Tab reaches its first answer.
 if(r)$('#quizTitle')?.focus({preventScroll:true})
+startAt(main.querySelector('.step'))
 }
 function mobileNav(){dialog.innerHTML=btn('Close','dialog.close()','link compact')+examNav();dialog.showModal()}
 function hint(){
@@ -4995,7 +5007,7 @@ if(r.end&&Date.now()>=r.end)return clock()
 if(r.locked[pos])return
 chosen=l;r.answers[pos]=l;save()
 document.querySelectorAll('.answer').forEach((el,i)=>{el.classList.toggle('pick',letters[i]===l);el.setAttribute('aria-pressed',letters[i]===l)})
-$('.check').disabled=false
+$('.check').disabled=false;bring($('.check'))
 if((id>=7||r.end)&&!reviewKey){$('aside').innerHTML=examNav()}
 if(r.end){
  const progress=main.querySelector('.step .meter i')

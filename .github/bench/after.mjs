@@ -164,10 +164,10 @@ const jobs={
   const R=await learner('order-calm',{w:390,h:844,seed:saved(),calm:true}),p=R.page;await p.evaluate(()=>talkPlay(3,1));await p.evaluate(()=>{document.querySelector('.talkPool [data-word]').click()});ok(R,'Reduced motion: nothing glides',await p.evaluate(()=>document.querySelector('.wordBuilder').getAnimations({subtree:true}).filter(a=>!(a instanceof CSSTransition)).length)===0);await R.done()},
  // ---- Liv: a chat, and pages for the rest
  // An answer sheet left open when the screen behind it changes (Back), and what a press in it then does.
- async stale(){for(const [name,first] of [['quest','quest/affairs'],['map','']]){const L=await learner('stale-'+name),p=L.page,errors=[];p.on('pageerror',e=>errors.push(e.message))
-   await p.goto(U+(first?'#'+first:''));await p.waitForTimeout(500);if(first){await p.evaluate(()=>play(2));await p.waitForTimeout(300)}
+ async stale(){for(const [name,first,n] of [['quest','quest/affairs',2],['pd3','quest/pd3',7],['map','']]){const L=await learner('stale-'+name),p=L.page,errors=[];p.on('pageerror',e=>errors.push(e.message))
+   await p.goto(U+(first?'#'+first:''));await p.waitForTimeout(500);if(first){await p.evaluate(n=>play(n),n);await p.waitForTimeout(300)}
    await p.evaluate(()=>{play(10)});await p.waitForTimeout(400);await L.tap(p.getByRole('button',{name:'Answer sheet'}));await L.see('sheet','');await p.goBack();await p.waitForTimeout(600);await L.see('back','')
-   const b=p.locator('dialog[open]').getByRole('button',{name:/^Question 12/});const stays=await b.count();if(stays){await b.first().click();await p.waitForTimeout(400)}await L.see('pressed','')
+   const b=p.locator('dialog[open]').getByRole('button',{name:name==='pd3'?/^Question 31/:/^Question 12/});const stays=await b.count();if(stays){await b.first().click();await p.waitForTimeout(400)}await L.see('pressed','')
    const t=await text(L,'main');ok(L,'After Back from '+name+': no window is left over, no wrong question number and no error',!stays&&!errors.length&&!/Question -/.test(t),{windowLeftOpen:!!stays,errors,number:(t.match(/Question -?\d+ of \d+/)||[])[0]})}},
  // The small exercise fixes of January 2027.
  async small(){const key=(p,i,j)=>p.evaluate(([i,j])=>exercise(i,j).key,[i,j])
