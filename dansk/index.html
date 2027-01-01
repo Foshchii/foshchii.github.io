@@ -1428,25 +1428,27 @@ catch{out.textContent='Could not reach your progress. Check your connection and 
 finally{submit.disabled=false;submit.textContent='Log in'}
 }
 function guest(){activeTutor=null;accessTask=null;isInviteOwner=false;epoch++;clearTimeout(syncTimer);busy=dirty=conflict=connecting=false;user=null;localKey=guestKey;db=readDB(guestKey);state('Guest');dialog.close();home()}
-let leaving=false // while the learner logs out, or is turned away, which have words of their own
+let leaving=null // what to say when the login ends while the learner logs out, or is turned away
 async function logout(){
  const button=$('#logoutNow'),out=$('#err')
  if(button.disabled)return
  button.disabled=true;button.textContent='Logging out…';out.textContent=''
  clearTimeout(syncTimer);await sending
  if(dirty&&!conflict)await inTime(push()).catch(()=>{})
- const left=dirty
- leaving=true
+ const left=dirty;let told=false
+ const bye=()=>{if(!told)toast('You are logged out. '+(left?'Your latest answers are not synced. They wait on this device for your next login.':'Your progress is in your account. New answers stay on this device.'));told=true}
+ // The login can end on this device before, or without, an answer from the server.
+ leaving=bye
  const {error}=await inTime(client.auth.signOut({scope:'local'})).catch(error=>({error}))
- leaving=false
+ leaving=null
+ if(!user){bye();return}
  if(error){button.disabled=false;button.textContent='Log out';out.textContent='You are still logged in: the server could not be reached. Try again when you are online.';return}
- if(user)guest()
- toast('You are logged out. '+(left?'Your latest answers are not synced. They wait on this device for your next login.':'Your progress is in your account. New answers stay on this device.'))
+ guest();bye()
 }
 async function initAuth(){
 if(!window.supabase)return
 client=window.supabase.createClient('https://yjxhgmtynginwlwmsuga.supabase.co','sb_publishable_BfSoYkNH5U1HuirLz4m3MA_Cb3_uXh9',{auth:{storageKey:sessionKey,storage:sessionStorage,detectSessionInUrl:false}})
-client.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'&&user){guest();if(!leaving)toast('Your login has ended. Log in again to sync your progress.')}})
+client.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'&&user){guest();leaving?leaving():toast('Your login has ended. Log in again to sync your progress.')}})
 try{let {data}=await client.auth.getSession();if(data.session){connecting=true;state('Loading…');await connect(data.session.user)}}catch{connecting=false;state('Guest');if(!user){account();$('#err').textContent='Cloud unavailable. You can practise as a guest.'}}
 }
 window.addEventListener('online',()=>dirty?push():refreshProgress())
@@ -2529,7 +2531,7 @@ body=`<div class="row between small"><span>Card ${deckIndex+1} of ${deck.length}
 <div id=meaning hidden><h2>${en}</h2><p lang=uk>${uk}</p></div></div>
 <div class="row wrap center" id=flip style="flex-wrap:wrap">${btn('Reveal meaning','flip()','primary')+btn('Type the Danish','recallWord()')}</div>${modePicker("miniTest('words')",0,false,'Skills check')}`
 }else body=`<h2>${deck.length?'Deck complete':deckMode==='saved'?'No saved words yet':'Nothing due today'}</h2><p>${deck.length?'Cards you know return after a longer interval.':deckMode==='saved'?'Select Save word in a question or on a card.':'Keep learning with the full deck.'}</p>${btn('Quest map','home()','primary gap')}`
-main.innerHTML=`<div class="page wordsPage"><div class="eyebrow smallOnly">Course</div><div class="row between wrap"><h1>Word cards</h1>${courseTabs('cards')}${btn('My vocabulary · '+vocabEntries().length,'vocabHome()','primary compact wideOnly')}${btn('Quest map','home()','soft compact wideOnly')}</div><div class="row wrap gap">${actions.map(([key,title])=>btn(title,"wordsOpen('"+key+"')",key===deckMode?'primary compact':'soft compact')).join('')}</div><div class="panel body">${body}</div><p class="foot">Recall the English or Ukrainian meaning before you flip. Choose Again for another look this session.</p></div>`
+main.innerHTML=`<div class="page wordsPage"><div class="eyebrow smallOnly">Course</div><div class="row between wrap"><h1>Word cards</h1>${courseTabs('cards')}${btn('My vocabulary · '+vocabEntries().length,'vocabHome()','primary compact wideOnly')}${btn('Quest map','home()','soft compact wideOnly')}</div><div class="row wrap gap">${actions.map(([key,title])=>btn(title,"wordsOpen('"+key+"')",key===deckMode?'primary compact':'soft compact','aria-pressed='+(key===deckMode))).join('')}</div><div class="panel body">${body}</div><p class="foot">Recall the English or Ukrainian meaning before you flip. Choose Again for another look this session.</p></div>`
 if($('.cardface'))addAI($('.cardface'),()=>term(deck[deckIndex])[0],'Word card')
 }
 function flip(){
@@ -3010,7 +3012,7 @@ e.preventDefault();const blank=[...e.target.querySelectorAll(':scope > .panel > 
 let score=0
 e.target.querySelectorAll(':scope > .panel > label > input').forEach((el,j)=>{el.disabled=true;let q=list[j],yes=normDA(el.value)===normDA(q.key);if(el.value.trim())livMark('chapter:'+h+':'+j,yes);score+=Number(yes);el.closest('.panel').querySelector('.correction').innerHTML='<div class="note '+(yes?'good':'bad')+'">'+(yes?'✓ Correct':'Review · '+q.key)+'<br>'+q.full+(q.rule?'<br>'+q.rule:'')+'</div>'})
 completeSimulation();e.target.onsubmit=evt=>evt.preventDefault();c.tests[h]=Math.max(c.tests[h]||0,score);eventDay('test:'+h);save();nav();e.target.querySelector(':scope > button').remove()
-$('#grade').innerHTML='<h2 class=gap>'+score+'/6 · '+(score>=5?'Passed':'Review the corrections')+'</h2>'+(score<6?btn('See what was wrong · '+(6-score),'firstWrong()','gap')+' ':'')+btn('Retake','chapterTest('+h+')')+' '+(score>=5&&h<23?btn('Next chapter','learn('+(h*3+3)+')','primary'):btn('Course','courses('+Math.floor(h/6)+')','primary'))
+$('#grade').innerHTML='<h2 class=gap>'+score+'/6 · '+(score>=5?'Passed':'Review the corrections')+'</h2><div class="row wrap gap">'+(score<6?btn('See what was wrong · '+(6-score),'firstWrong()','soft'):'')+btn('Retake','chapterTest('+h+')','soft')+(score>=5&&h<23?btn('Next chapter','learn('+(h*3+3)+')','primary'):btn('Course','courses('+Math.floor(h/6)+')','primary'))+'</div>'
 $('#grade').scrollIntoView()
 }
 }
@@ -3266,7 +3268,7 @@ function guidePage(section,body,readingPath){
  if(readingPath)return readingScreen(readingPath,'<div class="row wrap between"><h1 tabindex=-1>PD3 · Reading 1</h1>'+btn('All reading','readingHub()','soft compact')+'</div><div class=guide>'+body+'</div>')
 address(['resources','topics','residence','citizenship','papers','oral'][section])
 clearInterval(timer);daily=false;profile();dialog.close();id=r=reviewKey=null;view='exams';nav();scrollTo(0,0)
-main.innerHTML=`<div class="page guide"><div class="row wrap between"><div class=eyebrow>Denmark · Study plan</div>${btn('← Map','home()','soft compact')}</div><h1>${planLabels[section]}</h1><div class="guideNav">${planLabels.map((s,i)=>btn(s,'guide('+i+')',(section===i?'primary':'soft')+' compact')).join('')}</div>${body}</div>`
+main.innerHTML=`<div class="page guide"><div class="row wrap between"><div class=eyebrow>Denmark · Study plan</div>${btn('← Map','home()','soft compact')}</div><h1>${planLabels[section]}</h1><div class="guideNav">${planLabels.map((s,i)=>btn(s,'guide('+i+')',(section===i?'primary':'soft')+' compact',section===i?'aria-current=page':'')).join('')}</div>${body}</div>`
 document.querySelectorAll('.challenge').forEach(el=>addAI(el,()=>el.querySelector('h3').textContent+'\n'+[...el.querySelectorAll('button:not(.askNow)')].slice(0,3).map(b=>b.textContent).join(' / '),section===2?'Danish civic facts':'Danish topic'))
 }
 function guide(i=0){
@@ -3989,7 +3991,7 @@ const oralDraw=[
 ['Frivillighed','Hvad kan man lære ved at være frivillig?','Kan frivillige overtage flere opgaver fra kommunen? Hvor går grænsen?']]
 function rehearsal(mode=0,draw=-1){
 let pd3=mode%2===0,prep=mode<2,seconds=prep?(pd3?120:90):300
-guidePage(5,`<div class="row wrap">${['PD3 · Presentation','PD2 · Presentation','PD3 · Draw a topic','PD2 · Picture exchange'].map((l,i)=>btn(l,'rehearsal('+i+')',(mode===i?'primary':'soft')+' compact')).join('')}</div>
+guidePage(5,`<div class="row wrap">${['PD3 · Presentation','PD2 · Presentation','PD3 · Draw a topic','PD2 · Picture exchange'].map((l,i)=>btn(l,'rehearsal('+i+')',(mode===i?'primary':'soft')+' compact','aria-pressed='+(mode===i))).join('')}</div>
 <section class="panel body gap"><div class=eyebrow>Speaking practice · No recording</div><h2>${prep?'Prepare a short talk':pd3?'Discuss a social issue':'Describe and discuss'}</h2>
 ${prep?`<p>${pd3?'Use your assigned topic. For practice, try “Unges brug af sociale medier i Danmark”. Present for about two minutes.':'Choose your own topic, such as “Min hverdag på arbejde”. Present for about 90 seconds.'} Give an example, explain why it matters and finish with one main point.</p><details class=guideQ><summary>Follow-up questions</summary><p lang=da>${pd3?'Hvad kan forklare udviklingen? Hvilke ulemper ser du ved dit forslag? Hvem bliver særligt påvirket og hvorfor?':'Hvordan var det før? Kan du fortælle om en særlig dag? Hvad vil du gerne ændre og hvorfor?'}</p></details>`:pd3?`${btn('Draw one of three topics','rehearsal(2,'+mixWords([0,1,2].filter(i=>i!==draw))[0]+')')}${draw<0?'':`<h3>${oralDraw[draw][0]}</h3><p>${oralDraw[draw][1]}</p><details class=guideQ><summary>Go further</summary><p>${oralDraw[draw][2]}</p></details>`}`:`${link(mediaRoot+'ucykomoc/pd2-mundtlig-vinter-2021.pdf','Open the official pictures ↗')}<p>Use picture 1 or 2. Describe the situation and relate it to your experience. Use picture 3 with a partner. Ask for their view, respond to a point and suggest an alternative.</p><p lang=da>Hvad foregår der? Hvad ville du selv gøre? Hvad synes du om den løsning?</p>`}
 <p class=small>${prep?'Start when ready. Save the follow-up for after the talk.':'Try a five-minute practice round. The PD2 picture round takes about ten minutes for two people.'}</p>
@@ -4252,7 +4254,7 @@ async function membership(action='join',email=null){
  return data
 }
 async function denyMembership(){
- leaving=true;await client.auth.signOut({scope:'local'}).catch(()=>{});leaving=false
+ leaving=()=>{};await client.auth.signOut({scope:'local'}).catch(()=>{});leaving=null
  guest();account()
  $('#err').textContent='This account has no active Danskdag invitation. Use the exact email your invitation was sent to, or ask the owner to invite you.'
 }
@@ -4415,7 +4417,7 @@ function tutorPanel(host,source,title,writing=false){
  }
  fill()
  box.oninput=()=>{custom=true}
- refresh.onclick=()=>{custom=false;fill()}
+ refresh.onclick=()=>{const was=box.value;custom=false;fill();out.textContent=box.value===was?'This is already your latest text.':'Your latest text is in.'}
  host.refreshSource=()=>{if(!custom)fill()}
  const recent=()=>turns.slice(-4).map(({question,answer})=>({question,answer:answer.slice(0,1500)}))
  clear.onclick=()=>{
@@ -5341,7 +5343,7 @@ function labOpen(){
  <textarea lang=da id=labText aria-label="Your Danish response" placeholder="${essay?'Skriv dit indlæg her …':'Kære …'}"></textarea>
  <div class="row between wrap"><div class=row>${['æ','ø','å','Æ','Ø','Å'].map(v=>`<button class=danishKey data-letter="${v}">${v}</button>`).join('')}</div><b id=labCount></b></div>
  <div id=labMeter></div>
- <div class="row wrap gap">${btn('Check writing','labCheck()','primary')}${btn('Save version','labSnapshot()')}${btn('Copy text','copyDraft(this)')}</div>
+ <div class="row wrap gap">${btn('Check writing','labCheck()','primary')}${btn('Save version','labSnapshot(true)')}${btn('Copy text','copyDraft(this)')}</div>
  <div id=labFeedback aria-live=polite></div><div id=labRules></div><div id=labAsk data-liv-topic="${esc(task[0]+' · '+task[1])}"></div><div id=versions></div></section></div>
  <section class="panel body gap"><div class="row between wrap"><div><h2>Summer ${year} · Self-review</h2><p id=labNeed></p></div>${btn('Complete self-review','labFinish()','primary','id=labDone disabled')}</div><small>Either year can earn the writing badge once. The checklist and word counts cannot predict your exam grade.</small></section></div>`
  const t=$('#labText');t.value=db.draft[key]||''
@@ -5441,10 +5443,11 @@ if(essay&&n){
 mountCoach(t,$('#labRules'))
 $(n?'#labFeedback':'#labRules').scrollIntoView({block:'nearest'})
 }
-function labSnapshot(){
+function labSnapshot(asked){
 let t=$('#labText'),key=labKey(pos)+'-versions'
-if(!t.value.trim()){t.focus();return}
+if(!t.value.trim()){if(asked)toast('Write something first, then save a version.');t.focus();return}
 let list=db.draft[key]??=[]
+if(asked)toast(list[0]?.body===t.value?'This version is already saved.':'Version saved. You find it below your text.')
 if(list[0]?.body!==t.value)list.unshift({date:new Date().toLocaleString(),body:t.value})
 db.draft[key]=list.slice(0,5);localStorage.setItem(localKey,JSON.stringify(db));labVersions()
 }

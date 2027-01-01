@@ -163,7 +163,7 @@ function controls(target) {
     said = `Row ${Math.floor(at / 3) + 1}, column ${at % 3 + 1} · ${v ? [...v].map(k => ways[k][1]).join(" → ") : "Choose a direction"}`;
     const go = k => act(icon(ways[k][0]), "step", k, "soft compact lvGo" + k, `data-x="${k}" aria-label="Go ${ways[k][1]}"`);
     box.innerHTML = `<div class="lvWalk"><div class="lvGrid" aria-hidden="true">${Array.from({ length: 9 }, (_, i) => `<span class="${i === at ? "here" : cells.includes(i) ? "used" : ""}">${i === at ? art("pip") : ""}</span>`).join("")}</div>
-      <div class="lvPad">${go("N")}${go("W")}${act(icon("undo"), "undo", "", "soft compact lvGoBack", 'aria-label="Undo the last step"')}${go("E")}${go("S")}</div></div><small>${said}</small>`;
+      <div class="lvPad">${go("N")}${go("W")}${act(icon("undo"), "undo", "", "soft compact lvGoBack", 'aria-label="Undo the last step"' + (v ? "" : " disabled"))}${go("E")}${go("S")}</div></div><small>${said}</small>`;
   }
   host.save();
   if (!target) return;

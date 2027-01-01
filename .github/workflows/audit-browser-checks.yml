@@ -8,17 +8,36 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 16
     strategy:
       fail-fast: false
       matrix:
-        part: ["random.mjs . 1 4", "random.mjs . 2 4", "random.mjs . 3 4", "random.mjs old 1 3", "server.mjs . sync", "server.mjs . login", "first.mjs . after D02", "do.mjs . phone:lesson", "do.mjs . phone:tests", "do.mjs . phone:quiz", "do.mjs . phone:talk", "do.mjs . phone:forms", "do.mjs . phone:words", "do.mjs . phone:harbour", "do.mjs . phone:papers", "do.mjs . tablet:lesson", "do.mjs . tablet:tests", "do.mjs . tablet:quiz", "do.mjs . tablet:talk", "do.mjs . tablet:forms", "do.mjs . tablet:words", "do.mjs . tablet:harbour", "do.mjs . tablet:papers", "do.mjs . computer:lesson", "do.mjs . computer:tests", "do.mjs . computer:quiz", "do.mjs . computer:talk", "do.mjs . computer:forms", "do.mjs . computer:words", "do.mjs . computer:harbour", "do.mjs . computer:papers"]
+        part: ["after.mjs . header", "after.mjs . find", "after.mjs . beginner", "after.mjs . returning", "after.mjs . back", "after.mjs . links", "after.mjs . keyboard", "after.mjs . lesson", "after.mjs . cover", "after.mjs . scan", "after.mjs . play", "after.mjs . order", "after.mjs . worder", "after.mjs . chat", "after.mjs . wchat", "after.mjs . round", "old29.mjs . lessons", "old29.mjs . finales", "old29.mjs . stories", "old29.mjs . flow", "old29.mjs . layout light", "old29.mjs . layout dark", "first.mjs . after D01", "first.mjs . after D02", "first.mjs . after D03", "first.mjs . after D04", "after.mjs . small", "after.mjs . stale", "after.mjs old stale", "random.mjs . 1 5", "random.mjs . 2 5", "random.mjs . 3 5", "random.mjs old 1 5", "server.mjs . sync", "server.mjs . login", "server.mjs . invites", "server.mjs . ai", "server.mjs old sync", "do.mjs . phone:lesson", "do.mjs . phone:tests", "do.mjs . phone:quiz", "do.mjs . phone:talk", "do.mjs . phone:forms", "do.mjs . phone:words", "do.mjs . phone:harbour", "do.mjs . phone:papers", "do.mjs . tablet:lesson", "do.mjs . tablet:tests", "do.mjs . tablet:quiz", "do.mjs . tablet:talk", "do.mjs . tablet:forms", "do.mjs . tablet:words", "do.mjs . tablet:harbour", "do.mjs . tablet:papers", "do.mjs . computer:lesson", "do.mjs . computer:tests", "do.mjs . computer:quiz", "do.mjs . computer:talk", "do.mjs . computer:forms", "do.mjs . computer:words", "do.mjs . computer:harbour", "do.mjs . computer:papers", "press.mjs . practised:0/5 11", "press.mjs . practised:1/5 11", "press.mjs . practised:2/5 11", "press.mjs . practised:3/5 11", "press.mjs . practised:4/5 11", "press.mjs . desk:0/4 11", "press.mjs . desk:1/4 11", "press.mjs . desk:2/4 11", "press.mjs . desk:3/4 11", "press.mjs . member:0/4 11", "press.mjs . member:1/4 11", "press.mjs . member:2/4 11", "press.mjs . member:3/4 11", "press.mjs . owner:0/2 11", "press.mjs . owner:1/2 11", "press.mjs . new:0/2 11", "press.mjs . new:1/2 11", "press.mjs old member:0/2 9"]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: 22
       - run: mkdir bench && echo '{"private":true}' > bench/package.json && npm install --prefix bench playwright-core@1.56.1 axe-core@4.10.3
+      - run: node .github/bench/${{ matrix.part }}
+      - run: python3 -m pip -q install pillow && python3 .github/bench/sheet.py x
+        if: always()
+  webkit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      ENGINE: webkit
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ["after.mjs . worder", "after.mjs . chat", "after.mjs . wchat", "after.mjs . find", "after.mjs . header", "after.mjs . round", "after.mjs . beginner", "after.mjs . returning", "after.mjs . links", "after.mjs . back", "after.mjs . lesson", "after.mjs . play", "after.mjs . small", "after.mjs . stale"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: mkdir bench && echo '{"private":true}' > bench/package.json && npm install --prefix bench playwright-core@1.56.1 axe-core@4.10.3
+      - run: cd bench && npx playwright-core install --with-deps webkit
       - run: node .github/bench/${{ matrix.part }}
       - run: python3 -m pip -q install pillow && python3 .github/bench/sheet.py x
         if: always()

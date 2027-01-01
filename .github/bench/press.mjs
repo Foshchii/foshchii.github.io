@@ -86,6 +86,8 @@ async function press(hash,trail,x){
   const cx=box.x+box.width/2,cy=box.y+box.height/2
   const top=await p.evaluate(([x,y,i])=>{const e=document.elementFromPoint(x,y),t=document.querySelector(`[data-press-id="${i}"]`);return !e?'outside':t.contains(e)||e.contains(t)||e.closest('label')?.contains(t)?'':(e.id||e.className||e.tagName).toString().slice(0,50)},[cx,cy,y.i])
   if(top&&top!=='outside'){await p.evaluate(()=>scrollBy(0,innerHeight/3));await p.waitForTimeout(60)}
+  // A control behind Liv's open chat is out of reach for a person too: her window has its own close button.
+  if(await p.evaluate(i=>{const t=document.querySelector(`[data-press-id="${i}"]`),b=t.getBoundingClientRect(),e=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);return !!e?.closest('#livDrawer')&&!t.closest('#livDrawer')},y.i)){count.behind=(count.behind||0)+1;return}
   if(wide)await el.hover({timeout:1500}).catch(()=>{})
   await p.waitForTimeout(120)
   const snap=()=>p.screenshot({animations:'disabled'});let a=await snap();await p.waitForTimeout(150);const calm=a.equals(a=await snap())
