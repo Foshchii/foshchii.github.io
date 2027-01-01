@@ -20,9 +20,5 @@ jobs:
           node-version: 22
       - run: mkdir bench && echo '{"private":true}' > bench/package.json && npm install --prefix bench playwright-core@1.56.1 axe-core@4.10.3
       - run: node .github/bench/walk.mjs . ${{ matrix.part }}
-      - uses: actions/upload-artifact@v7
+      - run: python3 -m pip -q install pillow && python3 .github/bench/sheet.py ${{ matrix.part }}
         if: always()
-        with:
-          name: shots-${{ matrix.part }}
-          path: shots
-          retention-days: 3
