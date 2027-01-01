@@ -2183,7 +2183,7 @@ function mountLiv(){
  const task=()=>chatTopic||main.querySelector('[data-liv-topic]')?.dataset.livTopic||main.querySelector('.question,#formSentence,.labLayout h2')?.textContent||''
  function context(){
   const topic=task()
-  const head='You are Liv, my Danish study coach. Be concise and kind. Use the record below. Never invent results. Give hints before answers.\n'+(topic?'Current task: '+topic.slice(0,395)+'\n':'')
+  const head='You are Liv, my Danish study coach. Be kind and brief. Use words a 10-year-old knows. Use the record below. Never invent results. Explain the rule, but let me find the answer.\n'+(topic?'Current task: '+topic.slice(0,395)+'\n':'')
   return (head+livContext(7,livStats(7))).slice(0,1200)
  }
  function chat(note){
@@ -4704,7 +4704,7 @@ function tutorPanel(host,source,title,writing=false){
   try{
    let token=await memberTutor()
    if(!host.isConnected||owner!==epoch)return
-   let r=await tutorRequest('chat',{language,idea:{title:'Danish language practice · '+title.slice(0,65),body},question:(isLiv?'You are Liv, my Danish coach. Answer naturally, teach one point at a time and ask a short follow-up. ':'Act as my Danish language tutor. ')+question,history:recent()},{'X-Access-Token':token})
+   let r=await tutorRequest('chat',{language,idea:{title:'Danish language practice · '+title.slice(0,65),body},question:(isLiv?'You are Liv, my Danish coach. Talk as if I am 10: short sentences, easy words, no grammar terms. When you explain, say the exact rule and show one short Danish example with its meaning. If my task is unanswered, use another example, not its answer. End with one easy question. ':'Act as my Danish language tutor. ')+question,history:recent()},{'X-Access-Token':token})
    let part
    const answer=await livStream(r,text=>{
     const near=log.scrollHeight-log.scrollTop-log.clientHeight<70
