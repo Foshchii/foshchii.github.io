@@ -1994,37 +1994,133 @@ function livDrillQueue(plan){
  }
  return slots
 }
+// Strengthen my weak spots: the latest mistakes, the ones still open first.
+function weakSpots(){
+ const latest=new Map(),missed=new Map()
+ if(!db.livOff)for(const [,code,ok,index] of livStats(30).log){
+  if(!latest.has(code))latest.set(code,ok)
+  if(!ok&&!missed.has(code))missed.set(code,index)
+ }
+ return [...missed].filter(([code])=>!/^(book|paper|sim|vocab|chapter):/.test(code)).sort(([a],[b])=>latest.get(a)-latest.get(b))
+  .map(([code,index])=>({...livItem(code),code,chose:livChoice(code,index),gap:/^(form|coach|lesson|talk|play):/.test(code)})).filter(q=>q.prompt&&q.key).slice(0,8)
+}
+function weakTopics(rows=weakSpots()){
+ const n=new Map()
+ for(const q of rows)n.set(q.topic,(n.get(q.topic)||0)+1)
+ return [...n].sort((a,b)=>b[1]-a[1])
+}
+// One line for each question: Q: sentence with ___ | right | wrong | wrong | why. A line that breaks the form is left out.
+function weakParse(text,known){
+ const lines=text.split('\n').map(x=>x.trim()),items=[]
+ const tip=(lines.find(x=>/^TIP\s*:/i.test(x))||'').replace(/^TIP\s*:\s*/i,'').slice(0,500)
+ for(const line of lines){
+  if(!/^(\d+[.)]\s*)?Q\s*\d*\s*[:.]/i.test(line))continue
+  const [gap,key,a,b,...rest]=line.replace(/^(\d+[.)]\s*)?Q\s*\d*\s*[:.]\s*/i,'').split('|').map(x=>x.trim()),why=rest.join(' ').trim()
+  const choices=[key,a,b],prompt=(gap||'').replace(/_{2,}/g,'___')
+  if(!why||prompt.length>140||prompt.split('___').length!==2||choices.some(x=>!x||x.length>60||x.includes('_'))||new Set(choices.map(normDA)).size!==3||known.has(normDA(prompt)))continue
+  known.add(normDA(prompt))
+  items.push({code:'',ai:true,topic:'New question',prompt,key,choices:mixWords(choices),why:why.slice(0,300)})
+ }
+ return {tip,items:items.slice(0,6)}
+}
+// A wrong key would teach wrong Danish. The questions are answered again without their keys, and only a clear match is shown.
+function weakAgree(text,items){
+ const said=new Map()
+ for(const line of text.split('\n')){
+  const m=line.trim().match(/^(\d+)\s*[:.)-]\s*([A-C](?:[\s,&+/]*[A-C])*)\.?$/i)
+  if(m)said.set(+m[1],m[2].toUpperCase().replace(/[^A-C]/g,''))
+ }
+ return items.filter((q,i)=>said.get(i+1)==='ABC'[q.choices.indexOf(q.key)])
+}
+async function weakMake(rows,past){
+ const owner=epoch,language=tutorLanguage(),gaps=rows.some(q=>q.gap)
+ const send=async(body,question)=>{
+  const token=await memberTutor()
+  const response=await tutorRequest('chat',{language,idea:{title:'Danish language practice · Weak spots',body:body.slice(0,1200)},question,history:[]},{'X-Access-Token':token})
+  const text=await livStream(response,()=>{},()=>owner===epoch)
+  if(owner!==epoch)throw Error('Log in again.')
+  return text
+ }
+ const wrong=past.filter(q=>!q.ok),perfect=past.length&&!wrong.length
+ const body=[learnerLine(),past.length?'MY LAST SET: '+(past.length-wrong.length)+' of '+past.length+' right.'+wrong.slice(0,2).map(q=>' Missed: '+q.prompt+' Right: '+q.key+'.').join(''):'','MY RECENT MISTAKES',
+  ...rows.map(q=>'- '+(q.gap?'':'(facts) ')+q.topic+': '+q.prompt.slice(0,120)+(q.chose?' I chose: '+q.chose.slice(0,50)+'.':'')+' Right: '+String(q.key).slice(0,60))].filter(Boolean).join('\n')
+ const made=weakParse(await send(body,'Find the pattern in my mistakes. I need more detail than usual, in exactly this form, one per line and nothing else:\nTIP: what I mix up and the exact rule, in 2 or 3 short sentences. Talk as if I am 10. No grammar terms. For lines marked (facts), say only what is in my list.'+
+  (gaps?'\nThen 6 lines:\nQ: Danish sentence with one ___ | right words | wrong words | other wrong words | why, in one short easy sentence\nTest the same rules as my mistakes, most for the topic I miss most. Skip lines marked (facts). Write new everyday sentences at my level'+(perfect?', a little harder than before':'')+'. Sentences and choices are in Danish. Only one choice may be correct Danish in the gap. Wrong choices are typical mistakes.':'')),
+  new Set([...rows,...past].map(q=>normDA(q.prompt))))
+ if(!gaps)made.items=[]
+ if(!made.items.length)return made
+ // Without this second look the new questions stay out, and the explanation is still worth showing.
+ try{
+  const sheet=made.items.map((q,i)=>(i+1)+'. '+q.prompt+' '+q.choices.map((c,j)=>'ABC'[j]+') '+c).join(' ')).join('\n')
+  made.items=weakAgree(await send(sheet,'Check this Danish test. For each number, write every letter that gives correct, natural Danish in the gap. If two fit, write both. If none fits, write 0. One line for each number and nothing else, like this:\n1: B'),made.items)
+ }catch(e){if(owner!==epoch)throw e;made.items=[]}
+ return made
+}
+function weakCard(){
+ const rows=weakSpots()
+ if(!rows.length)return ''
+ return '<section class="panel body focusBox"><div class=eyebrow>Made for you</div><h2>Strengthen my weak spots</h2><p>Liv looks at your latest mistakes, explains the rule in easy words and makes new questions for you.</p><p class=small>'+weakTopics(rows).slice(0,3).map(([t,n])=>esc(t)+' · '+n+' missed').join('<br>')+'</p>'+btn('Strengthen my weak spots',"livRound('weak')",'primary')+(user?'<p class=small>A new set uses up to 2 AI messages.</p>':'')+'</section>'
+}
 // Three short questions on a page of their own: #round, #round/missed for the ones to try again, and #round/values,
-// #round/history and #round/residence for the official tests. A round under way waits until the learner comes back.
+// #round/history and #round/residence for the official tests, and #round/weak for the set made from the latest mistakes. A round under way waits until the learner comes back.
 const roundNames=['values','history','residence']
 let rounds={}
 function livRound(kind=''){
  const g=roundNames.indexOf(kind)
- if(g<0&&kind!=='missed')kind=''
+ if(g<0&&kind!=='missed'&&kind!=='weak')kind=''
  if(kind==='missed'&&!livMissed().length)kind=''
  address('round'+(kind&&'/'+kind))
  if(rounds.owner!==epoch)rounds={owner:epoch}
  const begin=items=>{rounds[kind]={items,step:0,right:0,wrong:[],done:false};draw()}
  const fresh=()=>begin(g>=0?livCivicQueue(g):kind==='missed'?livMissed().slice(0,6).map(code=>livQuestion(code,true)):livDrillQueue(livPlan()))
  const page=body=>coursePage('<div class="chartCoach formCoach"><div class="row wrap between">'+(g>=0?btn('← Citizenship &amp; residence','livCivics()','soft compact'):btn('← Review',"route('review')",'soft compact'))+'</div><section class="panel body">'+body+'</section></div>',g>=0?'practice':'review')
- const askButton=()=>db.livHidden?'':btn('Ask Liv about this','','soft','id=askLiv')
+ const askButton=()=>db.livHidden?'':btn(kind==='weak'?'Explain it another way':'Ask Liv about this','','soft','id=askLiv')
  function bindAsk(q,pick){
   const b=$('#askLiv')
-  if(b)b.onclick=()=>companion.ask(q.prompt+' · Correct: '+q.key+(pick&&pick!==q.key?' · I chose: '+pick:'')+' · '+q.why,'Explain the correct answer and the Danish wording, with one more example.')
+  if(b)b.onclick=()=>companion.ask(q.prompt+' · Correct: '+q.key+(pick&&pick!==q.key?' · I chose: '+pick:'')+' · '+q.why,kind==='weak'?'Explain this rule in a new way, with a tiny story or a picture in words. Then give one more Danish example.':'Explain the correct answer and the Danish wording, with one more example.')
+ }
+ // The set is made once. Leaving the page does not stop it, and it waits here for the learner.
+ async function prepare(past=[]){
+  const owner=epoch,rows=weakSpots(),s=rounds.weak={items:[],step:0,right:0,wrong:[],done:false,rows,stage:rows.length?'wait':'none'}
+  draw()
+  if(!rows.length)return
+  let made={tip:'',items:[]},note=''
+  if(!user)note='Log in and Liv can explain the pattern and make new questions. Until then, practise with Danskdag’s own.'
+  else try{made=await weakMake(rows,past);if(!made.items.length&&rows.some(q=>q.gap))note='None of the new AI questions passed the check this time.'}catch(e){note=(e.name==='Error'?e.message:'Connection interrupted.')+' You can still practise with Danskdag’s own questions.'}
+  if(owner!==epoch||rounds.weak!==s)return
+  Object.assign(s,{stage:'intro',tip:made.tip,made:made.items.length,note,items:[...made.items,...livDrillQueue(livPlan())]})
+  if(main.querySelector('#weakWait'))draw()
+ }
+ function weakPage(s){
+  const topics='<p>'+weakTopics(s.rows).slice(0,4).map(([t,n])=>'<strong>'+esc(t)+'</strong> · '+n+' missed').join('<br>')+'</p>'
+  if(s.stage==='none'){
+   s.done=true
+   return page('<div class=eyebrow>Made for you</div><h1>No weak spots yet</h1><p>'+(db.livOff?'Answer tracking is off, so Liv can’t see your mistakes. Turn on “Track checked answers” in Settings.':'Answer a few questions first. Liv uses your mistakes to make practice for you.')+'</p>'+(db.livOff?btn('Settings','mode()','primary'):btn('Try 3 questions','livRound()','primary')))
+  }
+  if(s.stage==='wait')return page('<div id=weakWait role=status><div class=eyebrow>Made for you</div><h1>Liv is looking at your mistakes…</h1>'+topics+'<p>Liv finds the pattern, writes new questions and checks them. This can take up to a minute.</p></div>')
+  page('<div class=eyebrow>Made for you</div><h1>Your weak spots</h1>'+topics+
+   (s.tip?'<div class=reading><strong>What Liv sees</strong><p>'+esc(s.tip)+'</p></div>':'')+(s.note?'<p role=status>'+esc(s.note)+'</p>':'')+
+   '<p>'+(s.made?s.made+(s.made===1?' new question':' new questions')+' made by AI, then '+(s.items.length-s.made)+' from Danskdag. The AI checked its own questions, but it can still make mistakes.':s.items.length+' questions from Danskdag on your weak spots.')+'</p>'+
+   '<div class="row wrap gap">'+btn('Start · '+s.items.length+' questions','','primary','id=weakGo')+(!user?btn('Log in','account()'):s.tip&&!db.livHidden?btn('Explain it another way','','soft','id=weakWhy'):'')+'</div>')
+  $('#weakGo').onclick=()=>{s.stage='';draw()}
+  const why=$('#weakWhy')
+  if(why)why.onclick=()=>companion.ask('My weak spots: '+weakTopics(s.rows).slice(0,3).map(([t])=>t).join(', ')+'. You told me: '+s.tip,'Explain this in a new way, with a tiny story or a picture in words. Then give one more Danish example.')
  }
  function draw(){
-  const s=rounds[kind],q=s.items[s.step],n=s.items.length
+  const s=rounds[kind]
+  if(s.stage)return weakPage(s)
+  const q=s.items[s.step],n=s.items.length
   if(!q){
    s.done=true
    page(`<div class=eyebrow>Round complete</div><h1>${s.right===n?'Flot klaret! ':''}${s.right} / ${n} correct</h1>
-   <p>${s.wrong.length?'Have another go at these.'+(db.livOff?'':' Wrong answers are kept in Review too.'):'You got every question right. Ready for another round?'}</p>
+   <p>${s.wrong.length?'Have another go at these.'+(kind==='weak'?' Questions made by AI are extra practice and stay out of your history.':db.livOff?'':' Wrong answers are kept in Review too.'):'You got every question right. Ready for another round?'}</p>
    ${s.wrong.map(v=>'<p class=reading lang=da>'+esc(v.links?v.prompt+' · '+v.key:v.prompt.replace('___',v.key))+'</p>').join('')}
-   <div class="row wrap gap">${s.wrong.length?btn('Retry missed · '+s.wrong.length,'','primary','id=roundAgain'):''}${btn('New round','',s.wrong.length?'soft':'primary','id=roundNew')}${s.wrong.length===1?askButton():''}</div>`)
+   <div class="row wrap gap">${s.wrong.length?btn('Retry missed · '+s.wrong.length,'','primary','id=roundAgain'):''}${btn(kind==='weak'?'Make a new set':'New round','',s.wrong.length?'soft':'primary','id=roundNew')}${s.wrong.length===1?askButton():''}</div>`)
    if(s.wrong.length){$('#roundAgain').onclick=()=>begin(s.wrong.map(v=>({...v,repeat:true,choices:mixWords(v.choices)})));bindAsk(s.wrong[0])}
-   $('#roundNew').onclick=()=>{if(kind==='missed'&&!livMissed().length)return livRound();fresh()}
+   $('#roundNew').onclick=()=>{if(kind==='weak')return prepare(s.items.filter(v=>v.ai).map(v=>({prompt:v.prompt,key:v.key,ok:!s.wrong.includes(v)})));if(kind==='missed'&&!livMissed().length)return livRound();fresh()}
    return
   }
-  page(`<div class=eyebrow>${q.source?'Original practice · '+q.source:'Original practice'} · ${s.step+1} / ${n}</div>${meter(s.step,n)}
+  page(`<div class=eyebrow>${q.ai?'Made for you by AI':q.source?'Original practice · '+q.source:'Original practice'} · ${s.step+1} / ${n}</div>${meter(s.step,n)}
   <p class=gap>${esc(q.topic)}${q.repeat?' · Try again':''}</p><h1 lang=da data-liv-topic="${esc(q.prompt)}">${esc(q.prompt)}</h1>
   <div id=roundChoices lang=da>${q.choices.map(choice=>'<button class=roundChoice>'+esc(choice)+'</button>').join('')}</div>
   <div id=roundResult role=status></div><div class="row wrap gap" id=roundNext>${btn('Skip','','soft','id=roundSkip')}</div>`)
@@ -2034,8 +2130,8 @@ function livRound(kind=''){
  function answer(at){
   const s=rounds[kind],q=s.items[s.step],pick=q.choices[at],ok=pick===q.key
   if(ok)s.right++;else s.wrong.push(q)
-  if(at>=0){
-   livMark(q.code,ok,q.options?q.options.indexOf(pick):q.code.startsWith('form:')&&!ok?0:-1,true)
+  if(at>=0&&q.code){
+   livMark(q.code,ok,q.options?q.options.indexOf(pick):ok?-1:q.code.startsWith('form:')?0:livPractice[+q.code.split(':')[1]].indexOf(pick,3)-2,true)
    if(!db.livOff)save()
    syncReviewTab()
   }
@@ -2052,7 +2148,7 @@ function livRound(kind=''){
   $('#roundGo').onclick=draw;$('#roundGo').focus({preventScroll:true})
   $('#roundGo').scrollIntoView({block:'nearest'})
  }
- if(rounds[kind]&&!rounds[kind].done)draw();else fresh()
+ if(rounds[kind]&&!rounds[kind].done)draw();else if(kind==='weak')prepare();else fresh()
 }
 let companion=null
 function mountLiv(){
@@ -2217,6 +2313,8 @@ function mountLiv(){
     const b=document.createElement('button')
     b.type='button';b.dataset.starter=name;b.textContent=label;b.onclick=()=>prep(text);starters.append(b)
    }
+   const weak=document.createElement('button')
+   weak.type='button';weak.dataset.starter='weak';weak.textContent='Strengthen my weak spots';weak.onclick=()=>{close();livRound('weak')};starters.prepend(weak)
    hello.starters=starters
    box.append(part('[role=log]'),hello,part('[role=status]'),part('.chatCompose'),foot)
    host.replaceChildren(box)
@@ -2251,7 +2349,7 @@ function mountLiv(){
    '<small class=livPrivacy>'+(user?'Each message uses your allowance and goes to Mindgarden and its AI provider, with this exercise, your course level, a summary of your week and up to four earlier exchanges. ':'')+'AI can make mistakes.</small>'
   hello.querySelector('.livPrivacy').before(hello.starters)
   const show=(name,on)=>hello.starters.querySelector(name).hidden=!on
-  show('[data-example]',topic);show('[data-hint]',week.total);show('[data-starter=mistake]',week.miss);show('[data-starter=plan]',true)
+  show('[data-example]',topic);show('[data-hint]',week.total);show('[data-starter=mistake]',week.miss);show('[data-starter=weak]',weakSpots().length);show('[data-starter=plan]',true)
   hello.starters.classList.toggle('guest',!user)
   hello.scrollTop=0
  }
@@ -2392,6 +2490,7 @@ function livChoice(code,index){
  if(kind==='exam')return bank[a]?.[b]?.choices[index]||''
  if(kind==='civic')return livCivicRows[a]?.[5][index]||''
  if(kind==='form'&&index===0)return formRows[a]?.[3]||''
+ if(kind==='coach'&&index>0)return livPractice[a]?.[2+index]||''
  return ''
 }
 function livMark(code,ok,index=-1,fromCoach=false){
@@ -4830,7 +4929,7 @@ if(v==='exams')html=`${guideShortcuts()}<h1>Exam room</h1><p>Choose an adapted p
 if(v==='review'){
 // What is ready comes first. "Nothing to review" shows only when it is true of everything.
 const first=firstReview(),ready=first+playReview()+wordReview()+writtenReview()+courseReview(),exam=examMistakes()
-html=`<h1>Review</h1>${ready}${ready&&!Object.keys(db.errors).length?'':exam}${first?'':shortPractice()}${reviewAttempts()}`
+html=`<h1>Review</h1>${weakCard()}${ready}${ready&&!Object.keys(db.errors).length?'':exam}${first?'':shortPractice()}${reviewAttempts()}`
 }
 if(v==='progress')html=`<h1>Your progress</h1>${livTile()}<div class="panel body"><h2>Level ${1+Math.floor(xp()/200)} · ${xp()} XP</h2>${meter(xp()%200,200)}<div class=resultbox><div class=metric><strong>${200-xp()%200}</strong><small>XP to level ${2+Math.floor(xp()/200)}</small></div><div class=metric><strong>${Object.keys(db.mastered).length}</strong><small>Solved</small></div><div class=metric><strong>${Object.keys(db.wins).length}</strong><small>Badges</small></div></div>${Object.keys(db.wins).map(n=>`<div class="row gap">${icon('cup')} ${names[n]}</div>`).join('')}</div><div class="panel body"><h2>Written course</h2><p>${Object.keys(study().done).length} / 72 lessons · ${Object.values(study().tests).filter(t=>t>=5).length} / 24 tests passed</p>${meter(Object.keys(study().done).length,72)}${btn('Open course','courses()','soft gap')}</div>${playProgress()}${progressDetail()}${attemptList(3)}<p class=small>${user?'Cloud progress · drafts stay on this device':'Log in to sync progress across devices.'}</p>`
 let heading=html.match(/<h1>(.*?)<\/h1>/)[1]
