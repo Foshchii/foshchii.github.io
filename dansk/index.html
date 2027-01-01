@@ -305,11 +305,13 @@ button:disabled{cursor:default}
 button:focus-visible,.replySetting select:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 .nativeGroup>div{display:contents}.nativeGroup button{text-transform:none}
 .nativeNotice{display:block;margin-top:8px}
-.nativeAsk h2{margin:0 0 4px;padding-right:44px;overflow-wrap:anywhere}
+.nativeAsk{outline:none}.nativeAsk h2{margin:0 0 4px;padding-right:44px;overflow-wrap:anywhere}
 .nativeChoices{display:grid;gap:12px;margin-top:20px}
 .nativeChoices .action{display:grid;gap:4px;text-align:left;padding:16px 18px;white-space:normal}
 .nativeChoices b{font-size:19px}
 .nativeChoices span{font-weight:400;font-size:15px;line-height:1.45}
+.modeBar>*,.askNow{overflow-wrap:break-word}
+:lang(uk) .sheetItem .askNow span{display:none}
 .nativeLost{margin:0;padding:10px 16px;text-align:center;background:var(--soft);color:var(--fg)}
 .replySetting{display:grid;gap:8px;margin:22px 0 8px;padding-top:18px;border-top:1px solid var(--line);font-weight:650}
 .replySetting select{padding:12px 14px;min-height:46px;color:var(--fg);background:var(--faint);border:1px solid var(--line);border-radius:12px;font-size:16px}
@@ -1341,7 +1343,7 @@ function mode(){
 
 // The switch in Settings and in the login window. The names are written in their own language.
 function nativePicker(more=false){
- return (more?'<h3>Your native language</h3>':'')+'<div class="themeGroup nativeGroup" role=group aria-label="Your native language"><div translate=no>'+Object.entries(nativeLanguages).map(([v,l])=>`<button type=button lang=${v} aria-pressed="${v===native}" class="${v===native?'on':''}" onclick="nativeSet('${v}')">${l.name}</button>`).join('')+'</div></div>'+(more?'<small>Explanations, menus and AI replies use this language. Your progress stays the same when you switch.</small>'+nativeNotice():'')
+ return (more?'<h3 class=gap>Your native language</h3>':'')+'<div class="themeGroup nativeGroup" role=group aria-label="Your native language"><div translate=no>'+Object.entries(nativeLanguages).map(([v,l])=>`<button type=button lang=${v} aria-pressed="${v===native}" class="${v===native?'on':''}" onclick="nativeSet('${v}')">${l.name}</button>`).join('')+'</div></div>'+(more?'<small>Explanations, menus and AI replies use this language. Your progress stays the same when you switch.</small>'+nativeNotice():'')
 }
 const nativeNotice=()=>window.danskdagLang?.notice?`<small class=nativeNotice lang=${native} translate=no>${danskdagLang.notice}</small>`:''
 // The choice is kept on this device, and with its time in the record that is open, so that the newest choice counts when
@@ -1349,7 +1351,11 @@ const nativeNotice=()=>window.danskdagLang?.notice?`<small class=nativeNotice la
 function nativeSet(code){
  if(db.native!==code||!user){db.native=code;db.nativeAt=Date.now();save()}
  localStorage.setItem('danskdag.native',code)
- if(code!==native&&navigator.onLine!==false)return location.reload()
+ if(code!==native&&navigator.onLine!==false){
+  // Someone who was on the way to the login finds it open again.
+  if(!user&&dialog.open&&dialog.querySelector('#email,.nativeAsk'))sessionStorage.setItem('danskdag.loginNext','1')
+  return location.reload()
+ }
  if(code!==native)toast('Your choice is saved. The page changes language the next time you open it with a connection.')
  if(dialog.querySelector('.nativeAsk'))dialog.close()
 }
@@ -1359,8 +1365,6 @@ function nativeAsk(then){
  let chosen=false
  dialog.querySelectorAll('[data-native]').forEach(b=>b.onclick=()=>{
   chosen=true
-  // After a reload the login window opens again by the same address.
-  if(then&&b.dataset.native!==native)history.replaceState(null,'','#join')
   nativeSet(b.dataset.native)
  })
  dialog.addEventListener('close',function done(){
@@ -1371,6 +1375,7 @@ function nativeAsk(then){
   then?.()
  })
  if(!dialog.open)dialog.showModal()
+ const first=dialog.querySelector('.nativeAsk');first.tabIndex=-1;first.focus()
 }
 // An invitation opens the login window. Someone who hasn't said what their native language is gets that question first.
 function joinOpen(){if(user||localStorage.getItem('danskdag.native'))account();else nativeAsk(account)}
@@ -1691,6 +1696,7 @@ first.tabIndex=first.id?0:-1;first.focus()
 }
 // Someone who arrives without a login is asked once a visit. Closing the window means going on without an account.
 function offerLogin(){
+ if(sessionStorage.getItem('danskdag.loginNext')){sessionStorage.removeItem('danskdag.loginNext');if(!user&&!dialog.open)return account()}
  if(user||connecting||away==='unreachable'||dialog.open||r?.end||sessionStorage.getItem('danskdag.asGuest'))return
  dialog.addEventListener('close',()=>sessionStorage.setItem('danskdag.asGuest','1'),{once:true})
  if(Object.keys(localStorage).some(k=>k.startsWith('danskdag.profile.')))return account(true)
@@ -3411,7 +3417,7 @@ function danishDay(now=new Date()){
  const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Copenhagen',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now)
  return ['year','month','day'].map(k=>parts.find(p=>p.type===k).value).join('-')
 }
-const planDate=day=>new Date(day).toLocaleDateString(nativeLocale,{timeZone:'UTC',day:'numeric',month:'short'})
+const planDate=day=>new Date(day).toLocaleDateString(nativeLocale,{timeZone:'UTC',day:'numeric',month:'short'}).replace(/ /g,native==='en'?' ':' ')
 function examDates(key,term){
  const t=examTerms[term],language=!!t[key]
  const events=[

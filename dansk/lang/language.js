@@ -31,9 +31,11 @@ window.danskdagLanguage=(code,options={})=>{
  }
  // A text can come with an arrow or a tick, or hold several parts with a dot between them, or several sentences.
  function core(s){
+  if(exact.has(s))return exact.get(s)
+  const m=/^([←↑↓✓✗×＋+•·\s]*)([^]*?)([\s→↗↓↑✓›·]*)$/u.exec(s)
+  if(m&&(m[1]||m[3])&&exact.has(m[2]))return m[1]+exact.get(m[2])+m[3]
   let found=whole(s)
   if(found!==undefined)return found
-  const m=/^([←↑↓✓✗×＋+•·\s]*)([^]*?)([\s→↗↓↑✓›·]*)$/u.exec(s)
   if(m&&(m[1]||m[3])&&m[2]){found=whole(m[2]);if(found!==undefined)return m[1]+found+m[3];if(m[2]!==s&&m[2]){const inner=parts(m[2]);if(inner!==undefined)return m[1]+inner+m[3]}}
   if(/[^.][.:]$/.test(s)){found=whole(s.slice(0,-1));if(found!==undefined)return found+s.at(-1)}
   return parts(s)

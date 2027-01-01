@@ -1,6 +1,6 @@
 # wf.py <uk|all> : writes the workflow for the temporary branch
 import sys
-uk=['joining.mjs . '+s for s in ('phone','tablet','computer')]+[f'layout.mjs . {w}:{i}/2' for w in (320,390,820,1280) for i in (0,1)]+['layout.mjs . 1024:0/1','layout.mjs . 390:0/1:dark']
+uk=['joining.mjs . '+s for s in ('phone','tablet','computer')]+[f'layout.mjs . {w}:{i}/2' for w in (320,360,390,820,1280) for i in (0,1)]+['layout.mjs . 1024:0/1','layout.mjs . 390:0/1:dark']
 uk+=[f'do.mjs . {s}:{g}' for s in ('phone','tablet','computer') for g in ('lesson','tests','quiz','talk','forms','words','harbour','papers')]
 press=[f'press.mjs . {w}:{i}/{n} 11' for w,n in (('practised',5),('desk',4),('member',4),('owner',2),('new',2)) for i in range(n)]
 uk+=press+['random.mjs . 1 5','random.mjs . 2 5']
@@ -40,7 +40,7 @@ jobs:
         part: '''+q(parts)+'''
     steps:
 '''+steps+end
-if len(sys.argv)<3: out+='''  webkit:
+if len(sys.argv)<3 or 'webkit' in sys.argv[2]: out+='''  webkit:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     strategy:
