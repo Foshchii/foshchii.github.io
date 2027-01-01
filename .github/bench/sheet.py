@@ -16,5 +16,6 @@ def sheet(files,name,w,per,maxh):
 if fs:
     wide=Image.open(fs[0]).width
     narrow=wide<=860
-    sheet(fs,sys.argv[1]+'-view',330 if narrow else 640,5 if narrow else 3,900)
-    sheet(full,sys.argv[1]+'-full',330 if narrow else 640,5 if narrow else 2,1900)
+    A=os.path.basename(fs[0]).split('-')[0]
+    sheet(fs,A+'-view',330 if narrow else 640,5 if narrow else 3,900)
+    sheet(full,A+'-full',330 if narrow else 640,5 if narrow else 2,1900)

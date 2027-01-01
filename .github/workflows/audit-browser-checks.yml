@@ -12,13 +12,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [beginner, returning, back, cover]
+        part: ["after.mjs . beginner", "after.mjs . returning", "after.mjs . back", "after.mjs . links", "after.mjs . lesson", "after.mjs . keyboard", "after.mjs . play", "after.mjs . cover", "after.mjs . scan", "old29.mjs ."]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: 22
       - run: mkdir bench && echo '{"private":true}' > bench/package.json && npm install --prefix bench playwright-core@1.56.1 axe-core@4.10.3
-      - run: node .github/bench/walk.mjs . ${{ matrix.part }}
-      - run: python3 -m pip -q install pillow && python3 .github/bench/pics.py
+      - run: node .github/bench/${{ matrix.part }}
+      - run: python3 -m pip -q install pillow && python3 .github/bench/sheet.py x
         if: always()
