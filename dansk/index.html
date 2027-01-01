@@ -2711,26 +2711,29 @@ function wordBuilder(box,{words,bank=words.map((_,n)=>n),order=[],label='Your se
   edge()
  }
  // Where the word would land: the place in the sentence that ends up nearest to the word being dragged, or null outside
- // the sentence. It lays the words out in rows for each place, so the answer never depends on what is moving right now.
+ // the sentence. It lays the words out in rows for each place, so the answer doesn't depend on what is moving right now.
  function landing(){
   const r=line.getBoundingClientRect(),css=getComputedStyle(line),px=name=>parseFloat(css[name])||0
   if(drag.py<r.top-24||drag.py>r.bottom+12||drag.px<r.left-40||drag.px>r.right+40)return null
-  const {n,h,wide}=drag,others=order.filter(x=>x!==n),room=line.clientWidth-px('paddingLeft')-px('paddingRight')
+  const {n,h,wide}=drag,others=order.filter(x=>x!==n),room=line.clientWidth-px('paddingLeft')-px('paddingRight'),gap=px('columnGap')
   const cx=drag.px-drag.dx+wide[n]/2-r.left-line.clientLeft-px('paddingLeft'),cy=drag.py-drag.dy-r.top-line.clientTop-px('paddingTop')
   const off=(x,row)=>Math.hypot(cx-x,2.5*(cy-row*(h+px('rowGap'))))
   let best=0,near=Infinity
   for(let at=0;at<=others.length;at++){
-   let x=0,row=0
-   for(const word of [...others.slice(0,at),n]){
-    const end=x
+   const spots=[];let x=0,row=0
+   for(const word of [...others.slice(0,at),n,...others.slice(at)]){
     if(x&&x+wide[word]>room+1){x=0;row++}
-    if(word===n){
-     // The start of a row is also the end of the row above.
-     const away=Math.min(off(x+wide[n]/2,row),!x&&row?off(Math.min(end+wide[n]/2,room),row-1):Infinity)
-     if(away<near-.5){near=away;best=at}
-    }
-    x+=wide[word]+px('columnGap')
+    spots.push({mid:x+wide[word]/2,end:x+wide[word],row})
+    x+=wide[word]+gap
    }
+   const me=spots[at],before=spots[at-1],after=spots[at+1]
+   let away=off(me.mid,me.row)
+   // The end of one row and the start of the next are the same place.
+   if(before?.row<me.row&&cx>before.mid)away=Math.min(away,6+off(Math.min(before.end+gap+wide[n]/2,room),before.row))
+   if(after?.row>me.row&&cx<after.mid)away=Math.min(away,6+off(wide[n]/2,after.row))
+   if(before?.row===me.row&&cx<before.mid||after?.row===me.row&&cx>after.mid)away+=60
+   if(at===drag.at)away-=4
+   if(away<near-.5){near=away;best=at}
   }
   return best
  }
@@ -4057,7 +4060,8 @@ async function playRoute(path){
  view=/^(l\d|t\d|twist)/.test(path)?'practice':'play'
  nav();playing=true;scrollTo(0,0)
  if(!game){
-  const load=()=>gameTries?import('./lillevig/game.js?'+gameTries):import('./lillevig/game.js')
+  // Change the number when this page and game.js change together, so that a browser never mixes an old one with a new one.
+  const load=()=>import('./lillevig/game.js?v=3'+(gameTries?'.'+gameTries:''))
   main.innerHTML='<div class="page study"><div class="panel body" role=status><p>Opening the harbour…</p></div></div>'
   try{game=await (gameLoad??=load().then(m=>m.createGame(gameHost)))}
   catch{

@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: ["after.mjs . order", "old29.mjs . layout light", "old29.mjs . layout dark", "after.mjs . chat", "after.mjs . wchat"]
+        part: ["after.mjs . order", "after.mjs . worder", "after.mjs . play", "after.mjs . chat"]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

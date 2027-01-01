@@ -9,6 +9,8 @@
 const file = name => new URL(name, import.meta.url);
 
 export async function createGame(host) {
+// A page that was open before the sentence builder came has none to lend: load it again, once.
+if (!host.words && !sessionStorage.getItem("lillevig.fresh")) { sessionStorage.setItem("lillevig.fresh", "1"); location.reload(); }
 const [data, sprite] = await Promise.all(["content.json", "art.svg"].map(async name => {
   const reply = await fetch(file(name));
   if (!reply.ok) throw new Error(name + " did not load");
