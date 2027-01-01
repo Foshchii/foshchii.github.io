@@ -348,18 +348,21 @@ button:focus-visible,.replySetting select:focus-visible{outline:3px solid var(--
 #toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translate(-50%,20px);z-index:95;width:max-content;max-width:min(560px,calc(100vw - 32px));padding:13px 20px;border-radius:16px;background:#213054;color:#fff;box-shadow:0 10px 30px #0005;font-size:15px;line-height:1.45;opacity:0;visibility:hidden;transition:opacity .2s,transform .2s,visibility 0s .2s}
 #toast.on{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity .2s,transform .2s}
 @media(prefers-reduced-motion:reduce){#toast,#toast.on{transition:none}}
+/* At the top while a chat is open, so that it never lies on the message box. */
+#toast.up{top:max(12px,env(safe-area-inset-top));bottom:auto}
 #loginBar{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:center;gap:10px 18px;min-height:48px;padding:5px max(16px,env(safe-area-inset-left));background:#ffc043;color:#2a1c00;box-shadow:0 1px 0 #0002}
 #loginBar[hidden]{display:none}
 #loginBar p{margin:0;font-size:14.5px;line-height:1.3}
 #loginBar strong{font-weight:800}
 #loginBar .brief{display:none}
-#loginBar button{flex:none;min-height:36px;padding:7px 18px;border-radius:10px;background:#2a1c00;color:#fff;font-weight:750;font-size:14.5px}
+#loginBar button{flex:none;min-height:40px;padding:8px 18px;border-radius:10px;background:#2a1c00;color:#fff;font-weight:750;font-size:14.5px}
 #loginBar button:hover{background:#4a3200}
 #loginBar button:focus-visible{outline:3px solid #2a1c00;outline-offset:2px}
 #loginBar[data-kind=ended]{background:#ff9d80;color:#3a0d00}
 .loggedOut{scroll-padding-top:58px}
 .aiLogin{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:10px 0;padding:12px 14px;border-radius:14px;background:#ffc04333;border:1px solid #ffc043}
 .aiLogin p{margin:0;font-size:14.5px}
+.aiLogin .action{min-height:44px;padding-inline:20px}
 .stayNote{display:block;margin:-6px 0 10px 24px}
 @media(max-width:650px){#loginBar{justify-content:space-between;min-height:46px;padding:4px 12px}#loginBar .long{display:none}#loginBar .brief{display:block;font-size:12.5px}#loginBar p{font-size:14px;line-height:1.25}}
 #syncSaid:not(:empty){margin:12px 0 0}
@@ -1334,7 +1337,7 @@ function state(msg){status=msg;let el=$('#account');if(el){el.innerHTML=user?'<i
 const loginWords={
  guest:['Not logged in','Your progress stays on this device, and the AI can’t answer.','Progress stays on this device','Log in','account()'],
  ended:['Your login has ended','Your answers wait on this device until you log in again.','Answers wait on this device','Log in again','account()'],
- unreachable:['No connection to your account','Your answers wait on this device.','Answers wait on this device','Try again','rejoin(true)']
+ unreachable:['No connection','Your account can’t be reached. Your answers wait on this device.','Answers wait on this device','Try again','rejoin(true)']
 }
 function loginBar(){
  const bar=document.getElementById('loginBar')
@@ -1490,7 +1493,7 @@ localStorage.setItem(localKey,JSON.stringify(db))
 localStorage.setItem(localKey+'.rev',revision)
 connecting=false;state('Synced')
 dialog.close();if(redraw)returnTo(place);companion?.update();reopenChat(place);if(view==='map')companion?.greet(true)
-if(fresh)toast('You are logged in as '+u.email+'. '+(added?'The progress from this device is now in your account.':'Your progress is loaded.'))
+if(fresh)toast('You are logged in as '+u.email+'. '+(added?'The progress from this device is now in your account.':'Your progress is loaded.'),place?.chat!=null||place?.asking>=0)
 if(dirty)save();if(inviteRequested&&isInviteOwner)showInvites();inviteRequested=false
 }
 // Where the learner is, with what they have typed, so that logging in brings them back to the same exercise.
@@ -1574,22 +1577,26 @@ function syncProblem(e){
 function tellSync(kind,text){const out=$('#syncSaid');if(out){out.className=kind?'note '+kind:'small';out.textContent=text}}
 // One line at the foot of the page, for what happens without a window of its own.
 let toastTimer
-function toast(text){
+function toast(text,up=false){
  const box=document.getElementById('toast');clearTimeout(toastTimer)
- box.textContent=text;box.classList.add('on');toastTimer=setTimeout(()=>box.classList.remove('on'),6000)
+ box.textContent=text;box.classList.toggle('up',up);box.classList.add('on');toastTimer=setTimeout(()=>box.classList.remove('on'),6000)
 }
 function account(welcome=false){
 const points=user?null:guestWork()
 dialog.innerHTML=exitBtn+(user?`<h2>Your account</h2>${isInviteOwner?btn('Manage invitations','showInvites()','primary gap'):''}<p class=small>AI is included with your approved account. No separate code is needed.</p><p class=gap>${esc(user.email)}</p><p id=state class=tag>${status}</p><p class="small gap">Answers, mistakes, XP and results sync to your Mindgarden account. Writing drafts stay on this device.</p>${btn('Sync now','manualSync()','primary','id=syncNow')}<p id=syncSaid role=status></p>${btn('Log out','logout()','soft gap','id=logoutNow')}<div id=err role=alert></div>`:`<h2>${welcome===true?'Welcome back. You are logged out':away==='ended'?'Your login has ended':'Log in to Danskdag'}</h2><p>${welcome===true||away?'Log in to see your progress and use the AI.':'Use the Mindgarden email that received your invitation.'} ${away?'Your answers wait on this device.':'Logged out, your progress stays on this device, and the AI can’t answer.'}</p><form method="post" onsubmit="authenticateLearner(event)"><label for=email>Email</label><input id=email name=email autocapitalize=none spellcheck=false type=email autocomplete=username required><label for=pw>Password</label><input id=pw name=password type=password autocomplete=current-password required><label><input type=checkbox onchange="document.getElementById('pw').type=this.checked?'text':'password'"> Show password</label><label><input type=checkbox id=stay checked> Keep me logged in on this device</label><small class=stayNote>Untick it on a shared computer.</small>${points===null?'':`<label><input type=checkbox id=import checked> Add the progress made on this device without an account${points?' · '+points+' XP':''}</label>`}<p id=err role=alert></p><div class="row wrap gap"><button class="action primary" id=signButton>Log in</button>${btn(away?'Not now':'Continue without an account','dialog.close()','link','type=button')}</div></form><details class="gap" ${welcome===true||away?'':'open'}><summary style="cursor:pointer;font-weight:700">Invited for the first time or forgot your password?</summary><p>For a new invitation, register in Mindgarden with the invited email, confirm it and log in here within seven days. Existing users can choose Forgot password in Mindgarden.</p><a class="action soft" href="https://mindgarden.foshchii.com/" rel="noopener noreferrer" target="_blank">Open Mindgarden ↗</a></details>`)
 if(!dialog.open)dialog.showModal()
+if(user)return
+// On a phone, the keyboard comes up only once the learner has asked for the form.
+const first=welcome===true&&matchMedia('(pointer:coarse)').matches?$('dialog h2'):$('#email')
+first.tabIndex=first.id?0:-1;first.focus()
 }
 // Someone who arrives without a login is asked once a visit. Closing the window means going on without an account.
 function offerLogin(){
  if(user||connecting||away==='unreachable'||dialog.open||r?.end||sessionStorage.getItem('danskdag.asGuest'))return
  dialog.addEventListener('close',()=>sessionStorage.setItem('danskdag.asGuest','1'),{once:true})
  if(Object.keys(localStorage).some(k=>k.startsWith('danskdag.profile.')))return account(true)
- dialog.innerHTML=exitBtn+'<h2>Log in to keep your progress</h2><p>Without an account, your progress stays on this device, and the AI can’t answer.</p><div class="row wrap gap">'+btn('Log in','account()','primary','id=offerLogin')+btn('Continue without an account','dialog.close()','link')+'</div><p class="small gap">Accounts are by invitation.</p>'
- dialog.showModal()
+ dialog.innerHTML=exitBtn+'<h2>Log in to keep your progress</h2><p>Logged in, you can use the AI, and your progress is saved across your devices.</p><div class="row wrap gap">'+btn('Log in','account()','primary','id=offerLogin')+btn('Continue without an account','dialog.close()','link')+'</div><p class="small gap">Accounts are by invitation.</p>'
+ dialog.showModal();$('#offerLogin').focus()
 }
 // Questions for someone who has just arrived. They come one after the other, each when the window before it is closed,
 // so add a new one to this list instead of opening it on its own.
