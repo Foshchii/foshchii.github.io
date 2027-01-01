@@ -24,7 +24,8 @@ and invisible until someone hits them on the live site:
     browser draws a screen (see check_guitar.mjs)
   - the Guitar Academy's offline worker (guitar/sw.js) out of date with its
     files, which would keep installed apps on the old version
-  - the Lillevig pilot (dansk/lillevig/index.html) out of date with its sources
+  - Lillevig's stories and lesson games in Danskdag: content that does not match the
+    course, or a recording that is missing
 """
 
 import json
@@ -45,7 +46,8 @@ import stamp_backend_version  # noqa: E402
 
 ROOT = build_feed.ROOT
 SITE = build_feed.SITE
-# The practice lab and the Lillevig pilot have a robots noindex directive and are intentionally omitted from the sitemap.
+# The practice lab and Lillevig's old address, which forwards to Danskdag, have a robots noindex directive and are
+# intentionally omitted from the sitemap.
 NOT_INDEXED = {"404.html", "ad0-e606/index.html", "dansk/lillevig/index.html"}
 NAME = "Sviatoslav Foshchii"
 EXTERNAL = re.compile(r"^([a-z][a-z0-9+.-]*:|//)", re.I)
@@ -372,13 +374,23 @@ def check_guitar():
 
 
 def check_lillevig():
-    """dansk/lillevig/index.html is built from the files in its src folder."""
-    build = ROOT / "dansk" / "lillevig" / "build.py"
-    if not build.is_file():
+    """Danskdag pairs lesson 21 of its course with game l21, and chapter 7 with finale t07."""
+    name = "dansk/lillevig/content.json"
+    path = ROOT / name
+    if not path.is_file():
         return
-    r = subprocess.run([sys.executable, str(build), "--check"], capture_output=True, text=True)
-    if r.returncode:
-        fail("dansk/lillevig/index.html", 1, (r.stderr.strip() or "build.py failed").splitlines()[-1])
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as e:
+        fail(name, e.lineno, f"not valid JSON: {e.msg}")
+        return
+    for part, letter, count in (("signals", "l", 72), ("bottles", "t", 24)):
+        ids = [x["id"] for x in data[part]]
+        if ids != [f"{letter}{n:02}" for n in range(1, count + 1)]:
+            fail(name, 1, f"{part} should be {letter}01 to {letter}{count}, one for each part of the course, in order")
+    for clip, recording in data["voice"].items():
+        if not (path.parent / recording).is_file():
+            fail(name, 1, f"the recording for {clip} is missing: {recording}")
 
 
 def main():
