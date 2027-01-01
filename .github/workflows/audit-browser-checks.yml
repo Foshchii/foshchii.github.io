@@ -1,4 +1,4 @@
-# Temporary: browser checks for Lillevig inside Danskdag, in real Chrome. Never merged.
+# Temporary: simulated walkthroughs of Danskdag in real Chrome. Never merged.
 name: Audit browser checks (temporary)
 on:
   push:
@@ -8,24 +8,21 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 14
+    timeout-minutes: 12
     strategy:
       fail-fast: false
       matrix:
-        part: [lessons, finales, stories, layout light, layout dark, flow]
+        part: [beginner, returning, citizen, oldlink, keyboard, dark, lesson]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: 22
       - run: mkdir bench && echo '{"private":true}' > bench/package.json && npm install --prefix bench playwright-core@1.56.1 axe-core@4.10.3
-      - run: node .github/bench/lv.mjs . ${{ matrix.part }}
-      - if: always()
-        run: |
-          python3 -m pip -q install pillow && python3 - <<'P'
-          import glob,base64,io,os
-          from PIL import Image
-          for f in sorted(glob.glob('shots/*.png')):
-              im=Image.open(f).convert('RGB');b=io.BytesIO();im.save(b,'JPEG',quality=62);e=base64.b64encode(b.getvalue()).decode()
-              for i in range(0,len(e),4000):print('IMG',os.path.basename(f)[:-4],e[i:i+4000])
-          P
+      - run: node .github/bench/walk.mjs . ${{ matrix.part }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: shots-${{ matrix.part }}
+          path: shots
+          retention-days: 3
