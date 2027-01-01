@@ -530,7 +530,13 @@ dialog{max-height:calc(100dvh - 28px);overscroll-behavior:contain}
  html:has(#companion:not([hidden]) #livDrawer[hidden]){scroll-padding-bottom:12px}
 }
 @media(max-width:430px){.stats:has(#livHead) .level{display:none}}
-@media(max-width:340px){nav{gap:6px}.stats{gap:5px}.logo{font-size:18px}.logo svg{width:22px}}
+@media(max-width:430px){
+ .stats:has(#livHead){gap:6px}
+ nav:has(#livHead) .logo{font-size:18px}nav:has(#livHead) .logo svg{width:22px}
+ .stats .xpUnit{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}
+@media(max-width:385px){.stats:has(#livHead) .badge{display:none}}
+@media(max-width:340px){.stats:has(#livHead) .account{padding-inline:7px}}
 @media(max-width:370px){
  #stop:not(:has(.row button+button)) .row:last-child{flex:0 1 98px}
  #stop .row:last-child .primary{padding-inline:10px}
@@ -1948,7 +1954,7 @@ function syncReviewTab(){
 }
 function nav(){
  if(vocabHover)vocabClose()
-$('header').innerHTML=`<nav><button class=logo onclick="home()">${crest}Danskdag</button><div class=break></div>${[['map','map','Map'],['practice','book','Course'],['words','book','Words'],['exams','cup','Exams'],['review','repeat','Review'],['progress','chart','Progress']].map(([v,g,t])=>`<button class="tab ${view===v?'active':''}" ${v==='review'?'id=reviewTab':''} ${view===v?'aria-current="page"':''} onclick="route('${v}')">${icon(g,19)}${t}</button>`).join('')}<div class=stats><button id=livHead type=button class=theme aria-controls=livDrawer>${livSprite}</button><span class=badge>${icon('star',23)}${xp()} XP</span><span class=level>Level ${1+Math.floor(xp()/200)}</span><button aria-label="Settings" title="Settings" class=theme onclick="mode()"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h4m4 0h10M3 12h10m4 0h4M3 18h4m4 0h10"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="9" cy="18" r="2"/></svg></button><button class=account id=account onclick="account()"></button></div></nav>`
+$('header').innerHTML=`<nav><button class=logo onclick="home()">${crest}Danskdag</button><div class=break></div>${[['map','map','Map'],['practice','book','Course'],['words','book','Words'],['exams','cup','Exams'],['review','repeat','Review'],['progress','chart','Progress']].map(([v,g,t])=>`<button class="tab ${view===v?'active':''}" ${v==='review'?'id=reviewTab':''} ${view===v?'aria-current="page"':''} onclick="route('${v}')">${icon(g,19)}${t}</button>`).join('')}<div class=stats><button id=livHead type=button class=theme aria-controls=livDrawer>${livSprite}</button><span class=badge>${icon('star',23)}${xp()}<span class=xpUnit>&nbsp;XP</span></span><span class=level>Level ${1+Math.floor(xp()/200)}</span><button aria-label="Settings" title="Settings" class=theme onclick="mode()"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h4m4 0h10M3 12h10m4 0h4M3 18h4m4 0h10"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="9" cy="18" r="2"/></svg></button><button class=account id=account onclick="account()"></button></div></nav>`
 syncReviewTab();state(status);companion?.sign()
 }
 function trail(n){
