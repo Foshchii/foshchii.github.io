@@ -120,6 +120,24 @@ a:hover [data-m="linkarrow"][data-dir="back"] { transform: translateX(-4px); }
   a:active, button:active { opacity: .65; }
 }
 
+/* contact page on phones. The photo caption stays on one line for its typing
+   effect, which held the whole page at 353px on a 320px screen: let it wrap.
+   The booking calendar sat inside three nested gutters, which left its days
+   19px wide: here its card gives it the full width. */
+@media (max-width: 480px) {
+  [data-m="typeline"] { white-space: normal !important; }
+  [data-m="bookcard"] { padding: 28px 0 0 !important; }
+  [data-m="bookcard"] > :not(.sf-booking) { padding-left: 20px; padding-right: 20px; }
+  [data-m="bookcard"] > .sf-booking { border-width: 1px 0 0; box-shadow: none; }
+  [data-m="bookcard"] .sfb-cal { padding: 20px 6px; }
+  [data-m="bookcard"] .sfb-side { padding: 20px; }
+  [data-m="bookcard"] .sfb-head { padding: 0 8px 0 14px; }
+  [data-m="bookcard"] .sfb-ico { width: 44px; height: 44px; }
+  [data-m="bookcard"] .sfb-dow, [data-m="bookcard"] .sfb-days { gap: 2px; }
+  [data-m="bookcard"] .sfb-dow span { white-space: nowrap; letter-spacing: 0; }
+  [data-m="bookcard"] .sfb-day { aspect-ratio: auto; height: 44px; }
+}
+
 /* vision hero: swapped at 900px — hero-desktop's photo column flexes
    (minmax) so the two-column layout works from ~900px up; below that the
    stacked hero-mobile layout takes over. */
