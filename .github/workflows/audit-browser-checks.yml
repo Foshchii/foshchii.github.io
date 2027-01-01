@@ -24,7 +24,7 @@ jobs:
           cd shots && python3 -m pip -q install pillow && python3 - <<'P'
           import glob,base64,io
           from PIL import Image
-          want=['dansk-map-320','dansk-map-390','dansk-liv-390','dansk-drill-result-390','contact-320','menu-390']
+          want=['dansk-map-320','dansk-map-390','dansk-stale','dansk-drill-result-390','contact-320','menu-390']
           for n in want:
               im=Image.open(f'after-{n}.png').convert('RGB');im=im.crop((0,0,im.width,min(im.height,1100)));im.thumbnail((390,1100))
               b=io.BytesIO();im.save(b,'JPEG',quality=55);e=base64.b64encode(b.getvalue()).decode()
