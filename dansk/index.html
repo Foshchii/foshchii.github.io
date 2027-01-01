@@ -129,7 +129,8 @@ dialog{background:var(--surface);color:var(--fg);padding:26px;box-shadow:0 20px 
 .talkLine.row,.talkPool.row{gap:7px}
 .wordTile{border:1px solid var(--line);box-shadow:0 2px var(--line);font-size:16px;background:var(--surface);color:var(--fg)}
 .talkLine .wordTile{color:var(--accent)}
-/* Words in order: tap, drag or move them with the arrow keys. */
+/* Words in order: tap, drag or move them with the arrow keys. A browser that holds on to a word while it scrolls would move the page with it. */
+.wordBuilder{overflow-anchor:none}
 .wordTile{min-height:44px;cursor:grab;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .wordTile:focus-visible,.wordTools .action:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .talkLine{position:relative;align-content:flex-start}
@@ -473,7 +474,8 @@ body:has(#livMotion:not(:checked)) .livSprite *{animation:none}
 #companion.compactLiv .livTop{padding:3px 10px}
 #companion.compactLiv .livTop small{display:none}
 #companion.compactLiv .livTop .livSprite{width:32px}
-#companion.compactLiv #livTalk .aiTutor{padding:8px 11px;gap:6px}
+#companion.compactLiv #livTalk .aiTutor{padding:6px 11px 4px;gap:4px}
+@media(max-height:480px) and (min-width:681px){#companion:has(#livDrawer:not([hidden])){bottom:7px}#livDrawer{width:min(640px,calc(100vw - 32px));height:calc(100dvh - 14px)}}
 #companion.compactLiv #livTalk.askWrap .aiTutor .chatCompose textarea[data-query]{min-height:44px;max-height:78px}
 #companion.compactLiv .livFoot [data-context]{display:none}
 .livStill .livSprite,.livStill .livSprite *{animation:none!important;transition:none!important}
@@ -1991,7 +1993,7 @@ function mountLiv(){
   const bottom=Math.max(0,innerHeight-v.height-v.offsetTop)
   root.style.marginBottom=pane&&narrow()?bottom+'px':''
   // A phone's keyboard takes its room from the chat, never from the message box.
-  find('#livDrawer').style.maxHeight=Math.max(145,v.height-(narrow()?8:30))+'px'
+  find('#livDrawer').style.maxHeight=Math.max(145,v.height-(narrow()?8:v.height<470?14:30))+'px'
   root.classList.toggle('compactLiv',v.height<470)
   if(pane&&host)host.resizeMessage()
  }
