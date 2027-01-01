@@ -1,0 +1,3527 @@
+{
+ "schema": 1,
+ "asOf": "2026-12-31",
+ "stories": [
+  {
+   "id": "bakery",
+   "place": "Bageriet",
+   "label": "Bakery",
+   "level": "A1",
+   "minutes": 3,
+   "lessons": [
+    7,
+    10,
+    11,
+    16
+   ],
+   "skill": "Buy food and agree where to meet",
+   "fork": "Two crews need a snack. Who gets your picnic?",
+   "intro": {
+    "id": "b01",
+    "kind": "basket",
+    "title": "Pack the picnic",
+    "cue": "To boller og et æble, tak.",
+    "instruction": "Pack Pip’s order. Tap once for each item.",
+    "answer": [
+     2,
+     1,
+     0
+    ],
+    "hint": "To means two. Et means one. Start with the round rolls.",
+    "why": "To boller = two rolls. Et æble = one apple. Adding tak makes a friendly request.",
+    "items": [
+     "bolle",
+     "æble",
+     "mælk"
+    ]
+   },
+   "paths": [
+    {
+     "id": "band",
+     "name": "A tune for Pip",
+     "choice": "Feed the band",
+     "location": "Musikerne",
+     "ending": "The band trades your picnic for a song. The first lantern swings to the beat.",
+     "phrase": "Vi ses ved scenen.",
+     "gloss": "See you by the stage.",
+     "shadow": "Vi SES / ved SCEnen.",
+     "speak": "Invite a friend to a different meeting place. Keep “Vi ses ved …”.",
+     "example": "Vi ses ved bageriet.",
+     "tasks": [
+      {
+       "id": "b11",
+       "kind": "tiles",
+       "title": "Say where to meet",
+       "cue": "Hvor skal vi mødes?",
+       "instruction": "Build “See you by the stage.” Start with Vi.",
+       "answer": [
+        "Vi",
+        "ses",
+        "ved",
+        "scenen."
+       ],
+       "hint": "Vi means we. Ses is the verb. Ved means by.",
+       "why": "Vi ses is a whole phrase you can reuse. Just swap the place after ved."
+      },
+      {
+       "id": "b12",
+       "kind": "choice",
+       "title": "Find the drummer",
+       "cue": "Jeg står ikke ved den blå dør. Jeg står ved den gule dør.",
+       "instruction": "Which door should Pip knock on?",
+       "answer": 1,
+       "hint": "Ikke rules a place out. Gul is the colour of a lemon.",
+       "why": "Ikke cancels the blue door. Den gule dør is the yellow one.",
+       "options": [
+        "Den blå dør",
+        "Den gule dør",
+        "Den røde dør"
+       ]
+      }
+     ],
+     "echo": {
+      "id": "b19",
+      "kind": "tiles",
+      "title": "A different meeting place",
+      "cue": "Hvor skal vi mødes i morgen?",
+      "instruction": "Say “See you by the station.” Start with Vi.",
+      "answer": [
+       "Vi",
+       "ses",
+       "ved",
+       "stationen."
+      ],
+      "hint": "The meeting phrase stays the same.",
+      "why": "Ved works for a landmark: ved stationen."
+     }
+    },
+    {
+     "id": "sail",
+     "name": "The little sail",
+     "choice": "Meet the skipper",
+     "location": "Skipperen",
+     "ending": "The skipper shares a paper boat. Your lantern rides the tide all the way home.",
+     "phrase": "Jeg vil gerne have vand.",
+     "gloss": "I’d like some water.",
+     "shadow": "Jeg vil GERne / have VAND.",
+     "speak": "Ask for one apple instead. Then ask for two.",
+     "example": "Jeg vil gerne have et æble. Jeg vil gerne have to æbler.",
+     "tasks": [
+      {
+       "id": "b21",
+       "kind": "choice",
+       "title": "Pick the right boat",
+       "cue": "Min båd er rød. Den har et hvidt sejl.",
+       "instruction": "Find the skipper’s boat.",
+       "answer": 2,
+       "hint": "Båd is boat. Sejl is sail. Match both colours.",
+       "why": "Rød describes the boat. Hvidt describes the sail.",
+       "options": [
+        "En hvid båd med rødt sejl",
+        "En grøn båd med hvidt sejl",
+        "En rød båd med hvidt sejl"
+       ]
+      },
+      {
+       "id": "b22",
+       "kind": "tiles",
+       "title": "Something to drink",
+       "cue": "Vil du have noget at drikke?",
+       "instruction": "Politely ask for water. Begin with Jeg.",
+       "answer": [
+        "Jeg",
+        "vil",
+        "gerne",
+        "have",
+        "vand."
+       ],
+       "hint": "Vil gerne have is the request. Put the drink last.",
+       "why": "Jeg vil gerne have … works at the bakery, on the boat and in a café."
+      }
+     ],
+     "echo": {
+      "id": "b29",
+      "kind": "basket",
+      "title": "Pack for the return trip",
+      "cue": "En bolle, to æbler og en mælk, tak.",
+      "instruction": "Pack Pip’s order. Tap once for each item.",
+      "answer": [
+       1,
+       2,
+       1
+      ],
+      "hint": "En means one. Two apples are to æbler.",
+      "why": "One roll, two apples and one carton of milk. The ending changes in æbler.",
+      "items": [
+       "bolle",
+       "æble",
+       "mælk"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "ferry",
+   "place": "Færgen",
+   "label": "Ferry",
+   "level": "A2",
+   "minutes": 4,
+   "lessons": [
+    7,
+    13,
+    14,
+    34
+   ],
+   "skill": "Follow a change of time or route",
+   "fork": "Pip saved you a seat. Who else are you picking up?",
+   "intro": {
+    "id": "f01",
+    "kind": "clock",
+    "title": "Catch the ferry",
+    "cue": "Vi sejler ikke klokken tre. Vi sejler halv fire i eftermiddag.",
+    "instruction": "Set the afternoon departure. Use the hour and minute buttons.",
+    "answer": 930,
+    "hint": "Halv fire means halfway to four, not half past four.",
+    "why": "Halv fire is 3:30. I eftermiddag makes that 15:30. The first time was cancelled.",
+    "initial": 840
+   },
+   "paths": [
+    {
+     "id": "bike",
+     "name": "A bike on board",
+     "choice": "Bring a cyclist",
+     "location": "Cyklisten",
+     "ending": "The last bicycle rolls aboard. A tiny bell rings as you leave the quay.",
+     "phrase": "Må jeg tage cyklen med?",
+     "gloss": "May I take the bike along?",
+     "shadow": "MÅ jeg / tage CYKlen MED?",
+     "speak": "Ask to take a dog instead. What would you say if the answer was no?",
+     "example": "Må jeg tage hunden med? Hvis ikke, tager jeg den næste færge.",
+     "tasks": [
+      {
+       "id": "f11",
+       "kind": "walk",
+       "title": "Collect the bike",
+       "cue": "Gå et felt mod nord. Gå så to felter mod øst.",
+       "instruction": "Follow the clue, one square at a time. North is up.",
+       "answer": "NEE",
+       "hint": "Start by going up one square. Øst means east.",
+       "why": "Nord is up, øst is right. Gå så introduces the next step.",
+       "start": 6
+      },
+      {
+       "id": "f12",
+       "kind": "tiles",
+       "title": "Ask to bring it",
+       "cue": "Har du en cykel med?",
+       "instruction": "Ask permission to take the bike. Start with Må.",
+       "answer": [
+        "Må",
+        "jeg",
+        "tage",
+        "cyklen",
+        "med?"
+       ],
+       "hint": "A yes/no question puts the verb before jeg. Put med last.",
+       "why": "Må jeg …? asks permission. Tage noget med means take something along."
+      }
+     ],
+     "echo": {
+      "id": "f19",
+      "kind": "walk",
+      "title": "Find a new bike rack",
+      "cue": "Gå to felter mod vest og et felt mod syd.",
+      "instruction": "Follow the clue, one square at a time. North is up.",
+      "answer": "WWS",
+      "hint": "Start at the top right. Vest means left, syd means down.",
+      "why": "To felter mod vest, et mod syd: two west and one south.",
+      "start": 2
+     }
+    },
+    {
+     "id": "violin",
+     "name": "Last call",
+     "choice": "Wait for a violinist",
+     "location": "Violinisten",
+     "ending": "The violin case just fits. A waltz floats out across the water.",
+     "phrase": "Færgen går kvart i fem.",
+     "gloss": "The ferry leaves at a quarter to five.",
+     "shadow": "FÆRgen går / KVART i FEM.",
+     "speak": "Tell the violinist that the boat will now leave at 17:15. Check that she understands.",
+     "example": "Færgen går kvart over fem. Kan du nå det?",
+     "tasks": [
+      {
+       "id": "f21",
+       "kind": "clock",
+       "title": "The next sailing",
+       "cue": "Jeg kan først komme klokken fire. Den næste færge går kvart i fem.",
+       "instruction": "Set the afternoon departure. Use the hour and minute buttons.",
+       "answer": 1005,
+       "hint": "Kvart i means a quarter before the following hour.",
+       "why": "A quarter before five is 16:45. Four is when the violinist can arrive.",
+       "initial": 960
+      },
+      {
+       "id": "f22",
+       "kind": "choice",
+       "title": "Send an update",
+       "cue": "Jeg er ved broen om ti minutter. Vil du vente på mig?",
+       "instruction": "Promise to wait by the bridge.",
+       "answer": 0,
+       "hint": "Look for both venter and ved broen.",
+       "why": "Vente på dig is wait for you. Ved broen tells her where.",
+       "options": [
+        "Ja, jeg venter på dig ved broen.",
+        "Jeg går fra broen nu.",
+        "Jeg venter på dig ved skolen."
+       ]
+      }
+     ],
+     "echo": {
+      "id": "f29",
+      "kind": "clock",
+      "title": "A quarter past",
+      "cue": "I dag sejler vi kvart over to om eftermiddagen.",
+      "instruction": "Set the afternoon departure. Use the hour and minute buttons.",
+      "answer": 855,
+      "hint": "Over means past, i means to.",
+      "why": "Kvart over to = 2:15. In the afternoon that is 14:15.",
+      "initial": 900
+     }
+    }
+   ]
+  },
+  {
+   "id": "garden",
+   "place": "Baghaven",
+   "label": "Garden",
+   "level": "A2+ · B1",
+   "minutes": 4,
+   "lessons": [
+    37,
+    41,
+    49,
+    51,
+    52,
+    54
+   ],
+   "skill": "Solve a problem and explain a plan",
+   "fork": "Rain is coming. Save the lanterns or save the supper?",
+   "intro": {
+    "id": "g01",
+    "kind": "walk",
+    "title": "Find the spare key",
+    "cue": "Start ved porten. Gå et felt mod syd, derefter et mod øst og til sidst et mod syd.",
+    "instruction": "Follow the clue, one square at a time. North is up.",
+    "answer": "SES",
+    "hint": "Syd = down. Derefter means next. Til sidst means finally.",
+    "why": "South, east, south. Try giving the reverse directions aloud: nord, vest, nord.",
+    "start": 0
+   },
+   "paths": [
+    {
+     "id": "rain",
+     "name": "Under the awning",
+     "choice": "Move the lanterns",
+     "location": "Lygterne",
+     "ending": "The rain taps on the roof. Not one paper lantern gets wet.",
+     "phrase": "Hvis det regner, bliver vi inde.",
+     "gloss": "If it rains, we’ll stay inside.",
+     "shadow": "Hvis det REGner / BLIver vi INde.",
+     "speak": "Start with “Hvis det ikke regner …” and say what you will do instead.",
+     "example": "Hvis det ikke regner, hænger vi lygterne op i et træ.",
+     "tasks": [
+      {
+       "id": "g11",
+       "kind": "tiles",
+       "title": "Make a rain plan",
+       "cue": "Hvad gør vi, hvis det regner?",
+       "instruction": "Start with Hvis. Say you’ll stay inside if it rains.",
+       "answer": [
+        "Hvis",
+        "det",
+        "regner,",
+        "bliver",
+        "vi",
+        "inde."
+       ],
+       "hint": "The whole if-clause fills the first position. Put the main verb next.",
+       "why": "Hvis det regner, bliver vi inde. The main clause begins with bliver, not vi."
+      },
+      {
+       "id": "g12",
+       "kind": "choice",
+       "title": "Keep the paper dry",
+       "cue": "Lygterne må ikke blive våde. Kun terrassen har et tag. Salen er låst.",
+       "instruction": "Choose an available covered spot.",
+       "answer": 2,
+       "hint": "Kun means only. Låst tells you which place cannot be used.",
+       "why": "The terrace has a roof and the hall is locked. A tree offers no guarantee.",
+       "options": [
+        "Vi bruger salen.",
+        "Vi hænger dem i træet.",
+        "Vi vælger terrassen."
+       ]
+      }
+     ],
+     "echo": {
+      "id": "g19",
+      "kind": "tiles",
+      "title": "Make a wind plan",
+      "cue": "Hvad gør I, hvis det blæser?",
+      "instruction": "Start with Hvis and say you’ll close the window.",
+      "answer": [
+       "Hvis",
+       "det",
+       "blæser,",
+       "lukker",
+       "vi",
+       "vinduet."
+      ],
+      "hint": "After the comma: action before person.",
+      "why": "Lukker comes before vi after an opening if-clause."
+     }
+    },
+    {
+     "id": "soup",
+     "name": "The midnight soup",
+     "choice": "Rescue the supper",
+     "location": "Fællesspisningen",
+     "ending": "The neighbours bring their bowls. There’s enough soup for a second helping.",
+     "phrase": "Vi bruger resterne for at undgå madspild.",
+     "gloss": "We use the leftovers to avoid wasting food.",
+     "shadow": "Vi BRUger RESTerne / for at undGÅ MADspild.",
+     "speak": "Explain another way to waste less food. Include a reason.",
+     "example": "Vi fryser suppen ned, så vi kan spise den i næste uge.",
+     "tasks": [
+      {
+       "id": "g21",
+       "kind": "choice",
+       "title": "Plan the kitchen shift",
+       "cue": "Maja går klokken fem. Ali kommer først halv seks. Suppen skal serveres klokken seks.",
+       "instruction": "Who can serve at 18:00?",
+       "answer": 1,
+       "hint": "Compare a departure with an arrival. Halv seks is 17:30.",
+       "why": "Maja leaves at 17:00. Ali arrives half an hour before serving.",
+       "options": [
+        "Kun Maja",
+        "Kun Ali",
+        "Både Maja og Ali"
+       ]
+      },
+      {
+       "id": "g22",
+       "kind": "tiles",
+       "title": "Tell the neighbours why",
+       "cue": "Hvorfor bruger I resterne?",
+       "instruction": "Say you use the leftovers to avoid food waste. Start with Vi.",
+       "answer": [
+        "Vi",
+        "bruger",
+        "resterne",
+        "for at",
+        "undgå",
+        "madspild."
+       ],
+       "hint": "Use for at before the purpose, then an infinitive.",
+       "why": "For at undgå names the aim. Fordi would need a clause with its own subject and verb."
+      }
+     ],
+     "echo": {
+      "id": "g29",
+      "kind": "choice",
+      "title": "A last-minute volunteer",
+      "cue": "Eva går kvart i seks. Bo kommer kvart over seks. Vi har brug for én klokken seks.",
+      "instruction": "Who is available at 18:00?",
+      "answer": 1,
+      "hint": "Kvart i is before the hour. Kvart over is after.",
+      "why": "Eva leaves at 17:45. Bo arrives at 18:15. There is a gap.",
+      "options": [
+       "Begge to",
+       "Ingen af dem",
+       "Kun Bo"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "radio",
+   "place": "Havneradio",
+   "label": "Radio",
+   "level": "B1+ · B2",
+   "minutes": 5,
+   "lessons": [
+    55,
+    56,
+    57,
+    68,
+    71,
+    72
+   ],
+   "skill": "Report evidence without overstating it",
+   "fork": "The red light is on. Take a caller or check the editor’s headline?",
+   "intro": {
+    "id": "r01",
+    "kind": "choice",
+    "title": "Stop a shaky headline",
+    "cue": "Hundrede gæster fik et spørgeskema. Kun tyve svarede. Femten af dem ønsker mere musik.",
+    "instruction": "Choose a headline supported by this fictional survey.",
+    "answer": 1,
+    "hint": "Who answered? Say the denominator out loud before choosing.",
+    "why": "We know what 15 of 20 respondents wanted, not what the 80 silent guests thought.",
+    "options": [
+     "Flertallet af alle gæster vil have mere musik.",
+     "Femten af tyve svar peger på mere musik.",
+     "Kun fem gæster kunne lide musikken."
+    ]
+   },
+   "paths": [
+    {
+     "id": "caller",
+     "name": "Room for two voices",
+     "choice": "Take a listener’s call",
+     "location": "Lytteren",
+     "ending": "The caller suggests a quiet hour. You announce a trial both sides can live with.",
+     "phrase": "Det tyder på, at nogle ønsker mere musik.",
+     "gloss": "It suggests that some people want more music.",
+     "shadow": "Det TYder PÅ / at NOGle ønsker mere muSIK.",
+     "speak": "Respond to a neighbour worried about noise. Acknowledge the concern and propose a compromise.",
+     "example": "Jeg forstår, at støjen generer dig. Skal vi prøve at slutte en time tidligere?",
+     "tasks": [
+      {
+       "id": "r11",
+       "kind": "choice",
+       "title": "Make room for a neighbour",
+       "cue": "Jeg bor over scenen. Jeg holder af musik, men mine børn kan ikke sove, når koncerten slutter så sent.",
+       "instruction": "Acknowledge the actual concern and offer a compromise.",
+       "answer": 1,
+       "hint": "The caller objects to the hour, not to the music.",
+       "why": "Beginning earlier addresses sleep without cancelling the performance.",
+       "options": [
+        "Du bryder dig altså ikke om musik.",
+        "Kan vi begynde tidligere, så der bliver ro før sengetid?",
+        "Så skruer vi op for lyden."
+       ]
+      },
+      {
+       "id": "r12",
+       "kind": "tiles",
+       "title": "Report without guessing",
+       "cue": "Hvad kan vi egentlig sige om svarene?",
+       "instruction": "Begin with Det. Say the evidence suggests some people want more music.",
+       "answer": [
+        "Det",
+        "tyder på,",
+        "at",
+        "nogle",
+        "ønsker",
+        "mere musik."
+       ],
+       "hint": "Tyder på introduces a cautious conclusion. Nogle means some.",
+       "why": "Nogle keeps the scope narrow. A small set of replies cannot stand in for everyone."
+      }
+     ],
+     "echo": {
+      "id": "r19",
+      "kind": "choice",
+      "title": "Another phone-in",
+      "cue": "Der kom otte beskeder om færgen. Seks af afsenderne savner en senere afgang.",
+      "instruction": "Which summary stays inside the evidence?",
+      "answer": 0,
+      "hint": "Keep the same group and request.",
+      "why": "Six senders mentioned a later sailing. We know nothing about the whole town.",
+      "options": [
+       "Seks lyttere efterlyser en senere færge.",
+       "Byen kræver en ny færge.",
+       "Ingen er tilfredse."
+      ]
+     }
+    },
+    {
+     "id": "desk",
+     "name": "The careful editor",
+     "choice": "Check the next story",
+     "location": "Redaktionen",
+     "ending": "The corrected headline goes on air. The harbour lights glow all the way to the lighthouse.",
+     "phrase": "Vi ved ikke, om prisen var årsagen.",
+     "gloss": "We don’t know whether the price was the cause.",
+     "shadow": "Vi VED ikke / om PRIsen var ÅRsagen.",
+     "speak": "Offer a second possible cause, then ask for one more piece of evidence.",
+     "example": "Vejret kan også have spillet en rolle. Har vi tal fra andre solrige dage?",
+     "tasks": [
+      {
+       "id": "r21",
+       "kind": "choice",
+       "title": "Choose the fair comparison",
+       "cue": "Billetterne blev billigere i juli. Samtidig fik vi mere sol og flere gæster. Redaktøren siger, at rabatten gjorde hele forskellen.",
+       "instruction": "What should the station add?",
+       "answer": 0,
+       "hint": "Samtidig means at the same time, not because of.",
+       "why": "Two conditions changed. A rise in visitors does not isolate the effect of price.",
+       "options": [
+        "Solen kan også have haft betydning.",
+        "Rabatten var uden tvivl årsagen.",
+        "Antallet af gæster faldt."
+       ]
+      },
+      {
+       "id": "r22",
+       "kind": "tiles",
+       "title": "Record the correction",
+       "cue": "Kan vi være sikre?",
+       "instruction": "Say you don’t know whether price was the cause. Begin with Vi.",
+       "answer": [
+        "Vi",
+        "ved",
+        "ikke,",
+        "om",
+        "prisen",
+        "var",
+        "årsagen."
+       ],
+       "hint": "An indirect yes/no question uses om, then subject, then verb.",
+       "why": "Om prisen var … has statement order. Direct: Var prisen årsagen?"
+      }
+     ],
+     "echo": {
+      "id": "r29",
+      "kind": "tiles",
+      "title": "The editor asks again",
+      "cue": "Hjalp reklamen?",
+      "instruction": "Start with Vi. Say you don’t know whether the advert helped.",
+      "answer": [
+       "Vi",
+       "ved",
+       "ikke,",
+       "om",
+       "reklamen",
+       "hjalp."
+      ],
+      "hint": "Use om and put the subject before the verb.",
+      "why": "An indirect question uses om reklamen hjalp, not om hjalp reklamen."
+     }
+    }
+   ]
+  }
+ ],
+ "bottles": [
+  {
+   "id": "t01",
+   "chapter": 1,
+   "title": "Introductions",
+   "lessons": [
+    1,
+    2,
+    3
+   ],
+   "level": "A1",
+   "task": {
+    "id": "t01",
+    "kind": "choice",
+    "title": "Find a common language",
+    "cue": "Jeg hedder Lea. Jeg taler dansk og engelsk, men ikke tysk.",
+    "instruction": "You speak English and German. Find a language you share with Lea.",
+    "answer": 1,
+    "hint": "Ikke rules out German.",
+    "why": "Engelsk is the only language on both lists. The question starts with Skal vi …?",
+    "options": [
+     "Skal vi tale tysk?",
+     "Skal vi tale engelsk?",
+     "Skal vi tale fransk?"
+    ]
+   },
+   "turn": "Introduce yourself. Name one language you speak and one you don’t.",
+   "model": "Jeg hedder Sam. Jeg taler engelsk, men jeg taler ikke tysk."
+  },
+  {
+   "id": "t02",
+   "chapter": 2,
+   "title": "Home & family",
+   "lessons": [
+    4,
+    5,
+    6
+   ],
+   "level": "A1",
+   "task": {
+    "id": "t02",
+    "kind": "tiles",
+    "title": "The missing kitchen",
+    "cue": "Hvor er køkkenet i jeres hus?",
+    "instruction": "Say “Our kitchen is on the first floor.” Start with Vores.",
+    "answer": [
+     "Vores",
+     "køkken",
+     "ligger",
+     "på",
+     "første sal."
+    ],
+    "hint": "Use ligger to locate a room.",
+    "why": "Et køkken, vores køkken. In Denmark første sal is one level above the ground floor."
+   },
+   "turn": "Say which room is on the ground floor. Use i stueetagen.",
+   "model": "Vores stue ligger i stueetagen."
+  },
+  {
+   "id": "t03",
+   "chapter": 3,
+   "title": "Daily routines",
+   "lessons": [
+    7,
+    8,
+    9
+   ],
+   "level": "A1",
+   "task": {
+    "id": "t03",
+    "kind": "clock",
+    "title": "Swap the afternoon shift",
+    "cue": "På fredag sejler vi et kvarter senere end normalt. Vi plejer at sejle klokken to om eftermiddagen.",
+    "instruction": "Set the afternoon departure. Use the hour and minute buttons.",
+    "answer": 855,
+    "hint": "Et kvarter is 15 minutes. Senere moves the time forward.",
+    "why": "The usual sailing is at 14:00. The new one is at 14:15.",
+    "initial": 840
+   },
+   "turn": "Ask a friend if they work on Friday afternoon.",
+   "model": "Arbejder du på fredag om eftermiddagen?"
+  },
+  {
+   "id": "t04",
+   "chapter": 4,
+   "title": "Shopping",
+   "lessons": [
+    10,
+    11,
+    12
+   ],
+   "level": "A1",
+   "task": {
+    "id": "t04",
+    "kind": "basket",
+    "title": "The extra guest",
+    "cue": "Jeg vil gerne have tre boller og et æble. Vent, må jeg få et æble mere?",
+    "instruction": "Pack Pip’s order. Tap once for each item.",
+    "answer": [
+     3,
+     2,
+     0
+    ],
+    "hint": "Et æble mere adds another apple.",
+    "why": "The first request is for three rolls and one apple. The new total is five items.",
+    "items": [
+     "bolle",
+     "æble",
+     "mælk"
+    ]
+   },
+   "turn": "Ask how much the rolls cost. Then thank the seller.",
+   "model": "Hvad koster bollerne? Tak for hjælpen."
+  },
+  {
+   "id": "t05",
+   "chapter": 5,
+   "title": "Getting around",
+   "lessons": [
+    13,
+    14,
+    15
+   ],
+   "level": "A1",
+   "task": {
+    "id": "t05",
+    "kind": "walk",
+    "title": "Track down the metro",
+    "cue": "Gå først to felter mod syd. Drej derefter mod vest, og gå et felt.",
+    "instruction": "Follow the clue, one square at a time. North is up.",
+    "answer": "SSW",
+    "hint": "Start in the top right. Syd is down. Vest is left.",
+    "why": "First two squares south, then one west. Drej means turn.",
+    "start": 2
+   },
+   "turn": "Give directions back to the start in Danish.",
+   "model": "Gå et felt mod øst og så to felter mod nord."
+  },
+  {
+   "id": "t06",
+   "chapter": 6,
+   "title": "Plans & weather",
+   "lessons": [
+    16,
+    17,
+    18
+   ],
+   "level": "A1",
+   "task": {
+    "id": "t06",
+    "kind": "choice",
+    "title": "Redraw the picnic map",
+    "cue": "Det bliver koldt på stranden. Vi kan mødes hos mig, hvis du vil.",
+    "instruction": "Accept the invitation and say you’ll go to your friend’s place.",
+    "answer": 2,
+    "hint": "Hjem til dig is a destination.",
+    "why": "Hjem denotes movement. Hjemme describes where you already are.",
+    "options": [
+     "Tak, jeg går ud på stranden.",
+     "Nej, jeg bliver hjemme.",
+     "Tak, jeg kommer hjem til dig."
+    ]
+   },
+   "turn": "It’s sunny again. Suggest meeting in the park instead.",
+   "model": "Solen skinner. Skal vi mødes i parken i stedet?"
+  },
+  {
+   "id": "t07",
+   "chapter": 7,
+   "title": "Talking about the past",
+   "lessons": [
+    19,
+    20,
+    21
+   ],
+   "level": "A2",
+   "task": {
+    "id": "t07",
+    "kind": "tiles",
+    "title": "Solve the key mystery",
+    "cue": "Har du fundet din nøgle?",
+    "instruction": "Start with Ja and say you found it yesterday.",
+    "answer": [
+     "Ja,",
+     "jeg",
+     "fandt",
+     "den",
+     "i går."
+    ],
+    "hint": "A finished time calls for the simple past.",
+    "why": "Har fundet asks about the result now. With i går, use fandt to locate the event."
+   },
+   "turn": "Ask if a friend has ever lost something on a train.",
+   "model": "Har du nogensinde mistet noget i et tog?"
+  },
+  {
+   "id": "t08",
+   "chapter": 8,
+   "title": "At work",
+   "lessons": [
+    22,
+    23,
+    24
+   ],
+   "level": "A2",
+   "task": {
+    "id": "t08",
+    "kind": "tiles",
+    "title": "Keep the warehouse open",
+    "cue": "Kan du tage min vagt i morgen?",
+    "instruction": "Say “Tomorrow I have to help you.” Start with I morgen.",
+    "answer": [
+     "I morgen",
+     "skal",
+     "jeg",
+     "hjælpe",
+     "dig."
+    ],
+    "hint": "The time goes first. Place skal before jeg.",
+    "why": "The finite verb is second. Dig is the object of hjælpe."
+   },
+   "turn": "Explain that you can help them on Monday instead. Start with På mandag.",
+   "model": "På mandag kan jeg hjælpe dem i stedet."
+  },
+  {
+   "id": "t09",
+   "chapter": 9,
+   "title": "Housing",
+   "lessons": [
+    25,
+    26,
+    27
+   ],
+   "level": "A2",
+   "task": {
+    "id": "t09",
+    "kind": "choice",
+    "title": "Rescue the moving boxes",
+    "cue": "Den gamle lejlighed er mindre end den nye. Der er kommet vand ind i den nye lejlighed.",
+    "instruction": "Choose the dry option and explain the trade-off. Only one flat has a leak.",
+    "answer": 0,
+    "hint": "The new flat has the leak. Mindre means smaller.",
+    "why": "Den gamle is smaller but dry. Der er kommet … reports a change that matters now.",
+    "options": [
+     "Den gamle er mindre, men tør.",
+     "Den nye er mindre og tør.",
+     "Den gamle er større, men våd."
+    ]
+   },
+   "turn": "Describe the new flat and compare it with the old one.",
+   "model": "Den nye lejlighed er større, men gulvet er vådt."
+  },
+  {
+   "id": "t10",
+   "chapter": 10,
+   "title": "Appointments",
+   "lessons": [
+    28,
+    29,
+    30
+   ],
+   "level": "A2",
+   "task": {
+    "id": "t10",
+    "kind": "tiles",
+    "title": "Move the appointment",
+    "cue": "Din tid er flyttet til den tredje maj. Passer det?",
+    "instruction": "Ask indirectly if you can come later. Start with Ved du.",
+    "answer": [
+     "Ved du,",
+     "om",
+     "jeg",
+     "kan",
+     "komme",
+     "senere?"
+    ],
+    "hint": "An embedded yes/no question uses om.",
+    "why": "Kan jeg …? is direct. Om jeg kan … follows Ved du."
+   },
+   "turn": "Ask if the appointment can be on 4 May instead.",
+   "model": "Ved du, om jeg kan få en tid den fjerde maj i stedet?"
+  },
+  {
+   "id": "t11",
+   "chapter": 11,
+   "title": "Food & purchases",
+   "lessons": [
+    31,
+    32,
+    33
+   ],
+   "level": "A2",
+   "task": {
+    "id": "t11",
+    "kind": "basket",
+    "title": "Last call at the café",
+    "cue": "Vi skal bruge lige så mange æbler som boller. Vi er to, og vi skal have en bolle hver. Ingen mælk, tak.",
+    "instruction": "Pack Pip’s order. Tap once for each item.",
+    "answer": [
+     2,
+     2,
+     0
+    ],
+    "hint": "Each of two people gets a roll. Match that number of apples.",
+    "why": "Lige så mange … som means equal counts. Ingen excludes milk.",
+    "items": [
+     "bolle",
+     "æble",
+     "mælk"
+    ]
+   },
+   "turn": "Ask politely for a little milk and two more apples.",
+   "model": "Må jeg bede om lidt mælk og to æbler mere?"
+  },
+  {
+   "id": "t12",
+   "chapter": 12,
+   "title": "Travel",
+   "lessons": [
+    34,
+    35,
+    36
+   ],
+   "level": "A2",
+   "task": {
+    "id": "t12",
+    "kind": "choice",
+    "title": "Save a hotel room",
+    "cue": "Da jeg kom for sent sidste år, mistede jeg mit værelse. Denne gang har jeg ringet i forvejen.",
+    "instruction": "The hotel asks for a general rule for future delays. Which message fits?",
+    "answer": 1,
+    "hint": "Choose a repeated action, not one past event.",
+    "why": "Da points to one event in the past. Når fits a recurring or future situation.",
+    "options": [
+     "Da jeg kom i går, ringede jeg.",
+     "Når jeg bliver forsinket, ringer jeg.",
+     "Jeg ringede ikke sidste år."
+    ]
+   },
+   "turn": "Say what you will do if the last bus does not come.",
+   "model": "Hvis den sidste bus ikke kommer, tager jeg en taxa."
+  },
+  {
+   "id": "t13",
+   "chapter": 13,
+   "title": "Learning together",
+   "lessons": [
+    37,
+    38,
+    39
+   ],
+   "level": "A2+",
+   "task": {
+    "id": "t13",
+    "kind": "tiles",
+    "title": "Reunite a reader and a book",
+    "cue": "Hvilken bog skal jeg aflevere?",
+    "instruction": "Start with Det. Specify the book you borrowed yesterday.",
+    "answer": [
+     "Det",
+     "er",
+     "den bog,",
+     "jeg",
+     "lånte",
+     "i går."
+    ],
+    "hint": "Jeg is already the subject of lånte.",
+    "why": "Den bog, jeg lånte … omits an optional object som. It is the book you borrowed."
+   },
+   "turn": "Describe a classmate who never forgets a book. Use der.",
+   "model": "Vi har en kursist, der aldrig glemmer sin bog."
+  },
+  {
+   "id": "t14",
+   "chapter": 14,
+   "title": "Public services",
+   "lessons": [
+    40,
+    41,
+    42
+   ],
+   "level": "A2+",
+   "task": {
+    "id": "t14",
+    "kind": "tiles",
+    "title": "Make the road sign useful",
+    "cue": "Vejen bliver lukket på fredag. Du skal finde ud af, hvornår den åbner igen.",
+    "instruction": "Start with Kan du fortælle mig. Ask when the road opens.",
+    "answer": [
+     "Kan du fortælle mig,",
+     "hvornår",
+     "vejen",
+     "åbner",
+     "igen?"
+    ],
+    "hint": "The road comes before åbner in the embedded question.",
+    "why": "Hvornår åbner vejen? becomes … hvornår vejen åbner. Bliver lukket means it will be closed."
+   },
+   "turn": "Report in the passive that the road will be opened on Monday.",
+   "model": "Vejen bliver åbnet på mandag."
+  },
+  {
+   "id": "t15",
+   "chapter": 15,
+   "title": "Family life",
+   "lessons": [
+    43,
+    44,
+    45
+   ],
+   "level": "A2+",
+   "task": {
+    "id": "t15",
+    "kind": "choice",
+    "title": "Untangle the invitations",
+    "cue": "Ida og Sofie er til møde. Ida har taget sin søster med. Sofie har taget sin nabo med.",
+    "instruction": "Who is related to the sister in the first sentence about guests?",
+    "answer": 2,
+    "hint": "Look at the subject of the clause containing sin.",
+    "why": "Sin points back to Ida, the subject. Hendes could refer to a different person.",
+    "options": [
+     "Sofie",
+     "Sofies nabo",
+     "Ida"
+    ]
+   },
+   "turn": "Both women are tired but still help each other. Begin with Selvom.",
+   "model": "Selvom de er trætte, hjælper de hinanden."
+  },
+  {
+   "id": "t16",
+   "chapter": 16,
+   "title": "Personal finances",
+   "lessons": [
+    46,
+    47,
+    48
+   ],
+   "level": "A2+",
+   "task": {
+    "id": "t16",
+    "kind": "choice",
+    "title": "Unfreeze the travel budget",
+    "cue": "Hvis vi kørte mindre i bil, ville vi bruge færre penge på benzin.",
+    "instruction": "Find the same hypothetical idea, this time about parking tickets and time.",
+    "answer": 0,
+    "hint": "Look for ville, then countable fines and a quantity of time.",
+    "why": "Færre describes countable bøder. Mindre describes an amount of tid.",
+    "options": [
+     "Vi ville få færre bøder og bruge mindre tid på at parkere.",
+     "Vi fik flere bøder i går.",
+     "Vi har allerede betalt alle bøderne."
+    ]
+   },
+   "turn": "Explain that the invoice had already arrived before you moved.",
+   "model": "Regningen var allerede kommet, da vi flyttede."
+  },
+  {
+   "id": "t17",
+   "chapter": 17,
+   "title": "Environment",
+   "lessons": [
+    49,
+    50,
+    51
+   ],
+   "level": "A2+",
+   "task": {
+    "id": "t17",
+    "kind": "tiles",
+    "title": "Salvage the garden supper",
+    "cue": "Hvad gør vi med alle de modne æbler?",
+    "instruction": "Start with Vi. Give a purpose: make juice to avoid food waste.",
+    "answer": [
+     "Vi",
+     "laver",
+     "saft",
+     "for at",
+     "undgå",
+     "madspild."
+    ],
+    "hint": "Purpose comes after the activity.",
+    "why": "For at connects an action with its purpose, followed by the infinitive undgå."
+   },
+   "turn": "Suggest either baking a cake or freezing the fruit. Use man.",
+   "model": "Man kan enten bage en kage eller fryse frugten."
+  },
+  {
+   "id": "t18",
+   "chapter": 18,
+   "title": "Community",
+   "lessons": [
+    52,
+    53,
+    54
+   ],
+   "level": "A2+",
+   "task": {
+    "id": "t18",
+    "kind": "choice",
+    "title": "Keep the neighbour on side",
+    "cue": "Vil I ikke nok skrue ned for musikken, inden børnene skal sove?",
+    "instruction": "Pass on the request without exaggerating it.",
+    "answer": 1,
+    "hint": "Skrue ned means turn down. Inden means before.",
+    "why": "Bede nogen om at … reports a request. It does not turn a request to lower the volume into a ban.",
+    "options": [
+     "Naboen bad os om at aflyse festen.",
+     "Naboen bad os om at skrue ned, før børnene skulle sove.",
+     "Naboen ville have højere musik efter sengetid."
+    ]
+   },
+   "turn": "Suggest what volunteers can do after the music ends.",
+   "model": "Når musikken stopper, kan de frivillige samle flasker."
+  },
+  {
+   "id": "t19",
+   "chapter": 19,
+   "title": "Reading data",
+   "lessons": [
+    55,
+    56,
+    57
+   ],
+   "level": "B1+",
+   "task": {
+    "id": "t19",
+    "kind": "choice",
+    "title": "Check a radio graphic",
+    "cue": "I maj cyklede fyrre ud af hundrede gæster. I juni cyklede halvtreds ud af hundrede. Det regnede mindre i juni.",
+    "instruction": "Which caption distinguishes the change from a possible cause?",
+    "answer": 0,
+    "hint": "Compare shares out of the same total. Treat the weather as a possibility.",
+    "why": "From 40% to 50% is ten percentage points. Nothing here isolates the weather’s effect.",
+    "options": [
+     "Andelen steg med ti procentpoint. Vejret kan have spillet en rolle.",
+     "Andelen steg til ti procent.",
+     "Vejret var uden tvivl den eneste årsag."
+    ]
+   },
+   "turn": "Restate the change using fra and til, then name a second possible explanation.",
+   "model": "Andelen steg fra fyrre til halvtreds procent. En ny cykelsti kan også have gjort en forskel."
+  },
+  {
+   "id": "t20",
+   "chapter": 20,
+   "title": "School & work",
+   "lessons": [
+    58,
+    59,
+    60
+   ],
+   "level": "B1+",
+   "task": {
+    "id": "t20",
+    "kind": "tiles",
+    "title": "Negotiate a four-day week",
+    "cue": "Vil I prøve en kortere arbejdsuge, hvis kunderne stadig kan få hjælp?",
+    "instruction": "Begin with Vi. Agree, provided the customers can get help.",
+    "answer": [
+     "Vi",
+     "siger",
+     "ja,",
+     "forudsat at",
+     "kunderne",
+     "kan få hjælp."
+    ],
+    "hint": "Introduce a condition after ja.",
+    "why": "Forudsat at marks the condition limiting the agreement. It is not unconditional approval."
+   },
+   "turn": "Use hvorimod to contrast two teams’ preferences.",
+   "model": "Butikken vil beholde åbningstiderne, hvorimod kontoret vil lukke tidligere."
+  },
+  {
+   "id": "t21",
+   "chapter": 21,
+   "title": "Climate choices",
+   "lessons": [
+    61,
+    62,
+    63
+   ],
+   "level": "B1+",
+   "task": {
+    "id": "t21",
+    "kind": "tiles",
+    "title": "Win over the repair crew",
+    "cue": "Hvis en reparation bliver billigere, vælger flere at få deres ting repareret.",
+    "instruction": "Keep that meaning. Start with Jo and use desto.",
+    "answer": [
+     "Jo",
+     "billigere",
+     "det bliver,",
+     "desto",
+     "flere",
+     "vælger en reparation."
+    ],
+    "hint": "Pair jo billigere with desto flere.",
+    "why": "The first comparison describes cost. The second describes how many people choose repair."
+   },
+   "turn": "Say what you prefer to do instead of buying a new bike. Justify it.",
+   "model": "Jeg foretrækker at lappe dækket frem for at købe en ny cykel, fordi stellet stadig er godt."
+  },
+  {
+   "id": "t22",
+   "chapter": 22,
+   "title": "History & democracy",
+   "lessons": [
+    64,
+    65,
+    66
+   ],
+   "level": "B1+",
+   "task": {
+    "id": "t22",
+    "kind": "choice",
+    "title": "Protect a historical source",
+    "cue": "I et brev fra en beboer står der, at alle støttede planen. Vi har ikke andre kilder.",
+    "instruction": "Publish the claim as a report, not a proven fact.",
+    "answer": 2,
+    "hint": "Attribute it to the document.",
+    "why": "Ifølge brevet preserves the source of the claim. A single writer cannot establish unanimous support.",
+    "options": [
+     "Ingen støttede planen.",
+     "Vi har bevist, at alle var enige.",
+     "Ifølge brevet støttede alle planen."
+    ]
+   },
+   "turn": "Ask for one further source before reaching a conclusion.",
+   "model": "Kan vi læse referatet, inden vi drager en konklusion?"
+  },
+  {
+   "id": "t23",
+   "chapter": 23,
+   "title": "Values & rights",
+   "lessons": [
+    67,
+    68,
+    69
+   ],
+   "level": "B1+",
+   "task": {
+    "id": "t23",
+    "kind": "choice",
+    "title": "Moderate an open meeting",
+    "cue": "Alle har ret til at tale, men ingen har pligt til at sige noget. Man må ikke afbryde andre.",
+    "instruction": "A participant wants to remain silent. What should the chair say?",
+    "answer": 1,
+    "hint": "A right is not a duty.",
+    "why": "Ret til permits participation. Ingen har pligt … leaves room to listen without speaking.",
+    "options": [
+     "Alle skal sige mindst én sætning.",
+     "Du må gerne nøjes med at lytte.",
+     "Kun talerne må blive i salen."
+    ]
+   },
+   "turn": "Explain that everyone may join, regardless of whether they have experience.",
+   "model": "Alle kan være med, uanset om de har erfaring eller ej."
+  },
+  {
+   "id": "t24",
+   "chapter": 24,
+   "title": "Written arguments",
+   "lessons": [
+    70,
+    71,
+    72
+   ],
+   "level": "B1+",
+   "task": {
+    "id": "t24",
+    "kind": "tiles",
+    "title": "Leave a careful conclusion",
+    "cue": "Mange deltagere var tilfredse, men kun få besvarede undersøgelsen.",
+    "instruction": "Start with Vi. Say “However, we don’t know whether the answers are representative.”",
+    "answer": [
+     "Vi",
+     "ved",
+     "dog",
+     "ikke,",
+     "om",
+     "svarene",
+     "er",
+     "repræsentative."
+    ],
+    "hint": "Place dog before ikke. In the om clause, use subject before verb.",
+    "why": "Dog introduces a qualification. Saying what remains unknown is more accurate than claiming the result is false."
+   },
+   "turn": "Write a polite request asking the council whether the survey will be repeated.",
+   "model": "Jeg vil gerne bede kommunen oplyse, hvorvidt undersøgelsen bliver gentaget."
+  }
+ ],
+ "signals": [
+  {
+   "id": "l01",
+   "number": 1,
+   "chapter": 1,
+   "skill": "Subject pronouns",
+   "level": "A1",
+   "task": {
+    "id": "l01",
+    "kind": "tiles",
+    "title": "Meet the crew",
+    "cue": "Hej! Jeg hedder Pip. Hvad hedder du?",
+    "instruction": "Greet Pip and introduce yourself as Bo.",
+    "answer": [
+     "Hej,",
+     "jeg",
+     "hedder",
+     "Bo."
+    ],
+    "hint": "You’re speaking about yourself.",
+    "why": "Jeg means I. Ask another person Hvad hedder du? Now use your own first name or make one up."
+   },
+   "twist": {
+    "title": "The new drummer",
+    "brief": "You’re Jo, the new drummer. Say hello, introduce yourself and ask the singer’s name.",
+    "model": "Hej! Jeg hedder Jo. Hvad hedder du?"
+   }
+  },
+  {
+   "id": "l02",
+   "number": 2,
+   "chapter": 1,
+   "skill": "Present tense",
+   "level": "A1",
+   "task": {
+    "id": "l02",
+    "kind": "choice",
+    "title": "Send a postcard",
+    "cue": "Jeg kommer fra Bergen, men nu bor jeg i Odense.",
+    "instruction": "Where does the sender live now?",
+    "answer": 0,
+    "hint": "Listen for nu.",
+    "why": "Bor describes the current home. Kommer fra describes the place of origin. Change both places and say your version.",
+    "options": [
+     "I Odense.",
+     "På et skib.",
+     "I Bergen."
+    ]
+   },
+   "twist": {
+    "title": "A postcard from sea",
+    "brief": "You’re from Ribe, but now you live on a boat in Aarhus. Tell Pip both things.",
+    "model": "Jeg kommer fra Ribe, men nu bor jeg på en båd i Aarhus."
+   }
+  },
+  {
+   "id": "l03",
+   "number": 3,
+   "chapter": 1,
+   "skill": "Negation",
+   "level": "A1",
+   "task": {
+    "id": "l03",
+    "kind": "tiles",
+    "title": "Tune the radio",
+    "cue": "Taler du norsk?",
+    "instruction": "Say no. You do not speak Norwegian.",
+    "answer": [
+     "Nej,",
+     "jeg",
+     "taler",
+     "ikke",
+     "norsk."
+    ],
+    "hint": "Put ikke just after the verb.",
+    "why": "Jeg taler ikke … is useful for any language. Add one language you do speak after men."
+   },
+   "twist": {
+    "title": "Three radio stations",
+    "brief": "Tell the host you speak English and Danish, but not Italian.",
+    "model": "Jeg taler engelsk og dansk, men jeg taler ikke italiensk."
+   }
+  },
+  {
+   "id": "l04",
+   "number": 4,
+   "chapter": 2,
+   "skill": "Possessives",
+   "level": "A1",
+   "task": {
+    "id": "l04",
+    "kind": "choice",
+    "title": "Sort family photos",
+    "cue": "Her er min far. Ved siden af ham står mit barn.",
+    "instruction": "Use the same possessives for a brother and a house.",
+    "answer": 0,
+    "hint": "En bror, et hus.",
+    "why": "Use min with an en noun, mit with an et noun and mine with plural nouns. Try: mine børn.",
+    "options": [
+     "Min bror og mit hus.",
+     "Mit bror og min hus.",
+     "Mine bror og mine hus."
+    ]
+   },
+   "twist": {
+    "title": "A surprise photo",
+    "brief": "Introduce your sister and your two brothers in the photo. Then point out your house.",
+    "model": "Her er min søster og mine to brødre. Det er mit hus."
+   }
+  },
+  {
+   "id": "l05",
+   "number": 5,
+   "chapter": 2,
+   "skill": "Where you live",
+   "level": "A1",
+   "task": {
+    "id": "l05",
+    "kind": "tiles",
+    "title": "Deliver a parcel",
+    "cue": "Hvor bor du?",
+    "instruction": "Start with Jeg. Give a fictional floor and city.",
+    "answer": [
+     "Jeg",
+     "bor",
+     "på anden sal",
+     "i Vejle."
+    ],
+    "hint": "På introduces the floor; i introduces the town.",
+    "why": "Anden sal is two floors above ground level. Tell the courier the same address, but move one floor up."
+   },
+   "twist": {
+    "title": "A cake for the captain",
+    "brief": "Send the courier to an imaginary address: Havvej 8, first floor above ground, in Skagen.",
+    "model": "Kaptajnen bor på Havvej otte på første sal i Skagen."
+   }
+  },
+  {
+   "id": "l06",
+   "number": 6,
+   "chapter": 2,
+   "skill": "En and et",
+   "level": "A1",
+   "task": {
+    "id": "l06",
+    "kind": "choice",
+    "title": "Stock the kitchen",
+    "cue": "Vi har en kop. Hvad har vi ellers?",
+    "instruction": "Add a glass and a spoon with their articles.",
+    "answer": 1,
+    "hint": "The definite forms are glasset and skeen.",
+    "why": "Et glas, en ske, en kop. Try naming one more object with its article.",
+    "options": [
+     "Et glas og et ske.",
+     "Et glas og en ske.",
+     "En glas og et ske."
+    ]
+   },
+   "twist": {
+    "title": "The café has no cups",
+    "brief": "Pip is setting the table. Say that you have a plate, a knife and a glass.",
+    "model": "Jeg har en tallerken, en kniv og et glas."
+   }
+  },
+  {
+   "id": "l07",
+   "number": 7,
+   "chapter": 3,
+   "skill": "Clock time",
+   "level": "A1",
+   "task": {
+    "id": "l07",
+    "kind": "clock",
+    "title": "Set the afternoon boat",
+    "cue": "Vi sejler kvart i tre i eftermiddag.",
+    "instruction": "Set the afternoon departure. Use the hour and minute buttons.",
+    "answer": 885,
+    "hint": "Kvart i is fifteen minutes before.",
+    "why": "A quarter before three is 14:45. Say the time of a sailing half an hour later.",
+    "initial": 840
+   },
+   "twist": {
+    "title": "A very early ferry",
+    "brief": "Tell the crew you get up at 06:30 and leave at 06:45. Use Danish clock phrases.",
+    "model": "Jeg står op klokken halv syv og går hjemmefra kvart i syv."
+   }
+  },
+  {
+   "id": "l08",
+   "number": 8,
+   "chapter": 3,
+   "skill": "Weekdays",
+   "level": "A1",
+   "task": {
+    "id": "l08",
+    "kind": "choice",
+    "title": "One trip or every week?",
+    "cue": "Jeg spiller musik hver tirsdag. På torsdag spiller jeg på havnen.",
+    "instruction": "Which day is a regular habit?",
+    "answer": 1,
+    "hint": "Hver marks a repeating event.",
+    "why": "Hver tirsdag means every Tuesday. På torsdag means this coming Thursday. Make a plan for Friday.",
+    "options": [
+     "Torsdag.",
+     "Tirsdag.",
+     "Begge dage."
+    ]
+   },
+   "twist": {
+    "title": "The choir moves",
+    "brief": "Normally the choir sings every Wednesday. Just next week, it sings on Monday. Announce the change.",
+    "model": "Vi synger hver onsdag, men i næste uge synger vi mandag i stedet."
+   }
+  },
+  {
+   "id": "l09",
+   "number": 9,
+   "chapter": 3,
+   "skill": "Yes or no questions",
+   "level": "A1",
+   "task": {
+    "id": "l09",
+    "kind": "tiles",
+    "title": "Call the office",
+    "cue": "Jeg er på kontoret nu.",
+    "instruction": "Ask a yes/no question: do you have time now?",
+    "answer": [
+     "Har",
+     "du",
+     "tid",
+     "nu?"
+    ],
+    "hint": "Start with the action, not the person.",
+    "why": "Du har tid becomes Har du tid? Try the same change with Du er her."
+   },
+   "twist": {
+    "title": "Lost sound engineer",
+    "brief": "Call your colleague. Ask where they are and if they have five minutes.",
+    "model": "Hvor er du? Har du fem minutter?"
+   }
+  },
+  {
+   "id": "l10",
+   "number": 10,
+   "chapter": 4,
+   "skill": "Polite requests",
+   "level": "A1",
+   "task": {
+    "id": "l10",
+    "kind": "tiles",
+    "title": "Order a snack",
+    "cue": "Hvad skulle det være?",
+    "instruction": "Start with Må. Ask for a cup of tea and a roll.",
+    "answer": [
+     "Må",
+     "jeg",
+     "bede om",
+     "en kop te",
+     "og en bolle?"
+    ],
+    "hint": "Må jeg …? makes a polite request.",
+    "why": "Bede om introduces what you want. Replace tea with coffee and order again."
+   },
+   "twist": {
+    "title": "A frozen picnic",
+    "brief": "Politely order a hot chocolate and a cheese sandwich at the harbour café.",
+    "model": "Må jeg bede om en kop varm kakao og en sandwich med ost?"
+   }
+  },
+  {
+   "id": "l11",
+   "number": 11,
+   "chapter": 4,
+   "skill": "Regular plurals",
+   "level": "A1",
+   "task": {
+    "id": "l11",
+    "kind": "basket",
+    "title": "Shop for a friend",
+    "cue": "To æbler til mig og tre boller til min ven, tak.",
+    "instruction": "Pack Pip’s order. Tap once for each item.",
+    "answer": [
+     3,
+     2,
+     0
+    ],
+    "hint": "An æble is an apple. A bolle is a roll.",
+    "why": "To æbler, tre boller. Both nouns add r here. Add two more things to a shopping list aloud.",
+    "items": [
+     "bolle",
+     "æble",
+     "mælk"
+    ]
+   },
+   "twist": {
+    "title": "Breakfast for the band",
+    "brief": "Order three rolls, two bananas, four eggs and a litre of milk.",
+    "model": "Tre boller, to bananer, fire æg og en liter mælk, tak."
+   }
+  },
+  {
+   "id": "l12",
+   "number": 12,
+   "chapter": 4,
+   "skill": "Definite nouns",
+   "level": "A1",
+   "task": {
+    "id": "l12",
+    "kind": "choice",
+    "title": "Check the receipt",
+    "cue": "En kop koster tyve kroner. Et glas koster femten.",
+    "instruction": "Name the more expensive item with the definite ending.",
+    "answer": 2,
+    "hint": "An en noun needs the definite ending -en here.",
+    "why": "En kop becomes koppen. Et glas becomes glasset. Say both prices using the definite forms.",
+    "options": [
+     "En kop.",
+     "Glasset.",
+     "Koppen."
+    ]
+   },
+   "twist": {
+    "title": "The last ten kroner",
+    "brief": "A pear costs four kroner and an apple costs six. Name each item again and say which costs less.",
+    "model": "En pære koster fire kroner, og et æble koster seks. Pæren er billigere end æblet."
+   }
+  },
+  {
+   "id": "l13",
+   "number": 13,
+   "chapter": 5,
+   "skill": "Transport",
+   "level": "A1",
+   "task": {
+    "id": "l13",
+    "kind": "tiles",
+    "title": "Join the metro",
+    "cue": "Hvordan kommer du til lufthavnen?",
+    "instruction": "Start with Jeg. Give the means, then the route from the square to the airport.",
+    "answer": [
+     "Jeg",
+     "kører",
+     "med metroen",
+     "fra torvet",
+     "til lufthavnen."
+    ],
+    "hint": "Med gives the means. Fra comes before til in this route.",
+    "why": "Med metroen, fra torvet, til lufthavnen. Swap the places to travel back."
+   },
+   "twist": {
+    "title": "The train is sold out",
+    "brief": "Tell Pip how to get from Odense to the festival in Nyborg by bus. Include fra, til and med.",
+    "model": "Du kan tage med bussen fra Odense til festivalen i Nyborg."
+   }
+  },
+  {
+   "id": "l14",
+   "number": 14,
+   "chapter": 5,
+   "skill": "Imperatives",
+   "level": "A1",
+   "task": {
+    "id": "l14",
+    "kind": "walk",
+    "title": "Find the park",
+    "cue": "Gå mod øst. Gå så mod nord. Gå til sidst mod vest.",
+    "instruction": "Follow the clue, one square at a time. North is up.",
+    "answer": "ENW",
+    "hint": "Move one square per direction. Øst is right.",
+    "why": "Gå is the command form. Give Pip directions back to the starting square.",
+    "start": 6
+   },
+   "twist": {
+    "title": "A trail of crumbs",
+    "brief": "Guide a friend to the bakery. Cross the bridge, turn right and stop at the red house.",
+    "model": "Gå over broen, drej til højre og stop ved det røde hus."
+   }
+  },
+  {
+   "id": "l15",
+   "number": 15,
+   "chapter": 5,
+   "skill": "Frequency",
+   "level": "A1",
+   "task": {
+    "id": "l15",
+    "kind": "choice",
+    "title": "Set up the club",
+    "cue": "Jeg svømmer ofte, men jeg løber aldrig.",
+    "instruction": "Offer the activity this person does often.",
+    "answer": 0,
+    "hint": "Aldrig means never.",
+    "why": "Ofte is often, not always. Tell a friend one thing you sometimes do using nogle gange.",
+    "options": [
+     "Skal vi svømme?",
+     "Skal vi danse?",
+     "Skal vi løbe?"
+    ]
+   },
+   "twist": {
+    "title": "A club for night owls",
+    "brief": "Give Pip one thing you often do in the evening and one you never do in the morning.",
+    "model": "Jeg spiller ofte guitar om aftenen, men jeg synger aldrig om morgenen."
+   }
+  },
+  {
+   "id": "l16",
+   "number": 16,
+   "chapter": 6,
+   "skill": "Modal verbs",
+   "level": "A1",
+   "task": {
+    "id": "l16",
+    "kind": "tiles",
+    "title": "Move dinner",
+    "cue": "Kan du komme i aften?",
+    "instruction": "Decline tonight and suggest tomorrow. Begin with Nej.",
+    "answer": [
+     "Nej,",
+     "jeg kan ikke",
+     "i aften.",
+     "Skal vi",
+     "mødes",
+     "i morgen?"
+    ],
+    "hint": "Start the second sentence with the suggestion.",
+    "why": "Kan expresses ability; skal vi proposes a plan. Give a second alternative day."
+   },
+   "twist": {
+    "title": "A double booking",
+    "brief": "Decline a Friday film night and suggest a walk on Sunday instead.",
+    "model": "Jeg kan ikke komme på fredag. Skal vi gå en tur på søndag i stedet?"
+   }
+  },
+  {
+   "id": "l17",
+   "number": 17,
+   "chapter": 6,
+   "skill": "Adjective agreement",
+   "level": "A1",
+   "task": {
+    "id": "l17",
+    "kind": "choice",
+    "title": "Pick a raincoat",
+    "cue": "Det er koldt og vådt. Jeg har en jakke og et tørklæde.",
+    "instruction": "Describe both items as warm.",
+    "answer": 0,
+    "hint": "The scarf is an et noun.",
+    "why": "Varmt agrees with tørklæde. Try the plural: varme jakker.",
+    "options": [
+     "En varm jakke og et varmt tørklæde.",
+     "En varme jakke og et varme tørklæde.",
+     "En varmt jakke og et varm tørklæde."
+    ]
+   },
+   "twist": {
+    "title": "The sun disappears",
+    "brief": "It’s raining. Tell the crew you have a green jacket and a green scarf. Change the adjective where needed.",
+    "model": "Det regner. Jeg har en grøn jakke og et grønt tørklæde på."
+   }
+  },
+  {
+   "id": "l18",
+   "number": 18,
+   "chapter": 6,
+   "skill": "Destination and location",
+   "level": "A1",
+   "task": {
+    "id": "l18",
+    "kind": "tiles",
+    "title": "Check in at home",
+    "cue": "Er du allerede hjemme?",
+    "instruction": "Say you’re going home now. Start with Nej.",
+    "answer": [
+     "Nej,",
+     "jeg",
+     "går",
+     "hjem",
+     "nu."
+    ],
+    "hint": "Use the short form for movement.",
+    "why": "Gå hjem is movement. Være hjemme is location. Tell Pip when you will be home."
+   },
+   "twist": {
+    "title": "The cat needs dinner",
+    "brief": "You’re going home at five and will be home at six. Reassure the cat sitter.",
+    "model": "Jeg tager hjem klokken fem. Jeg er hjemme klokken seks."
+   }
+  },
+  {
+   "id": "l19",
+   "number": 19,
+   "chapter": 7,
+   "skill": "Regular past in -ede",
+   "level": "A2",
+   "task": {
+    "id": "l19",
+    "kind": "tiles",
+    "title": "Yesterday’s festival",
+    "cue": "Hvad lavede du i går?",
+    "instruction": "Start with Jeg. First dance, then work, both in the past.",
+    "answer": [
+     "Jeg",
+     "dansede",
+     "og",
+     "arbejdede",
+     "bagefter."
+    ],
+    "hint": "Use the past ending -ede.",
+    "why": "Danse becomes dansede. Arbejde becomes arbejdede. Name two other things you did yesterday."
+   },
+   "twist": {
+    "title": "Backstage yesterday",
+    "brief": "The singer wants a recap. You painted a sign and danced behind the stage. Tell her in the past tense.",
+    "model": "I går malede jeg et skilt og dansede bag scenen."
+   }
+  },
+  {
+   "id": "l20",
+   "number": 20,
+   "chapter": 7,
+   "skill": "Irregular past",
+   "level": "A2",
+   "task": {
+    "id": "l20",
+    "kind": "choice",
+    "title": "Lost and found",
+    "cue": "Jeg tabte min nøgle ved kiosken. En gæst fandt den på trappen.",
+    "instruction": "What did the guest do?",
+    "answer": 0,
+    "hint": "Listen for the past of finde.",
+    "why": "Finde changes to fandt. Den refers back to en nøgle. Describe the same event with a phone.",
+    "options": [
+     "Gæsten fandt nøglen.",
+     "Gæsten købte nøglen.",
+     "Gæsten tabte nøglen."
+    ]
+   },
+   "twist": {
+    "title": "An unexpected detective",
+    "brief": "Tell Pip you lost your hat on the ferry and a child found it under a seat.",
+    "model": "Jeg mistede min hat på færgen. Et barn fandt den under et sæde."
+   }
+  },
+  {
+   "id": "l21",
+   "number": 21,
+   "chapter": 7,
+   "skill": "Present perfect",
+   "level": "A2",
+   "task": {
+    "id": "l21",
+    "kind": "tiles",
+    "title": "Find a fellow traveller",
+    "cue": "Jeg har været på Møn.",
+    "instruction": "Ask if Pip has ever been to Læsø.",
+    "answer": [
+     "Har",
+     "du",
+     "nogensinde",
+     "været",
+     "på Læsø?"
+    ],
+    "hint": "Start with the helper verb.",
+    "why": "Har + været asks about experience without fixing a date. Answer with a place you have visited."
+   },
+   "twist": {
+    "title": "A dip before sunrise",
+    "brief": "Ask if a friend has ever swum in winter. Share an experience of your own without saying when.",
+    "model": "Har du nogensinde badet om vinteren? Jeg har prøvet det én gang."
+   }
+  },
+  {
+   "id": "l22",
+   "number": 22,
+   "chapter": 8,
+   "skill": "Inversion after time",
+   "level": "A2",
+   "task": {
+    "id": "l22",
+    "kind": "tiles",
+    "title": "Cover a shift",
+    "cue": "Kan du hjælpe på mandag?",
+    "instruction": "Offer to take the shift on Monday. Put the day first.",
+    "answer": [
+     "På mandag",
+     "kan",
+     "jeg",
+     "tage",
+     "din vagt."
+    ],
+    "hint": "The finite verb belongs in the second position.",
+    "why": "På mandag is one unit. Kan must come before jeg here. Move the day to the end and say it again."
+   },
+   "twist": {
+    "title": "The baker’s day off",
+    "brief": "Ask to swap shifts, then offer Saturday. Put the day first in your offer.",
+    "model": "Kan vi bytte vagter? På lørdag kan jeg tage din vagt."
+   }
+  },
+  {
+   "id": "l23",
+   "number": 23,
+   "chapter": 8,
+   "skill": "Modal verbs of obligation",
+   "level": "A2",
+   "task": {
+    "id": "l23",
+    "kind": "choice",
+    "title": "Read the warehouse sign",
+    "cue": "Alle skal bruge hjelm. Ingen må gå ind alene.",
+    "instruction": "Which instruction keeps both rules?",
+    "answer": 2,
+    "hint": "Skal marks a duty. Ingen må means nobody is allowed.",
+    "why": "A helmet is required and entry alone is forbidden. Rephrase both rules with Du skal and Du må ikke.",
+    "options": [
+     "Gå bare ind alene med hjelm.",
+     "Hjelmen er valgfri.",
+     "Tag hjelm på, og gå ind sammen."
+    ]
+   },
+   "twist": {
+    "title": "A silent film set",
+    "brief": "Write two rules for visitors: they must be quiet and must not take photos.",
+    "model": "I skal være stille. I må ikke tage billeder."
+   }
+  },
+  {
+   "id": "l24",
+   "number": 24,
+   "chapter": 8,
+   "skill": "Object pronouns",
+   "level": "A2",
+   "task": {
+    "id": "l24",
+    "kind": "tiles",
+    "title": "Lunch for two",
+    "cue": "Jeg går ned i kantinen. Skal jeg tage noget med?",
+    "instruction": "Ask a colleague to bring you a coffee. Start with Kan.",
+    "answer": [
+     "Kan",
+     "du",
+     "tage en kop kaffe",
+     "med",
+     "til mig?"
+    ],
+    "hint": "Use mig after til.",
+    "why": "Jeg is a subject; mig is the object here. Ask for a coffee for the two of you with os."
+   },
+   "twist": {
+    "title": "Two hungry mechanics",
+    "brief": "A colleague is going to the café. Ask for a sandwich for you and some water for both of you.",
+    "model": "Kan du tage en sandwich med til mig og noget vand til os begge?"
+   }
+  },
+  {
+   "id": "l25",
+   "number": 25,
+   "chapter": 9,
+   "skill": "Definite adjective forms",
+   "level": "A2",
+   "task": {
+    "id": "l25",
+    "kind": "choice",
+    "title": "Choose a flat",
+    "cue": "Lejligheden har et nyt køkken, men badet er gammelt.",
+    "instruction": "Name the new kitchen again in the definite form.",
+    "answer": 1,
+    "hint": "Start from et køkken.",
+    "why": "Definite det + nye + køkken. Contrast it with det gamle bad.",
+    "options": [
+     "Det nyt køkken.",
+     "Det nye køkken.",
+     "Den ny køkken."
+    ]
+   },
+   "twist": {
+    "title": "The flat above a bakery",
+    "brief": "The big kitchen is wonderful. The small bedroom is noisy. Describe both to a friend.",
+    "model": "Det store køkken er dejligt, men der er meget støj i det lille soveværelse."
+   }
+  },
+  {
+   "id": "l26",
+   "number": 26,
+   "chapter": 9,
+   "skill": "Comparatives",
+   "level": "A2",
+   "task": {
+    "id": "l26",
+    "kind": "tiles",
+    "title": "Compare the rent",
+    "cue": "Huset koster mere om måneden end lejligheden.",
+    "instruction": "Say the flat is cheaper than the house.",
+    "answer": [
+     "Lejligheden",
+     "er",
+     "billigere",
+     "end",
+     "huset."
+    ],
+    "hint": "Billig becomes billigere.",
+    "why": "Compare with end. Now defend your choice using fordi."
+   },
+   "twist": {
+    "title": "Two places to live",
+    "brief": "One flat is cheaper; the other is closer to work. Choose one and explain what matters to you.",
+    "model": "Den ene lejlighed er billigere end den anden, men jeg vælger den, der ligger tættere på mit arbejde."
+   }
+  },
+  {
+   "id": "l27",
+   "number": 27,
+   "chapter": 9,
+   "skill": "Perfect with være",
+   "level": "A2",
+   "task": {
+    "id": "l27",
+    "kind": "choice",
+    "title": "Call the caretaker",
+    "cue": "Gulvet er vådt, og der drypper vand fra loftet.",
+    "instruction": "Report a change that matters now and ask for help.",
+    "answer": 1,
+    "hint": "Komme uses er here.",
+    "why": "Er kommet expresses a change of state. Describe where the water is now.",
+    "options": [
+     "Vi venter på en pakke.",
+     "Der er kommet vand ind. Kan du hjælpe?",
+     "Vi har malet gulvet."
+    ]
+   },
+   "twist": {
+    "title": "The garden goes dark",
+    "brief": "Tell the caretaker the light has gone out by the gate. Ask for help.",
+    "model": "Lyset ved lågen er gået ud. Kan du hjælpe os?"
+   }
+  },
+  {
+   "id": "l28",
+   "number": 28,
+   "chapter": 10,
+   "skill": "Dates and ordinals",
+   "level": "A2",
+   "task": {
+    "id": "l28",
+    "kind": "tiles",
+    "title": "Move a booking",
+    "cue": "Den første juni er vi optaget. Hvad med dagen efter?",
+    "instruction": "Accept 2 June. Start with Ja.",
+    "answer": [
+     "Ja,",
+     "den",
+     "anden",
+     "juni",
+     "passer mig."
+    ],
+    "hint": "Use an ordinal number.",
+    "why": "Den anden juni is the second of June. Ask politely about 3 June instead."
+   },
+   "twist": {
+    "title": "A birthday clash",
+    "brief": "Cancel a booking on 5 March. Ask for 8 March instead. Say the dates in words.",
+    "model": "Jeg vil gerne aflyse min tid den femte marts. Har I en ledig tid den ottende marts?"
+   }
+  },
+  {
+   "id": "l29",
+   "number": 29,
+   "chapter": 10,
+   "skill": "Duration with i and siden",
+   "level": "A2",
+   "task": {
+    "id": "l29",
+    "kind": "choice",
+    "title": "Rejoin the team",
+    "cue": "Jeg har været væk siden mandag. Nu er det torsdag morgen.",
+    "instruction": "Which expression names the starting point?",
+    "answer": 0,
+    "hint": "A date or day can be a starting point.",
+    "why": "Siden names the start; i can give a duration. Om tre dage points forward. Say when your break started.",
+    "options": [
+     "Siden mandag.",
+     "I tre dage.",
+     "Om tre dage."
+    ]
+   },
+   "twist": {
+    "title": "Back at the harbour",
+    "brief": "It’s Friday morning. You left on Tuesday morning. Say when you left and how long you’ve been away.",
+    "model": "Jeg har været væk i tre dage, lige siden tirsdag morgen."
+   }
+  },
+  {
+   "id": "l30",
+   "number": 30,
+   "chapter": 10,
+   "skill": "Indirect questions with om",
+   "level": "A2",
+   "task": {
+    "id": "l30",
+    "kind": "tiles",
+    "title": "Ask the manager",
+    "cue": "Din chef kender planen for i morgen.",
+    "instruction": "Start with Ved du. Ask indirectly whether the meeting is cancelled.",
+    "answer": [
+     "Ved du,",
+     "om",
+     "mødet",
+     "er",
+     "aflyst?"
+    ],
+    "hint": "Put the subject after om.",
+    "why": "An indirect question has mødet er, not er mødet. Ask whether the meeting starts early."
+   },
+   "twist": {
+    "title": "A new rehearsal room",
+    "brief": "Ask your manager indirectly whether the team is meeting at the school tomorrow.",
+    "model": "Ved du, om vi mødes på skolen i morgen?"
+   }
+  },
+  {
+   "id": "l31",
+   "number": 31,
+   "chapter": 11,
+   "skill": "Polite requests",
+   "level": "A2",
+   "task": {
+    "id": "l31",
+    "kind": "choice",
+    "title": "Fix a café order",
+    "cue": "Du bestilte en varm kop te. Teen er helt kold.",
+    "instruction": "Ask politely for a replacement.",
+    "answer": 0,
+    "hint": "Kunne jeg … softens the request.",
+    "why": "Kunne jeg få …? works well for a replacement. Add the reason without blaming the server.",
+    "options": [
+     "Kunne jeg få en ny kop te?",
+     "Er bordet ledigt?",
+     "Må jeg beholde den kolde te?"
+    ]
+   },
+   "twist": {
+    "title": "An ice cream mix-up",
+    "brief": "You ordered lemon but got chocolate. Say what went wrong and politely ask for a new ice cream.",
+    "model": "Jeg bestilte citronis, men jeg fik chokoladeis. Kunne jeg få en ny is?"
+   }
+  },
+  {
+   "id": "l32",
+   "number": 32,
+   "chapter": 11,
+   "skill": "Demonstratives",
+   "level": "A2",
+   "task": {
+    "id": "l32",
+    "kind": "tiles",
+    "title": "Exchange a jumper",
+    "cue": "Hvilken trøje vil du gerne bytte?",
+    "instruction": "Start with Jeg. Point out this blue jumper.",
+    "answer": [
+     "Jeg",
+     "vil gerne",
+     "bytte",
+     "denne",
+     "blå trøje."
+    ],
+    "hint": "Trøje is an en noun.",
+    "why": "Denne trøje, dette tørklæde, disse sko. Explain why the size is wrong."
+   },
+   "twist": {
+    "title": "The tiny boots",
+    "brief": "You’re holding two red boots. Explain that you want to exchange these boots because they’re too small.",
+    "model": "Jeg vil gerne bytte disse røde støvler, fordi de er for små."
+   }
+  },
+  {
+   "id": "l33",
+   "number": 33,
+   "chapter": 11,
+   "skill": "Count and quantity",
+   "level": "A2",
+   "task": {
+    "id": "l33",
+    "kind": "basket",
+    "title": "Top up the picnic",
+    "cue": "Vi skal bruge tre æbler og to boller. Vi har allerede to æbler og en bolle.",
+    "instruction": "Add only the missing items to Pip’s bag.",
+    "answer": [
+     1,
+     1,
+     0
+    ],
+    "hint": "Allerede means already. Subtract what you have.",
+    "why": "Tre minus to leaves ét æble. To minus en leaves én bolle. Tell Pip what you already have.",
+    "items": [
+     "bolle",
+     "æble",
+     "mælk"
+    ]
+   },
+   "twist": {
+    "title": "One hungry guest appears",
+    "brief": "There are five guests, three bowls and plenty of soup. Tell Pip what you have and what you still need.",
+    "model": "Vi har masser af suppe og tre skåle. Vi mangler to skåle."
+   }
+  },
+  {
+   "id": "l34",
+   "number": 34,
+   "chapter": 12,
+   "skill": "Cause and result",
+   "level": "A2",
+   "task": {
+    "id": "l34",
+    "kind": "tiles",
+    "title": "Explain a delay",
+    "cue": "Hvorfor kom du ikke med toget?",
+    "instruction": "Start with the late bus. Connect the missed train with derfor.",
+    "answer": [
+     "Bussen",
+     "var forsinket.",
+     "Derfor",
+     "nåede",
+     "jeg",
+     "ikke toget."
+    ],
+    "hint": "After Derfor put the verb before the subject.",
+    "why": "Derfor introduces a result. Reverse the order and join the two ideas with fordi."
+   },
+   "twist": {
+    "title": "A bridge goes up",
+    "brief": "The bridge was open for a ship, so the band arrived late. Explain the result with derfor.",
+    "model": "Broen var åben, så et skib kunne sejle forbi. Derfor kom bandet for sent."
+   }
+  },
+  {
+   "id": "l35",
+   "number": 35,
+   "chapter": 12,
+   "skill": "Conditional hvis",
+   "level": "A2",
+   "task": {
+    "id": "l35",
+    "kind": "choice",
+    "title": "Hold the room",
+    "cue": "Receptionen lukker klokken ni. Du kommer måske senere.",
+    "instruction": "Check a condition without assuming the answer.",
+    "answer": 0,
+    "hint": "Hvis introduces the condition.",
+    "why": "If the condition comes first: Hvis jeg kommer sent, kan jeg så få nøglen? Try changing the arrival time.",
+    "options": [
+     "Kan jeg få nøglen, hvis jeg kommer sent?",
+     "Jeg har allerede fået nøglen.",
+     "Hvor meget koster morgenmaden?"
+    ]
+   },
+   "twist": {
+    "title": "A bicycle in the lobby",
+    "brief": "Ask the hotel if you can leave your bike inside if it rains tonight.",
+    "model": "Må jeg stille min cykel indenfor, hvis det regner i aften?"
+   }
+  },
+  {
+   "id": "l36",
+   "number": 36,
+   "chapter": 12,
+   "skill": "Da and når",
+   "level": "A2",
+   "task": {
+    "id": "l36",
+    "kind": "tiles",
+    "title": "Back from a journey",
+    "cue": "Hvad gjorde du, da du kom hjem i går?",
+    "instruction": "Begin with Da. Say you called a friend when you got home.",
+    "answer": [
+     "Da",
+     "jeg kom hjem,",
+     "ringede",
+     "jeg",
+     "til en ven."
+    ],
+    "hint": "One particular past event calls for da.",
+    "why": "Da introduces a specific past event. Make it a habit with Når jeg kommer hjem, ringer jeg …"
+   },
+   "twist": {
+    "title": "The return trip",
+    "brief": "Your friend met you when you arrived yesterday. Say what you’ll do when you get back next time.",
+    "model": "Da jeg ankom i går, ventede min ven på mig. Når jeg kommer tilbage næste gang, tager vi på café."
+   }
+  },
+  {
+   "id": "l37",
+   "number": 37,
+   "chapter": 13,
+   "skill": "Negation in subordinate clauses",
+   "level": "A2+",
+   "task": {
+    "id": "l37",
+    "kind": "choice",
+    "title": "Rescue an enrolment",
+    "cue": "Fristen var i går. Jeg nåede ikke at søge.",
+    "instruction": "Which subordinate clause says you missed the deadline?",
+    "answer": 0,
+    "hint": "In the subordinate clause, put ikke before nåede.",
+    "why": "Use it in a full message: Jeg skriver, fordi jeg ikke nåede fristen. Ask if you can still join.",
+    "options": [
+     "Fordi jeg ikke nåede fristen.",
+     "Fordi jeg nåede fristen.",
+     "Fordi jeg nåede ikke fristen."
+    ]
+   },
+   "twist": {
+    "title": "The form disappeared",
+    "brief": "You couldn’t find the enrolment form. Use fordi and ikke to explain the missed deadline, then ask for another chance.",
+    "model": "Jeg nåede ikke fristen, fordi jeg ikke kunne finde skemaet. Kan jeg stadig tilmelde mig?"
+   }
+  },
+  {
+   "id": "l38",
+   "number": 38,
+   "chapter": 13,
+   "skill": "Relative subjects",
+   "level": "A2+",
+   "task": {
+    "id": "l38",
+    "kind": "tiles",
+    "title": "Invite a reader",
+    "cue": "Hvem kommer i jeres læsegruppe?",
+    "instruction": "Begin with Vi. Describe the people who read together. Use der.",
+    "answer": [
+     "Vi",
+     "er fem naboer,",
+     "der",
+     "læser sammen",
+     "hver uge."
+    ],
+    "hint": "The relative clause needs a subject.",
+    "why": "Der refers to the five neighbours and cannot simply be dropped here. Invite a sixth neighbour."
+   },
+   "twist": {
+    "title": "The midnight readers",
+    "brief": "Invite a neighbour to join four people who read crime novels. Describe the group with der.",
+    "model": "Vi er fire naboer, der læser krimier sammen. Har du lyst til at være med?"
+   }
+  },
+  {
+   "id": "l39",
+   "number": 39,
+   "chapter": 13,
+   "skill": "Relative objects",
+   "level": "A2+",
+   "task": {
+    "id": "l39",
+    "kind": "tiles",
+    "title": "Recommend a book",
+    "cue": "Hvilken bog skal jeg læse?",
+    "instruction": "Recommend the book you borrowed yesterday. Begin with Læs.",
+    "answer": [
+     "Læs",
+     "den bog,",
+     "jeg",
+     "lånte",
+     "i går."
+    ],
+    "hint": "The book is the object of lånte.",
+    "why": "Som could appear before jeg. Add a reason why you liked the book."
+   },
+   "twist": {
+    "title": "A book for the ferry",
+    "brief": "Recommend the short book you borrowed at the library. Say why the traveller will like it.",
+    "model": "Prøv den lille bog, jeg lånte på biblioteket. Den er sjov, og du kan læse den på færgen."
+   }
+  },
+  {
+   "id": "l40",
+   "number": 40,
+   "chapter": 14,
+   "skill": "Passive in -s",
+   "level": "A2+",
+   "task": {
+    "id": "l40",
+    "kind": "choice",
+    "title": "Explain the form",
+    "cue": "Først skal du udfylde skemaet. Så skal du sende det.",
+    "instruction": "Which notice gives both steps in the -s passive?",
+    "answer": 2,
+    "hint": "Look for two verbs ending in s.",
+    "why": "Udfyldes and sendes focus on the form rather than the person. Give the same instructions with du.",
+    "options": [
+     "Skemaet sendes og slettes.",
+     "Jeg udfylder skemaet.",
+     "Skemaet udfyldes og sendes."
+    ]
+   },
+   "twist": {
+    "title": "The lost-property desk",
+    "brief": "Write a two-step notice in the -s passive: complete the form and hand it in at reception.",
+    "model": "Skemaet udfyldes og afleveres i receptionen."
+   }
+  },
+  {
+   "id": "l41",
+   "number": 41,
+   "chapter": 14,
+   "skill": "Passive with blive",
+   "level": "A2+",
+   "task": {
+    "id": "l41",
+    "kind": "tiles",
+    "title": "Warn the residents",
+    "cue": "Der skal lægges nye rør på tirsdag.",
+    "instruction": "Start with Vejen. Use bliver to announce the closure and reason.",
+    "answer": [
+     "Vejen",
+     "bliver",
+     "lukket",
+     "på tirsdag",
+     "på grund af arbejdet."
+    ],
+    "hint": "Pair bliver with lukket.",
+    "why": "Bliver lukket describes the change. Er lukket describes the state. Add when traffic can return."
+   },
+   "twist": {
+    "title": "A surprise street party",
+    "brief": "Tell neighbours the road will be closed on Saturday for the party and will reopen on Sunday. Use bliver.",
+    "model": "Vejen bliver lukket på lørdag på grund af gadefesten. Den bliver åbnet igen på søndag."
+   }
+  },
+  {
+   "id": "l42",
+   "number": 42,
+   "chapter": 14,
+   "skill": "Indirect wh-questions",
+   "level": "A2+",
+   "task": {
+    "id": "l42",
+    "kind": "choice",
+    "title": "Clarify a decision",
+    "cue": "Brevet siger nej, men der står ikke hvorfor.",
+    "instruction": "Ask for a reason using an indirect question.",
+    "answer": 2,
+    "hint": "The embedded question has statement order.",
+    "why": "Use hvorfor + ansøgningen + blev. Now ask when a new decision is expected.",
+    "options": [
+     "Kan I forklare, hvorfor blev ansøgningen afvist?",
+     "Hvornår kom brevet?",
+     "Kan I forklare, hvorfor ansøgningen blev afvist?"
+    ]
+   },
+   "twist": {
+    "title": "Two different letters",
+    "brief": "Two messages give different answers. Ask the office which decision applies and when it takes effect.",
+    "model": "Kan I oplyse, hvilken afgørelse der gælder, og hvornår den træder i kraft?"
+   }
+  },
+  {
+   "id": "l43",
+   "number": 43,
+   "chapter": 15,
+   "skill": "Reflexive possessives",
+   "level": "A2+",
+   "task": {
+    "id": "l43",
+    "kind": "choice",
+    "title": "Label the drawings",
+    "cue": "Bo tager sin datter med. Ida viser hendes tegning.",
+    "instruction": "Whose daughter does sin point to?",
+    "answer": 2,
+    "hint": "Find the subject of tager.",
+    "why": "Sin points back to Bo in the first sentence. If Ida shows her own drawing, say Ida viser sin tegning.",
+    "options": [
+     "En lærers datter.",
+     "Idas datter.",
+     "Bos egen datter."
+    ]
+   },
+   "twist": {
+    "title": "The art show",
+    "brief": "Describe a father bringing his own daughter and showing his own photos. Use a singular and a plural possessive.",
+    "model": "Han tager sin datter med og viser sine billeder."
+   }
+  },
+  {
+   "id": "l44",
+   "number": 44,
+   "chapter": 15,
+   "skill": "Reciprocal hinanden",
+   "level": "A2+",
+   "task": {
+    "id": "l44",
+    "kind": "tiles",
+    "title": "Share the school run",
+    "cue": "Hvordan kan vi dele opgaven?",
+    "instruction": "Begin with Vi. Say you can help each other every Friday.",
+    "answer": [
+     "Vi",
+     "kan",
+     "hjælpe",
+     "hinanden",
+     "hver fredag."
+    ],
+    "hint": "The help goes in both directions.",
+    "why": "Hinanden is reciprocal. Describe how two people can take turns picking up the children."
+   },
+   "twist": {
+    "title": "The shared garden",
+    "brief": "Suggest helping each other with watering. Make a two-day plan so neither person has to do it twice.",
+    "model": "Vi kan hjælpe hinanden med at vande. Jeg tager mandag, og du tager tirsdag."
+   }
+  },
+  {
+   "id": "l45",
+   "number": 45,
+   "chapter": 15,
+   "skill": "Concession with selvom",
+   "level": "A2+",
+   "task": {
+    "id": "l45",
+    "kind": "tiles",
+    "title": "Defend the longer route",
+    "cue": "Hvorfor vælger du stien langs vandet?",
+    "instruction": "Lead with Selvom. Say you choose the path even though it is longer.",
+    "answer": [
+     "Selvom",
+     "stien",
+     "er længere,",
+     "vælger",
+     "jeg",
+     "den."
+    ],
+    "hint": "After the opening clause comes the main verb.",
+    "why": "Selvom acknowledges a drawback. Finish by saying what makes the path worth it."
+   },
+   "twist": {
+    "title": "A rainy shortcut",
+    "brief": "Defend taking the longer path by the sea because it is less slippery. Begin with Selvom.",
+    "model": "Selvom stien langs vandet er længere, vælger jeg den, fordi den er mindre glat."
+   }
+  },
+  {
+   "id": "l46",
+   "number": 46,
+   "chapter": 16,
+   "skill": "Past perfect",
+   "level": "A2+",
+   "task": {
+    "id": "l46",
+    "kind": "choice",
+    "title": "Challenge a reminder",
+    "cue": "Jeg betalte mandag. Rykkeren kom onsdag.",
+    "instruction": "Which line makes the order explicit?",
+    "answer": 0,
+    "hint": "The earlier event needs havde plus a past participle.",
+    "why": "Havde betalt makes payment earlier than the reminder. Ask the sender to check the date.",
+    "options": [
+     "Jeg havde betalt, før rykkeren kom.",
+     "Jeg betalte først efter rykkeren.",
+     "Jeg betaler på fredag."
+    ]
+   },
+   "twist": {
+    "title": "A bill for an old address",
+    "brief": "You had already moved when the bill arrived. Explain the sequence and ask for a copy.",
+    "model": "Jeg var allerede flyttet, da regningen kom. Vil I sende mig en kopi?"
+   }
+  },
+  {
+   "id": "l47",
+   "number": 47,
+   "chapter": 16,
+   "skill": "Fewer and less",
+   "level": "A2+",
+   "task": {
+    "id": "l47",
+    "kind": "tiles",
+    "title": "Trim the budget",
+    "cue": "Vi køber for mange billetter og bruger for meget tid på rejser.",
+    "instruction": "Begin with Vi. Reduce tickets first, then time.",
+    "answer": [
+     "Vi",
+     "køber",
+     "færre billetter",
+     "og bruger",
+     "mindre tid",
+     "på rejser."
+    ],
+    "hint": "Tickets can be counted. Time is an amount.",
+    "why": "Færre for countable things, mindre for quantities. Try the contrast with biler and benzin."
+   },
+   "twist": {
+    "title": "A greener festival",
+    "brief": "Propose fewer disposable cups and less waste. Use both Danish comparison words.",
+    "model": "Hvis vi køber færre engangskrus, får vi mindre affald."
+   }
+  },
+  {
+   "id": "l48",
+   "number": 48,
+   "chapter": 16,
+   "skill": "Hypothetical ville",
+   "level": "A2+",
+   "task": {
+    "id": "l48",
+    "kind": "choice",
+    "title": "Imagine another commute",
+    "cue": "Hvad ville du gøre, hvis billetterne var billigere?",
+    "instruction": "Reply about a hypothetical change.",
+    "answer": 2,
+    "hint": "Use ville with an infinitive.",
+    "why": "Ville tage describes the imagined result. Explain what you would do if the last bus ran later.",
+    "options": [
+     "Jeg tog toget i går.",
+     "Jeg tager altid toget.",
+     "Jeg ville tage toget oftere."
+    ]
+   },
+   "twist": {
+    "title": "A free month of travel",
+    "brief": "Imagine you had more money for transport. Say what you would do differently and why.",
+    "model": "Hvis jeg havde flere penge til transport, ville jeg tage toget, så jeg kunne læse undervejs."
+   }
+  },
+  {
+   "id": "l49",
+   "number": 49,
+   "chapter": 17,
+   "skill": "Purpose with for at",
+   "level": "A2+",
+   "task": {
+    "id": "l49",
+    "kind": "tiles",
+    "title": "Save the soup",
+    "cue": "Hvorfor fryser I resterne ned?",
+    "instruction": "Start with Vi. Use for at and give the purpose.",
+    "answer": [
+     "Vi",
+     "fryser resterne ned",
+     "for at",
+     "undgå",
+     "madspild."
+    ],
+    "hint": "A purpose can begin with for at + infinitive.",
+    "why": "Undgå has no tense ending here. Give another purpose starting with for at spare …"
+   },
+   "twist": {
+    "title": "A second life for bread",
+    "brief": "Tell the baker why you turn yesterday’s bread into croutons. Use for at.",
+    "model": "Vi laver croutoner af brødet fra i går for at undgå madspild."
+   }
+  },
+  {
+   "id": "l50",
+   "number": 50,
+   "chapter": 17,
+   "skill": "Impersonal man",
+   "level": "A2+",
+   "task": {
+    "id": "l50",
+    "kind": "choice",
+    "title": "Open the swap room",
+    "cue": "Alle beboere må stille hele møbler her.",
+    "instruction": "Give the general rule using man.",
+    "answer": 1,
+    "hint": "Man refers to people in general.",
+    "why": "Man is not manden, the man. Add a rule about when the room must be locked.",
+    "options": [
+     "Man skal købe nye møbler.",
+     "Man må stille hele møbler her.",
+     "Manden stiller en stol her."
+    ]
+   },
+   "twist": {
+    "title": "The tool library",
+    "brief": "Post two rules with man. Tools may be borrowed for a week and must be returned clean.",
+    "model": "Man må låne værktøj i en uge. Man skal aflevere det rent."
+   }
+  },
+  {
+   "id": "l51",
+   "number": 51,
+   "chapter": 17,
+   "skill": "Either and neither",
+   "level": "A2+",
+   "task": {
+    "id": "l51",
+    "kind": "tiles",
+    "title": "Make a green choice",
+    "cue": "Der er kun plads til ét projekt i gården.",
+    "instruction": "Give alternatives: plant trees or build beds. Use enten … eller.",
+    "answer": [
+     "Vi kan",
+     "enten",
+     "plante træer",
+     "eller",
+     "bygge bede."
+    ],
+    "hint": "Put each activity after one half of the pair.",
+    "why": "To reject both ideas, try Vi har hverken tid til træer eller bede. Offer two new options."
+   },
+   "twist": {
+    "title": "A tiny courtyard",
+    "brief": "There is room for flowers or a bench, but not both. Offer the choices, then explain which one you reject.",
+    "model": "Vi kan enten plante blomster eller sætte en bænk op. Jeg vil ikke vælge bænken, for vi mangler farver."
+   }
+  },
+  {
+   "id": "l52",
+   "number": 52,
+   "chapter": 18,
+   "skill": "Frequency in embedded clauses",
+   "level": "A2+",
+   "task": {
+    "id": "l52",
+    "kind": "choice",
+    "title": "Find a volunteer",
+    "cue": "Jeg kan godt hjælpe, men jeg har sjældent fri om aftenen.",
+    "instruction": "Keep the limitation in a subordinate clause.",
+    "answer": 0,
+    "hint": "Put sjældent before har after selvom.",
+    "why": "The word order changes from jeg har sjældent to selvom jeg sjældent har. Offer a time that works.",
+    "options": [
+     "Jeg kan hjælpe, selvom jeg sjældent har fri om aftenen.",
+     "Jeg kan hjælpe, selvom jeg har sjældent fri om aftenen.",
+     "Jeg kan aldrig hjælpe."
+    ]
+   },
+   "twist": {
+    "title": "The ferry volunteer",
+    "brief": "Offer a Saturday morning shift. Explain in a subordinate clause that you rarely have time on weekdays.",
+    "model": "Jeg kan tage vagten lørdag formiddag. Det passer mig godt, fordi jeg sjældent har tid på hverdage."
+   }
+  },
+  {
+   "id": "l53",
+   "number": 53,
+   "chapter": 18,
+   "skill": "Reported requests",
+   "level": "A2+",
+   "task": {
+    "id": "l53",
+    "kind": "tiles",
+    "title": "Pass on a request",
+    "cue": "Vil I skrue ned efter klokken ni?",
+    "instruction": "Start with Naboen. Report the polite request, not a ban.",
+    "answer": [
+     "Naboen",
+     "bad",
+     "os",
+     "om at",
+     "skrue ned",
+     "efter klokken ni."
+    ],
+    "hint": "Bede nogen om at … means ask someone to do something.",
+    "why": "Bad is the past of bede. Add a reason without inventing an angry tone."
+   },
+   "twist": {
+    "title": "The sleepy neighbour",
+    "brief": "A neighbour asks you to close the windows during rehearsal because her child is asleep. Report the request.",
+    "model": "Naboen bad os om at lukke vinduerne under prøven, fordi hendes barn sov."
+   }
+  },
+  {
+   "id": "l54",
+   "number": 54,
+   "chapter": 18,
+   "skill": "Before and after",
+   "level": "A2+",
+   "task": {
+    "id": "l54",
+    "kind": "choice",
+    "title": "Write the minutes",
+    "cue": "Først talte alle. Så stemte vi. Til sidst gik vi hjem.",
+    "instruction": "Which record preserves the sequence?",
+    "answer": 0,
+    "hint": "Which event had already happened at the vote?",
+    "why": "Efter at introduces the earlier speaking round. Describe the vote relative to leaving with inden.",
+    "options": [
+     "Efter at alle havde talt, stemte vi.",
+     "Vi stemte, før nogen havde talt.",
+     "Vi gik hjem, inden vi stemte."
+    ]
+   },
+   "twist": {
+    "title": "An eventful meeting",
+    "brief": "The group heard two pitches, voted and called the winner. Link all three events with efter at and inden.",
+    "model": "Efter at vi havde hørt begge forslag, stemte vi, inden vi ringede til vinderen."
+   }
+  },
+  {
+   "id": "l55",
+   "number": 55,
+   "chapter": 19,
+   "skill": "Proportions with af",
+   "level": "B1+",
+   "task": {
+    "id": "l55",
+    "kind": "choice",
+    "title": "Stop an inflated headline",
+    "cue": "Tyve af hundrede beboere svarede. Tolv af de tyve sagde ja.",
+    "instruction": "Which headline stays inside the evidence?",
+    "answer": 1,
+    "hint": "Keep respondents separate from residents.",
+    "why": "Eighty people did not answer. We cannot count them as no. State the share among respondents, then name the unknown.",
+    "options": [
+     "Et flertal af alle beboere sagde ja.",
+     "Tolv af de tyve svar var positive.",
+     "Firs beboere sagde nej."
+    ]
+   },
+   "twist": {
+    "title": "The headline trap",
+    "brief": "Of 50 invited sailors, 10 replied and 8 wanted a later boat. Give a fair headline and name the unknown.",
+    "model": "Otte af ti svar er positive over for en senere afgang. Vi ved ikke, hvad de øvrige fyrre mener."
+   }
+  },
+  {
+   "id": "l56",
+   "number": 56,
+   "chapter": 19,
+   "skill": "Fra, til and med",
+   "level": "B1+",
+   "task": {
+    "id": "l56",
+    "kind": "tiles",
+    "title": "Repair the graphic",
+    "cue": "Andelen lå først på fyrre procent og senere på halvtreds.",
+    "instruction": "Start with Andelen. Give the change using med and percentage points.",
+    "answer": [
+     "Andelen",
+     "steg",
+     "med",
+     "ti",
+     "procentpoint."
+    ],
+    "hint": "Subtract the two percentages.",
+    "why": "The difference is ten percentage points. Try the same observation with fra … til …"
+   },
+   "twist": {
+    "title": "The ticket inspector",
+    "brief": "Online sales rose from 30% to 45% of all tickets. Describe the shift using fra, til and med.",
+    "model": "Andelen af billetter solgt på nettet steg fra tredive til femogfyrre procent, altså med femten procentpoint."
+   }
+  },
+  {
+   "id": "l57",
+   "number": 57,
+   "chapter": 19,
+   "skill": "Expressing uncertainty",
+   "level": "B1+",
+   "task": {
+    "id": "l57",
+    "kind": "choice",
+    "title": "Interview the editor",
+    "cue": "Vi sænkede prisen i en solrig uge. Besøgstallet steg.",
+    "instruction": "Which answer avoids claiming a proven cause?",
+    "answer": 0,
+    "hint": "Look for language of possibility.",
+    "why": "Kan have påvirket keeps both explanations open. Ask for a comparison that could distinguish them.",
+    "options": [
+     "Både vejret og prisen kan have påvirket besøget.",
+     "Rabatten var hele forklaringen.",
+     "Det er bevist, at vejret var uden betydning."
+    ]
+   },
+   "twist": {
+    "title": "A very busy ice cream stand",
+    "brief": "The stand got a new sign during a heat wave. Sales rose. Offer two explanations without claiming proof.",
+    "model": "Det nye skilt kan have tiltrukket flere kunder, men varmen kan også have øget salget."
+   }
+  },
+  {
+   "id": "l58",
+   "number": 58,
+   "chapter": 20,
+   "skill": "Balanced arguments",
+   "level": "B1+",
+   "task": {
+    "id": "l58",
+    "kind": "tiles",
+    "title": "Set a classroom rule",
+    "cue": "En elev vil lade en chatbot skrive hele afleveringen.",
+    "instruction": "Allow ideas but draw a boundary. Begin with Den.",
+    "answer": [
+     "Den",
+     "kan give idéer,",
+     "men",
+     "eleven",
+     "bør selv",
+     "skrive teksten."
+    ],
+    "hint": "Use men to introduce the limitation.",
+    "why": "Kan describes a possibility; bør gives a recommendation. Add a concrete example of acceptable help."
+   },
+   "twist": {
+    "title": "A debate at school",
+    "brief": "A chatbot helps brainstorm but can make mistakes. Give both sides and set a classroom rule.",
+    "model": "En chatbot kan give eleverne idéer, men den kan også tage fejl. Eleverne bør derfor selv tjekke oplysningerne."
+   }
+  },
+  {
+   "id": "l59",
+   "number": 59,
+   "chapter": 20,
+   "skill": "Contrast with hvorimod",
+   "level": "B1+",
+   "task": {
+    "id": "l59",
+    "kind": "choice",
+    "title": "Agree on a language",
+    "cue": "Gæsterne foretrækker engelsk. De frivillige øver dansk.",
+    "instruction": "Make the contrast without changing either preference.",
+    "answer": 2,
+    "hint": "Hvorimod sets up a contrast, not a cause.",
+    "why": "Keep the two groups separate. Propose a compromise for a public announcement.",
+    "options": [
+     "Gæsterne øver dansk, fordi de frivillige taler engelsk.",
+     "Alle vil kun tale engelsk.",
+     "Gæsterne foretrækker engelsk, hvorimod de frivillige øver dansk."
+    ]
+   },
+   "twist": {
+    "title": "One stage, two audiences",
+    "brief": "Visitors need English and locals prefer Danish. Contrast the needs with hvorimod. Propose a compromise.",
+    "model": "Gæsterne har brug for engelsk, hvorimod de lokale foretrækker dansk. Lad os give beskeden på begge sprog."
+   }
+  },
+  {
+   "id": "l60",
+   "number": 60,
+   "chapter": 20,
+   "skill": "Conditions with forudsat at",
+   "level": "B1+",
+   "task": {
+    "id": "l60",
+    "kind": "tiles",
+    "title": "Approve a trial",
+    "cue": "Kan vi prøve en kortere arbejdsuge?",
+    "instruction": "Start with Jeg. Agree only if service does not get worse.",
+    "answer": [
+     "Jeg",
+     "støtter forsøget,",
+     "forudsat at",
+     "servicen",
+     "ikke",
+     "bliver dårligere."
+    ],
+    "hint": "After forudsat at, put ikke before bliver.",
+    "why": "The condition limits the endorsement. Ask how service will be measured."
+   },
+   "twist": {
+    "title": "A four-day week",
+    "brief": "Back the trial only if waiting times stay the same or fall. Ask how the team will check them.",
+    "model": "Jeg støtter forsøget, forudsat at ventetiden ikke stiger. Hvordan vil I måle den?"
+   }
+  },
+  {
+   "id": "l61",
+   "number": 61,
+   "chapter": 21,
+   "skill": "Concession with trods",
+   "level": "B1+",
+   "task": {
+    "id": "l61",
+    "kind": "choice",
+    "title": "Keep the centre accessible",
+    "cue": "Flere støtter en bilfri bymidte. Nogle er dog bekymrede for adgangen.",
+    "instruction": "Which reply acknowledges concerns and offers a compromise?",
+    "answer": 0,
+    "hint": "Trods can introduce a noun phrase.",
+    "why": "Trods opbakningen acknowledges support without overlooking access. Give one practical exception.",
+    "options": [
+     "Trods opbakningen bør vi sikre adgang for dem, der har brug for kørsel.",
+     "Adgang har ingen betydning.",
+     "Ingen støtter forslaget."
+    ]
+   },
+   "twist": {
+    "title": "The car-free square",
+    "brief": "Residents like the quiet but shops need deliveries. Use trods and propose a practical exception.",
+    "model": "Trods ønsket om ro skal butikkerne kunne få varer. Lad os tillade levering før klokken otte."
+   }
+  },
+  {
+   "id": "l62",
+   "number": 62,
+   "chapter": 21,
+   "skill": "Correlative jo and desto",
+   "level": "B1+",
+   "task": {
+    "id": "l62",
+    "kind": "tiles",
+    "title": "Test a wind proposal",
+    "cue": "Beboerne spørger, hvad afstanden betyder for støjen.",
+    "instruction": "Use Jo … desto to say greater distance usually means less noise.",
+    "answer": [
+     "Jo",
+     "større afstanden er,",
+     "desto",
+     "mindre støj",
+     "hører man normalt."
+    ],
+    "hint": "Jo introduces the changing condition.",
+    "why": "Normalt leaves room for other factors. Ask where and when the sound was measured."
+   },
+   "twist": {
+    "title": "Wind by the harbour",
+    "brief": "More turbines may mean more power but less open space. Describe the trade-off and ask for measurements.",
+    "model": "Jo flere møller vi bygger, desto mindre fri plads er der langs havnen. Har vi tal for, hvor meget ekstra strøm vi kan få?"
+   }
+  },
+  {
+   "id": "l63",
+   "number": 63,
+   "chapter": 21,
+   "skill": "Preference with frem for",
+   "level": "B1+",
+   "task": {
+    "id": "l63",
+    "kind": "choice",
+    "title": "Back the repair shop",
+    "cue": "En reparation er billig, men reservedelen leveres først om en måned.",
+    "instruction": "Express a preference that depends on whether you can wait.",
+    "answer": 2,
+    "hint": "Look for a preference and a condition.",
+    "why": "Foretrække X frem for Y compares choices. Explain when you would change your mind.",
+    "options": [
+     "En ny vare er altid billigst.",
+     "Jeg har allerede købt to.",
+     "Jeg foretrækker reparation frem for køb, hvis jeg kan vente."
+    ]
+   },
+   "twist": {
+    "title": "The touring violinist",
+    "brief": "Choose repairing an instrument over buying another one. Name one circumstance that would change your mind.",
+    "model": "Jeg foretrækker at få violinen repareret frem for at købe en ny. Hvis den ikke kan blive klar til turnéen, må jeg dog overveje et køb."
+   }
+  },
+  {
+   "id": "l64",
+   "number": 64,
+   "chapter": 22,
+   "skill": "Reported information with ifølge",
+   "level": "B1+",
+   "task": {
+    "id": "l64",
+    "kind": "tiles",
+    "title": "Read a wartime letter",
+    "cue": "I et brev fortæller en bager, at der var mangel på mel i byen.",
+    "instruction": "Attribute the report to the letter. Begin with Ifølge.",
+    "answer": [
+     "Ifølge",
+     "brevet",
+     "manglede",
+     "byen",
+     "mel."
+    ],
+    "hint": "The source phrase takes the first position.",
+    "why": "Ifølge brevet tells us who reported it. Ask for a second source before generalising to the country."
+   },
+   "twist": {
+    "title": "Two accounts of the same day",
+    "brief": "A diary says the shop was empty. A newspaper says food arrived in town. Attribute both without generalising.",
+    "model": "Ifølge dagbogen var butikken tom, mens avisen meldte om nye forsyninger til byen. Vi ved ikke, om de andre butikker også var tomme."
+   }
+  },
+  {
+   "id": "l65",
+   "number": 65,
+   "chapter": 22,
+   "skill": "Time sequence with inden",
+   "level": "B1+",
+   "task": {
+    "id": "l65",
+    "kind": "choice",
+    "title": "Arrange the exhibition",
+    "cue": "Den ene plakat indkalder til et møde. Den anden viser resultatet af mødet.",
+    "instruction": "Explain why the invitation comes first.",
+    "answer": 2,
+    "hint": "Inden signals that one event comes before another.",
+    "why": "The invitation precedes the meeting. Describe what the visitor learns from the second poster.",
+    "options": [
+     "Begge plakater viser kun resultatet.",
+     "Resultatet var kendt, før mødet blev planlagt.",
+     "Invitationen blev lavet, inden mødet fandt sted."
+    ]
+   },
+   "twist": {
+    "title": "The first exhibit",
+    "brief": "Choose whether visitors should see the invitation or the results first. Explain with inden.",
+    "model": "Jeg ville vise invitationen først, så gæsterne kender spørgsmålet, inden de ser resultatet."
+   }
+  },
+  {
+   "id": "l66",
+   "number": 66,
+   "chapter": 22,
+   "skill": "Verbs followed by at clauses",
+   "level": "B1+",
+   "task": {
+    "id": "l66",
+    "kind": "tiles",
+    "title": "Hear quieter voices",
+    "cue": "Hvordan får vi flere med i debatten?",
+    "instruction": "Start with Jeg foreslår. Let everyone write a question first.",
+    "answer": [
+     "Jeg foreslår,",
+     "at",
+     "alle",
+     "først",
+     "skriver et spørgsmål."
+    ],
+    "hint": "At introduces the proposal with its own subject.",
+    "why": "Alle is the subject of skriver. Explain why writing first might help a person in the minority."
+   },
+   "twist": {
+    "title": "The quietest voter",
+    "brief": "Propose a way to include someone who disagrees but won’t speak into a microphone. Explain your reasoning.",
+    "model": "Jeg foreslår, at vi samler spørgsmål ind anonymt. Så kan man sige imod uden at skulle stå frem."
+   }
+  },
+  {
+   "id": "l67",
+   "number": 67,
+   "chapter": 23,
+   "skill": "Uanset and regardless of whether",
+   "level": "B1+",
+   "task": {
+    "id": "l67",
+    "kind": "choice",
+    "title": "Test equal access",
+    "cue": "Reglen siger, at alle kan deltage. Lokalet har dog kun en trappe.",
+    "instruction": "Which conclusion separates the rule from its effect?",
+    "answer": 0,
+    "hint": "Uanset means regardless of.",
+    "why": "A right on paper may not give access in practice. Rephrase with uanset om and propose one physical change.",
+    "options": [
+     "Uanset hvad reglen siger, kan trappen være en barriere.",
+     "Reglen forbyder alle at komme.",
+     "Trappen gør lokalet tilgængeligt for alle."
+    ]
+   },
+   "twist": {
+    "title": "The members-only ramp",
+    "brief": "A ramp is behind a locked door. State what access should look like whether or not someone is a member.",
+    "model": "Uanset om man er medlem eller ej, bør man kunne bruge rampen. Derfor skal døren være åben i hele åbningstiden."
+   }
+  },
+  {
+   "id": "l68",
+   "number": 68,
+   "chapter": 23,
+   "skill": "Distinguishing retten til and pligt til",
+   "level": "B1+",
+   "task": {
+    "id": "l68",
+    "kind": "tiles",
+    "title": "Moderate a debate",
+    "cue": "Skal alle sige noget?",
+    "instruction": "Start with Alle. Contrast a right to speak with no obligation.",
+    "answer": [
+     "Alle",
+     "har ret til",
+     "at tale,",
+     "men",
+     "ingen",
+     "har pligt til",
+     "det."
+    ],
+    "hint": "Use ret til before the action; pligt til before det.",
+    "why": "Det refers to speaking. Add a rule that protects a participant who disagrees."
+   },
+   "twist": {
+    "title": "The interrupted speaker",
+    "brief": "Set a meeting rule. Protect the right to disagree and the duty to let others finish.",
+    "model": "Alle har ret til at være uenige, men vi har også pligt til at lade andre tale færdig."
+   }
+  },
+  {
+   "id": "l69",
+   "number": 69,
+   "chapter": 23,
+   "skill": "Allow or prevent with i and fra",
+   "level": "B1+",
+   "task": {
+    "id": "l69",
+    "kind": "choice",
+    "title": "Keep a choice open",
+    "cue": "En ven foreslår en uddannelse. En anden forsøger at bestemme valget.",
+    "instruction": "Which sentence describes preventing a free choice?",
+    "answer": 1,
+    "hint": "Forhindre nogen i at … names an obstacle.",
+    "why": "Advice leaves room to decide. Contrast det afholder hende fra at søge with a suggestion she may reject.",
+    "options": [
+     "Han beder hende om at overveje flere muligheder.",
+     "Han forhindrer hende i at vælge selv.",
+     "Han lytter til hendes ønsker."
+    ]
+   },
+   "twist": {
+    "title": "A friend choosing a course",
+    "brief": "Contrast friendly advice with pressure that stops someone applying. Keep the decision theirs.",
+    "model": "Du må gerne give mig råd, men du skal ikke forhindre mig i at søge. Jeg vil selv vælge."
+   }
+  },
+  {
+   "id": "l70",
+   "number": 70,
+   "chapter": 24,
+   "skill": "Formal requests with hvorvidt",
+   "level": "B1+",
+   "task": {
+    "id": "l70",
+    "kind": "tiles",
+    "title": "Ask for a review",
+    "cue": "Du mangler et bilag og ved ikke, om sagen kan vurderes igen.",
+    "instruction": "Open with Jeg beder. Ask formally whether the case can be reopened.",
+    "answer": [
+     "Jeg beder",
+     "jer oplyse,",
+     "hvorvidt",
+     "sagen",
+     "kan",
+     "genoptages."
+    ],
+    "hint": "Use statement order after hvorvidt.",
+    "why": "Hvorvidt is a formal whether. Add a separate sentence requesting the missing attachment."
+   },
+   "twist": {
+    "title": "The missing map",
+    "brief": "Write two formal lines asking for the missing map and whether the decision can be reconsidered.",
+    "model": "Vil I sende mig det manglende kort? Jeg beder jer samtidig oplyse, hvorvidt afgørelsen kan tages op til fornyet overvejelse."
+   }
+  },
+  {
+   "id": "l71",
+   "number": 71,
+   "chapter": 24,
+   "skill": "Adversative dog",
+   "level": "B1+",
+   "task": {
+    "id": "l71",
+    "kind": "tiles",
+    "title": "Raise an objection",
+    "cue": "Planen er billig, men vi har ikke regnet transporten med.",
+    "instruction": "Start with Planen. Use dog to point out the missing cost.",
+    "answer": [
+     "Planen er billig.",
+     "Vi",
+     "har",
+     "dog",
+     "ikke",
+     "medregnet transporten."
+    ],
+    "hint": "Place dog between the first verb and ikke.",
+    "why": "Dog introduces a qualification rather than rejecting everything. Suggest a fairer comparison."
+   },
+   "twist": {
+    "title": "The bargain boat",
+    "brief": "A cheaper ferry sails less often. Acknowledge the saving, qualify it with dog and suggest an alternative.",
+    "model": "Billetten er billigere. Der er dog færre afgange. Kunne vi beholde den sene færge i weekenden?"
+   }
+  },
+  {
+   "id": "l72",
+   "number": 72,
+   "chapter": 24,
+   "skill": "Qualified conclusions",
+   "level": "B1+",
+   "task": {
+    "id": "l72",
+    "kind": "choice",
+    "title": "Check the school story",
+    "cue": "Efter en uge uden telefoner meldte lærerne om mere ro. Ingen målte elevernes faglige udbytte.",
+    "instruction": "Which ending can the radio defend?",
+    "answer": 1,
+    "hint": "Only one outcome was reported.",
+    "why": "Classroom calm is not a measure of learning. Give a counterargument, a recommendation and one way to test it.",
+    "options": [
+     "Forsøget beviser, at skoler bør forbyde telefoner.",
+     "Der kan være kommet mere ro, men vi ved ikke, om eleverne lærte mere.",
+     "Alle elever lærte mere."
+    ]
+   },
+   "twist": {
+    "title": "One minute on air",
+    "brief": "Teachers report calmer classes without phones. Give a counterpoint, a cautious recommendation and one way to test it.",
+    "model": "Mere ro er ikke nødvendigvis det samme som mere læring. Jeg foreslår et forsøg, hvor vi både spørger eleverne og sammenligner deres opgaver før og efter."
+   }
+  }
+ ],
+ "refs": {
+  "VOICE": {
+   "title": "Danish synthetic voice · model card",
+   "url": "https://huggingface.co/rhasspy/piper-voices/blob/main/da/da_DK/talesyntese/medium/MODEL_CARD"
+  }
+ },
+ "voice": {
+  "b01": "audio/b01.mp3",
+  "b11": "audio/b11.mp3",
+  "b12": "audio/b12.mp3",
+  "b19": "audio/b19.mp3",
+  "b21": "audio/b21.mp3",
+  "b22": "audio/b22.mp3",
+  "b29": "audio/b29.mp3",
+  "f01": "audio/f01.mp3",
+  "f11": "audio/f11.mp3",
+  "f12": "audio/f12.mp3",
+  "f19": "audio/f19.mp3",
+  "f21": "audio/f21.mp3",
+  "f22": "audio/f22.mp3",
+  "f29": "audio/f29.mp3",
+  "g01": "audio/g01.mp3",
+  "g11": "audio/g11.mp3",
+  "g12": "audio/g12.mp3",
+  "g19": "audio/g19.mp3",
+  "g21": "audio/g21.mp3",
+  "g22": "audio/g22.mp3",
+  "g29": "audio/g29.mp3",
+  "r01": "audio/r01.mp3",
+  "r11": "audio/r11.mp3",
+  "r12": "audio/r12.mp3",
+  "r19": "audio/r19.mp3",
+  "r21": "audio/r21.mp3",
+  "r22": "audio/r22.mp3",
+  "r29": "audio/r29.mp3",
+  "band": "audio/band.mp3",
+  "sail": "audio/sail.mp3",
+  "bike": "audio/bike.mp3",
+  "violin": "audio/violin.mp3",
+  "rain": "audio/rain.mp3",
+  "soup": "audio/soup.mp3",
+  "caller": "audio/caller.mp3",
+  "desk": "audio/desk.mp3",
+  "l01": "audio/l01.mp3",
+  "l01a": "audio/l01a.mp3",
+  "l02": "audio/l02.mp3",
+  "l02a": "audio/l02a.mp3",
+  "l03": "audio/l03.mp3",
+  "l03a": "audio/l03a.mp3",
+  "l04": "audio/l04.mp3",
+  "l04a": "audio/l04a.mp3",
+  "l05": "audio/l05.mp3",
+  "l05a": "audio/l05a.mp3",
+  "l06": "audio/l06.mp3",
+  "l06a": "audio/l06a.mp3",
+  "l07": "audio/l07.mp3",
+  "l07a": "audio/l07a.mp3",
+  "l08": "audio/l08.mp3",
+  "l08a": "audio/l08a.mp3",
+  "l09": "audio/l09.mp3",
+  "l09a": "audio/l09a.mp3",
+  "l10": "audio/l10.mp3",
+  "l10a": "audio/l10a.mp3",
+  "l11": "audio/l11.mp3",
+  "l11a": "audio/l11a.mp3",
+  "l12": "audio/l12.mp3",
+  "l12a": "audio/l12a.mp3",
+  "l13": "audio/l13.mp3",
+  "l13a": "audio/l13a.mp3",
+  "l14": "audio/l14.mp3",
+  "l14a": "audio/l14a.mp3",
+  "l15": "audio/l15.mp3",
+  "l15a": "audio/l15a.mp3",
+  "l16": "audio/l16.mp3",
+  "l16a": "audio/l16a.mp3",
+  "l17": "audio/l17.mp3",
+  "l17a": "audio/l17a.mp3",
+  "l18": "audio/l18.mp3",
+  "l18a": "audio/l18a.mp3",
+  "l19": "audio/l19.mp3",
+  "l19a": "audio/l19a.mp3",
+  "l20": "audio/l20.mp3",
+  "l20a": "audio/l20a.mp3",
+  "l21": "audio/l21.mp3",
+  "l21a": "audio/l21a.mp3",
+  "l22": "audio/l22.mp3",
+  "l22a": "audio/l22a.mp3",
+  "l23": "audio/l23.mp3",
+  "l23a": "audio/l23a.mp3",
+  "l24": "audio/l24.mp3",
+  "l24a": "audio/l24a.mp3",
+  "l25": "audio/l25.mp3",
+  "l25a": "audio/l25a.mp3",
+  "l26": "audio/l26.mp3",
+  "l26a": "audio/l26a.mp3",
+  "l27": "audio/l27.mp3",
+  "l27a": "audio/l27a.mp3",
+  "l28": "audio/l28.mp3",
+  "l28a": "audio/l28a.mp3",
+  "l29": "audio/l29.mp3",
+  "l29a": "audio/l29a.mp3",
+  "l30": "audio/l30.mp3",
+  "l30a": "audio/l30a.mp3",
+  "l31": "audio/l31.mp3",
+  "l31a": "audio/l31a.mp3",
+  "l32": "audio/l32.mp3",
+  "l32a": "audio/l32a.mp3",
+  "l33": "audio/l33.mp3",
+  "l33a": "audio/l33a.mp3",
+  "l34": "audio/l34.mp3",
+  "l34a": "audio/l34a.mp3",
+  "l35": "audio/l35.mp3",
+  "l35a": "audio/l35a.mp3",
+  "l36": "audio/l36.mp3",
+  "l36a": "audio/l36a.mp3",
+  "l37": "audio/l37.mp3",
+  "l37a": "audio/l37a.mp3",
+  "l38": "audio/l38.mp3",
+  "l38a": "audio/l38a.mp3",
+  "l39": "audio/l39.mp3",
+  "l39a": "audio/l39a.mp3",
+  "l40": "audio/l40.mp3",
+  "l40a": "audio/l40a.mp3",
+  "l41": "audio/l41.mp3",
+  "l41a": "audio/l41a.mp3",
+  "l42": "audio/l42.mp3",
+  "l42a": "audio/l42a.mp3",
+  "l43": "audio/l43.mp3",
+  "l43a": "audio/l43a.mp3",
+  "l44": "audio/l44.mp3",
+  "l44a": "audio/l44a.mp3",
+  "l45": "audio/l45.mp3",
+  "l45a": "audio/l45a.mp3",
+  "l46": "audio/l46.mp3",
+  "l46a": "audio/l46a.mp3",
+  "l47": "audio/l47.mp3",
+  "l47a": "audio/l47a.mp3",
+  "l48": "audio/l48.mp3",
+  "l48a": "audio/l48a.mp3",
+  "l49": "audio/l49.mp3",
+  "l49a": "audio/l49a.mp3",
+  "l50": "audio/l50.mp3",
+  "l50a": "audio/l50a.mp3",
+  "l51": "audio/l51.mp3",
+  "l51a": "audio/l51a.mp3",
+  "l52": "audio/l52.mp3",
+  "l52a": "audio/l52a.mp3",
+  "l53": "audio/l53.mp3",
+  "l53a": "audio/l53a.mp3",
+  "l54": "audio/l54.mp3",
+  "l54a": "audio/l54a.mp3",
+  "l55": "audio/l55.mp3",
+  "l55a": "audio/l55a.mp3",
+  "l56": "audio/l56.mp3",
+  "l56a": "audio/l56a.mp3",
+  "l57": "audio/l57.mp3",
+  "l57a": "audio/l57a.mp3",
+  "l58": "audio/l58.mp3",
+  "l58a": "audio/l58a.mp3",
+  "l59": "audio/l59.mp3",
+  "l59a": "audio/l59a.mp3",
+  "l60": "audio/l60.mp3",
+  "l60a": "audio/l60a.mp3",
+  "l61": "audio/l61.mp3",
+  "l61a": "audio/l61a.mp3",
+  "l62": "audio/l62.mp3",
+  "l62a": "audio/l62a.mp3",
+  "l63": "audio/l63.mp3",
+  "l63a": "audio/l63a.mp3",
+  "l64": "audio/l64.mp3",
+  "l64a": "audio/l64a.mp3",
+  "l65": "audio/l65.mp3",
+  "l65a": "audio/l65a.mp3",
+  "l66": "audio/l66.mp3",
+  "l66a": "audio/l66a.mp3",
+  "l67": "audio/l67.mp3",
+  "l67a": "audio/l67a.mp3",
+  "l68": "audio/l68.mp3",
+  "l68a": "audio/l68a.mp3",
+  "l69": "audio/l69.mp3",
+  "l69a": "audio/l69a.mp3",
+  "l70": "audio/l70.mp3",
+  "l70a": "audio/l70a.mp3",
+  "l71": "audio/l71.mp3",
+  "l71a": "audio/l71a.mp3",
+  "l72": "audio/l72.mp3",
+  "l72a": "audio/l72a.mp3",
+  "t01": "audio/t01.mp3",
+  "t01a": "audio/t01a.mp3",
+  "t02": "audio/t02.mp3",
+  "t02a": "audio/t02a.mp3",
+  "t03": "audio/t03.mp3",
+  "t03a": "audio/t03a.mp3",
+  "t04": "audio/t04.mp3",
+  "t04a": "audio/t04a.mp3",
+  "t05": "audio/t05.mp3",
+  "t05a": "audio/t05a.mp3",
+  "t06": "audio/t06.mp3",
+  "t06a": "audio/t06a.mp3",
+  "t07": "audio/t07.mp3",
+  "t07a": "audio/t07a.mp3",
+  "t08": "audio/t08.mp3",
+  "t08a": "audio/t08a.mp3",
+  "t09": "audio/t09.mp3",
+  "t09a": "audio/t09a.mp3",
+  "t10": "audio/t10.mp3",
+  "t10a": "audio/t10a.mp3",
+  "t11": "audio/t11.mp3",
+  "t11a": "audio/t11a.mp3",
+  "t12": "audio/t12.mp3",
+  "t12a": "audio/t12a.mp3",
+  "t13": "audio/t13.mp3",
+  "t13a": "audio/t13a.mp3",
+  "t14": "audio/t14.mp3",
+  "t14a": "audio/t14a.mp3",
+  "t15": "audio/t15.mp3",
+  "t15a": "audio/t15a.mp3",
+  "t16": "audio/t16.mp3",
+  "t16a": "audio/t16a.mp3",
+  "t17": "audio/t17.mp3",
+  "t17a": "audio/t17a.mp3",
+  "t18": "audio/t18.mp3",
+  "t18a": "audio/t18a.mp3",
+  "t19": "audio/t19.mp3",
+  "t19a": "audio/t19a.mp3",
+  "t20": "audio/t20.mp3",
+  "t20a": "audio/t20a.mp3",
+  "t21": "audio/t21.mp3",
+  "t21a": "audio/t21a.mp3",
+  "t22": "audio/t22.mp3",
+  "t22a": "audio/t22a.mp3",
+  "t23": "audio/t23.mp3",
+  "t23a": "audio/t23a.mp3",
+  "t24": "audio/t24.mp3",
+  "t24a": "audio/t24a.mp3"
+ }
+}

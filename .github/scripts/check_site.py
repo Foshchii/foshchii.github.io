@@ -24,6 +24,7 @@ and invisible until someone hits them on the live site:
     browser draws a screen (see check_guitar.mjs)
   - the Guitar Academy's offline worker (guitar/sw.js) out of date with its
     files, which would keep installed apps on the old version
+  - the Lillevig pilot (dansk/lillevig/index.html) out of date with its sources
 """
 
 import json
@@ -44,8 +45,8 @@ import stamp_backend_version  # noqa: E402
 
 ROOT = build_feed.ROOT
 SITE = build_feed.SITE
-# The practice lab has a robots noindex directive and is intentionally omitted from the sitemap.
-NOT_INDEXED = {"404.html", "ad0-e606/index.html"}
+# The practice lab and the Lillevig pilot have a robots noindex directive and are intentionally omitted from the sitemap.
+NOT_INDEXED = {"404.html", "ad0-e606/index.html", "dansk/lillevig/index.html"}
 NAME = "Sviatoslav Foshchii"
 EXTERNAL = re.compile(r"^([a-z][a-z0-9+.-]*:|//)", re.I)
 
@@ -370,6 +371,16 @@ def check_guitar():
         fail("guitar/index.html", 1, (r.stderr.strip() or "prerender_guitar.mjs failed").splitlines()[-1])
 
 
+def check_lillevig():
+    """dansk/lillevig/index.html is built from the files in its src folder."""
+    build = ROOT / "dansk" / "lillevig" / "build.py"
+    if not build.is_file():
+        return
+    r = subprocess.run([sys.executable, str(build), "--check"], capture_output=True, text=True)
+    if r.returncode:
+        fail("dansk/lillevig/index.html", 1, (r.stderr.strip() or "build.py failed").splitlines()[-1])
+
+
 def main():
     pages = {name: parse(name) for name in html_pages()}
     refs = check_references(pages)
@@ -383,6 +394,7 @@ def main():
     check_backend_version()
     scripts = check_js()
     check_guitar()
+    check_lillevig()
 
     annotate = os.environ.get("GITHUB_ACTIONS") == "true"
     for file, msg in notes:

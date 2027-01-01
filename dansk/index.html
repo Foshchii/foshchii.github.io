@@ -2776,7 +2776,8 @@ coursePage(`<div class="row wrap between"><div class=eyebrow>Written role-play �
 <div class="units gap">${dialogues.map(([name,level,who,goal,num],i)=>{
 let count=[0,1,2,3].filter(j=>s.solved[i+'-'+j]).length
 return `<button class="panel body talkCard" onclick="talkPlay(${i})"><span class=eyebrow>${num} · ${level} · ${who}</span><h2>${name}</h2><p>${goal}</p>${meter(count,4)}<small>${count}/4 solved · ${s.steps[i]?'Continue':count===4?'Replay':'Play'} →</small></button>`
-}).join('')}</div>`)
+}).join('')}</div>
+<section class="panel body gap"><span class=eyebrow>Pilot · optional</span><h2>Lanterns of Lillevig</h2><p>A small harbour game with 72 short lessons and sound. It keeps its own progress, and a teacher has not checked its Danish yet.</p><a class="action" href="lillevig/">Open the pilot →</a></section>`)
 }
 function talkRetry(){let k=Object.keys(convoState().retry)[0];if(!k)return talkHub();let [i,j]=k.split('-').map(Number);talkPlay(i,j,true)}
 function talkAnswer(row){return row[2].replace(/[\[\]]/g,'')}
