@@ -552,9 +552,11 @@ dialog{max-height:calc(100dvh - 28px);overscroll-behavior:contain}
  .star.active{background:var(--soft);border-color:var(--accent);color:var(--accent)}
  .star svg{width:18px;height:18px}
  .courseTabs{flex-basis:100%}
+ .whole{white-space:nowrap;flex:none}
  .wordsPage .row>h1{margin:5px 0 0}
 }
 @media(max-width:375px){nav .tab{font-size:14px}}
+@media(max-width:340px){nav .tab{font-size:13px}}
 @media(max-width:360px){nav:has(#livHead) .logo svg{display:none}}
 @media(max-width:375px){nav:has(#livHead):has(.account i) .logo svg{display:block}nav:has(.account i) .brand{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
 @media(max-width:340px){nav:has(#livHead) .logo svg{display:block}nav .brand{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
@@ -2380,7 +2382,7 @@ body=`<div class="row between small"><span>Card ${deckIndex+1} of ${deck.length}
 <div id=meaning hidden><h2>${en}</h2><p lang=uk>${uk}</p></div></div>
 <div class="row wrap center" id=flip style="flex-wrap:wrap">${btn('Reveal meaning','flip()','primary')+btn('Type the Danish','recallWord()')}</div>${modePicker("miniTest('words')",0,false,'Skills check')}`
 }else body=`<h2>${deck.length?'Deck complete':deckMode==='saved'?'No saved words yet':'Nothing due today'}</h2><p>${deck.length?'Cards you know return after a longer interval.':deckMode==='saved'?'Select Save word in a question or on a card.':'Keep learning with the full deck.'}</p>${btn('Quest map','home()','primary gap')}`
-main.innerHTML=`<div class="page wordsPage"><div class="eyebrow smallOnly">Course</div><div class="row between wrap"><h1>Word cards</h1>${courseTabs('words')}${btn('My vocabulary · '+vocabEntries().length,'vocabHome()','primary compact')}${btn('Quest map','home()','soft compact')}</div><div class="row wrap gap">${actions.map(([key,title])=>btn(title,"wordsOpen('"+key+"')",key===deckMode?'primary compact':'soft compact')).join('')}</div><div class="panel body">${body}</div><p class="foot">Recall the English or Ukrainian meaning before you flip. Choose Again for another look this session.</p></div>`
+main.innerHTML=`<div class="page wordsPage"><div class="eyebrow smallOnly">Course</div><div class="row between wrap"><h1>Word cards</h1>${courseTabs('cards')}${btn('My vocabulary · '+vocabEntries().length,'vocabHome()','primary compact wideOnly')}${btn('Quest map','home()','soft compact wideOnly')}</div><div class="row wrap gap">${actions.map(([key,title])=>btn(title,"wordsOpen('"+key+"')",key===deckMode?'primary compact':'soft compact')).join('')}</div><div class="panel body">${body}</div><p class="foot">Recall the English or Ukrainian meaning before you flip. Choose Again for another look this session.</p></div>`
 if($('.cardface'))addAI($('.cardface'),()=>term(deck[deckIndex])[0],'Word card')
 }
 function flip(){
@@ -2457,9 +2459,9 @@ if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current
 }
 }
 smallMenu.addEventListener('change',lightMenu)
-// The choice between lessons and words, for the screens that share the Course tab on a phone.
+// The screens that share the Course tab on a phone.
 function courseTabs(on){
-return '<div class="playTabs courseTabs smallOnly">'+[['lessons','Lessons','courses()'],['words','Words','wordsOpen()']].map(([id,name,go])=>btn(name,go,id===on?'primary compact':'soft compact',id===on?'aria-current=true':'')).join('')+'</div>'
+return '<div class="playTabs courseTabs smallOnly">'+[['lessons','Lessons','courses()'],['cards','Word cards','wordsOpen()'],['mine','My vocabulary','vocabHome()']].map(([id,name,go])=>btn(name,go,id===on?'primary compact':'soft compact',id===on?'aria-current=true':'')).join('')+'</div>'
 }
 function trail(n){
 let [bg,ink]=colors[n%5],count=quests[n][2]-quests[n][1],run=db.runs['test'+n]||db.runs[n]
@@ -5283,10 +5285,10 @@ function vocabPanel(box,word,popup=false,lang=db.vocabLang||'en'){
 function vocabHome(){
  address('vocabulary')
  vocabClose();clearInterval(timer);profile();view='words';daily=false;r=reviewKey=id=null;nav();dialog.close();scrollTo(0,0)
- main.innerHTML=`<div class="page vocabRoot wordsPage"><div class="eyebrow smallOnly">Course</div><div class="row between wrap"><h1>My vocabulary</h1>${courseTabs('words')}${btn('Course cards','wordsOpen()','soft compact')}</div>
+ main.innerHTML=`<div class="page vocabRoot wordsPage"><div class="eyebrow smallOnly">Course</div><div class="row between wrap"><h1>My vocabulary</h1>${courseTabs('mine')}${btn('Course cards','wordsOpen()','soft compact wideOnly')}</div>
  <section class="panel body"><div class=eyebrow>Danish · Personal deck</div>
  <p>Hover over a word in practice and choose Translate. On touchscreens, tap text or hold an answer. Translations are saved automatically.</p>
- <form id=vSearch><input aria-label="Danish word" lang=da maxlength=72 placeholder="Enter a Danish word" required><button class="action primary">Translate</button></form>
+ <form id=vSearch><input aria-label="Danish word" lang=da maxlength=72 placeholder="Enter a Danish word" required><button class="action primary whole">Translate</button></form>
  <div id=vResult></div></section><div id=vCards></div></div>`
  $('#vSearch').onsubmit=e=>{e.preventDefault();let w=e.target.querySelector('input').value.trim()
  if(!vocabValid(w)){$('#vResult').textContent='Enter one word at a time.';return}
