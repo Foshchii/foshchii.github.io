@@ -641,6 +641,86 @@ td:last-child .shareTrack i{background:var(--mint)}
 .writtenSim .simJump{padding:7px 0}
 #simBrief,#writeExam{scroll-margin:12px}
 #simBrief:focus-visible,#labBrief:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+/* Exam calendar and practice hand-off */
+.plannerLink{display:flex;align-items:center;text-align:left;gap:14px;width:100%;border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:14px 18px;margin-block:16px;color:var(--fg)}
+.plannerLink>span:first-child{display:grid;place-items:center;min-width:44px;height:44px;border-radius:13px;background:var(--soft);color:var(--accent)}
+.plannerLink:hover{border-color:var(--accent)}
+.plannerLink small{display:block;color:var(--sub);font-size:14px;font-weight:500;line-height:1.45}
+.plannerLink b{margin-left:auto;color:var(--accent);font-size:23px}
+#examPlanner{overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#examPlanner :is(button,a){min-height:44px;white-space:normal;line-height:1.35}
+#examPlanner a{display:inline-flex;align-items:center;color:var(--accent);text-underline-offset:4px;font-weight:650;font-size:15px}
+#examPlanner :is(a,button):focus-visible,.plannerLink:focus-visible,#guideFilter button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+#examPlanner .planHeading{margin-block:12px 18px}
+.planHeading h1,.planPrep h2{margin:0}
+.planSeason,.planOptions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.planSeason{border:1px solid var(--line);padding:4px;background:var(--surface);border-radius:15px;font-size:14px}
+.planSeason button{border-radius:11px;padding:8px 14px;color:var(--sub)}
+.planSeason [aria-pressed=true]{background:var(--soft);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.planOptions{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.planOptions button{border-radius:13px;padding:11px 6px;border:1px solid var(--line);background:var(--surface);color:var(--fg)}
+.planOptions button[aria-pressed=true]{background:#5940c8;color:white;border-color:#5940c8;box-shadow:0 3px 0 #402aa0}
+#examPlanner button:not([aria-pressed=true]):hover{color:var(--accent);border-color:var(--accent)}
+#examPlanner .panel{margin-top:16px}
+#examPlanner .planDates h2{margin:4px 0 18px;font-size:clamp(20px,4.6vw,27px);letter-spacing:-.025em}
+.planTimeline{display:flex;gap:10px}
+.planTimeline>div{flex:1;min-width:0;background:var(--faint);padding:15px 18px;border-radius:14px;display:grid;line-height:1.4}
+.planTimeline .planBy{background:var(--soft)}
+.planTimeline b{font-size:15px}
+.planTimeline span{font-size:14px;color:var(--sub)}
+.planTimeline strong{font-size:clamp(21px,3vw,26px);letter-spacing:-.04em;margin-top:8px}
+.planTimeline .planBy :is(strong,b,small){color:var(--accent)}
+#examPlanner .planTimeline .planBy span{color:var(--fg)}
+.planTimeline small{font-weight:650;font-size:14px;color:var(--mint)}
+.planTimeline .planPast :is(strong,small){color:var(--sub)}
+#examPlanner .planDates p{font-size:15px;margin:17px 0 8px}
+#examPlanner .planLinks{gap:4px 18px}
+#examPlanner .planLinks .action{margin-left:auto;text-decoration:none;padding:9px 14px;background:var(--surface);border:1px solid var(--line);gap:8px}
+#examPlanner .planLinks .action:hover{border-color:var(--accent)}
+#examPlanner .planDates>small,#examPlanner footer{display:block;color:var(--sub);font-size:14px;margin-top:12px}
+#examPlanner footer a{margin-inline:9px}
+.planSteps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.planSteps article{display:flex;flex-direction:column;align-items:start}
+.planSteps h3{margin:0;font-size:17px}
+.planSteps article p{margin:6px 0 14px;color:var(--sub);font-size:15px;flex-grow:1}
+.planSteps button.action.soft{padding-inline:16px;background:var(--soft);color:var(--accent);border-color:transparent}
+.planReader{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#guideFilter button,#guideClear{min-height:44px}
+#guideSearchStatus{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;font-size:14px;color:var(--sub)}
+#guideSearchStatus:has(#guideClear[hidden]){display:none}
+#guideResults summary{min-height:44px;align-content:center}
+#guideResults .guideQ{padding-block:10px}
+#guideResults a{display:inline-flex;min-height:44px;align-items:center}
+#guideResults small{display:block;font-weight:650;color:var(--sub)}
+@media(max-width:680px){
+ #examPlanner .planHeading{display:grid;grid-template-columns:minmax(0,1fr);margin:7px 0 12px}
+ #examPlanner .planHeading h1{font-size:28px}
+ .planSeason button{padding-inline:4px}
+ .planOptions{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .planTimeline{flex-direction:column;gap:6px}
+ .planTimeline>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:11px 14px;column-gap:5px}
+ .planTimeline span{grid-row:2;grid-column:1}
+ .planTimeline strong,.planTimeline small{grid-column:2;text-align:right;margin:0}
+ .planTimeline strong{font-size:19px;grid-row:1}
+ .planTimeline span,.planTimeline small{font-size:13px}
+ #examPlanner .planLinks .action,.planSteps button{width:100%}
+ #examPlanner .planLinks{justify-content:space-between;gap:6px}
+ .planSteps{grid-template-columns:minmax(0,1fr)}
+ .planSteps article+article{padding-top:17px;border-top:1px solid var(--line)}
+ #examPlanner footer a{display:flex;margin-inline:0;width:fit-content}
+ #examPlanner>.row:first-child{font-size:14px;gap:6px}
+ .plannerLink{gap:10px;padding:11px 12px}
+ #guideFilter{gap:7px}
+ #guideFilter button{flex-grow:1}
+}
+@media(max-width:375px){
+ #examPlanner .panel{padding:14px}
+ .planTimeline>div{padding-inline:9px}
+ .planTimeline strong{font-size:17px}
+ .planTimeline b{font-size:14px}
+ #examPlanner .planLinks a{font-size:14px}
+ .plannerLink small{font-size:13px}
+}
 </style>
 <body><header></header><main></main><dialog></dialog>
 <script>
@@ -810,6 +890,8 @@ const rows=[
 const $=s=>document.querySelector(s),main=$('main'),dialog=$('dialog')
 const esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const paths={
+calendar:'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M7 3v4M17 3v4M3 10h18M8 15l3 3 5-5',
+download:'M12 3v12m-5-5 5 5 5-5M4 16v3q0 2 2 2h12q2 0 2-2v-3',
 moon:'M20 14A9 9 0 0 1 10 3a9 9 0 1 0 10 11z',
 book:'M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15',
 map:'M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3z M9 2v17M15 5v17',
@@ -1963,6 +2045,183 @@ pd3:'https://danskogproever.dk/borger/danskproever/om-proeve-i-dansk-3-indhold-o
 apply:'https://uim.dk/statsborgerskab/udenlandske-statsborgere/indgivelse-af-ansoegningen/',
 ceremony:'https://uim.dk/statsborgerskab/udenlandske-statsborgere/deltagelse-i-en-kommunal-grundlovsceremoni/'
 }
+// Fixed 2027 dates from SIRI's national timetable. Never extrapolate a later sitting.
+const siriDates='https://danskogproever.dk/tilmeldingsfrister-og-proevedatoer/'
+const siriCalendar='https://danskogproever.dk/media/hjhnubl1/proevedatoer-2027.pdf'
+const siriCentres='https://danskogproever.dk/sprogcenter/sprogcentre/'
+const languageID='https://danskogproever.dk/borger/danskproever/tilmelding-til-proeve/'
+const residenceID='https://danskogproever.dk/borger/medborgerskabsproeve-permanent-ophold/om-medborgerskabsproeven/'
+const citizenshipID='https://danskogproever.dk/borger/indfoedsretsproeve-statsborgerskab/om-indfoedsretsproeven/'
+const examTerms=[
+ {name:'Summer',languageBy:'2027-03-01',pd3:'2027-05-11',pd2:'2027-05-12',oral:['2027-06-14','2027-06-25'],civicBy:'2027-04-21',civic:'2027-05-26'},
+ {name:'Winter',languageBy:'2027-08-30',pd3:'2027-11-09',pd2:'2027-11-10',oral:['2027-12-06','2027-12-17'],civicBy:'2027-10-20',civic:'2027-11-24'}
+]
+const planExams={
+ pd3:{title:'PD3',name:'Prøve i Dansk 3',code:'PD3',id:languageID},
+ pd2:{title:'PD2',name:'Prøve i Dansk 2',code:'PD2',id:languageID},
+ residence:{title:'Residence',name:'Medborgerskabsprøven',code:'MP',id:residenceID},
+ citizenship:{title:'Citizenship',name:'Indfødsretsprøven',code:'IP',id:citizenshipID}
+}
+function danishDay(now=new Date()){
+ const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Copenhagen',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now)
+ return ['year','month','day'].map(k=>parts.find(p=>p.type===k).value).join('-')
+}
+const planDate=day=>new Date(day).toLocaleDateString('en-GB',{timeZone:'UTC',day:'numeric',month:'short'})
+function examDates(key,term){
+ const t=examTerms[term],language=!!t[key]
+ const events=[
+  {label:'Register by',da:'Tilmeldingsfrist',day:language?t.languageBy:t.civicBy,info:'Confirm the cut-off time with your test centre.'},
+  {label:language?'Written exam':'Exam day',da:'Skriftlig prøve',day:language?t[key]:t.civic,info:'Confirm the time and venue. Bring accepted original ID.'}
+ ]
+ if(language)events.push({label:'Oral window',da:'Mundtlig prøve',day:t.oral[0],end:t.oral[1],info:'Your centre assigns the actual date within this window.'})
+ return events
+}
+function planStart(day,key){
+ // Keep a sitting available through the last test day, including the oral window.
+ if(!key)key=examTerms.some(t=>day>t.languageBy&&day<=t.civicBy)?'residence':'pd3'
+ const last=examDates(key,0).at(-1)
+ const term=day<=(last.end||last.day)?0:1
+ return {key,term}
+}
+// All-day events use an exclusive end date. No personal data, alarms or external calendar calls.
+function planCalendar(key,term,events,day){
+ const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Danskdag//Exam dates//EN','CALSCALE:GREGORIAN']
+ const stamp=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z'
+ let count=0
+ events.forEach(({label,day:start,end,info},i)=>{
+  if((end||start)<day)return
+  const stop=new Date(Date.parse(end||start)+86400000).toISOString().slice(0,10)
+  const digits=d=>d.replace(/-/g,'')
+  lines.push('BEGIN:VEVENT','UID:danskdag-'+key+'-'+digits(start)+'-'+i+'@foshchii.com',
+   'DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+digits(start),'DTEND;VALUE=DATE:'+digits(stop),
+   'SUMMARY:'+planExams[key].name+' - '+(i===0?'Registration deadline':label),
+   'DESCRIPTION:'+info,'URL:'+siriDates,'TRANSP:TRANSPARENT','END:VEVENT')
+  count++
+ })
+ if(!count)return ''
+ lines.push('END:VCALENDAR','')
+ const data='data:text/calendar;charset=utf-8,'+encodeURIComponent(lines.join('\r\n'))
+ return '<a class="action soft" href="'+data+'" download="danskdag-'+key+'-'+examTerms[term].name.toLowerCase()+'-2027.ics">'+icon('download',18)+' Save dates (.ics)</a>'
+}
+function planBadge(event,day){
+ const delta=(Date.parse(event.day)-Date.parse(day))/86400000
+ if((event.end||event.day)<day)return 'Date passed'
+ if(event.end&&delta<=0)return 'In progress'
+ return delta===0?'Today':delta===1?'Tomorrow':'In '+delta+' days'
+}
+const planSelections=new WeakMap()
+function plannerLink(){
+ const day=danishDay()
+ const saved=planSelections.get(db)
+ const {key,term}=saved||planStart(day)
+ const [due,exam]=examDates(key,term)
+ const e=due.day>=day?due:exam.day>=day?exam:null
+ const text=(saved||e===exam)?planExams[key].title:key==='residence'?'Both civic tests':'PD3 &amp; PD2'
+ const label=e?text+' · '+e.label+' '+planDate(e.day):'Dates, centres and ID rules'
+ return '<button class="plannerLink" onclick="examPlanner()"><span>'+icon('calendar',23)+'</span><span><strong>2027 exam planner</strong><small>'+label+'</small></span><b aria-hidden=true>→</b></button>'
+}
+function planActivity(title,note,label,action){
+ return '<article><h3>'+title+'</h3><p>'+note+'</p>'+btn(label,action,'soft compact')+'</article>'
+}
+function planPaper(numbers){
+ const attempts=n=>[false,true].map(test=>({test,state:db.draft['archive'+n+(test?'test':'')],n}))
+ const rows=numbers.flatMap(attempts)
+ const running=rows.find(x=>x.test&&x.state?.end>Date.now()&&!x.state.finished)
+ if(running){
+  const [name,date]=archive[running.n]
+  return planActivity(name+' · '+date,'Your timed paper is still running. Returning keeps the original timer.','Resume simulation','paper('+running.n+',true)')
+ }
+ const active=rows.find(x=>!x.test&&x.state&&!x.state.end&&!x.state.finished&&Object.values(x.state.answers).some(v=>v.trim()))
+ const misses=rows.find(x=>x.state?.finished&&paperMisses(x.n,x.state).length)
+ const fresh=rows.find(x=>!x.test&&!x.state&&!db.draft['archive'+x.n+'test'])
+ const {n,state,test}=active||misses||fresh||rows.find(x=>x.state?.finished)||rows[0]
+ const [name,date,,,,,answers]=archive[n]
+ const title=(n<3?name:'Official paper')+' · '+date
+ if(active)return planActivity(title,Object.values(state.answers).filter(v=>v.trim()).length+' of '+answers.length+' answers filled on this device.','Resume paper','paper('+n+')')
+ if(misses){
+  const count=paperMisses(n,state).length
+  return planActivity(title,count+' missed or blank in '+(test?'simulation':'practice')+' to revisit. Your submitted score stays the same.','Retry missed','paperRetry('+n+','+test+')')
+ }
+ if(state?.finished)return planActivity(title,'All answers matched or corrected on this device.','Review answers','paper('+n+','+test+')')
+ return planActivity(title,answers.length+' questions. Use the official PDF with an untimed answer sheet.','Open paper','paper('+n+')')
+}
+function planStudy(key){
+ if(key==='pd2')return planPaper([1])+planPaper([2])
+ if(key==='pd3'){
+  const running=[2022,2023].filter(y=>{
+   const sim=db.draft[writingKey(y)]
+   return sim?.end>Date.now()&&!sim.finished
+  }).sort((a,b)=>db.draft[writingKey(a)].end-db.draft[writingKey(b)].end)[0]
+  if(running)return planActivity('Writing · '+running,'Your timed draft is still running. Return to your saved response without restarting the timer.','Resume simulation','writingTest(false,'+running+')')+planPaper([0])
+  const last=db.runs[5]?.pos
+  const i=labTasks[last]&&labWords(last)?last:[3,5,4,0,1,2].find(n=>labWords(n))??(labTasks[last]?last:3)
+  const w=labWords(i)
+  return planActivity('Writing · '+writingYear(i),labTasks[i][0]+' · '+(w?w+(w===1?' word':' words')+' saved on this device.':'Adapted '+(isEssay(i)?'essay':'email')+' task with feedback.'),w?'Resume draft':'Open writing','play(5,false,'+i+')')+planPaper([0])
+ }
+ if(key==='residence'){
+  const done=sheets.filter((_,i)=>db.checks?.['fact'+i]).length
+  return planActivity('Active citizenship',done+' of '+sheets.length+' fact sheets checked. Practise one original question per topic.',done===sheets.length?'Review topics':'Next topic','planFact()')+planPaper([3,4,mayResidence])
+ }
+ const pool=focusKeys(1),done=pool.filter(x=>db.mastered[x]).length
+ const resume=db.focus?.topic===1&&db.focus.done.length<db.focus.keys.length
+ return planActivity('Danish values',done+' of '+pool.length+' adapted questions solved. The exam requires 4 of 5 on values and 36 of 45 overall.',resume?'Resume values':'Practise values',resume?'focusNext()':'focusStart(1)')+planPaper([5,6])
+}
+function planFact(){
+ const i=sheets.findIndex((_,j)=>!db.checks?.['fact'+j])
+ residence()
+ if(i<0)return
+ const el=$('#fact'+i).closest('details')
+ el.open=true
+ el.querySelector('summary').focus({preventScroll:true})
+ el.scrollIntoView({block:'start'})
+}
+function examPlanner(requested){
+ clearInterval(timer);dialog.close();profile();daily=false;r=id=reviewKey=null;view='exams';nav();scrollTo(0,0)
+ let day=danishDay()
+ let {key,term}=(!requested&&planSelections.get(db))||planStart(day,requested)
+ main.innerHTML=`<div class="page" id=examPlanner>
+ <div class="row wrap between"><button class=link onclick="route('exams')">← Exam room</button><button class=link onclick="faq(2)">Resources &amp; FAQ →</button></div>
+ <div class="row wrap between planHeading"><h1 tabindex="-1">Exam planner</h1>
+ <div class=planSeason role=group aria-label="Exam sitting">${examTerms.map((t,i)=>'<button data-season="'+i+'">'+t.name+' 2027</button>').join('')}</div></div>
+ <div class=planOptions role=group aria-label="Choose an exam">${Object.entries(planExams).map(([id,e])=>'<button data-exam="'+id+'">'+e.title+'</button>').join('')}</div>
+ <div id=planAnnounce class=planReader role=status></div><div id=planBody></div>
+ <footer>Checked 1 January 2027 · ${link(siriCalendar,'SIRI 2027 timetable (PDF) ↗')} ${link(siriDates,'Latest dates &amp; fees ↗')}</footer></div>`
+ const root=$('#examPlanner')
+ function draw(){
+  const choice=planExams[key],events=examDates(key,term),language=events.length===3
+  day=danishDay()
+  const expired=events[0].day<day,calendar=planCalendar(key,term,events,day)
+  const note=expired?(term===0?'The summer registration deadline has passed.':'Both 2027 deadlines for this exam have passed. Check SIRI for the next sitting.'):events[0].day===day?'Deadline today. Check the cut-off time with your centre now.':'Register directly with a centre listed under <b>'+choice.code+'</b>. Confirm its cut-off time.'
+  for(const el of root.querySelectorAll('[data-season]'))el.setAttribute('aria-pressed',String(+el.dataset.season===term))
+  for(const el of root.querySelectorAll('[data-exam]'))el.setAttribute('aria-pressed',String(el.dataset.exam===key))
+  $('#planBody').innerHTML=`<section class="panel body planDates" aria-labelledby=planName>
+   <div class=eyebrow>${examTerms[term].name} 2027 · Denmark</div>
+   <h2 id=planName lang=da>${choice.name}</h2>
+   <div class=planTimeline>${events.map((event,j)=>{
+    const badge=planBadge(event,day)
+    return '<div class="'+(badge==='Date passed'?'planPast':j===0?'planBy':'')+'"><b>'+event.label+'</b><span lang=da>'+event.da+'</span><strong><time datetime="'+event.day+'">'+(event.end?Number(event.day.slice(-2))+'</time>–<time datetime="'+event.end+'">'+planDate(event.end):planDate(event.day))+'</time></strong><small>'+badge+'</small></div>'
+   }).join('')}</div>
+   <p>${note} ${language?'Your centre assigns your oral date within the window.':'Both civic tests fall on the same day. Register separately and confirm times before booking both.'}</p>
+   <div class="row wrap planLinks">${link(siriCentres,'Find a centre ↗')}${link(choice.id,'Accepted ID ↗')}${calendar}</div>
+   ${calendar?'<small>Includes current and upcoming all-day dates. Importing the file does not register you or update dates automatically.</small>':''}
+   ${expired&&term===0?'<button class=link id=laterSitting>See winter dates →</button>':''}
+  </section>
+  <section class="panel body planPrep"><h2>Practise next</h2><div class=planSteps>${planStudy(key)}</div></section>`
+  $('#planAnnounce').textContent=choice.name+' · '+examTerms[term].name+' 2027. '+events.map(e=>e.label+' '+planDate(e.day)+(e.end?' to '+planDate(e.end):'')+', '+planBadge(e,day)).join('. ')
+  if($('#laterSitting'))$('#laterSitting').onclick=()=>{select(key,1);root.querySelector('[data-season="1"]').focus()}
+ }
+ function select(k,t){
+  key=k;term=t;planSelections.set(db,{key,term});draw()
+ }
+ for(const el of root.querySelectorAll('[data-season]'))el.onclick=()=>select(key,+el.dataset.season)
+ for(const el of root.querySelectorAll('[data-exam]'))el.onclick=()=>select(el.dataset.exam,term)
+ if(requested)planSelections.set(db,{key,term})
+ draw()
+ root.querySelector('h1').focus({preventScroll:true})
+ const tick=setInterval(()=>{if(!root.isConnected)clearInterval(tick);else if(day!==danishDay())draw()},60000)
+ timer=tick
+}
+
 const faqGroups=['Residence FAQ','Citizenship FAQ','Exams & study']
 const guideItems=[
 [0,'Which residence route is this?','This guide follows the ordinary adult non-EU route for people with a Danish residence permit, including work permits. EU residence rights, special schemes and exemptions can follow different rules. Check the legal basis on your permit. You must still meet its conditions.','pr'],
@@ -1991,7 +2250,11 @@ const guideItems=[
 [2,'What does PD2 cover?','Reading includes finding specific facts, matching notices, choosing missing words and sentences, and locating answers in paragraphs. Writing combines one practical formal or semi-formal message with a personal email of at least 100 words. Oral work includes a presentation, questions and an everyday picture-based exchange.','pd2'],
 [2,'What does PD3 cover?','B2 reading includes 15 short answers in 25 minutes, followed by multiple choice, missing paragraphs and word gaps in 65 minutes. Writing gives 150 minutes for a personal email and a 200-word minimum essay. Oral assessment includes a prepared presentation, follow-ups and discussion of an unseen topic.','pd3'],
 [2,'How is PD3 graded?','Reading, writing and speaking receive separate grades. Speaking counts twice. The weighted average must be at least 2.0. Add reading, writing and twice the oral grade, then divide by four. Practice scores here are not official grades.','pd3'],
-[2,'Where do I find registration dates?','Check your test provider for the current date, deadline, fee and accepted identification. Register separately for each exam. For the citizenship test the authority says to register directly with the provider at least five weeks before the test.','https://danskogproever.dk/borger/indfoedsretsproeve-statsborgerskab/om-indfoedsretsproeven/']
+[2,'Where do I find the 2027 exam dates and registration deadlines?','Choose PD2, PD3, Medborgerskabsprøven or Indfødsretsprøven in the exam planner. Check both the registration deadline (tilmeldingsfrist) and the exam date (prøvedato) for your sitting. Register directly with your test centre. Confirm the fee and start time there.',siriDates],
+[2,'How do I find a test centre?','The official directory lists providers by region. Look for PD2 or PD3 for language exams, MP for Medborgerskabsprøven (residence) and IP for Indfødsretsprøven (citizenship). The two civic tests share exam dates in 2027. Ask the centre about timings before booking both.',siriCentres],
+[2,'What ID do I need for PD2 or PD3?','Bring an accepted original identity document. A photo or photocopy cannot be used. Check the language exam rules under legitimation and confirm your document with the centre ahead of time.',languageID],
+[2,'What ID do I need for Medborgerskabsprøven (residence)?','Check the official list for this test. Bring original ID, such as a Danish-issued residence card (opholdskort). If your ID is outside the list, check the procedure for requesting approval from SIRI at least four weeks before the test.',residenceID],
+[2,'What ID do I need for Indfødsretsprøven (citizenship)?','Bring an accepted original document, such as a Danish-issued residence card (opholdskort). A passport from outside the EU, EEA or Switzerland has specific sticker requirements. Check the SIRI rules early, including the four-week deadline for requesting another form of ID.',citizenshipID]
 ]
 function guideUrl(k){return authority[k]||(k.startsWith('https://')?k:authority.cit+k+'/')}
 const planLabels=['Resources & FAQ','Danish topics','Residence','Citizenship','Past papers','Oral prep']
@@ -2008,20 +2271,62 @@ if(i===3)return nationality()
 if(i===4)return paperList()
 if(i===5)return rehearsal()
 }
-function faq(group=0){
-guidePage(0,`<div class="panel body focusBox"><h2>Which test belongs to which route?</h2><p><b>Permanent residence</b> · PD2 is the usual language baseline. PD3 and the active citizen exam can each meet a separate supplementary condition.</p><p><b>Citizenship</b> · Generally PD3 and the citizenship test, with exceptions. Check the language rule below if you already have PD2.</p><div class="row wrap">${link(authority.pr,'New to Denmark ↗')}${link(authority.cit,'Ministry rules ↗')}</div></div>
-<p class=small>General adult routes · Checked 29 December 2026. Individual rules and exceptions vary. Confirm current requirements before applying. No documents are collected here.</p>
-<input id=guideSearch type=search aria-label="Search all questions" placeholder="Search all topics, e.g. PD2, income or passport">
-<div class="row wrap gap" id=guideFilter>${faqGroups.map((s,i)=>btn(s,'faq('+i+')',group===i?'primary compact':'soft compact')).join('')}</div><div id=guideResults></div><div id=docList class="panel body"></div>`)
-function filter(){
-let q=$('#guideSearch').value.toLowerCase().trim()
-$('#guideResults').innerHTML=guideItems.filter(([g,h,t])=>q?(faqGroups[g]+' '+h+' '+t).toLowerCase().includes(q):group===g).map(([g,h,t,k])=>`<details class="panel guideQ"><summary>${h}</summary><p>${t}</p>${link(guideUrl(k),'Official guidance ↗')}</details>`).join('')||'<p>No results. Try a shorter search.</p>'
+function faqWords(s){
+ return s.toLowerCase().replace(/ø|oe/g,'o').replace(/æ|ae/g,'a').replace(/å|aa/g,'a').normalize('NFD').replace(/[\u0300-\u036f]/g,'').match(/[a-z0-9]+/g)||[]
 }
-$('#guideSearch').oninput=filter;filter()
-let items=[['Passport including covers and blank pages for work-based route','Current permit and residence timeline','Language diploma','Employment proof and tax records','Evidence for supplementary criteria','Fee receipt and application copy','Biometrics and Digital Post follow-up'],['Passport identity page','Permanent residence evidence','Language certificate','Indfødsretsprøven certificate','Work evidence and any extra attachments','Application receipt and Digital Post follow-up','Ceremony instructions if applicable'],['Confirm the correct handbook edition','Confirm provider, date and ID','Save registration confirmation','Keep proof of passing']][group]
-let localDocs=localKey+'.guideChecks',checks=JSON.parse(localStorage.getItem(localDocs)||'{}')
-$('#docList').innerHTML='<h2>My checklist</h2><p class=small>Saved on this device only. This is a reminder list, not an eligibility decision.</p>'+items.map((s,j)=>`<label class=labPoint><input type=checkbox data-doc="${group}-${j}" ${checks[group+'-'+j]?'checked':''}>${s}</label>`).join('')
-document.querySelectorAll('[data-doc]').forEach(x=>x.onchange=()=>{checks[x.dataset.doc]=x.checked;localStorage.setItem(localDocs,JSON.stringify(checks))})
+function faq(group=0){
+ guidePage(0,`${plannerLink()}<div class="panel body focusBox"><h2>Which test belongs to which route?</h2><p><b>Permanent residence</b> · PD2 is the usual language baseline. PD3 and the active citizen exam can each meet a separate supplementary condition.</p><p><b>Citizenship</b> · Generally PD3 and the citizenship test, with exceptions. Check the language rule below if you already have PD2.</p><div class="row wrap">${link(authority.pr,'New to Denmark ↗')}${link(authority.cit,'Ministry rules ↗')}</div></div>
+ <p class=small>General adult routes · Checked 29 December 2026. Individual rules and exceptions vary. Confirm current requirements before applying. No documents are collected here.</p>
+ <input id=guideSearch type=search aria-label="Search all questions" aria-controls=guideResults placeholder="Search all topics, e.g. PD2, dates or ID">
+ <div class="row wrap" role=group aria-label="Browse by topic" id=guideFilter>${faqGroups.map((s,i)=>btn(s,'','soft compact','data-faq="'+i+'"')).join('')}</div>
+ <div id=guideSearchStatus><span role=status id=guideCount></span><button hidden class=link id=guideClear>Clear search</button></div>
+ <div id=guideResults></div><div id=docList class="panel body"></div>`)
+ const field=$('#guideSearch'),clear=$('#guideClear'),buttons=main.querySelectorAll('[data-faq]')
+ function filter(){
+  const terms=faqWords(field.value),searching=!!field.value.trim()
+  const rows=guideItems.filter(([g,h,t])=>{
+   if(!searching)return g===group
+   const words=faqWords(faqGroups[g]+' '+h+' '+t)
+   return terms.length&&terms.every(q=>words.some(w=>q.length<=2?w===q:w.includes(q)))
+  })
+  buttons.forEach((b,i)=>{
+   const on=!searching&&group===i
+   b.setAttribute('aria-pressed',String(on))
+   b.className='action compact '+(on?'primary':'soft')
+  })
+  clear.hidden=!searching
+  $('#docList').hidden=searching
+  $('#guideCount').textContent=searching?rows.length+(rows.length===1?' result':' results')+' across all topics':''
+  $('#guideResults').innerHTML=rows.map(([g,h,t,k])=>`<details class="panel guideQ"><summary>${searching?'<small>'+faqGroups[g]+'</small>':''}${h}</summary><p>${t}</p><div class="row wrap">${k===siriDates?btn('Open exam planner','examPlanner()','soft compact'):''}${link(guideUrl(k),'Official guidance ↗')}</div></details>`).join('')||'<p>No matching questions. Try fewer words.</p>'
+ }
+ field.oninput=filter
+ clear.onclick=()=>{field.value='';filter();field.focus()}
+ buttons.forEach((b,i)=>b.onclick=()=>{group=i;field.value='';filter();checklist()})
+ function checklist(){
+ let items=[['Passport including covers and blank pages for work-based route','Current permit and residence timeline','Language diploma','Employment proof and tax records','Evidence for supplementary criteria','Fee receipt and application copy','Biometrics and Digital Post follow-up'],['Passport identity page','Permanent residence evidence','Language certificate','Indfødsretsprøven certificate','Work evidence and any extra attachments','Application receipt and Digital Post follow-up','Ceremony instructions if applicable'],['Confirm the correct handbook edition','Confirm provider, date and ID','Save registration confirmation','Keep proof of passing']][group]
+ const localDocs=localKey+'.guideChecks'
+ function readChecks(){
+  try{
+   const obj=JSON.parse(localStorage.getItem(localDocs)||'{}')
+   return obj&&typeof obj==='object'&&!Array.isArray(obj)?obj:null
+  }catch{return null}
+ }
+ const checks=readChecks()
+ $('#docList').innerHTML='<h2>My checklist</h2><p class=small>Saved on this device only. This is a reminder list, not an eligibility decision.</p><div role=status id=docNotice></div>'+items.map((s,j)=>`<label class=labPoint><input type=checkbox data-doc="${group}-${j}" ${checks?.[group+'-'+j]?'checked':''}>${s}</label>`).join('')
+ main.querySelectorAll('[data-doc]').forEach(x=>x.onchange=()=>{
+  const latest=readChecks()
+  try{
+   if(latest&&localDocs===localKey+'.guideChecks'){
+    latest[x.dataset.doc]=x.checked
+    localStorage.setItem(localDocs,JSON.stringify(latest))
+    $('#docNotice').textContent=''
+    return
+   }
+  }catch{}
+  $('#docNotice').textContent='This change could not be saved on this device.'
+ })
+ }
+ filter();checklist()
 }
 
 const mediaRoot='https://danskogproever.dk/media/'
@@ -2703,6 +3008,8 @@ switch(location.hash){
 case '#vocabulary':vocabHome();break
 case '#conversations':talkHub();break
 case '#resources':faq();break
+case '#dates':examPlanner();break
+case '#dates-pd3':case '#dates-pd2':case '#dates-residence':case '#dates-citizenship':examPlanner(location.hash.slice(7));break
 case '#topics':themes();break
 case '#residence':residence();break
 case '#citizenship':nationality();break
@@ -2737,7 +3044,7 @@ if(v==='words')return wordsOpen()
 if(v==='practice')return courses()
 clearInterval(timer);view=v;r=id=reviewKey=null;nav();scrollTo(0,0)
 let html=''
-if(v==='exams')html=`${guideShortcuts()}<h1>Exam room</h1><p>Choose an adapted paper. Timed attempts reveal solutions after submission.</p>${focusIntro()}<div class="panel body"><h2>Indfødsretsprøven</h2><p>Pass with 36 of 45, including 4 of the 5 values questions. Answer as of the date of the exam.</p>${[10,9].map(trail).join('')}</div><div class="panel body"><h2>PD3 & residence</h2>${[7,8].map(trail).join('')}<p class=small>The residence test is separate from citizenship. PD3 here covers reading sections 2A, 2B and 3. Open the writing studio below for an email and essay.</p></div><div class="panel body"><h2>PD3 · Writing</h2><p>Summer 2022 and extra tasks from 2023 · 150-minute practice timer, a chart and draft feedback.</p>${btn('Open writing studio','play(5)','primary')}${btn('Test simulation · 150 min','writingTest()','soft gap')}</div><div class="panel body"><h2>Official resources</h2><p>${link(files[12],'Citizenship syllabus')} · ${link(files[13],'PD3 requirements')} · ${link('https://uim.dk/arbejdsomraader/statsborgerskab/udenlandske-statsborgere/betingelser/danskkundskaber','Language rules and PD2 exceptions')}</p>Practice scores are for study only. Check current eligibility separately.</div>`
+if(v==='exams')html=`${guideShortcuts()}<h1>Exam room</h1><p>Choose an adapted paper. Timed attempts reveal solutions after submission.</p>${plannerLink()}${focusIntro()}<div class="panel body"><h2>Indfødsretsprøven</h2><p>Pass with 36 of 45, including 4 of the 5 values questions. Answer as of the date of the exam.</p>${[10,9].map(trail).join('')}</div><div class="panel body"><h2>PD3 & residence</h2>${[7,8].map(trail).join('')}<p class=small>The residence test is separate from citizenship. PD3 here covers reading sections 2A, 2B and 3. Open the writing studio below for an email and essay.</p></div><div class="panel body"><h2>PD3 · Writing</h2><p>Summer 2022 and 2023 · Practise an email and one essay per paper. Choose the year in the studio.</p>${btn('Open writing studio','play(5)','primary')}${writingShortcut()}</div><div class="panel body"><h2>Official resources</h2><p>${link(files[12],'Citizenship syllabus')} · ${link(files[13],'PD3 requirements')} · ${link('https://uim.dk/arbejdsomraader/statsborgerskab/udenlandske-statsborgere/betingelser/danskkundskaber','Language rules and PD2 exceptions')}</p>Practice scores are for study only. Check current eligibility separately.</div>`
 if(v==='review'){let keys=Object.keys(db.errors);html=`<h1>Review mistakes</h1>${writtenReview()}${courseReview()}<div class="panel body"><h2>Exam practice</h2>${keys.length?keys.map(key=>{let [g,i]=key.split(':');return `<button class=item onclick="retry('${key}')"><span><small>${exams[g][1]} · ${qno(+g,+i)}</small>${bank[g][i].text}</span><strong class=link>Retry</strong></button>`}).join(''):'<h2>No exam mistakes to review</h2><p>Missed questions appear here until you answer them correctly.</p>'+btn('Practise now','resumePractice()','primary')}</div>`}
 if(v==='progress')html=`<h1>Your progress</h1>${livTile()}<div class="panel body"><h2>Level ${1+Math.floor(xp()/200)} · ${xp()} XP</h2>${meter(xp()%200,200)}<div class=resultbox><div class=metric><strong>${200-xp()%200}</strong><small>XP to level ${2+Math.floor(xp()/200)}</small></div><div class=metric><strong>${Object.keys(db.mastered).length}</strong><small>Solved</small></div><div class=metric><strong>${Object.keys(db.wins).length}</strong><small>Badges</small></div></div>${Object.keys(db.wins).map(n=>`<div class="row gap">${icon('cup')} ${names[n]}</div>`).join('')}</div><div class="panel body"><h2>Written course</h2><p>${Object.keys(study().done).length} / 72 lessons · ${Object.values(study().tests).filter(t=>t>=5).length} / 24 tests passed</p>${meter(Object.keys(study().done).length,72)}${btn('Open course','courses()','soft gap')}</div>${progressDetail()}<div class="panel body"><h2>Attempts</h2>${db.history.map(h=>`<div class=item><span>${names[h.id]}<small>${esc(h.msg)}</small></span><small>${esc(h.date)}</small></div>`).join('')||'Complete a quest to save your first score.'}</div><p class=small>${user?'Cloud progress · drafts stay on this device':'Log in to sync progress across devices.'}</p>`
 let heading=html.match(/<h1>(.*?)<\/h1>/)[1]
@@ -3046,6 +3353,11 @@ function sheetMode(n,testing){
 let key='archive'+n
 if(testing&&!db.draft[key+'test']&&!db.draft[key]?.end&&!confirm('Start the timed simulation? The timer keeps running when you leave. Your practice sheet stays separate.'))return
 paper(n,testing)
+}
+function writingShortcut(){
+ const year=writingYear(db.runs[5]?.pos),sim=db.draft[writingKey(year)]
+ const action=!sim?'Test simulation':sim.finished||sim.end<=Date.now()?'Review simulation':'Resume simulation'
+ return btn(action+' · '+year+' · 150 min','writingTest(false,'+year+')','soft gap')
 }
 function writingTest(restart=false,year=2022){
  const tasks=writingPapers[year],key=writingKey(year)
@@ -3782,7 +4094,7 @@ function vocabHit(x,y){
  let node=point?.offsetNode||fallback?.startContainer,offset=point?.offset??fallback?.startOffset
  if(!node||node.nodeType!==3||!main.contains(node))return
  let el=node.parentElement
- if(el.closest('textarea,input,select,script,style,svg,.askWrap,.modeBar,.guideNav,.vocabRoot,.actions,.paperBar,.paperYears,.paperTasks,.labUtilities,.roadLab,.eyebrow,[hidden],.foot,#livWelcome,.livCounts,.livTile,.talkBanner,.chatBar,.step,.scene,.week,.guideNav,.intro,.statline,.mini,.map,#stop,.trail,.side,.labTitle,.tag,.small,.formButtons,.simComplete'))return
+ if(el.closest('textarea,input,select,script,style,svg,.askWrap,.modeBar,.guideNav,.vocabRoot,#examPlanner,.plannerLink,.actions,.paperBar,.paperYears,.paperTasks,.labUtilities,.roadLab,.eyebrow,[hidden],.foot,#livWelcome,.livCounts,.livTile,.talkBanner,.chatBar,.step,.scene,.week,.guideNav,.intro,.statline,.mini,.map,#stop,.trail,.side,.labTitle,.tag,.small,.formButtons,.simComplete'))return
  if(el.closest('[lang=en],[lang=uk],[lang=ru]')&&!el.closest('[lang=da]')&&!el.closest('.reading,.question,.challenge,.sheetItem,#controls,.study,.labLayout,.cardface,.guide,.details,.item,.talkStage'))return
  let control=el.closest('button,a,summary,label')
  if(control&&!control.matches('.answer,.talkChoice,[data-word],.challenge button,#pool button,#placed button,.item,.topicTiles button,[lang=da],label:has([data-point])')&&!el.closest('[lang=da]'))return
