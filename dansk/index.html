@@ -1585,7 +1585,7 @@ function livQuestion(code,repeat=false){
  if(kind!=='civic'||!livCivicRows[n])return
  const [group,at,num,page,prompt,options,why]=livCivicRows[n]
  const links='<div class="row wrap gap">'+link(paperUrl(archive[at][3])+'#page='+page,'Official question '+num+' ↗')+' · '+link(paperUrl(archive[at][5]),'Answer key ↗')+'</div><small>Original wording and options differ. The key applies to the PDF.</small>'
- return {group,code,topic:civicTopics[group],prompt,options,key:options[0],choices:mixWords(options),why,links,source:archive[at][1]+' · Q'+num,repeat}
+ return {group,code,topic:civicTopics[group],prompt,options,key:options[0],choices:mixWords(options),why,links,source:archive[at][1]+' · question '+num,repeat}
 }
 // The questions of a round whose latest answer was wrong, the newest first.
 function livMissed(){
@@ -1898,7 +1898,7 @@ function mountLiv(){
  // send yet, the way in and what to do without it.
  function greeting(note,failed=false){
   host.refreshSource()
-  const topic=task(),week=livStats(7),go=(act,label,style='soft')=>'<button class="action '+style+'" data-liv="'+act+'">'+label+'</button>'
+  const topic=task().split(' · Correct: ')[0],week=livStats(7),go=(act,label,style='soft')=>'<button class="action '+style+'" data-liv="'+act+'">'+label+'</button>'
   const alone=go('round','Try 3 questions')+go('review','Open Review')
   hello.innerHTML=(note&&note.action!=='chat'?'<h2>'+esc(note.title)+'</h2><p>'+esc(note.message)+'</p><div class=livButtons>'+go(note.action,esc(note.label),'primary')+'</div>':
    '<h2>Hej!</h2><p>'+(user?'Ask me about a word, a rule or an answer.':'I can answer here once you are signed in. Accounts are by invitation.')+'</p>')+
@@ -2746,10 +2746,10 @@ function wordBuilder(box,{words,bank=words.map((_,n)=>n),order=[],label='Your se
   // The sentence keeps its rows while a word is in the air, so the place under the finger doesn't slip away.
   line.style.minHeight=line.offsetHeight+'px'
  }
- // Near the top or bottom of the screen the page moves along.
+ // Near the top or bottom of the screen the page moves along, until the whole sentence is in view.
  function edge(){
   if(!drag?.ghost)return
-  const by=drag.py<56?-8:drag.py>innerHeight-56?8:0
+  const r=line.getBoundingClientRect(),by=drag.py<56&&r.top<8?-8:drag.py>innerHeight-56&&r.bottom>innerHeight-8?8:0
   if(by){const y=scrollY;scrollBy(0,by);if(scrollY!==y)aim()}
   requestAnimationFrame(edge)
  }
