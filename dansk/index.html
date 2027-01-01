@@ -212,6 +212,7 @@ dialog{background:var(--surface);color:var(--fg);padding:26px;box-shadow:0 20px 
 :is(.askWrap,.practiceTools)>.askNow:is(:hover,[aria-expanded=true]),.practiceTools .actions>.askNow:is(:hover,[aria-expanded=true]){border-color:currentColor;box-shadow:inset 0 0 0 1px currentColor}
 .practiceTools .actions>.prevAction{min-width:44px;color:var(--sub);background:var(--faint)}
 .practiceTools .actions>.prevAction span:first-child{font-size:20px;line-height:1}
+.question:focus-visible{outline:3px solid var(--accent);outline-offset:6px;border-radius:6px}
 .practiceTools button:focus-visible,#options .answer:focus-visible,.askWrap :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 #askQuestion .aiTutor,#hints:not(:empty){margin:14px 0 0}
 #askQuestion .aiTutor{border-color:var(--line)}
@@ -412,6 +413,15 @@ body:has(#companion:not([hidden])) main{padding-bottom:118px}
  #companion:has(#livDrawer[hidden]):has(#livNudge[hidden]) #livLaunch{width:52px}
  body:has(main :is(input,textarea):focus) #companion:has(#livDrawer[hidden]){display:none}
 }
+#livHead{display:none}
+/* On a phone nothing floats over the page: Liv's button sits in the header and scrolls away with it. */
+@media(max-width:680px),(max-height:480px){
+ #livLaunch{display:none}
+ #livHead{display:grid;position:relative;padding:3px 5px}
+ #livHead .livSprite{width:30px}
+ #livHead.hasNews:after{content:'';position:absolute;top:-3px;right:-3px;width:11px;height:11px;border-radius:50%;background:#ffb52e;border:2px solid var(--surface)}
+ body:has(#companion[hidden]) #livHead,body:has(main .simLabel) #livHead{display:none}
+}
 @media(prefers-reduced-motion:reduce){#companion *, .livSprite *{animation:none!important;transition:none!important}}
 .livPane .livHint summary{cursor:pointer;font-weight:650}
 #livNudge .livButtons .action{padding:9px 11px}
@@ -515,6 +525,11 @@ dialog{max-height:calc(100dvh - 28px);overscroll-behavior:contain}
 @media(max-width:800px){
  html:has(#companion:not([hidden]) #livDrawer[hidden]){scroll-padding-bottom:calc(94px + env(safe-area-inset-bottom))}
 }
+@media(max-width:680px),(max-height:480px){
+ main,body:has(#companion:not([hidden])) main{padding-bottom:calc(36px + env(safe-area-inset-bottom))}
+ html:has(#companion:not([hidden]) #livDrawer[hidden]){scroll-padding-bottom:12px}
+}
+@media(max-width:430px){.stats:has(#livHead) .level{display:none}}
 @media(max-width:370px){
  #stop:not(:has(.row button+button)) .row:last-child{flex:0 1 98px}
  #stop .row:last-child .primary{padding-inline:10px}
@@ -745,12 +760,20 @@ const quests=[
 [1,0,45,'Citizenship exam','June 2026 · Full paper',2],
 [0,0,45,'Citizenship exam','November 2026 · Full paper',0]]
 
+// The five short quests are drills. Only quests 9 and 10 are whole 45-question citizenship papers.
+const isDrill=n=>n<5
+const isFullPaper=n=>quests[n][2]-quests[n][1]===45
+// A timed drill gets its share of the exam's minutes, never the whole paper's clock.
+const runMinutes=n=>{const [k,a,b]=quests[n];return isDrill(n)?Math.ceil(exams[k][2]*(b-a)/exams[k][3].length):exams[k][2]}
+const runLabel=n=>isDrill(n)?'Timed drill':isFullPaper(n)?'Full exam simulation':'Test simulation'
+
 function score(n,ans){
 let [k,a,b]=quests[n],key=exams[k][3],points=0,max=0,values=0,miss=[]
 if(!key)return {won:true,msg:'Self-reviewed · ungraded',miss}
 for(let i=a;i<b;i++){let w=k===3&&i<8?2:1;max+=w;if(ans[i]===key[i]){points+=w;if(i>=40)values++}else miss.push(i)}
+const part=isDrill(n)?' in '+quests[n][3]+' only':''
 let won=b-a===45?points>=36&&values>=4:k===2?points>=20:n===0?points>=4:points>=max*.8
-return {won,msg:points+' / '+max+' points'+(b-a===45?' · Danish values '+values+'/5':'')+' · '+(won?'Badge earned':b-a===45?'Need 36 total and 4 values answers':k===2?'Need 20 points':'Practice target 80%'),miss}
+return {won,msg:points+' / '+max+(part&&k!==3?'':' points')+part+(b-a===45?' · Danish values '+values+'/5':'')+' · '+(won?'Badge earned':b-a===45?'Need 36 total and 4 values answers':k===2?'Need 20 points':'Practice target 80%'),miss}
 }
 
 
@@ -1337,6 +1360,23 @@ function mountLiv(){
  const find=s=>root.querySelector(s)
  const blocked=()=>!!main.querySelector('.simLabel')||db.livHidden
  const narrow=()=>window.matchMedia('(max-width:680px)').matches
+ const docked=()=>window.matchMedia('(max-width:680px),(max-height:480px)').matches
+ const launcher=()=>docked()&&document.getElementById('livHead')||find('#livLaunch')
+ let invite=null
+ // The header button: whether Liv has a note waiting, and what it is about.
+ function sign(){
+  const head=document.getElementById('livHead')
+  if(!head)return
+  head.onclick=launch
+  head.classList.toggle('hasNews',!!invite||unread)
+  head.setAttribute('aria-expanded',String(!!pane))
+  head.setAttribute('aria-label','Open Liv, your Viking study coach'+(invite?' · '+invite.title:unread?' · Your reply is ready':''))
+ }
+ function launch(){
+  if(pane)return close()
+  if(invite)return perform(invite.action)
+  open(unread||minimized==='chat'?'chat':lesson&&!lesson.done?'play':'home')
+ }
  function mood(value){
   clearTimeout(moodTimer);root.dataset.mood=value
   if(value!=='thinking')moodTimer=setTimeout(()=>root.dataset.mood='idle',3400)
@@ -1352,24 +1392,31 @@ function mountLiv(){
    <div class="livTabs" role="group" aria-label="Coach tools"><button data-liv="home">Today</button><button data-liv="play">Practise</button><button data-liv="chat">AI chat</button></div>
    <div id="livToday" class="livPane"></div><div id="livPlay" class="livPane" hidden></div><div id="livTalk" class="livPane askWrap" hidden></div>
   </section>`
-  find('#livLaunch').onclick=()=>open(unread||minimized==='chat'?'chat':lesson&&!lesson.done?'play':'home')
+  find('#livLaunch').onclick=launch
+  invite=null;sign()
   mood('hello')
  }
  function dismiss(){
   const welcome=main.querySelector('#livWelcome')
   if(welcome)welcome.hidden=true
   clearTimeout(remindTimer);find('#livNudge').hidden=true
+  invite=null;sign()
  }
  function close(restore=true){
   minimized=pane;dismiss();pane=''
   find('#livDrawer').hidden=true
-  root.style.marginBottom='';const launch=find('#livLaunch');launch.hidden=false;launch.setAttribute('aria-expanded','false')
-  if(restore&&!blocked())(returnFocus?.isConnected&&!returnFocus.closest?.('[hidden]')&&returnFocus!==document.body?returnFocus:launch).focus({preventScroll:true})
+  root.style.marginBottom='';const floating=find('#livLaunch');floating.hidden=false;floating.setAttribute('aria-expanded','false');sign()
+  if(restore&&!blocked())(returnFocus?.isConnected&&!returnFocus.closest?.('[hidden]')&&returnFocus!==document.body?returnFocus:launcher()).focus({preventScroll:true})
  }
  function nudge(title,message,action,label,timeout=14000){
   if(db.livQuiet||blocked()||pane||dialog.open||document.hidden||owner!==epoch||main.querySelector('.livPage'))return false
   dismiss()
   const welcome=main.querySelector('#livWelcome')
+  if(!welcome&&docked()){
+   // No pop-up over the answers on a phone: the header button carries the note until it is opened or the page changes.
+   invite={title,action};lastNudge=Date.now();sign()
+   return true
+  }
   const box=welcome||find('#livNudge')
   box.innerHTML='<button data-liv="dismiss" class="livIcon" aria-label="Dismiss invitation">×</button><div role="status"><strong>'+esc(title)+'</strong><p>'+esc(message)+'</p></div><div class="livButtons"><button class="action primary" data-liv="'+action+'">'+esc(label)+'</button>'+(action==='chat'?'':'<button class="action soft" data-liv="chat">Chat</button>')+'</div>'
   box.hidden=false;lastNudge=Date.now()
@@ -1438,7 +1485,7 @@ function mountLiv(){
   if(vocabHover)vocabClose()
   dismiss();pane=next
   find('#livLaunch').hidden=true;find('#livLaunch').setAttribute('aria-expanded','true')
-  find('#livDrawer').hidden=false
+  find('#livDrawer').hidden=false;sign()
   for(const [name,id] of [['home','Today'],['chat','Talk'],['play','Play']]){
    find('#liv'+id).hidden=name!==next
    find('.livTabs [data-liv='+name+']').setAttribute('aria-pressed',String(name===next))
@@ -1506,7 +1553,7 @@ function mountLiv(){
   return (head+livContext(7,livStats(7))).slice(0,1200)
  }
  function chat(){
-  unread=false;find('#livLaunch').classList.remove('hasNews')
+  unread=false;find('#livLaunch').classList.remove('hasNews');sign()
   if(!host){
    host=find('#livTalk')
    tutorPanel(host,context,'Liv · Study coach')
@@ -1563,9 +1610,10 @@ function mountLiv(){
   const b=e.target.closest('button')
   if(!b)return
   if(b.hasAttribute('data-option'))return answer(+b.dataset.option)
-  const act=b.dataset.liv
-  if(!act)return
-  if(act==='dismiss'){dismiss();find('#livLaunch').focus({preventScroll:true});return}
+  if(b.dataset.liv)perform(b.dataset.liv)
+ }
+ function perform(act){
+  if(act==='dismiss'){dismiss();launcher().focus({preventScroll:true});return}
   if(act==='close')return close()
   if(act==='prefs')return mode()
   if(act==='play'||act==='home')return open(act)
@@ -1616,7 +1664,7 @@ function mountLiv(){
  document.addEventListener('pointerdown',e=>{
   if(!root.contains(e.target)&&!dialog.open&&!e.target.closest('#livWelcome')){
    if(!find('#livNudge').hidden)dismiss()
-   if(pane&&!e.target.closest('dialog'))close(false)
+   if(pane&&!e.target.closest('dialog,#livHead'))close(false)
   }
  })
  document.addEventListener('focusin',e=>{if(main.contains(e.target)&&pane)close(false)})
@@ -1650,7 +1698,7 @@ function mountLiv(){
   if(lesson&&!lesson.done&&(lesson.step||lesson.answered)&&!confirm('Start a different round? Your checked answers stay in your practice history if tracking is on.'))return
   open('play');start(livCivicQueue(group))
  }
- return {greet,update,respond,recap,mood,open,close,civic}
+ return {greet,update,respond,recap,mood,open,close,civic,sign}
 }
 
 function livItem(code){
@@ -1821,7 +1869,7 @@ selected=n;let j=trails.indexOf(n),[g,from,to,name,desc]=quests[n],run=db.runs[n
 document.querySelectorAll('.pin').forEach(el=>el.setAttribute('aria-pressed',+el.dataset.id===n))
 let done=Object.keys(run?.locked||{}).length
 let timed=n<5&&(db.runs['test'+n]?.end||run?.end)
-$('#stop').innerHTML=`<div class=stopIcon>${icon(glyphs[n],28)}</div><div><div class=eyebrow>Quest 0${j+1} &nbsp; / &nbsp; ${n<3?'Citizenship':'PD3'}</div><h2>${names[n]}</h2><small>${n<5?(done?done+' of '+(to-from)+' answered':(to-from)+' questions')+' · ':''}${desc}</small></div><div class="row wrap">${btn(run&&!run.end?'Continue':db.wins[n]?'Replay':'Start quest','play('+n+')','primary')}${timed?btn('Resume simulation','play('+n+',true)','soft compact'):''}</div>`
+$('#stop').innerHTML=`<div class=stopIcon>${icon(glyphs[n],28)}</div><div><div class=eyebrow>Quest 0${j+1} &nbsp; / &nbsp; ${n<3?'Citizenship':'PD3'}</div><h2>${names[n]}</h2><small>${n<5?(done?done+' of '+(to-from)+' answered':(to-from)+' questions')+' · ':''}${desc}</small></div><div class="row wrap">${btn(run&&!run.end?'Continue':db.wins[n]?'Replay':'Start quest','play('+n+')','primary')}${timed?btn('Resume timed drill','play('+n+',true)','soft compact'):''}</div>`
 }
 function bookmark(key,button){
 profile();if(db.saved[key])delete db.saved[key];else db.saved[key]=true
@@ -1845,7 +1893,7 @@ if(key){
 let [da,en,uk]=term(key),[g,i]=key.split(':').map(Number),item=bank[g][i]
 body=`<div class="row between small"><span>Card ${deckIndex+1} of ${deck.length}</span><button class=link onclick="bookmark('${key}',this)">${db.saved[key]?'Saved ✓':'Save word'}</button></div><div class=cardface><div class=eyebrow>Dansk</div><h1 lang=da>${da}</h1><p lang=da>${item.reading||item.text}</p>
 <div id=meaning hidden><h2>${en}</h2><p lang=uk>${uk}</p></div></div>
-<div class="row wrap center" id=flip style="flex-wrap:wrap">${btn('Reveal meaning','flip()','primary')+btn('Type the Danish','recallWord()')}</div>${modePicker("miniTest('words')")}`
+<div class="row wrap center" id=flip style="flex-wrap:wrap">${btn('Reveal meaning','flip()','primary')+btn('Type the Danish','recallWord()')}</div>${modePicker("miniTest('words')",0,false,'Skills check')}`
 }else body=`<h2>${deck.length?'Deck complete':deckMode==='saved'?'No saved words yet':'Nothing due today'}</h2><p>${deck.length?'Cards you know return after a longer interval.':deckMode==='saved'?'Select Save word in a question or on a card.':'Keep learning with the full deck.'}</p>${btn('Quest map','home()','primary gap')}`
 main.innerHTML=`<div class=page><div class="row between wrap"><h1>Word cards</h1>${btn('My vocabulary · '+vocabEntries().length,'vocabHome()','primary compact')}${btn('Quest map','home()','soft compact')}</div><div class="row wrap gap">${actions.map(([key,title])=>btn(title,"wordsOpen('"+key+"')",key===deckMode?'primary compact':'soft compact')).join('')}</div><div class="panel body">${body}</div><p class="foot">Recall the English or Ukrainian meaning before you flip. Choose Again for another look this session.</p></div>`
 if($('.cardface'))addAI($('.cardface'),()=>term(deck[deckIndex])[0],'Word card')
@@ -1899,12 +1947,12 @@ function syncReviewTab(){
 }
 function nav(){
  if(vocabHover)vocabClose()
-$('header').innerHTML=`<nav><button class=logo onclick="home()">${crest}Danskdag</button><div class=break></div>${[['map','map','Map'],['practice','book','Course'],['words','book','Words'],['exams','cup','Exams'],['review','repeat','Review'],['progress','chart','Progress']].map(([v,g,t])=>`<button class="tab ${view===v?'active':''}" ${v==='review'?'id=reviewTab':''} ${view===v?'aria-current="page"':''} onclick="route('${v}')">${icon(g,19)}${t}</button>`).join('')}<div class=stats><span class=badge>${icon('star',23)}${xp()} XP</span><span class=level>Level ${1+Math.floor(xp()/200)}</span><button aria-label="Settings" title="Settings" class=theme onclick="mode()"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h4m4 0h10M3 12h10m4 0h4M3 18h4m4 0h10"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="9" cy="18" r="2"/></svg></button><button class=account id=account onclick="account()"></button></div></nav>`
-syncReviewTab();state(status)
+$('header').innerHTML=`<nav><button class=logo onclick="home()">${crest}Danskdag</button><div class=break></div>${[['map','map','Map'],['practice','book','Course'],['words','book','Words'],['exams','cup','Exams'],['review','repeat','Review'],['progress','chart','Progress']].map(([v,g,t])=>`<button class="tab ${view===v?'active':''}" ${v==='review'?'id=reviewTab':''} ${view===v?'aria-current="page"':''} onclick="route('${v}')">${icon(g,19)}${t}</button>`).join('')}<div class=stats><button id=livHead type=button class=theme aria-controls=livDrawer>${livSprite}</button><span class=badge>${icon('star',23)}${xp()} XP</span><span class=level>Level ${1+Math.floor(xp()/200)}</span><button aria-label="Settings" title="Settings" class=theme onclick="mode()"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h4m4 0h10M3 12h10m4 0h4M3 18h4m4 0h10"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="9" cy="18" r="2"/></svg></button><button class=account id=account onclick="account()"></button></div></nav>`
+syncReviewTab();state(status);companion?.sign()
 }
 function trail(n){
 let [bg,ink]=colors[n%5],count=quests[n][2]-quests[n][1],run=db.runs['test'+n]||db.runs[n]
-return `<button class="trail ${id===n&&!reviewKey?'selected':''}" onclick="dialog.close();${n>=7?'exam':'play'}(${n}${n<5&&run?.end?',true':''})"><span class=med style="--t:${bg};--c:${ink}">${icon(glyphs[n])}</span><span>${names[n]}<small>${run?.end?'Resume simulation · ':run&&n!==id?'Resume practice · ':''}${n===5?'Email & essay':n===6?'Written notes':count+' questions'}</small></span>${db.wins[n]?'<span class=won>'+icon('check')+'</span>':'<span class=ring></span>'}</button>`
+return `<button class="trail ${id===n&&!reviewKey?'selected':''}" onclick="dialog.close();${n>=7?'exam':'play'}(${n}${n<5&&run?.end?',true':''})"><span class=med style="--t:${bg};--c:${ink}">${icon(glyphs[n])}</span><span>${names[n]}<small>${run?.end?(isDrill(n)?'Resume timed drill · ':'Resume simulation · '):run&&n!==id?'Resume practice · ':''}${n===5?'Email & essay':n===6?'Written notes':count+' questions'}</small></span>${db.wins[n]?'<span class=won>'+icon('check')+'</span>':'<span class=ring></span>'}</button>`
 }
 function menu(){return `<div class="row between"><h2>Quest trail</h2><span class=small>${order.slice(0,7).filter(n=>db.wins[n]).length} / 7</span></div><div class=eyebrow>Citizenship</div>${order.slice(0,3).map(trail).join('')}<div class=eyebrow>Prøve i Dansk 3</div>${order.slice(3,7).map(trail).join('')}<div class=gap>${btn(icon('cup')+' Full exams',"dialog.close();route('exams')",'soft','style="width:100%"')}</div>`}
 function showMenu(){dialog.innerHTML='<button class=link style="float:right;margin-left:12px" onclick="dialog.close()">Close</button>'+menu();dialog.showModal()}
@@ -1961,7 +2009,7 @@ let c=study(),j=again??(c.steps[i]||0);if(j>=12)return composeLesson(i)
 c.missed??={};let key=i+':'+j,usedHint=false;let q=exercise(i,j),items=mixWords(q.choices||q.tiles||[]),picked=[]
 if(q.tiles&&items.join(' ')===q.key)items.reverse()
 coursePage(lessonHead(i)+`<section class="panel body"><div class=eyebrow>${j+1} / 12 · ${q.type}</div>${meter(j,12)}${q.passage?'<div class=reading lang=da>'+q.passage+'</div>':''}<h2 class=gap>${q.prompt}</h2><p>${q.cue||''}</p><div id=controls></div><div id=reply role=status></div><details class=gap id=hintStudy><summary>Hint & explanation</summary><p>${q.rule|| (q.passage?'Look for the sentence that answers the question.':'Use the term from this lesson.')} ${!q.choices?cueWord(q.key):''}</p><details><summary>Show model answer</summary><div class=reading>${q.full}</div></details></details></section>`)
-$('#controls').insertAdjacentHTML('beforebegin',modePicker("miniTest('lesson',"+i+")"))
+$('#controls').insertAdjacentHTML('beforebegin',modePicker("miniTest('lesson',"+i+")",0,false,'Skills check'))
 $('#reply').insertAdjacentHTML('afterend','<div id=drillAsk data-liv-topic="'+esc(q.prompt+' '+(q.cue||''))+'"></div>')
 addAI($('#drillAsk'),()=>aiQuestion(q,$('#controls input')?.value||$('#placed')?.innerText||'')+'\n'+(q.cue||''),lessons[i][0],false,()=>usedHint=true)
 let controls=$('#controls'),reply=$('#reply')
@@ -2341,6 +2389,16 @@ const archive=[
 ['Medborgerskabsprøven','27 May 2025',30,'4uansktc/medborgerskabsproeven-2025-05','','oannrwhy/medborgerskabsproeven-2025-05-retteark',[...'BCAABACACBBABBCACBACACBAB']]
 ]
 const mayResidence=7
+// Questions with only A and B in the official PDF, by paper. Every other civic question has A, B and C.
+// The form, retry practice, restored drafts and scoring all read the letters from paperLetters.
+const paperTwoChoices={
+ 3:[1,10,11,14,17,22,24],
+ 4:[5,14,15,18,19,20],
+ 5:[2,6,16,20,22,25,27,41,42,43],
+ 6:[6,13,22,25,32,37,41,42,44],
+ 7:[1,5,10,11,12,14,18]
+}
+const paperLetters=(n,j)=>paperTwoChoices[n]?.includes(j+1)?['A','B']:['A','B','C']
 const paperIsCitizenship=n=>archive[n][0]==='Indfødsretsprøven'
 const mayNotes=[
  'En overenskomst kan fastlægge arbejdstiden. Skatter er et politisk spørgsmål.',
@@ -2423,7 +2481,7 @@ function readingVariant(n,j,value){
  return false
 }
 function gradePaper(n,a){
-let key=archive[n][6],ok=key.map((v,j)=>{const value=paperText(a[j]||'');return v.split('|').some(x=>paperText(x)===value)||readingVariant(n,j,value)}),total=ok.filter(Boolean).length,values=ok.slice(40).filter(Boolean).length
+let key=archive[n][6],ok=key.map((v,j)=>{if(n>=3&&!paperLetters(n,j).includes(a[j]))return false;const value=paperText(a[j]||'');return v.split('|').some(x=>paperText(x)===value)||readingVariant(n,j,value)}),total=ok.filter(Boolean).length,values=ok.slice(40).filter(Boolean).length
 return {ok,total,values,passed:paperIsCitizenship(n)?total>=36&&values>=4:n>=3?total>=20:null}
 }
 function paperMisses(n,state){
@@ -2451,8 +2509,7 @@ function paperRetry(n,testing=false){
   }
   const j=queue[i],num=j+(n===2?13:1),letter=n>=3||n===1&&j>=6||n===2&&j>=8
   const url=paperUrl(booklet)+(n===mayResidence?'#page='+(3+Math.floor(j/5)):'')
-  const choices=n===mayResidence&&[1,5,10,11,12,14,18].includes(num)?'AB':'ABC'
-  const field=n>=3?'<select required id=retryField><option value="">Choose a letter</option>'+[...choices].map(x=>'<option>'+x+'</option>').join('')+'</select>':
+  const field=n>=3?'<select required id=retryField><option value="">Choose a letter</option>'+paperLetters(n,j).map(x=>'<option>'+x+'</option>').join('')+'</select>':
    '<input id=retryField required lang=da autocomplete=off spellcheck=false '+(letter?'maxlength=1 pattern="[A-Za-z]"':'maxlength=180')+'>'
   guidePage(4,'<section class="panel body">'+heading+'<p>Round · '+(i+1)+' of '+queue.length+' · '+left+' left to match</p>'+meter(i,queue.length)+
    '<h3 id=retryTitle tabindex="-1">Question '+num+' · '+((state.answers[j]||'').trim()?'Previously missed':'Previously blank')+'</h3>'+
@@ -2489,18 +2546,29 @@ function paperRetry(n,testing=false){
 function paperList(){
 guidePage(4,`<div class="panel body focusBox"><h2>Official papers · interactive answers</h2><p>PD3 · Summer 2023 includes 15 Danish explanations with page links after submission. Open <strong>Why?</strong> to see how to find each answer.</p><p>Open the authority’s original PDF beside the answer sheet. After submission, choose Review practice or Review simulation to retry missed and blank answers without changing your score. Practice includes Ask AI. Test simulation starts the clock immediately and hides help until submission. Answers stay on this device. Only summary scores can sync.</p>${btn('Citizenship &amp; residence with Liv','livCivics()')} ${btn('Adapted exams in Danskdag',"route('exams')")}</div>${archive.map(([name,date,min,,,__,ans],i)=>{
 let state=db.draft['archive'+i],test=db.draft['archive'+i+'test']||(state?.end&&!state.finished?state:null),result=db.paperScores?.[i];if(test===state)state=null
-return `<div class="panel body row between wrap"><div><div class=eyebrow>${date} · ${min} min</div><h2>${name}</h2><small>${ans.length} questions ${result?'· Last score '+result.total+'/'+ans.length+(paperIsCitizenship(i)?' · Values '+result.values+'/5':''):''}</small></div>${btn(state?.finished?'Review practice':state?'Resume practice':'Practice','paper('+i+')','primary')}${btn(test?.finished?'Review simulation':test?'Resume simulation':'Test simulation','sheetMode('+i+',true)')}</div>`}).join('')}`)
+return `<div class="panel body row between wrap"><div><div class=eyebrow>${date} · ${min} min</div><h2>${name}</h2><small>${ans.length} questions ${result?'· Last score '+result.total+'/'+ans.length+(paperIsCitizenship(i)?' · Values '+result.values+'/5':''):''}</small></div>${btn(state?.finished?'Review practice':state?'Resume practice':'Practice','paper('+i+')','primary')}${btn(test?.finished?'Review simulation':test?'Resume simulation':paperIsCitizenship(i)?'Full exam simulation':'Test simulation','sheetMode('+i+',true)')}</div>`}).join('')}`)
+}
+// A draft saved when every question offered C can hold a letter that the paper doesn't print.
+// Take it out of an open draft and ask again. A submitted attempt keeps its answers and score.
+function recheckPaper(n,state){
+ if(n<3||state.finished)return []
+ for(const j of Object.keys(state.answers).map(Number))if(state.answers[j]&&!paperLetters(n,j).includes(state.answers[j])){
+  delete state.answers[j]
+  state.recheck=[...new Set([...state.recheck||[],j])].sort((x,y)=>x-y)
+ }
+ return state.recheck||[]
 }
 function paper(n,testing=false){
 let base='archive'+n
 if(db.draft[base]?.end&&!db.draft[base].finished){db.draft[base+'test']??=db.draft[base];delete db.draft[base]}
 
-let [name,date,minutes,booklet,reading,key,answers]=archive[n],keyName=base+(testing?'test':''),state=db.draft[keyName]??={answers:{}},a=state.answers,finished=!!state.finished,result=gradePaper(n,a)
+let [name,date,minutes,booklet,reading,key,answers]=archive[n],keyName=base+(testing?'test':''),state=db.draft[keyName]??={answers:{}},a=state.answers,recheck=recheckPaper(n,state),finished=!!state.finished,result=gradePaper(n,a)
 let num=j=>j+1+(n===2?12:0)
-guidePage(4,`<section class="panel body">${finished?'':modePicker('sheetMode('+n+',true)',minutes,testing)}<div class=eyebrow>${date} · ${minutes} minutes</div><h2>${name}</h2><p>Read the official questions in a new tab and answer here. ${n>=3?'Choose only letters shown in the paper. Answer as of the original date.':'Use short answers or the indicated letters. Compare any unmatched wording with the official key.'}</p>
+guidePage(4,`<section class="panel body">${finished?'':modePicker('sheetMode('+n+',true)',minutes,testing,paperIsCitizenship(n)?'Full exam simulation':'Test simulation')}<div class=eyebrow>${date} · ${minutes} minutes</div><h2>${name}</h2><p>Read the official questions in a new tab and answer here. ${n>=3?'Each question shows the letters printed in the paper. Answer as of the original date.':'Use short answers or the indicated letters. Compare any unmatched wording with the official key.'}</p>
 <div class="row wrap">${link(paperUrl(booklet),'Questions ↗')}${reading?link(paperUrl(reading),'Reading booklet ↗'):''}${finished?link(paperUrl(key),'Official key ↗'):''}</div>
 ${finished?`<div class=reading><h2>${result.total} / ${answers.length} ${result.passed==null?'matched':result.passed?'· Practice pass':'· Keep practising'}</h2>${paperIsCitizenship(n)?'Values '+result.values+'/5 · Need 36 overall and 4 values.':n>=3?'Target 20/25.':'Matches use the current answer list. Other wording may be valid. Saved scores do not change on review.'}<p>${state.expired?'Timer ended. ':''}Review the answers below. ${result.total<answers.length&&!paperMisses(n,state).length?'All missed answers matched in retry practice.':''}</p>${retryButton(n,testing,state)} ${btn('New attempt','newPaper('+n+','+testing+')','soft')} ${btn('All papers','paperList()')}</div>`:`<div class="sheetBar row between wrap"><b id=sheetCount></b>${testing?'<b id=sheetClock></b>':''}</div>`}
-<div class="sheetGrid ${n===mayResidence?'maySheet ':''}${n<3?'longAnswer':''}">${answers.map((answer,j)=>`<div class=sheetItem><label>${num(j)}. ${finished?(result.ok[j]?'✓':'×'):''}${n<3?`<input type=text lang=da maxlength=180 autocomplete=off spellcheck=false aria-label="Answer ${num(j)}" data-q=${j} value="${esc(a[j]||'')}" placeholder="${n===1&&j>=6||n===2&&j>=8?'Letter':'Kort svar'}" ${finished?'disabled':''}>`:`<select data-q=${j} aria-label="Answer ${num(j)}" ${finished?'disabled':''}><option value="">–</option>${(n===mayResidence&&[1,5,10,11,12,14,18].includes(j+1)?['A','B']:['A','B','C']).map(l=>'<option '+(a[j]===l?'selected':'')+'>'+l+'</option>').join('')}</select>`}</label>${finished&&!result.ok[j]?'<small>Key · '+answer.split('|').slice(0,3).join(' / ')+'</small>':''}${finished&&n===0?readingNote(j):''}</div>`).join('')}</div>
+${recheck.length?`<div class="note bad" id=sheetRecheck role=status><b>Choose again · Question ${recheck.map(num).join(', ')}</b><p>Your saved draft had C here, but the paper offers only A and B. Your other answers are unchanged.</p></div>`:''}
+<div class="sheetGrid ${n===mayResidence?'maySheet ':''}${n<3?'longAnswer':''}">${answers.map((answer,j)=>`<div class=sheetItem><label>${num(j)}. ${finished?(result.ok[j]?'✓':'×'):''}${n<3?`<input type=text lang=da maxlength=180 autocomplete=off spellcheck=false aria-label="Answer ${num(j)}" data-q=${j} value="${esc(a[j]||'')}" placeholder="${n===1&&j>=6||n===2&&j>=8?'Letter':'Kort svar'}" ${finished?'disabled':''}>`:`<select data-q=${j} aria-label="Answer ${num(j)}" ${finished?'disabled':''}><option value="">–</option>${[...new Set([...paperLetters(n,j),...(finished&&a[j]?[a[j]]:[])])].map(l=>'<option '+(a[j]===l?'selected':'')+'>'+l+'</option>').join('')}</select>`}</label>${finished&&!result.ok[j]?'<small>Key · '+answer.split('|').slice(0,3).join(' / ')+'</small>':''}${finished&&n===0?readingNote(j):''}</div>`).join('')}</div>
 ${finished&&n===mayResidence?mayReview(result):''}
 ${finished?'':btn('Check answers','', 'primary gap','id=gradeSheet')} ${btn('Back to papers','paperList()','soft gap')}</section>`)
 function persist(){localStorage.setItem(localKey,JSON.stringify(db))}
@@ -2517,7 +2585,7 @@ addAI(el.closest('.sheetItem'),()=>name+' · '+date+' · Question '+num(j)+'\nMy
 })
 if(finished)return
 persist();count()
-document.querySelectorAll('[data-q]').forEach(x=>x.oninput=()=>{if(state.end&&Date.now()>=state.end)return end(true);a[x.dataset.q]=x.value;persist();count()})
+document.querySelectorAll('[data-q]').forEach(x=>x.oninput=()=>{if(state.end&&Date.now()>=state.end)return end(true);a[x.dataset.q]=x.value;if(x.value&&state.recheck?.includes(+x.dataset.q)){state.recheck=state.recheck.filter(j=>j!==+x.dataset.q);if(!state.recheck.length){delete state.recheck;$('#sheetRecheck')?.remove()}}persist();count()})
 $('#gradeSheet').onclick=()=>{if(state.end&&Date.now()>=state.end)return end(true);let gap=answers.length-count();if(!gap||confirm(gap+' unanswered. Submit this attempt?'))end(false)}
 function start(){if(!state.end)state.end=Date.now()+minutes*60000;persist();$('#sheetClock').disabled=true;timer=setInterval(tick,500);tick()}
 if(testing)start()
@@ -2555,7 +2623,7 @@ return `<button class="panel body" onclick="themeLesson(${i})"><small>${i+1} · 
 }
 function themeLesson(i){
 let [title,ids,v,x,y,z,q,a,b,c,why,prompt]=themeData[i]
-guidePage(1,`<section class="panel body"><div class=eyebrow>Stage ${Math.floor(i/6)+1} · Theme ${i+1} / 24</div><h2>${title}</h2>${modePicker("miniTest('themes',"+Math.floor(i/6)+")")}${challenge('v'+i,v,[x,y,z],v+' means '+x+' in this context.')}${challenge('g'+i,q,[a,b,c],why)}<h3>Go deeper</h3><div class="row wrap">${ids.split(',').map(n=>btn(lessons[n-1][1],'learn('+(n-1)+')','soft compact')).join('')}</div></section><div id=notePad class="panel body"></div><div class="row between wrap">${btn('All topics','themes()')}${i<23?btn('Next theme →','themeLesson('+(i+1)+')','primary'):btn('Exam room',"route('exams')",'primary')}</div>`)
+guidePage(1,`<section class="panel body"><div class=eyebrow>Stage ${Math.floor(i/6)+1} · Theme ${i+1} / 24</div><h2>${title}</h2>${modePicker("miniTest('themes',"+Math.floor(i/6)+")",0,false,'Skills check')}${challenge('v'+i,v,[x,y,z],v+' means '+x+' in this context.')}${challenge('g'+i,q,[a,b,c],why)}<h3>Go deeper</h3><div class="row wrap">${ids.split(',').map(n=>btn(lessons[n-1][1],'learn('+(n-1)+')','soft compact')).join('')}</div></section><div id=notePad class="panel body"></div><div class="row between wrap">${btn('All topics','themes()')}${i<23?btn('Next theme →','themeLesson('+(i+1)+')','primary'):btn('Exam room',"route('exams')",'primary')}</div>`)
 notePad('t'+i,prompt)
 }
 function notePad(k,prompt){
@@ -2717,7 +2785,7 @@ ${history?'<details><summary>Earlier messages</summary><div lang=da>'+history+'<
 <p><strong>${task}</strong></p><div id=talkInput lang=da></div>
 <div id=talkFeedback role=status></div><div class="row wrap gap" id=talkActions>${btn('Hint','','soft compact','id=talkHint')}${btn('Show answer','','soft compact','id=talkReveal')}</div>
 <div id=talkAI data-liv-topic="${esc(question+' · '+task)}"></div></section>`)
-$('#talkInput').insertAdjacentHTML('beforebegin',modePicker("miniTest('talk',"+i+")"))
+$('#talkInput').insertAdjacentHTML('beforebegin',modePicker("miniTest('talk',"+i+")",0,false,'Skills check'))
 let input=$('#talkInput'),feedback=$('#talkFeedback'),actions=$('#talkActions'),draft='',chosen=[],pool=mixWords(target.split(' ')),hintLevel=0
 if(pool.join(' ')===target)pool.reverse()
 function retryLater(){helped=true;delete s.retry[key];s.retry[key]=true;save()}
@@ -3055,9 +3123,9 @@ function completeSimulation(){
  const label=main.querySelector('.simLabel')
  if(label){label.className='simComplete';label.textContent='Submitted · Review';companion?.update()}
 }
-function modePicker(test,minutes,active=false){
-return active?'<div class="simLabel">'+icon('clock',17)+' Test simulation · Help off</div>':
-`<div class="modeBar"><span class=modeNow>${icon('book',17)} Practice</span><button type=button onclick="${test}">${icon('clock',17)} Test simulation${minutes?' · '+minutes+' min':''}</button></div>`
+function modePicker(test,minutes,active=false,label='Test simulation'){
+return active?'<div class="simLabel">'+icon('clock',17)+' '+label+' · Help off</div>':
+`<div class="modeBar"><span class=modeNow>${icon('book',17)} Practice</span><button type=button onclick="${test}">${icon('clock',17)} ${label}${minutes?' · '+minutes+' min':''}</button></div>`
 }
 function addAI(el,read,title='Danish practice',writing=false,used=null){
 if(!el)return
@@ -3091,12 +3159,17 @@ function aiQuestion(q,answer=''){
 return [q.text||q.prompt,(q.choices||[]).map((v,i)=>letters[i]+'. '+v).join('\n'),answer?'My answer: '+answer:'',q.reading||q.passage||''].filter(Boolean).join('\n')
 }
 function exam(n){
-let [g,start,end]=quests[n],practice=db.runs[n],sim=db.runs['test'+n]||(practice?.end?practice:null)
-dialog.innerHTML=exitBtn+`<div class=eyebrow>${exams[g][1]} · ${end-start} questions</div><h2>${names[n]}</h2>
+let [g,start,end]=quests[n],practice=db.runs[n],sim=db.runs['test'+n]||(practice?.end?practice:null),drill=isDrill(n),label=runLabel(n)
+dialog.innerHTML=exitBtn+`<div class=eyebrow>${exams[g][1]} · ${end-start} questions${drill?' · Focused practice':''}</div><h2>${names[n]}</h2>
 <button class="modeCard modeDefault" onclick="dialog.close();play(${n})"><strong>${practice&&!practice.end?'Resume practice':'Practice'} →</strong><small>Default · Ask AI, word help and instant feedback</small></button>
-<button class=modeCard onclick="dialog.close();play(${n},true)"><strong>${sim?'Resume test simulation':'Test simulation'} →</strong><small>${exams[g][2]} minutes · No AI or hints. Results after submission.</small></button>
-<p class=small>Attempts are saved separately. The test clock keeps running if you leave. Unanswered questions count as incorrect.</p>`
+<button class=modeCard onclick="dialog.close();play(${n},true)"><strong>${sim?'Resume '+label.toLowerCase():label} →</strong><small>${drill?'Optional · ':''}${runMinutes(n)} minutes · No AI or hints. Results after submission.</small></button>
+<p class=small>Attempts are saved separately. The ${drill?'drill':'test'} clock keeps running if you leave. Unanswered questions count as incorrect.</p>${drill?wholePaper(g):''}`
 dialog.showModal()
+}
+// What a drill is not, and the way to the whole paper.
+function wholePaper(g){
+return g===3?'<p class=small>This is part of the reading paper, not an exam result.</p>'+btn('PD3 reading set · 16 questions','dialog.close();exam(7)','soft compact'):
+'<p class=small>This is part of a paper, not an exam result. The citizenship exam has 45 questions. Pass with 36, including 4 of the 5 values answers.</p>'+btn('Full paper · 45 questions','dialog.close();exam(10)','soft compact')
 }
 function runFor(n,timed,start,minutes){
 let saved=db.runs
@@ -3134,7 +3207,7 @@ function chartCoach(missedOnly=false,firstIndex=-1){
  let current=0,score=0
  function show(){
   let q=list[current],wrong=Object.values(progress).filter(x=>x===false).length
-  coursePage(`<div class="chartCoach"><div class="row wrap between">${btn('← Writing studio','play(5)','soft compact')}${modePicker("miniTest('chart')")}</div>
+  coursePage(`<div class="chartCoach"><div class="row wrap between">${btn('← Writing studio','play(5)','soft compact')}${modePicker("miniTest('chart')",0,false,'Skills check')}</div>
   <div class=eyebrow>PD3 · Writing 2A · Original skills practice</div><h1>From chart to argument</h1>
   <p class=small>Fictional figures · Short exercises for the ${link('https://danskogproever.dk/borger/danskproever/om-proeve-i-dansk-3-indhold-og-bedoemmelse/','official writing format ↗')}. No exam grade.</p>
   ${current===0&&wrong&&!missedOnly?btn("Retry mistakes · "+wrong,"chartCoach(true)","soft compact"):""}
@@ -3238,7 +3311,7 @@ function formHub(){
  const {right,missed,left}=formProgress()
  const next=formTopics.findIndex((_,t)=>formProgress(t).left)
  const tips=['Match the noun or describe an action.','Choose the tense from the time clue.','Complete everyday Danish phrases.','Put the verb and ikke in the right place.','Link reasons, results and contrasts.','Switch between sendes and blev sendt.','Identify the owner, then check the noun.','Turn a direct question into a polite written request.']
- coursePage(`<div class="chartCoach formCoach"><div class="row wrap between">${btn('← Course','courses()','soft compact')}${modePicker("miniTest('forms')")}</div>
+ coursePage(`<div class="chartCoach formCoach"><div class="row wrap between">${btn('← Course','courses()','soft compact')}${modePicker("miniTest('forms')",0,false,'Skills check')}</div>
  <div class=eyebrow>Written Danish · Original practice</div><h1>Words in context</h1>
  <section class="panel body focusBox"><div class="row wrap between"><strong>${right} / ${formRows.length} correct</strong><span>${left} unanswered</span></div>${meter(right,formRows.length)}
  <p>${next>=0?'Up next · '+formTopics[next]:'All sentences attempted. '+(missed?'Revisit the ones you missed.':'Choose any round to practise again.')}</p>
@@ -3269,7 +3342,7 @@ function formRound(topic,remaining=false,firstIndex=-1){
    return
   }
   let q=formQuestion(i),[sentence,key,why,trap,tip]=formRows[i]
-  coursePage(`<div class="chartCoach formCoach"><div class="row wrap between">${btn('← All rounds','formHub()','soft compact')}${modePicker("miniTest('forms',"+(topic<0?JSON.stringify(queue):topic)+")")}</div>
+  coursePage(`<div class="chartCoach formCoach"><div class="row wrap between">${btn('← All rounds','formHub()','soft compact')}${modePicker("miniTest('forms',"+(topic<0?JSON.stringify(queue):topic)+")",0,false,'Skills check')}</div>
   <section class="panel body"><div class=eyebrow>Original practice · ${formTopics[Math.floor(i/6)]} · ${step+1} / ${queue.length}</div>${meter(step,queue.length)}
   <h1 lang=da id=formSentence data-liv-topic="${esc(q.prompt)}">${sentence.replace('___','<span class="wordGap">___</span>')}</h1><form id=formTask><label lang=da for=formAnswer>${q.prompt.slice(0,-sentence.length)}</label>
   <input id=formAnswer aria-describedby=formSentence lang=da required maxlength=60 autocomplete=off autocapitalize=none spellcheck=false pattern=".*\\S.*" placeholder="Skriv dit svar">
@@ -3316,8 +3389,8 @@ function returnToPractice(){
  view=previousView;nav();main.replaceChildren(practice);scrollTo(0,y)
  main.querySelector('.modeBar button')?.focus({preventScroll:true})
 }
-if(!list?.length||!confirm('Start a separate '+list.length+'-question simulation? You can edit answers until submission. Help and results stay hidden. Leaving ends this short attempt.'))return
-coursePage(`<div class="panel body simPage">${modePicker('',0,true)}<h1>${list.length} questions</h1>${type==='forms'?'<p>Original grammar practice</p>':''}${type==='chart'?'<p>Original writing skills check · Fictional figures</p>':''}<p>Untimed skills check. Submit once to see your results.</p><form id=simForm>${list.map((q,j)=>`<fieldset class=simItem><legend>${j+1}. ${esc(q.prompt)}</legend>${q.reading||q.passage?'<div class=reading>'+esc(q.reading||q.passage)+'</div>':''}${q.choices?q.choices.map((v,n)=>'<label><input type=radio name=q'+j+' value='+n+'> '+esc(v)+'</label>').join(''):(q.tiles?'<p>'+esc(q.tiles.join(' · '))+'</p>':'')+'<input autocomplete=off autocorrect=off autocapitalize=none spellcheck=false aria-label="Answer '+(j+1)+'" name=q'+j+'>'}<div class=simReview></div></fieldset>`).join('')}<button class="action primary">Submit test</button></form><div id=simResult role=status></div></div>`)
+if(!list?.length||!confirm('Start a separate '+list.length+'-question skills check? You can edit answers until submission. Help and results stay hidden. Leaving ends this short attempt.'))return
+coursePage(`<div class="panel body simPage">${modePicker('',0,true,'Skills check')}<h1>${list.length} questions</h1>${type==='forms'?'<p>Original grammar practice</p>':''}${type==='chart'?'<p>Original writing skills check · Fictional figures</p>':''}<p>Untimed skills check. Submit once to see your results.</p><form id=simForm>${list.map((q,j)=>`<fieldset class=simItem><legend>${j+1}. ${esc(q.prompt)}</legend>${q.reading||q.passage?'<div class=reading>'+esc(q.reading||q.passage)+'</div>':''}${q.choices?q.choices.map((v,n)=>'<label><input type=radio name=q'+j+' value='+n+'> '+esc(v)+'</label>').join(''):(q.tiles?'<p>'+esc(q.tiles.join(' · '))+'</p>':'')+'<input autocomplete=off autocorrect=off autocapitalize=none spellcheck=false aria-label="Answer '+(j+1)+'" name=q'+j+'>'}<div class=simReview></div></fieldset>`).join('')}<button class="action primary">Submit test</button></form><div id=simResult role=status></div></div>`)
 $('#simForm').onsubmit=e=>{
 e.preventDefault()
 let form=e.target,data=new FormData(form),score=0,answers=list.map((q,j)=>{let v=data.get('q'+j);return q.choices?q.choices[v]||'':v.trim()})
@@ -3421,7 +3494,7 @@ function writingTest(restart=false,year=2022){
 function play(n,timed=false,writingPart){daily=false;profile();
 clearInterval(timer);reviewKey=null;id=n;[k,a,b]=quests[n];view=n>=7?'exams':'practice'
 if(n<7)db.last=n
-r=runFor(n,timed,a,exams[k][2]);r.locked??={};if(n===6)r.pos=0
+r=runFor(n,timed,a,runMinutes(n));r.locked??={};if(n===6)r.pos=0
 if(n===5&&Number.isInteger(writingPart)&&labTasks[writingPart])r.pos=writingPart
 pos=r.pos;if(id===5)delete r.end;save();if(r.end)timer=setInterval(clock,500);render()
 }
@@ -3431,7 +3504,7 @@ function shell(content){
 nav()
 let title=daily==='set'?focusTopics[db.focus.topic]:daily?'Five for today':reviewKey?'Review mistake':names[id],sub=daily==='set'?'Targeted practice':daily?'Daily challenge':reviewKey?'Review':id<3?'Citizenship':id<7?'Prøve i Dansk 3':'Exam room'
 let page=k<3?3+Math.floor(pos/5):k===3?(pos<3?2:pos<8?3:4):k===4?pos+3:1
-main.innerHTML=`<div class=layout><section><div class="mobile between"><button class="row link" onclick="showMenu()">${icon('list')} Quest trail</button><small>${sub}</small></div><div class=panel><div class=scene>${scene}<div class=eyebrow>${sub} &nbsp; / &nbsp; ${exams[k][1]}</div><h1>${title}</h1><div class="row small">${daily?names[id]:reviewKey?'One more try':r.end&&id!==5?icon('clock',18)+'<span id=time>Timed exam</span>':id===5?'Email and essay':id===6?'Plan a response':(b-a)+' questions &nbsp; · &nbsp; '+reward(id)+' XP badge'}</div></div><div class=body>${content}</div></div><div class=foot>Adapted from ${exams[k][0]} · ${r.end?'Test simulation':link(files[k]+'#page='+page,'Original paper')}${k===3?' · '+link(files[10],'Reading text'):''}${k===5?' · '+link(files[11]+'#page=8','Examiner prompts'):''} · ${user?"Account progress":"Guest progress on this device"}</div></section><aside class="panel side">${daily==='set'?btn('Return to sets','focusHub()'):(id>=7||r.end)&&!reviewKey?examNav():menu()}</aside></div>`
+main.innerHTML=`<div class=layout><section><div class="mobile between"><button class="row link" onclick="showMenu()">${icon('list')} Quest trail</button><small>${sub}</small></div><div class=panel><div class=scene>${scene}<div class=eyebrow>${sub} &nbsp; / &nbsp; ${exams[k][1]}</div><h1>${title}</h1><div class="row small">${daily?names[id]:reviewKey?'One more try':r.end&&id!==5?icon('clock',18)+'<span id=time>Timed exam</span>':id===5?'Email and essay':id===6?'Plan a response':(b-a)+' questions &nbsp; · &nbsp; '+reward(id)+' XP badge'}</div></div><div class=body>${content}</div></div><div class=foot>Adapted from ${exams[k][0]} · ${r.end?runLabel(id):link(files[k]+'#page='+page,'Original paper')}${k===3?' · '+link(files[10],'Reading text'):''}${k===5?' · '+link(files[11]+'#page=8','Examiner prompts'):''} · ${user?"Account progress":"Guest progress on this device"}</div></section><aside class="panel side">${daily==='set'?btn('Return to sets','focusHub()'):(id>=7||r.end)&&!reviewKey?examNav():menu()}</aside></div>`
 }
 function examNav(){
  const count=Object.keys(r.end?r.answers:r.locked).length
@@ -3469,11 +3542,12 @@ let batch=daily==='set'?db.focus:db.day
 const pending=!daily&&!r.end&&!reviewKey?nextUnchecked():undefined
 const skipLabel=daily?(batch.keys.length-batch.done.length>1?'Skip':'Save & exit'):reviewKey?'Back to review':pending==null?'Save & exit':'Skip'
 chosen=r.answers[pos];let item=bank[k][pos],locked=r.locked[pos],key=exams[k][3][pos],first=pos===a,final=pos+1===b
-shell(`${r.end?modePicker('',0,true):daily?modePicker("miniTest('set')"):reviewKey?'':modePicker('exam('+id+')')}<div class="row step">Question ${daily?batch.done.length+(locked?0:1):pos-a+1} of ${daily?batch.keys.length:b-a}${daily?meter(batch.done.length,batch.keys.length):meter(Object.keys(r.end?r.answers:r.locked).length,b-a)}<span class=tag>${r.end?'Timed':daily==='set'?'Practice set':daily?'Daily':reviewKey?'Review':'Practice'}</span></div>
-${item.reading?'<div class=reading lang=da>'+item.reading+'</div>':''}<h2 class=question lang=da>${item.text}</h2><div id=options lang=da>${item.choices.map((t,i)=>{let l=letters[i],selected=l===chosen,state=locked?(l===key?'good':selected?'bad':''):selected?'pick':''
-return `<button class="answer ${state}" aria-pressed="${selected}" onclick="pick('${l}')" ${locked?'disabled':''}><span class=num>${l}</span><span>${t}</span>${locked?state?'<span class=spacer>'+icon(state==='good'?'check':'cross')+'</span>':'':'<span class=radio></span>'}</button>`}).join('')}</div>
+const place='Question '+(daily?batch.done.length+(locked?0:1):pos-a+1)+' of '+(daily?batch.keys.length:b-a)
+shell(`${r.end?modePicker('',0,true,runLabel(id)):daily?modePicker("miniTest('set')",0,false,'Skills check'):reviewKey?'':modePicker('exam('+id+')',0,false,runLabel(id))}<div class="row step"><span aria-hidden=true>${place}</span>${daily?meter(batch.done.length,batch.keys.length):meter(Object.keys(r.end?r.answers:r.locked).length,b-a)}<span class=tag>${r.end?'Timed':daily==='set'?'Practice set':daily?'Daily':reviewKey?'Review':'Practice'}</span></div>
+${item.reading?'<div class=reading id=quizReading lang=da>'+item.reading+'</div>':''}<div id=quiz role=group aria-labelledby=quizTitle><h2 class=question id=quizTitle tabindex=-1 ${item.reading?'aria-describedby=quizReading':''}><span class=planReader lang=en>${place}. </span><span lang=da>${item.text}</span></h2><div id=options lang=da>${item.choices.map((t,i)=>{let l=letters[i],selected=l===chosen,state=locked?(l===key?'good':selected?'bad':''):selected?'pick':''
+return `<button class="answer ${state}" aria-pressed="${selected}" onclick="pick('${l}')" ${locked?'disabled':''}><span class=num>${l}</span><span>${t}</span>${locked?state?'<span class=spacer>'+icon(state==='good'?'check':'cross')+'</span>':'':'<span class=radio></span>'}</button>`}).join('')}</div></div>
 <div aria-live=polite id=feedback>${locked?feedback():''}</div>
-${r.end?`<div class="row actions">${!first?btn('Previous','jump(pos-1)','soft compact'):''}${btn(final?'Submit exam':'Next question','advance()','primary check')}${btn('Answer sheet','mobileNav()','soft mobile')}</div>`:`<div class=practiceTools>
+${r.end?`<div class="row actions">${!first?btn('Previous','jump(pos-1)','soft compact'):''}${btn(final?(isDrill(id)?'Submit drill':'Submit exam'):'Next question','advance()','primary check')}${btn('Answer sheet','mobileNav()','soft mobile')}</div>`:`<div class=practiceTools>
 <div class="row actions" role=group aria-label="Question actions">${locked||r.end?btn(daily?(batch.done.length===batch.keys.length?'See results':'Next question'):reviewKey?'Back to review':pending==null?(id>=7?'See results':'Finish quest'):pending<pos?'Return to skipped':'Next question','advance()','primary check'):btn('Check answer','check()','primary check',chosen?'':'disabled')}
 ${!locked?btn(skipLabel,'deferQuestion()','soft compact deferBtn','data-defer type=button'):''}
 ${first?'':btn('<span aria-hidden=true>←</span><span>Previous</span>','jump(pos-1)','soft compact prevAction','aria-label="Previous question"')}
@@ -3482,6 +3556,8 @@ ${id>=7&&!reviewKey?btn('Answer sheet','mobileNav()','link mobile sheetJump'):''
 <div id=hints aria-live=polite></div><div id=askQuestion></div></div>`}`)
 if(!r.end)addAI($('#askQuestion'),()=>exams[k][1]+'\n'+aiQuestion(item,item.choices[letters.indexOf(chosen)])+(r.locked[pos]?'\nExplanation: '+item.why:''),names[id])
 if(r.end&&$('#time'))clock()
+// The question is new on the page: start there, so the next Tab reaches its first answer.
+if(r)$('#quizTitle')?.focus({preventScroll:true})
 }
 function mobileNav(){dialog.innerHTML=btn('Close','dialog.close()','link compact')+examNav();dialog.showModal()}
 function hint(){
@@ -3539,7 +3615,7 @@ if(!r.end){
 }
 if(pos+1<b)return jump(pos+1)
 let missing=Array.from({length:b-a},(_,j)=>a+j).find(i=>!r.answers[i])
-dialog.innerHTML='<h2>Submit your answers?</h2><p>'+(b-a-Object.keys(r.answers).length)+' unanswered. Unanswered questions count as incorrect.</p><div class="row gap">'+btn('Submit exam','dialog.close();finish()','primary')+btn('Keep reviewing','dialog.close()'+(missing!==undefined?';jump('+missing+')':''))+'</div>';dialog.showModal()
+dialog.innerHTML='<h2>Submit your answers?</h2><p>'+(b-a-Object.keys(r.answers).length)+' unanswered. Unanswered questions count as incorrect.</p><div class="row gap">'+btn(isDrill(id)?'Submit drill':'Submit exam','dialog.close();finish()','primary')+btn('Keep reviewing','dialog.close()'+(missing!==undefined?';jump('+missing+')':''))+'</div>';dialog.showModal()
 }
 function finish(){
 clearInterval(timer);if(id===5||id===6)eventDay('writing:'+id)
@@ -3549,9 +3625,9 @@ if(paperYear)msg='Summer '+paperYear+' · '+msg
 if(r.end&&k<=3)for(let i=a;i<b;i++)if(r.answers[i])track(k,i,r.answers[i])
 let bonus=won&&!db.wins[n]?reward(n):0
 if(won)db.wins[n]=true
-db.history.unshift({id,date:new Date().toLocaleDateString(),msg:(r.end?'Test simulation':'Practice')+' · '+msg,miss:miss.map(i=>qno(g,i))})
+db.history.unshift({id,date:new Date().toLocaleDateString(),msg:(r.end?runLabel(id):'Practice')+' · '+msg,miss:miss.map(i=>qno(g,i))})
 delete db.runs[r.end?'test'+id:id];save();nav();scrollTo(0,0)
-main.innerHTML=`<div class=page><div class="panel body"><div class=eyebrow>${names[n]} · ${paperYear?'PD3':exams[g][1]}</div><h1 class=gap>${won?'Godt gået!':'Keep practising'} ${bonus?'+'+bonus+' XP':''}</h1><p>${msg}</p>${breakdown(n,miss)}
+main.innerHTML=`<div class=page><div class="panel body"><div class=eyebrow>${names[n]} · ${paperYear?'PD3':exams[g][1]}</div><h1 class=gap>${won?'Godt gået!':'Keep practising'} ${bonus?'+'+bonus+' XP':''}</h1><p>${msg}</p>${isDrill(n)?wholePaper(g):''}${breakdown(n,miss)}
 <div class="row wrap gap">${Object.keys(db.errors).length?btn('Review mistakes',"route('review')",'primary'):''}${btn('All results',"route('progress')")}${btn('Try again',paperYear===2023?'play(5,false,3)':n>=7?'exam('+n+')':'play('+n+')')}</div>
 ${miss.map(i=>{let item=bank[g][i];return `<details class=details><summary>${qno(g,i)} · ${item.text}</summary><p>You chose · ${item.choices[letters.indexOf(r.answers[i])]||'No answer'}</p><p><b>Correct · ${item.choices[letters.indexOf(exams[g][3][i])]}</b></p><p>${item.why}</p><div data-postreview=${i}></div></details>`}).join('')}${g<=3?link(files[g+6],'Official answer key'):''}</div></div>`
 document.querySelectorAll('[data-postreview]').forEach(el=>{let i=+el.dataset.postreview,q=bank[g][i];addAI(el,()=>aiQuestion(q,q.choices[letters.indexOf(r.answers[i])])+'\n'+q.why,names[n])})
@@ -3967,8 +4043,9 @@ if(pos&&!/(derimod|dog|fordi|selvom|derfor|mens|alligevel|på den|men\b)/iu.test
 $('#tips').innerHTML='<div class=reading><b>Writing checks</b><p>'+ (h.join('</p><p>')||'No issues caught by the basic checks.')+'</p><p class=small>Rule-based suggestions only. Review meaning, accuracy and task coverage yourself.</p></div>'
 }
 document.addEventListener('keydown',ev=>{
-if(ev.defaultPrevented||ev.isComposing||ev.target.isContentEditable||ev.target.closest?.('input,select,textarea,#companion,.askWrap,.askNow,#vocabBubble,.vocabRoot')||dialog.open||ev.ctrlKey||ev.altKey||ev.metaKey||!$('#options')||ev.target.tagName==='TEXTAREA'||ev.repeat)return
-if(ev.key==='Enter'&&ev.target===document.body){ev.preventDefault();$('.check')?.click();return}
+// Only while the focus is on the question or its answers: a letter typed anywhere else is not an answer.
+if(ev.defaultPrevented||ev.isComposing||ev.repeat||ev.ctrlKey||ev.altKey||ev.metaKey||dialog.open||!ev.target.closest?.('#quiz'))return
+if(ev.key==='Enter'&&ev.target.id==='quizTitle'){ev.preventDefault();$('.check')?.click();return}
 let l=ev.key.toUpperCase();if(l.length===1&&letters.includes(l)&&letters.indexOf(l)<bank[k][pos].choices.length)pick(l)
 })
 const vocabLangs={en:'English',uk:'Українська',ru:'Русский'}
