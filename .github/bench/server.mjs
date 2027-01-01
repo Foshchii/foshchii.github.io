@@ -89,7 +89,7 @@ const jobs={
  },
  // The clear login: asked at the door, shown on every screen, kept on this device, and nothing lost on the way.
  async stay(){
-  const bar=p=>p.evaluate(()=>{const b=document.getElementById('loginBar');if(!b||b.hidden)return '';const q=b.getBoundingClientRect();return b.innerText.replace(/\s+/g,' ')+' @'+Math.round(q.top)+'/'+Math.round(q.height)}),win=async p=>(await read(p)).window,xp=p=>p.evaluate(()=>xp()),pause=(v,n=500)=>v.page.waitForTimeout(n)
+  const bar=p=>p.evaluate(()=>{const b=document.getElementById('loginBar');if(!b||b.hidden)return '';const q=b.getBoundingClientRect();return b.innerText.trim().replace(/\s+/g,' ')+' @'+Math.round(q.top)+'/'+Math.round(q.height)}),win=async p=>(await read(p)).window,xp=p=>p.evaluate(()=>xp()),pause=(v,n=500)=>v.page.waitForTimeout(n)
   const logIn=async(p,{stay=true,add}={})=>{await p.fill('#email','learner@example.com');await p.fill('#pw','made-up-word');if(!stay)await p.uncheck('#stay');if(add===false)await p.uncheck('#import');await p.locator('#signButton').click();await p.waitForFunction(()=>/Account/.test(document.querySelector('#account').textContent),null,{timeout:9000});await p.waitForTimeout(400)}
   const shot=(v,name)=>v.page.screenshot({path:'shots/stay-'+name+'.png'}),work={wins:{1:true},mastered:{'0:1':true},history:[],draft:{},errors:{},runs:{},liv:{days:{},log:[]}}
   // At the door
