@@ -132,7 +132,8 @@ dialog{background:var(--surface);color:var(--fg);padding:26px;box-shadow:0 20px 
 /* Words in order: tap, drag or move them with the arrow keys. */
 .wordTile{min-height:44px;cursor:grab;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .wordTile:focus-visible,.wordTools .action:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.talkLine{position:relative}
+.talkLine{position:relative;align-content:flex-start}
+.talkLine small{line-height:44px}
 .talkLine.over{border-style:solid;background:var(--soft)}
 .talkLine .wordTile.held{border-color:var(--accent)}
 .wordTile.pressed{border-color:var(--accent);background:var(--soft)}
@@ -1901,7 +1902,7 @@ function mountLiv(){
   const alone=go('round','Try 3 questions')+go('review','Open Review')
   hello.innerHTML=(note&&note.action!=='chat'?'<h2>'+esc(note.title)+'</h2><p>'+esc(note.message)+'</p><div class=livButtons>'+go(note.action,esc(note.label),'primary')+'</div>':
    '<h2>Hej!</h2><p>'+(user?'Ask me about a word, a rule or an answer.':'I can answer here once you are signed in. Accounts are by invitation.')+'</p>')+
-   (topic?'<p class=livNow><small>On your screen now</small><span lang=da>'+esc(topic.length>150?topic.slice(0,149)+'…':topic)+'</span></p>':'')+
+   (topic?'<p class=livNow><small>On your screen now</small><span>'+esc(topic.length>150?topic.slice(0,149)+'…':topic)+'</span></p>':'')+
    (!user?'<div class=livButtons>'+go('signin','Sign in','primary')+(note?'':alone)+'</div><p>No account? Write your question below and press Copy question. It takes the exercise and your recent results along, ready to paste into any AI chat you use.</p>':
    failed?'<p>You can practise without the chat in the meantime.</p><div class=livButtons>'+alone+'</div>':'')+
    '<small class=livPrivacy>'+(user?'Each message uses your allowance and goes to Mindgarden and its AI provider, with this exercise, a summary of your week and up to four earlier exchanges. ':'')+'AI can make mistakes.</small>'
@@ -2110,7 +2111,7 @@ function livOpen(span=1){
  <div class="row wrap gap">${[1,7,30].map(n=>btn(n===1?'Today':n+' days','livOpen('+n+')',(span===n?'primary':'soft')+' compact','aria-pressed="'+(span===n)+'"')).join('')}</div>
  <section class="panel body gap"><div class="livCounts">${[[total,'Checked'],[right,'Correct'],[miss,'Missed']].map(([n,label])=>'<div><strong>'+n+'</strong><small>'+label+'</small></div>').join('')}</div>
  ${total?meter(right,total):''}<p>${db.livOff?'Activity tracking is paused in Settings. ':''}${recap}</p>
- <div class="row wrap">${btn(retry?'Practise · '+esc(retry.topic):'Grammar sentences',esc(retry?.action||'formHub()'),'primary')}${btn('3 short questions','livRound()')}</div>
+ <div class="row wrap">${btn(retry?'Practise · '+esc(retry.topic):'Grammar sentences',esc(retry?.action||'formHub()'),'primary')}${btn('Try 3 questions','livRound()')}</div>
  <p class=small>${user?'Uses your account progress.':'Guest progress stays on this device.'} Each check counts, including retries. No essay grades.</p></section>
  <section class="panel body gap"><h2>Ask about these results</h2><p>Ask for a recap or a short practice plan. Sending includes the selected period’s totals and sample exercises. Preview the attachment first if you like.</p><div id=livChat></div></section>
  ${rows.length?'<section class="panel body gap"><h2>By topic</h2>'+rows.map(t=>'<div class="row between wrap livRow"><b>'+esc(t.name)+'</b><span>'+t.right+' right · '+t.miss+' missed</span></div>').join('')+'</section>':''}
@@ -2329,7 +2330,7 @@ function firstReview(){
  const action=kind==='form'?'formRound('+Math.floor(a/6)+',false,'+a+')':kind==='coach'||kind==='civic'?"livRound('missed')":livItem(code).action
  const issue=plan.open.find(c=>/^(form|coach):/.test(c)),n=+issue?.split(':')[1],tip=issue&&(issue.startsWith('form:')?formRows[n]?.[2]:livPractice[n]?.[5])
  return `<section class="panel body focusBox"><div class=eyebrow>Start here</div><h2>${esc(plan.first.topic)}</h2><p>${plan.open.length===1?'One question from your recent practice is':plan.open.length+' questions from your recent practice are'} still unsolved.</p>
- <div class="row wrap">${btn('Try again',esc(action),'primary')}${btn('3 short questions','livRound()')}</div>
+ <div class="row wrap">${btn('Try again',esc(action),'primary')}${btn('Try 3 questions','livRound()')}</div>
  ${tip?'<details class=livTip><summary>The rule behind one mistake · '+esc(livItem(issue).topic)+'</summary><p lang=da>'+esc(livItem(issue).prompt.replace('___',livItem(issue).key))+'</p><p>'+esc(tip)+'</p></details>':''}</section>`
 }
 function shortPractice(){
@@ -2742,6 +2743,8 @@ function wordBuilder(box,{words,bank=words.map((_,n)=>n),order=[],label='Your se
    else if(drag.from<0)drag.slot.remove()
    else pool.insertBefore(drag.slot,bank.slice(bank.indexOf(drag.n)).map(n=>tiles[n]).find(t=>t.parentNode===pool)||null)
   })
+  // The sentence keeps its rows while a word is in the air, so the place under the finger doesn't slip away.
+  line.style.minHeight=line.offsetHeight+'px'
  }
  // Near the top or bottom of the screen the page moves along.
  function edge(){
@@ -2756,7 +2759,7 @@ function wordBuilder(box,{words,bank=words.map((_,n)=>n),order=[],label='Your se
   document.removeEventListener('pointermove',follow);document.removeEventListener('pointerup',drop)
   document.removeEventListener('pointercancel',stop);document.removeEventListener('keydown',quit,true)
   drag.b.classList.remove('pressed','lifted');drag.ghost?.remove();drag.slot?.remove()
-  document.documentElement.classList.remove('wordDragging');line.classList.remove('over')
+  document.documentElement.classList.remove('wordDragging');line.classList.remove('over');line.style.minHeight=''
   drag=null
  }
  function drop(e){
