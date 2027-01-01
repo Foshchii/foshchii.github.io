@@ -17,7 +17,7 @@ async function learner(id,{w=390,h=844,url=U,seed,pilot,tone='light',calm,clip}=
  await ctx.addInitScript(([seed,pilot])=>{if(!localStorage.seeded){localStorage.seeded=1;if(seed)localStorage['danskdag.v2']=JSON.stringify(seed);if(pilot)localStorage['lillevig.independent.v1']=JSON.stringify(pilot)}},[seed,pilot])
  const page=await ctx.newPage();let n=0
  const say=(...a)=>out.push('['+id+'] '+a.join(' '))
- page.on('pageerror',e=>say('PAGE ERROR',e.message));page.on('dialog',d=>{say('DIALOG',d.message());d.accept()})
+ page.on('pageerror',e=>{if(process.argv[2]!=='old')bad++;say('FAIL PAGE ERROR',e.message)});page.on('dialog',d=>{say('DIALOG',d.message());d.accept()})
  const where=()=>page.evaluate(()=>{const f=document.activeElement,t=e=>(e.getAttribute('aria-label')||e.textContent||'').trim().replace(/\s+/g,' ').slice(0,60);return {h1:document.querySelector('main h1')?.textContent,y:Math.round(scrollY),tall:document.documentElement.scrollHeight,wide:document.documentElement.scrollWidth,hash:location.hash,focus:f===document.body?'(nothing)':f.tagName+' '+t(f),tab:document.querySelector('.tab.active')?.textContent,xp:document.querySelector('.stats .badge')?.textContent}})
  const api={page,say,where,
   async see(name,note='',full=false){await page.waitForTimeout(350);const s=await where();n++;const f=`${id}-${String(n).padStart(2,'0')}-${name}`;await page.screenshot({path:`shots/${f}.png`,fullPage:!!full});say(`#${n} ${name}: ${note} | h1=${s.h1} tab=${s.tab} hash=${s.hash} y=${s.y}/${s.tall} wide=${s.wide} focus=${s.focus} xp=${s.xp}`);return s},

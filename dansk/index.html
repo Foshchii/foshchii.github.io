@@ -3021,7 +3021,7 @@ return keys.length?`<section class="panel body"><h2>Course practice · ${keys.le
 function placement(sim=false){
 address('placement')
 let list=[3,7,9,16,19,24,28,34,36,39,45,50,54,60,63,69].map(i=>({...cloze(lessons[i][9]),i}))
-coursePage(btn('← Course','courses()')+`<h1 class=gap>Find your level</h1><p>16 short grammar gaps. ${sim?'':'Use the first letters and lengths to recall the target forms.'} Skip any you don’t know. This is a study suggestion, not a language certificate.</p>${modePicker('placement(true)',0,sim)}<form id=levelTest>${list.map((q,j)=>`<div class="panel body"><label>${j+1}. ${q.prompt}<small>${sim?taskMeaning(q):q.cue}${sim?'':' · '+cueWord(q.key)}</small><input autocomplete=off spellcheck=false lang=da></label><div></div></div>`).join('')}${btn('See recommendation','','primary gap')}</form><div id=suggestion></div>`)
+coursePage(btn('← Course','courses()')+`<h1 class=gap>Find your level</h1><p>16 short grammar gaps. ${sim?'':'Use the first letters and lengths to recall the target forms.'} Skip any you don’t know. This is a study suggestion, not a language certificate.</p>${modePicker('placement(true)',0,sim)}<form id=levelTest>${list.map((q,j)=>`<div class="panel body"><label>${j+1}. ${q.prompt}<small>${sim?taskMeaning(q):q.cue}${sim?'':' · '+cueWord(q.key)}</small><input autocomplete=off spellcheck=false lang=da></label><div class=correction></div></div>`).join('')}${btn('See recommendation','','primary gap')}</form><div id=suggestion></div>`)
 if(!sim)$('#levelTest').querySelectorAll('input').forEach((el,j)=>addAI(el.closest('.panel'),()=>list[j].prompt+'\n'+(list[j].cue||'')+'\nMy answer: '+el.value,'Danish grammar'))
 nextBox($('#levelTest'));letterKeys($('#levelTest'))
 $('#levelTest').onsubmit=e=>{

@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: ["random.mjs . 1 3", "random.mjs . 2 3", "random.mjs . 3 4", "random.mjs old 1 3", "server.mjs . sync", "server.mjs . login", "do.mjs . phone:quiz", "do.mjs . tablet:quiz", "do.mjs . computer:quiz", "first.mjs . after D02"]
+        part: ["random.mjs . 1 4", "random.mjs . 2 4", "random.mjs . 3 4", "random.mjs old 1 3", "server.mjs . sync", "server.mjs . login", "first.mjs . after D02", "do.mjs . phone:lesson", "do.mjs . phone:tests", "do.mjs . phone:quiz", "do.mjs . phone:talk", "do.mjs . phone:forms", "do.mjs . phone:words", "do.mjs . phone:harbour", "do.mjs . phone:papers", "do.mjs . tablet:lesson", "do.mjs . tablet:tests", "do.mjs . tablet:quiz", "do.mjs . tablet:talk", "do.mjs . tablet:forms", "do.mjs . tablet:words", "do.mjs . tablet:harbour", "do.mjs . tablet:papers", "do.mjs . computer:lesson", "do.mjs . computer:tests", "do.mjs . computer:quiz", "do.mjs . computer:talk", "do.mjs . computer:forms", "do.mjs . computer:words", "do.mjs . computer:harbour", "do.mjs . computer:papers"]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
