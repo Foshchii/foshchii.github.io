@@ -19,6 +19,7 @@ async function open(url,{w=390,h=844,touch=true,slots=null,motion='no-preference
   if(u.startsWith(base)||/^https:\/\/(unpkg\.com|fonts\.(googleapis|gstatic)\.com)\//.test(u)||u.startsWith('data:')||u.startsWith('blob:'))return route.continue()
   if(u.startsWith('https://script.google.com/')&&slots){const q=new URL(u).searchParams;if(q.get('action')==='availability')return route.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify({ok:true,slots:slots(q.get('date'))})})}
   return route.abort()})
+ await ctx.addInitScript(()=>{try{sessionStorage['danskdag.asGuest']='1'}catch{}});
  const page=await ctx.newPage();page.errors=[];page.on('pageerror',e=>{if(!/^Transition was aborted/.test(e.message))page.errors.push(e.message)});page.on('dialog',d=>d.accept())
  await page.goto(base+url,{waitUntil:'load'});return page}
 const t=async(name,f)=>{if(only&&!name.startsWith(only))return;let page;try{page=await f();results.push('PASS  '+name)}catch(e){fails++;results.push('FAIL  '+name+'  '+String(e.message).replace(/\s+/g,' ').slice(0,420))}for(const c of browser.contexts())await c.close()}

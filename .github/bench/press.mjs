@@ -52,7 +52,7 @@ const W=wide?1280:390,HH=wide?800:844
 async function fresh(hash){
  const ctx=await browser.newContext({viewport:{width:W,height:HH},hasTouch:!wide,isMobile:!wide,reducedMotion:'reduce',timezoneId:'Europe/Copenhagen',locale:'en-GB'})
  await ctx.addInitScript(inPage)
- await ctx.addInitScript(([seed,sess])=>{if(!sessionStorage.seeded){sessionStorage.seeded=1;if(seed)localStorage['danskdag.v2']=JSON.stringify(seed);if(sess)sessionStorage['danskdag.account']=JSON.stringify(sess)}},[who==='new'?null:practised,account?session:null])
+ await ctx.addInitScript(([seed,sess])=>{if(!sessionStorage.seeded){sessionStorage.seeded=1;sessionStorage['danskdag.asGuest']='1';if(seed)localStorage['danskdag.v2']=JSON.stringify(seed);if(sess)sessionStorage['danskdag.account']=JSON.stringify(sess)}},[who==='new'?null:practised,account?session:null])
  const w={ctx,errors:[],calls:[],asked:[]}
  await ctx.route('**/*',async r=>{const q=r.request(),u=q.url();if(u.startsWith(base)||/^(data|blob):/.test(u))return r.continue();if(u.includes('cdn.jsdelivr.net'))return r.fulfill({status:200,headers:{...H,'content-type':'text/javascript'},body:sdk});if(q.method()==='OPTIONS')return r.fulfill({status:200,headers:H,body:''})
   let b=null;try{b=q.postDataJSON()}catch{};if(/supabase\.co|mindgarden\.foshchii\.com\/api/.test(u)){w.calls.push(q.method()+' '+u.replace(/^https:\/\/[^/]+/,'').slice(0,60));await new Promise(r=>setTimeout(r,150));if(u.includes('/api/chat'))return r.fulfill({status:200,headers:{...H,'content-type':'text/event-stream'},body:'data: '+JSON.stringify({text:'I en dansk hovedsætning står verbet på plads nummer to.'})+'\n\ndata: [DONE]\n\n'});return r.fulfill({status:200,headers:{...H,'content-type':'application/json'},body:JSON.stringify(reply(u,q.method(),b))})}

@@ -13,7 +13,7 @@ const browser=await chromium.launch({channel:'chrome',args:['--autoplay-policy=n
 const data=JSON.parse(await readFile(path.join(root,'dansk/lillevig/content.json'),'utf8'));let fails=0;const results=[]
 async function open(url=U,{w=390,h=844,init,tone='light',abort,cloud}={}){
  const ctx=await browser.newContext({viewport:{width:w,height:h},hasTouch:w<700,isMobile:w<700,colorScheme:tone,timezoneId:'Europe/Copenhagen'})
- await ctx.addInitScript(()=>{sessionStorage.livGuestHello='1';document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent='*{animation-duration:0s!important}';document.head.append(s)})})
+ await ctx.addInitScript(()=>{sessionStorage.livGuestHello='1';sessionStorage['danskdag.asGuest']='1';document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent='*{animation-duration:0s!important}';document.head.append(s)})})
  if(init)await ctx.addInitScript(init)
  const out=[];await ctx.route('**/*',async r=>{const u=r.request().url();if(u.startsWith(base)||/^(data|blob):/.test(u))return abort?.(u)?r.abort():r.continue();if(cloud){if(u.includes('cdn.jsdelivr.net'))return r.continue();const c=await cloud(r.request());if(c)return r.fulfill({status:200,headers:{'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*'},contentType:'application/json',body:JSON.stringify(c)})}out.push(u);return r.abort()})
  const page=await ctx.newPage();page.out=out;page.errors=[];page.on('pageerror',e=>{if(!/Access is denied for this document/.test(e.message))page.errors.push(e.message)});page.on('dialog',d=>d.accept());await page.goto(url);return page}

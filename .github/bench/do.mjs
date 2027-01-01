@@ -17,7 +17,7 @@ const [W,H]={phone:[390,700],tablet:[820,1100],computer:[1366,720]}[size]   // a
 const touch=size!=='computer';let bad=0,good=0
 async function open(hash,id){
  const ctx=await browser.newContext({viewport:{width:W,height:H},deviceScaleFactor:size==='phone'?1.5:1,hasTouch:touch,isMobile:size==='phone',timezoneId:'Europe/Copenhagen',locale:'en-GB',reducedMotion:'reduce'})
- await ctx.addInitScript(words=>{if(!localStorage['danskdag.v2'])localStorage['danskdag.v2']=JSON.stringify({vocabulary:words,livQuiet:true})},words)
+ await ctx.addInitScript(words=>{sessionStorage['danskdag.asGuest']='1';if(!localStorage['danskdag.v2'])localStorage['danskdag.v2']=JSON.stringify({vocabulary:words,livQuiet:true})},words)
  await ctx.route('**/*',r=>{const u=r.request().url();if(u.startsWith(U.slice(0,-7)))return r.continue();if(u.includes('/api/access'))return r.fulfill({status:200,headers:{'access-control-allow-origin':'*','content-type':'application/json'},body:'{"token":"t","expiresIn":3600}'});return r.abort()})
  const p=await ctx.newPage(),L={p,id,n:0,presses:0};p.on('pageerror',e=>{bad++;say('FAIL page error:',e.message)});p.on('dialog',d=>{say('   asked: '+d.message().slice(0,160));d.accept()})
  const say=L.say=(...a)=>console.log('['+size+'/'+id+'] '+a.join(' '))

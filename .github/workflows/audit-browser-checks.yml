@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: ["do.mjs old phone:talk", "do.mjs old phone:lesson"]
+        part: ["server.mjs . stay", "server.mjs . bar", "server.mjs . sync", "server.mjs . login", "server.mjs . ai", "server.mjs . invites", "random.mjs . 1 4"]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
