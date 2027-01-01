@@ -37,6 +37,16 @@ test('separate practice adds up',()=>{const g=copy(B);g.liv.log=[['2027-01-01','
 test('a new account takes the whole guest record',()=>{const e={size:16,wins:{},errors:{},mastered:{},history:[],draft:{}},m=joinProgress(copy(e),copy(A),true);for(const k of Object.keys(A))if(!['focus'].includes(k))assert.deepEqual(JSON.parse(JSON.stringify(m[k])),A[k],k);assert.deepEqual(m.draft,{})})
 test('an unfinished round and today’s set go on',()=>{const m=joinProgress(copy(A),copy(B));assert.deepEqual(m.focus.keys,['a','b']);assert.deepEqual(m.day.done,[1,2]);const open=copy(B);assert.deepEqual(joinProgress({focus:{keys:['q'],done:[]}},open).focus.keys,['q'])})
 test('the exercise that is open is not replaced',()=>{const run={answers:{a:1}},j=make(run).joinProgress,m=j({runs:{k:run}},{runs:{k:{answers:{a:1,b:2}},m:{answers:{}}}});assert.equal(m.runs.k,run);assert.ok(m.runs.m);assert.equal(joinProgress({runs:{k:{answers:{a:1}}}},{runs:{k:{answers:{a:1,b:2}}}}).runs.k.answers.b,2)})
+test('a quest handed in on one side is not under way again',()=>{
+ const before={runs:{7:{answers:{1:'A'}},test7:{end:5,answers:{1:'B'}},3:{answers:{1:'A'}}},history:[sheet(5000,2)]},after={runs:{3:{answers:{1:'A'}},7:{answers:{1:'A'}}},history:[{...sheet(9000,1),id:7,msg:'Timed drill · 3 / 5'},sheet(5000,2)]}
+ for(const [a,b] of [[before,after],[after,before]]){const m=joinProgress(copy(a),copy(b));assert.deepEqual(Object.keys(m.runs),['3','7']);assert.equal(m.history.length,2)}
+ const practised=copy(after);delete practised.runs[7];practised.history[0].msg='Practice · 4 / 5';const m=joinProgress(copy(before),practised);assert.deepEqual(Object.keys(m.runs),['3','test7'])
+ const run=before.runs.test7;assert.equal(make(run).joinProgress({...before,runs:{test7:run}},copy(after)).runs.test7,run)
+ assert.deepEqual(Object.keys(joinProgress(copy(before),copy(after),true).runs),['3','7','test7'])})
+test('answer sheets: the open one counts before a finished one, and the fuller before the emptier',()=>{
+ const done={finished:true,a:{1:'x',2:'y',3:'z'}},open={a:{1:'q'}},more={a:{1:'q',2:'w'}}
+ assert.deepEqual(joinDrafts({p:copy(done)},{p:copy(open)}).p,open);assert.deepEqual(joinDrafts({p:copy(open)},{p:copy(done)}).p,open);assert.deepEqual(joinDrafts({p:copy(open)},{p:copy(more)}).p,more);assert.deepEqual(joinDrafts({p:copy(more)},{p:copy(open)}).p,more)
+ assert.deepEqual(joinDrafts({c:[true,false]},{c:[true,true]}).c,[true,true])})
 test('written texts: an empty one is filled, two different ones are both kept, once',()=>{
  const m=joinDrafts({a:'',b:'Kære Anna, tak for brevet.',c:'samme tekst her',n:3,quizSheets:[1]},{a:'Hej med dig',b:'Hej Bo, jeg skriver nu.',c:'samme tekst her',n:5,d:{x:1},quizSheets:[2]})
  assert.equal(m.a,'Hej med dig');assert.equal(m.b,'Kære Anna, tak for brevet.\n\n— Written while logged out —\n\nHej Bo, jeg skriver nu.');assert.equal(m.c,'samme tekst her');assert.equal(m.n,3);assert.deepEqual(m.quizSheets,[2,1]);assert.deepEqual(m.d,{x:1})

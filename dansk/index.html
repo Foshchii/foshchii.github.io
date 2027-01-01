@@ -1408,7 +1408,11 @@ function joinProgress(mine,other,apart=false){
  top(['formScores','chartPractice','trafficPractice'],(x,y)=>x||y)
  top(['activity'],(x,y)=>[...new Set([...x,...y])])
  top(['paperScores'],(x,y)=>y.total>x.total?y:x)
- top(['runs'],(x,y)=>x!==r&&size(y)>size(x)?y:x)
+ // A quest that one side has handed in since is no longer under way on the other.
+ const handedIn=(a,b)=>apart||!Array.isArray(b.history)?[]:Object.keys(a.runs||{}).filter(k=>!b.runs?.[k]&&b.history.some(h=>h&&!h.booklet&&h.id===+k.replace('test','')&&k.startsWith('test')===!/(^|· )Practice ·/.test(h.msg)&&!(a.history||[]).some(x=>x?.sheet?x.sheet===h.sheet:JSON.stringify(x)===JSON.stringify(h))))
+ const over=handedIn(other,mine)
+ handedIn(mine,other).forEach(k=>{if(mine.runs[k]!==r)delete mine.runs[k]})
+ seen.push('runs');part(mine,other,'runs',(x,y)=>x!==r&&size(y)>size(x)?y:x,k=>over.includes(k))
  if(isMap(other.course)){
   const a=mine.course=isMap(mine.course)?mine.course:{},b=other.course
   part(a,b,'done');part(a,b,'tests',most);part(a,b,'missed');part(a,b,'steps',most,k=>a.done?.[k]&&a.steps?.[k]==null)
@@ -1448,11 +1452,14 @@ function joinProgress(mine,other,apart=false){
  return mine
 }
 // Written texts stay on this device. When both records hold a text for the same task, the learner keeps the two in one.
+// Of two answer sheets for the same paper, the one that isn't handed in yet counts, or else the fuller one.
 function joinDrafts(mine,other){
+ const filled=x=>x&&typeof x==='object'?Object.values(x).reduce((n,v)=>n+filled(v),0):x?1:0
  for(const [k,v] of Object.entries(other||{})){
   const old=mine[k]
   if(k==='quizSheets'||k.endsWith('-versions'))mine[k]=[...(Array.isArray(v)?v:[]),...(Array.isArray(old)?old:[])].slice(0,k==='quizSheets'?sheetLimit:5)
   else if(old==null||old==='')mine[k]=v
+  else if(v&&typeof v==='object'&&typeof old==='object'){if(!v.finished&&old.finished||!!v.finished===!!old.finished&&filled(v)>filled(old))mine[k]=v}
   else if(typeof v==='string'&&typeof old==='string'&&v.trim()&&!old.includes(v.trim())&&/\s/.test(v.trim()))mine[k]=v.includes(old.trim())?v:old.trimEnd()+'\n\n— Written while logged out —\n\n'+v
  }
  return mine
