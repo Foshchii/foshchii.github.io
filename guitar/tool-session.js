@@ -6,6 +6,9 @@
 // api.plan() gives { title, href, steps: [{ key, kind, label, detail, minutes, done }] };
 // api.tick(key) ticks a step on the Today checklist; api.log({ minutes, exercises, piece }) saves a
 // journal entry.
+//
+// Leaving the screen (for the tuner, a score, the note quiz) or reloading pauses the session and
+// keeps its place, time and practised total for the day, in this tab; coming back offers Resume.
 import { bell, context } from "./audio.js";
 import { mountMetronome } from "./tool-metronome.js";
 import { mountStringButtons } from "./tool-tuner.js";
@@ -16,13 +19,36 @@ const tempoIn = text => {
   return match ? Number(match[1]) : null;
 };
 
+const savedKey = "guitar-academy.session";
+let remembered = null;      // the same, where the browser refuses storage
+
+function keep(value) {
+  remembered = value;
+  try {
+    if (value) sessionStorage.setItem(savedKey, JSON.stringify(value));
+    else sessionStorage.removeItem(savedKey);
+  } catch { /* it lasts until the page closes */ }
+}
+
+// The session left earlier today, when the plan still has the same steps; otherwise null.
+function kept(plan, day) {
+  let saved = remembered;
+  try { saved = JSON.parse(sessionStorage.getItem(savedKey) ?? "null") ?? remembered; } catch { /* use the copy in memory */ }
+  const whole = value => Number.isInteger(value) && value >= 0 && value < 86400;
+  if (!saved || saved.day !== day || !Array.isArray(saved.steps) || saved.steps.length !== plan.steps.length) return null;
+  if (!saved.steps.every((step, i) => step?.key === plan.steps[i].key && whole(step.left) && whole(step.spent) && whole(step.minutes) && step.minutes > 0)) return null;
+  return whole(saved.total) && whole(saved.counted) && saved.counted <= saved.total && whole(saved.index) && saved.index < plan.steps.length ? saved : null;
+}
+
 export function mountSession(root, api) {
   if (!root) return () => {};
   const plan = api.plan();
-  const steps = plan.steps.map(step => ({ ...step, left: step.minutes * 60, spent: 0 }));
-  let index = Math.max(0, steps.findIndex(step => !step.done));
-  if (steps.every(step => step.done)) index = 0;
-  let running = false, timer = 0, release = null, total = 0, finished = false, logged = false, rang = false;
+  const day = new Date().toDateString();
+  const saved = kept(plan, day);
+  const steps = plan.steps.map((step, i) => ({ ...step, left: step.minutes * 60, spent: 0, ...(saved && { left: saved.steps[i].left, spent: saved.steps[i].spent, minutes: saved.steps[i].minutes }) }));
+  let index = saved ? saved.index : Math.max(0, steps.findIndex(step => !step.done));
+  // counted: the part of total that is already in the day's practice time.
+  let running = false, timer = 0, release = null, total = saved?.total ?? 0, counted = saved?.counted ?? 0, finished = false, logged = false, rang = steps[index]?.left <= 0;
   let unmountHelper = () => {};
 
   if (!steps.length) {
@@ -37,7 +63,7 @@ export function mountSession(root, api) {
   }
 
   function helper(step) {
-    if (step.kind === "setup") return `<div class="session-helper"><p class="meta">Tap a string to hear its note, or use the tuner.</p><div data-strings></div><p><a class="link" href="#practice/tuner">Open the tuner${icon("arrow-right")}</a></p></div>`;
+    if (step.kind === "setup") return `<div class="session-helper"><p class="meta">Tap a string to hear its note, or use the tuner: the timer pauses until you come back.</p><div data-strings></div><p><a class="link" href="#practice/tuner">Open the tuner${icon("arrow-right")}</a></p></div>`;
     if (step.kind === "technique" || step.kind === "music") return `<div class="session-helper"><p class="meta">A metronome for this step${tempoIn(step.detail) ? ", set to the tempo it asks for" : ""}.</p><div data-metronome></div></div>`;
     if (step.kind === "reading") return `<div class="session-helper"><p class="meta">Practise reading here, then come back to tick the step:</p><ul class="link-list"><li><a class="link" href="#reading/notes">Reading trainer${icon("arrow-right")}</a></li><li><a class="link" href="note-reading/">Note quiz${icon("arrow-right")}</a></li><li><a class="link" href="${escapeHtml(plan.href)}">Today’s plan and scores${icon("arrow-right")}</a></li></ul></div>`;
     if (step.kind === "video") return `<div class="session-helper"><p><a class="link" href="${escapeHtml(plan.href)}">Open today’s plan and its video${icon("arrow-right")}</a></p></div>`;
@@ -57,7 +83,7 @@ export function mountSession(root, api) {
         <p class="kicker">Step ${index + 1} of ${steps.length} · ${step.minutes} min</p>
         <h2 tabindex="-1">${escapeHtml(step.label)}</h2>
         <p class="session-detail">${escapeHtml(step.detail)}</p>
-        <div class="session-clock">${ring(step.left / (step.minutes * 60))}<p><b data-left>${over ? "Time" : clock(step.left)}</b><small>${over ? "Finish when you’re ready" : running ? "left" : "ready"}</small></p></div>
+        <div class="session-clock">${ring(step.left / (step.minutes * 60))}<p><b data-left>${over ? "Time" : clock(step.left)}</b><small>${over ? "Finish when you’re ready" : running ? "left" : step.spent ? "paused" : "ready"}</small></p></div>
         <div class="actions session-actions">
           <button type="button" class="btn" data-act="run">${running ? "Pause" : step.spent ? "Resume" : "Start the timer"}</button>
           <button type="button" class="btn ${over || step.spent ? "" : "btn--ghost"}" data-act="done">${step.done ? "Next step" : "Done: tick it off"}</button>
@@ -113,6 +139,17 @@ export function mountSession(root, api) {
     if (totalLine) totalLine.textContent = `${clock(total)} practised in this session · ${steps.filter(item => item.done).length} of ${steps.length} steps ticked`;
   }
 
+  function remember() {
+    if (finished || !total) return;
+    keep({ day, index, total, counted, steps: steps.map(({ key, left, spent, minutes }) => ({ key, left: Math.max(0, left), spent, minutes })) });
+  }
+  // Adds the time practised since the last call to the day's total. Under half a minute waits.
+  function credit() {
+    if (total < 30 || total === counted) return;
+    api.count("sec.session", total - counted);
+    counted = total;
+  }
+
   function play() {
     if (running) return;
     running = true;
@@ -147,7 +184,8 @@ export function mountSession(root, api) {
     release?.();
     release = null;
     finished = true;
-    if (total >= 30) api.count("sec.session", total);
+    keep(null);
+    credit();
     if (steps.every(step => step.done)) api.reward({ source: "session", skill: "general", xp: 20, cap: 20, metric: "n.session", amount: 1, label: "Guided session played to the end" });
     draw();
   }
@@ -183,9 +221,13 @@ export function mountSession(root, api) {
   }
   root.addEventListener("click", onClick);
   root.addEventListener("submit", onSubmit);
+  window.addEventListener("pagehide", remember);      // the note quiz is a page of its own
   draw();
   return () => {
-    if (!finished && total >= 30) api.count("sec.session", total);
+    if (!finished) credit();
+    remember();
+    window.removeEventListener("pagehide", remember);
+    running = false;
     clearInterval(timer);
     release?.();
     unmountHelper();
