@@ -29,6 +29,14 @@ async function learner(id,{w=390,h=844,url=U,seed,pilot,tone='light'}={}){
   b:(name,exact=false)=>page.getByRole('button',{name,exact}),
   done:()=>ctx.close()}
  await page.goto(url);await page.waitForTimeout(900);return api}
+const data=JSON.parse(await readFile(path.join(root,'dansk/lillevig/content.json'),'utf8'))
+async function solve(L,x){const p=L.page,q=p.locator('#lvQuest');if(x.kind==='choice')await q.locator('.talkChoice',{hasText:x.options[x.answer]}).first().click()
+ else{if(x.kind==='basket')for(let i=0;i<x.items.length;i++)for(let n=0;n<x.answer[i];n++)await q.locator(`.lvTray [data-x="${i}"]`).click()
+ if(x.kind==='tiles')for(let i=0;i<x.answer.length;i++)await q.locator(`.talkPool [data-word="${i}"]`).click()
+ if(x.kind==='clock'){const d=x.answer-x.initial,step=async(n,k)=>{for(let i=0;i<Math.abs(k);i++)await q.locator(`.lvClock [data-x="${Math.sign(k)*n}"]`).click()};await step(60,Math.trunc(d/60));await step(15,(d%60)/15)}
+ if(x.kind==='walk')for(const k of x.answer)await q.locator(`.lvPad [data-x="${k}"]`).click()
+ await q.locator('#lvCheck').click()}L.say('  solves',x.id,'('+x.kind+')');await p.waitForTimeout(200)}
+const task=id=>[...data.signals,...data.bottles].find(x=>x.id===id).task
 const jobs={
  // 1. Complete beginner, phone, first visit. Goal: learn to greet someone in Danish.
  async beginner(){const L=await learner('beginner');await L.see('arrival','first visit');await L.top('main button, main a, header button')
@@ -46,11 +54,10 @@ const jobs={
   const sounds=await L.page.evaluate(()=>[...document.querySelectorAll('main button')].filter(b=>/listen|sound/i.test(b.textContent)).map(b=>b.textContent.trim()));L.say('  ways to hear the lesson:',sounds.join(' | '))
   await L.tap(L.b('Play with sound'),'wants to hear it');await L.page.waitForSelector('#lvQuest');await L.see('game1','lesson 1 game');say2(L,await L.page.evaluate(()=>document.querySelector('main').innerText))
   await L.see('game1-full','','full')
-  await L.tap('#lvInput .talkChoice','first guess');await L.see('game1-guess','');
-  for(let i=0;i<3&&!await L.page.locator('.talkMine').count();i++)await L.tap('#lvInput .talkChoice:not(:disabled)','next guess')
+  await solve(L,task('l01'))
   await L.see('game1-solved','what is next?');say2(L,await L.page.evaluate(()=>document.querySelector('#lvQuest').innerText))
   await L.tap('#lvActions .primary','the main button');await L.see('game1-next','where the main button leads')
-  await L.page.goBack();await L.page.waitForTimeout(400);await L.see('back1','browser Back');await L.page.goBack();await L.page.waitForTimeout(400);await L.see('back2','browser Back again');await L.page.goBack();await L.page.waitForTimeout(400);await L.see('back3','browser Back a third time')
+  await L.page.goBack();await L.page.waitForTimeout(400);await L.see('back1','browser Back');await L.page.goBack();await L.page.waitForTimeout(400);await L.see('back2','browser Back again');await L.page.goBack();await L.page.waitForTimeout(400);await L.see('back3','browser Back a third time');L.say('  url now',L.page.url())
   await L.done()},
  // 2. Returning learner with saved progress, phone. Goal: carry on and do today's reviews.
  async returning(){const d=(n,due,seen)=>({n,due:day(due),seen:day(seen),first:day(seen-3),recalled:false})
@@ -61,7 +68,7 @@ const jobs={
   await L.tap('.focusBox .primary','continue');await L.see('lesson5','');await L.page.goBack().catch(()=>0);await L.page.waitForTimeout(500);L.say('  after browser Back from a lesson: url',L.page.url())
   if(!L.page.url().includes('/dansk'))await L.page.goto(U);await L.page.waitForTimeout(500)
   await L.tap(L.b('Review',true),'what is due today?');await L.see('review','');await L.see('review-full','','full');say2(L,await L.page.evaluate(()=>document.querySelector('main').innerText))
-  await L.tap('.reviewChoices .item','first game due');await L.page.waitForSelector('#lvQuest');await L.see('review-game','');for(let i=0;i<3&&!await L.page.locator('.talkMine').count();i++)await L.tap('#lvInput .talkChoice:not(:disabled)','answers')
+  await L.tap('.reviewChoices .item','first game due');await L.page.waitForSelector('#lvQuest');await L.see('review-game','');await solve(L,task('l01'))
   await L.see('review-solved','how to get to the next due one?');say2(L,await L.page.evaluate(()=>document.querySelector('#lvActions')?.innerText))
   await L.tap('#lvActions .primary','main button');await L.see('review-next','is this the next due game?')
   await L.tap(L.b('Progress',true),'');await L.see('progress','');await L.see('progress-full','','full');say2(L,await L.page.evaluate(()=>document.querySelector('main').innerText.slice(0,1500)));await L.done()},
@@ -69,7 +76,7 @@ const jobs={
  async citizen(){const L=await learner('citizen',{w:1280,h:800});await L.see('arrival','');await L.see('arrival-full','','full');await L.top('main button, header button')
   await L.tap(L.b('Citizenship',true),'the word they came for');await L.see('citizenship','');await L.see('citizenship-full','','full');say2(L,await L.page.evaluate(()=>document.querySelector('main').innerText.slice(0,900)))
   await L.tap(L.b('Exams',true),'');await L.see('exams','');await L.see('exams-full','','full')
-  await L.tap('.trail','first full paper');await L.see('paper','');await L.page.evaluate(()=>scrollTo(0,0))
+  await L.tap('.trail','first full paper');await L.see('paper','');await L.tap('dialog .modeCard','Practice');await L.see('paper-open','');await L.page.evaluate(()=>scrollTo(0,0))
   await L.tap(L.b('Map',true),'');await L.tap('#stop .primary','Start quest from the map');await L.see('quest','');await L.done()},
  // 4. Comes by an old Lillevig link with progress from the first pilot, phone. Goal: finish the ferry story.
  async oldlink(){const pilot={version:1,at:'ferry',rounds:{},lit:{band:{n:0,due:day(0),seen:day(-1),first:day(-1),recalled:false}},bottles:{t01:{helped:false}},signals:{l01:{n:0,due:day(0),seen:day(-1),first:day(-1),recalled:false}},partial:{},prefs:{ears:true,still:false},lab:{'twist-l01':'Hej med dig'},pairs:1}
@@ -92,7 +99,21 @@ const jobs={
  // 7. Finishes a whole lesson on a phone. Goal: understand what "done" means and what to do next.
  async lesson(){const seed={runs:{},wins:{},draft:{},history:[],errors:{},mastered:{},course:{done:{},steps:{0:11},tests:{},last:0,missed:{}},activity:{}}
   const L=await learner('lesson',{seed}),p=L.page;await L.tap(L.b('Course',true),'');await L.tap('.focusBox .primary','Continue lesson');await L.see('lesson','');await L.tap(L.b(/Resume/),'');await L.see('last-activity','');await p.fill('#controls input','også').catch(()=>0);await L.tap('#controls .primary','Check');await L.see('last-done','');await L.tap('#reply button','Go to writing');await L.see('writing','');await L.see('writing-full','','full')
-  await p.fill('textarea','Hej, jeg hedder Anna. Hvad hedder du? Jeg er ny her i klassen.');for(const c of await p.locator('main input[type=checkbox]').all())await c.check();await L.see('writing-filled','','full');const fin=p.locator('main .primary').last();await L.tap(fin,'finish');await L.see('finished','','full');say2(L,await p.evaluate(()=>document.querySelector('main').innerText.slice(0,900)));await L.done()},
+  await p.fill('textarea','Hej, jeg hedder Anna. Hvad hedder du? Jeg er ny her i klassen.');await L.tap('#modelDA > summary','opens the example, because Finish is greyed out');await L.tap('#checkedDA','I reviewed my answer');await L.see('writing-filled','','full');await L.tap('#finishDA','finish');await L.see('finished','','full');say2(L,await p.evaluate(()=>document.querySelector('main').innerText.slice(0,900)));await L.done()},
+ // Going back and reloading, where course and game meet.
+ async back(){const L=await learner('back'),p=L.page,B=async n=>{await p.goBack();await p.waitForTimeout(500);if(!p.url().includes('/dansk')){L.say('  LEFT THE SITE after Back from',n,p.url());await p.goto(U);await p.waitForTimeout(500);return}await L.see('back-from-'+n,'')}
+  await L.tap(L.b('Play',true),'');await p.waitForSelector('.lv');await L.tap(L.b('Conversations',true),'');await L.see('talk','');await p.reload();await p.waitForTimeout(700);await L.see('talk-reloaded','reload on Conversations')
+  await L.tap(L.b('Play',true),'');await p.waitForSelector('.lv');await L.tap(L.b('Conversations',true),'');await L.tap('.talkCard','At the bakery');await L.see('quest','');await B('quest')
+  await L.tap(L.b('Course',true),'');await L.tap('.lessonRow .item','lesson 1');await p.reload();await p.waitForTimeout(700);await L.see('lesson-reloaded','reload on a lesson')
+  await L.tap(L.b('Course',true),'');await L.tap('.lessonRow .item','lesson 1');await L.tap(L.b('Play with sound'),'');await p.waitForSelector('#lvQuest');await p.reload();await p.waitForTimeout(900);await L.see('game-reloaded','reload on a game');await solve(L,task('l01'));await L.tap('#lvActions .primary','');await p.waitForTimeout(300);await L.see('game2','');await B('game2')
+  await p.goto(U);await p.waitForTimeout(500);await L.tap(L.b('Course',true),'');await L.tap('.lessonPlay','speaker');await p.waitForSelector('#lvQuest');await solve(L,task('l01'));await L.tap(L.b('Role-play'),'');await L.see('roleplay','');await L.tap(L.b(/Another role/),'');await L.see('roleplay-other','');say2(L,await p.evaluate(()=>document.querySelector('main').innerText.slice(0,300)));await L.done()},
+ // Widths, tap sizes and automatic accessibility checks on the screens where course and game meet.
+ async scan(){const axe=await readFile(rq.resolve('axe-core/axe.min.js'),'utf8'),screens={map:'home()',course:'courses()',lesson:'learn(0)',harbour:"playOpen()",lanterns:"playOpen('lanterns')",pairs:"playOpen('pairs')",game:"playOpen('l07')",walk:"playOpen('l14')",talk:'talkHub()',quest:'talkPlay(0)',review:"route('review')",progress:"route('progress')"}
+  for(const [w,h,tone] of [[320,640,'light'],[360,740,'dark'],[390,844,'light'],[820,1180,'light'],[1280,800,'dark'],[1280,800,'light']]){const L=await learner('scan',{w,h,tone,seed:{runs:{},wins:{},draft:{},history:[],errors:{},mastered:{},livQuiet:true,lillevig:{pilot:true,lit:{band:{n:0,due:day(0),seen:day(-1),first:day(-1)}},signals:{l01:{n:0,due:day(0),seen:day(-1),first:day(-1)}},bottles:{},rounds:{},partial:{},pairs:0}}}),p=L.page
+   await p.evaluate(axe)
+   for(const [n,f] of Object.entries(screens)){await p.evaluate(f);await p.waitForTimeout(250);const r=await p.evaluate(async()=>{const a=await axe.run(document,{resultTypes:['violations'],runOnly:['wcag2a','wcag2aa','wcag21aa','wcag22aa','best-practice']});return {wide:document.documentElement.scrollWidth-innerWidth,bad:a.violations.map(v=>v.id+'x'+v.nodes.length+' '+v.nodes.slice(0,2).map(n=>n.target.join(' ')+(n.any[0]?.data?.contrastRatio?' '+n.any[0].data.contrastRatio:'')).join(' ; ')),small:[...new Set([...document.querySelectorAll('main button,main a,header button,main summary')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&(r.height<40||r.width<32)}).map(e=>(e.getAttribute('aria-label')||e.textContent).trim().slice(0,24)+' '+Math.round(e.getBoundingClientRect().width)+'x'+Math.round(e.getBoundingClientRect().height)))].slice(0,12),cut:[...document.querySelectorAll('main *,header *')].filter(e=>e.children.length===0&&e.textContent.trim()&&e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).display!=='inline').map(e=>e.textContent.trim().slice(0,30)).slice(0,5)}})
+    L.say(`${w} ${tone} ${n}: sideways ${r.wide} | axe ${r.bad.join(' # ')||'none'} | small ${r.small.join(', ')||'none'} | cut ${r.cut.join(', ')||'none'}`)}
+   await L.done()}},
 }
 const say2=(L,t)=>L.say('  text: '+String(t).replace(/\s*\n\s*/g,' / ').slice(0,1600))
 for(const [k,f] of Object.entries(jobs)){if(only&&!k.startsWith(only))continue;try{await f()}catch(e){out.push('['+k+'] STOPPED '+String(e.message).slice(0,400))}for(const c of browser.contexts())await c.close()}
