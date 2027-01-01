@@ -908,6 +908,74 @@ main :is(h1,h2)[tabindex="-1"]:focus{outline:none}
 @media(min-width:651px) and (max-width:920px){.guideNav.quick{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:651px) and (max-width:1000px){.startWays{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(min-width:850px){.lanternList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px}}
+
+/* PD3 reading · keep the external booklets and the active answer together. */
+.rdPage{max-width:760px;overflow-wrap:anywhere}
+.rdPage .rdPaper{margin:18px 0}
+.rdPage .row,.rdPage .rdStep label{gap:9px}
+.rdPage h1,.rdPage h2{margin:6px 0;letter-spacing:-.03em}
+.rdPage h2{font-size:23px}
+.rdPage .small,.rdPage small,.rdPage .rdParts small{color:var(--sub)}
+.rdPage .rdPaper .action,.rdPage>.row .action,.rdResume .action{min-height:44px;height:auto;white-space:normal;line-height:1.35}
+.rdPage :is(button,a,select,summary,input):focus-visible,.rdSources a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.rdPage .rdBadge,.rdPage .rdTop .simLabel{background:var(--soft);color:var(--accent);font-weight:750;border-radius:20px;padding:6px 12px;font-size:14px;margin:0}
+.rdParts{padding:10px 15px;border-radius:14px;background:var(--faint);font-size:15px}
+.rdParts>div{display:grid;grid-template-columns:26px minmax(0,1fr) max-content;gap:8px;align-items:center;padding:8px 0}
+.rdParts>div+div{border-top:1px solid var(--line)}
+.rdParts b{color:var(--accent)}
+.rdParts small{font-weight:650;font-variant-numeric:tabular-nums}
+.rdSources,.rdActions,.rdLetters{display:flex;flex-flow:row wrap;gap:10px;margin:12px 0}
+.rdSources a{display:flex;align-items:center;justify-content:center;min-height:44px;padding:9px 13px;color:var(--accent);border:1px solid var(--line);border-radius:11px;text-decoration:none;background:var(--surface);font-size:15px;font-weight:650;line-height:1.35}
+.rdSources a:hover{background:var(--soft);border-color:currentColor}
+.rdActions>.action{min-height:44px;flex:1 1 0;white-space:normal;height:auto;padding:10px;margin:0;line-height:1.35}
+.rdPage .rdStatus{color:var(--mint);font-size:15px;font-weight:650;margin:10px 0}
+.rdPage .rdProgress{margin:12px 0 7px;font-size:15px}
+.rdPage .rdTime{font-variant-numeric:tabular-nums;color:var(--mint)}
+.rdPage .rdStep{margin:17px 0 8px}
+.rdPage .rdStep h1{font-size:24px}
+.rdPage .rdStep label{display:flex;flex-wrap:wrap;align-items:center;font-size:14px;font-weight:600;margin:0;max-width:100%}
+.rdPage .rdStep select{width:auto;min-height:44px;margin:0;padding:7px 10px;max-width:100%;font-size:16px;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:11px}
+.rdLetters button{display:grid;place-items:center;flex:1 1 72px;min-height:64px;color:var(--fg);border:1px solid var(--line);background:var(--faint);border-radius:13px;font-size:20px;padding:8px 3px;box-shadow:0 2px var(--line)}
+.rdLetters button small{font-size:12px;line-height:1.25}
+.rdLetters button small:empty{display:none}
+.rdLetters button:enabled:hover{border-color:var(--accent)}
+.rdLetters button.rdPicked{border-color:var(--accent);color:var(--accent);background:var(--soft);box-shadow:inset 0 0 0 2px var(--accent)}
+.rdLetters button.rdPicked:before{content:'✓';font-size:14px;line-height:1}
+.rdLetters button[disabled]{opacity:1}
+.rdPage .rdClearRow{margin-top:-6px}
+.rdPage #rdNotice{min-height:24px;font-weight:650;font-size:15px}
+.rdPage #rdHelp{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:12px}
+#rdHelp summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:650;color:var(--accent)}
+#rdHelp .askWrap{max-width:100%;min-width:0}
+#rdHelp .askWrap:has(.aiTutor){flex-basis:100%}
+#rdHelp .askNow{min-height:44px;margin:0}
+.rdExplain{background:var(--faint);border-radius:14px;padding:14px 16px;line-height:1.55;margin:10px 0;font-size:16px;font-weight:450}
+.rdExplain p{margin:6px 0}
+.rdExplain small{color:var(--sub)}
+.rdPage .sheetBar{position:static;gap:6px}
+.rdPage .rdSingle{grid-template-columns:minmax(0,1fr);margin:10px 0}
+.rdPage .sheetItem[hidden],.rdPage #firstSteps[hidden]{display:none}
+.rdPage .sheetItem input{font-size:16px;min-height:46px}
+.rdPage .sheetItem .askNow{min-height:44px;padding-inline:12px}
+.rdPage .sheetItem input,.rdPage .sheetItem{scroll-margin-block:82px}
+.rdResume{gap:12px;margin:14px 0;background:var(--soft);color:var(--fg);border-radius:14px;padding:14px}
+@media(max-width:600px){
+ .rdPage .rdPaper,.rdPage .guide>.panel{padding:15px}
+ .rdPage .rdActions,.rdPage .rdSources,.rdLetters{gap:8px}
+ .rdSources a{flex:1 1 100px;text-align:center;padding:9px 6px;font-size:14px}
+ .rdPage .rdStep{margin-top:10px}
+ .rdPage .rdStep h1{font-size:21px}
+ .rdPage .rdStep select{padding-inline:6px}
+ .rdPage .rdActions>.action,.rdPage .rdTop>.action{font-size:14px;padding:9px 6px}
+ .rdPage .rdLetters button{flex-basis:calc(25% - 8px);min-height:58px}
+ .rdParts{padding:6px 9px;font-size:14px}
+ .rdPage .rdTop .simLabel,.rdPage .rdBadge{font-size:13px;padding:6px 8px}
+ .rdPage #gradeSheet{margin:8px 4px 8px 0}
+}
+.rdPage #rdPeek{width:100%;margin:2px 0 11px}
+.rdPage .rdPaper button.action:disabled{background:var(--faint);color:var(--sub);box-shadow:none;border:1px dashed var(--sub);opacity:1;cursor:default}
+.rdPage #rdHelp .askNow,.rdPage #rdHelp>details{max-width:100%}
+.rdPage #rdNotice{scroll-margin-block:20px}
 </style>
 <body><header></header><main></main><dialog></dialog>
 <script>
@@ -927,7 +995,7 @@ const quests=[
 [3,0,8,'Reading comprehension','PD3 · Match passages and ideas',4],
 [4,0,2,'Written Danish','PD3 · Email and essay',5],
 [5,0,1,'Oral preparation','PD3 · Plan your answers in writing',3],
-[3,0,16,'PD3 · Reading paper','Sections 2A, 2B and 3',4],
+[3,0,16,'PD3 · Adapted extracts','Sections 2A, 2B and 3',4],
 [2,0,25,'Medborgerskabsprøven','Optional · Permanent residence',1],
 [1,0,45,'Citizenship exam','June 2026 · Full paper',2],
 [0,0,45,'Citizenship exam','November 2026 · Full paper',0]]
@@ -1257,7 +1325,7 @@ try{let {data}=await client.auth.getSession();if(data.session){connecting=true;s
 }
 window.addEventListener('online',()=>dirty?push():refreshProgress())
 document.addEventListener('visibilitychange',()=>{if(document.hidden)push();else refreshProgress()})
-const letters='ABCDEFG',order=[1,0,2,3,4,5,6,10,9,7,8],names=['Danish values','History & society','Current affairs','Words in context','Reading','Writing studio','Oral preparation','PD3 reading','Residence test','Citizenship · June','Citizenship · Nov']
+const letters='ABCDEFG',order=[1,0,2,3,4,5,6,10,9,7,8],names=['Danish values','History & society','Current affairs','Words in context','Reading','Writing studio','Oral preparation','PD3 · Adapted extracts','Residence test','Citizenship · June','Citizenship · Nov']
 const glyphs=['shield','castle','news','book','map','pen','flag','cup','cup','cup','cup']
 const colors=[['#eee8ff','#6845cd'],['#dcf4ec','#12856b'],['#ffecd9','#c56a22'],['#e3efff','#346fbe'],['#ffe8ef','#be416d']]
 const reward=n=>n>=9?200:n>=7?120:60,xp=()=>Object.keys(db.wins).reduce((a,k)=>a+reward(+k),0)+Object.keys(db.mastered).length*5+courseXP()+convoXP()+playXP()
@@ -1902,6 +1970,7 @@ function livItem(code){
   return result('PD3 chart writing','Traffic · '+item.age+' år','trafficRetry('+i+')',item.prompt,item.key)
  }
  if(kind==='chart'&&chartItems[i])return result('PD3 chart writing','Chart · '+(i+1),'chartCoach()',...chartItems[i].slice(0,2))
+ if(kind==='book'&&bookNotes[i])return result('PD3 · Full booklet',bookItem(i),'readingHub()',bookNotes[i][1],exams[3][3][i])
  if(kind==='paper'&&archive[i]?.[6][j])return result(archive[i][0],archive[i][1]+' · '+(j+(i===2?13:1)),'paperList()')
  if(kind==='talk'&&dialogues[i]?.[j+5])return result('Written conversations',dialogues[i][0]+' · '+(j+1),'talkPlay('+i+','+j+',true)',dialogues[i][j+5][0],talkKey(dialogues[i][j+5]))
  if(kind==='play'){
@@ -2018,7 +2087,7 @@ function saveSheet(h,answers){
  h.sheet=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)
  const picks=Array.from({length:end-start},(_,j)=>answers[start+j]||'-').join('')
  const time=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})
- const sheet={ref:h.sheet,id:h.id,time,paper:files[g],key:exams[g][3].slice(start,end),picks,solved:[]}
+ const sheet={ref:h.sheet,id:h.id,time,...(h.booklet?{booklet:true}:{}),paper:files[g],key:exams[g][3].slice(start,end),picks,solved:[]}
  db.draft.quizSheets=[sheet,...localSheets().slice(0,sheetLimit-1)]
 }
 function readSheet(h){
@@ -2026,7 +2095,7 @@ function readSheet(h){
  const [g,start,end]=quests[h.id]
  const s=localSheets().find(x=>x.ref===h.sheet&&x.id===h.id)
  // Never reinterpret a saved letter against a replacement paper or key.
- if(!s||g>3||s.paper!==files[g]||s.key!==exams[g][3].slice(start,end)||
+ if(!s||g>3||!!s.booklet!==!!h.booklet||(h.booklet&&h.id!==7)||s.paper!==files[g]||s.key!==exams[g][3].slice(start,end)||
    s.picks.length!==end-start)return
  const correct=[],wrong=[],blank=[]
  for(let i=start;i<end;i++){
@@ -2038,10 +2107,10 @@ function readSheet(h){
  const pending=items=>items.filter(i=>!s.solved.includes(i))
  return {h,g,start,s,correct,wrong,blank,retry:pending(wrong),unanswered:pending(blank)}
 }
-function markSheetSolved(g,i){
+function markSheetSolved(g,i,booklet=false){
  for(const s of localSheets()){
   const [group,start,end]=quests[s.id]||[]
-  if(group!==g||i<start||i>=end||s.paper!==files[g]||s.picks[i-start]===s.key[i-start]||s.solved.includes(i))continue
+  if(!!s.booklet!==booklet||group!==g||i<start||i>=end||s.paper!==files[g]||s.picks[i-start]===s.key[i-start]||s.solved.includes(i))continue
   s.solved.push(i)
  }
 }
@@ -2049,10 +2118,11 @@ function examReviewCount(){
  const pending=new Set(Object.keys(db.errors))
  if(db.draft?.quizSheets?.length)for(const h of db.history){
   const sheet=readSheet(h)
-  if(sheet)for(const i of [...sheet.retry,...sheet.unanswered])pending.add(sheet.g+':'+i)
+  if(sheet)for(const i of [...sheet.retry,...sheet.unanswered])pending.add((sheet.h.booklet?'book:':sheet.g+':')+i)
  }
  return pending.size
 }
+function attemptName(h){return h.booklet?'PD3 · Full booklet':names[h.id]||'Practice'}
 function attemptDate(h,sheet){
  return esc(h.date)+(sheet?.s.time?' · '+esc(sheet.s.time):'')
 }
@@ -2073,7 +2143,7 @@ function reviewAttempts(){
  const all=btn('All attempts','attemptHistory()','soft compact')
  if(!sheet)return '<div class="row wrap between sheetHead"><h2>Submitted work</h2>'+all+'</div>'
  return `<section class="panel body sheetCard"><div class="row between wrap"><div class=eyebrow>Continue reviewing</div>${all}</div>
- <h2>${names[sheet.h.id]} · ${attemptDate(sheet.h,sheet)}</h2><p>Submitted · ${sheetCounts(sheet)}</p>
+ <h2>${attemptName(sheet.h)} · ${attemptDate(sheet.h,sheet)}</h2><p>Submitted · ${sheetCounts(sheet)}</p>
  ${practiceChoices(sheet,index)}${btn('View original result','showSheet('+index+')','link compact','data-view-sheet')}</section>`
 }
 function examMistakes(){
@@ -2092,7 +2162,7 @@ function attemptList(limit){
   const sheet=readSheet(h)
   const left=sheet?sheet.retry.length+sheet.unanswered.length:0
   const progress=left?left+' left to practise':sheet?.s.solved.length?'Review complete':''
-  const info=`<span><strong>${esc(names[h.id]||'Practice')}</strong> · ${attemptDate(h,sheet)}<small>${esc(h.msg)}</small>
+  const info=`<span><strong>${esc(attemptName(h))}</strong> · ${attemptDate(h,sheet)}<small>${esc(h.msg)}</small>
    <small>${sheet?sheetCounts(sheet):'Summary only · no answer sheet on this device'}</small>
    ${progress?'<small class=sheetSolved>'+progress+'</small>':''}</span>`
   return sheet?`<button class=sheetEntry data-view-sheet onclick="showSheet(${i})">${info}<strong>View result →</strong></button>`:'<div class=sheetEntry>'+info+'</div>'
@@ -2109,7 +2179,7 @@ function sheetScreen(content){
 function attemptHistory(){
  address('attempts')
  sheetScreen(`<div class="row wrap between"><h1 tabindex=-1>My results</h1>${btn('Review',"route('review')",'soft compact')}</div>
- ${attemptList()}<section class="panel body sheetCard"><h2>Start a new attempt</h2><p>Choose an adapted paper for practice or a timed test.</p>
+ ${attemptList()}<section class="panel body sheetCard">${btn('PD3 · Official reading booklets','readingHub()','soft compact')}<h2>Start a new attempt</h2><p>Choose an adapted paper for practice or a timed test.</p>
  <div class="sheetActions sheetPapers">${[10,9,8,7].map(n=>{
   const [g,a,b]=quests[n]
   return btn('<strong>'+quests[n][3]+'</strong><small>'+exams[g][1]+' · '+(b-a)+' questions</small>','exam('+n+')','soft')
@@ -2121,10 +2191,11 @@ function showSheet(index,celebration='',recap=''){
  const {h,g,start,s,correct,wrong,blank}=sheet
  const missed=[...wrong,...blank]
  const parts=[['Wrong',wrong],['Unanswered',blank],['Correct',correct]]
- const heading=celebration||names[h.id]
+ const heading=celebration||attemptName(h)
  const intro=celebration?names[h.id]:'Submitted result'
  const group=(label,items)=>!items.length?'':`<section class="panel body sheetCard" data-bucket="${label}"><h2>${label} · ${items.length}</h2>
   ${items.map(i=>{
+   if(h.booklet)return bookResultRow(sheet,i)
    const item=bank[g][i],choice=s.picks[i-start],answer=s.key[i-start]
    const option=l=>l+' · '+item.choices[letters.indexOf(l)]
    return `<details class=details><summary>${qno(g,i)} · <span lang=da>${item.text}</span>${s.solved.includes(i)?'<span class=sheetSolved> · Solved in practice</span>':''}</summary>
@@ -2134,20 +2205,21 @@ function showSheet(index,celebration='',recap=''){
     <div data-postreview=${i}></div></details>`
   }).join('')}</section>`
  sheetScreen(`<section class="panel body sheetCard"><div class="row wrap between"><div class=eyebrow>${intro} · ${attemptDate(h,sheet)}</div>${btn('All attempts','attemptHistory()','soft compact')}</div>
-  <h1 tabindex=-1>${heading}</h1><p class=small>Adapted from ${exams[g][0]} · ${exams[g][1]}</p>
+  <h1 tabindex=-1>${heading}</h1><p class=small>${h.booklet?'Official question and text booklets · Reading 2 · Practice score only':g===3?'Adapted extracts · PD3 reading':'Adapted from '+exams[g][0]} · ${exams[g][1]}</p>
   <p><strong>${esc(h.msg)}</strong></p>${recap?'<p role=status class=sheetRecap>'+recap+'</p>':''}
   <div class=sheetStats role=group aria-label="Original answers">${parts.map(([label,items])=>items.length?
     `<button onclick="focusBucket('${label}')" aria-label="Show ${items.length} ${label.toLowerCase()} ${items.length===1?'question':'questions'}"><b>${items.length}</b>${label}</button>`:
     '<span><b>0</b>'+label+'</span>').join('')}</div>
   ${practiceChoices(sheet,index)}${breakdown(h.id,missed)}${isDrill(h.id)?wholePaper(g):''}
   <div class="row wrap sheetLinks">${link(files[g],'Original paper')}${g===3?link(files[10],'Reading text'):''}${link(files[g+6],'Official answer key')}</div>
-  <div class=sheetActions>${btn('Review mistakes',"route('review')")}${btn('Try again',h.id>=7?'exam('+h.id+')':'play('+h.id+')')}</div></section>
+  <div class=sheetActions>${btn('Review mistakes',"route('review')")}${h.booklet?btn('Back to PD3 reading','readingHub()'):btn('Try again',h.id>=7?'exam('+h.id+')':'play('+h.id+')')}</div></section>
   ${parts.map(([label,items])=>group(label,items)).join('')}`)
  // Attach a tutor only when an explanation opens, not 45 composers at once.
  main.querySelectorAll('[data-postreview]').forEach(el=>{
   const i=+el.dataset.postreview,q=bank[g][i]
   el.parentNode.addEventListener('toggle',function(){
    if(!this.open||el.childElementCount)return
+   if(h.booklet)return addAI(el,()=>bookPrompt(i,s.picks[i],true),bookItem(i))
    addAI(el,()=>aiQuestion(q,q.choices[letters.indexOf(s.picks[i-start])])+'\n'+q.why,names[h.id])
   })
  })
@@ -2164,6 +2236,7 @@ function startSheetRound(index,kind){
  const queue=sheet[kind]
  if(!queue.length)return showSheet(index)
  const round={index,queue,g:sheet.g,at:0,correct:0,checked:0,label:kind==='retry'?'Retry wrong':'Practise unanswered'}
+ if(sheet.h.booklet)return openBook(false,round)
  retry(sheet.g+':'+queue[0],false,round)
 }
 function stepSheetRound(exit=false){
@@ -2204,7 +2277,9 @@ selected=nextTrail()
 let done=oneDay()?.done.length||0,won=trails.filter(i=>db.wins[i]).length,missed=reviewSummary().total,due=playDue().length
 let count=Object.keys(db.cards).filter(x=>db.cards[x].level>0).length
 main.innerHTML=`<div class="row between wrap intro"><div><div class=eyebrow>Danish &amp; citizenship</div><h1>Quest map</h1></div><div class="row statline"><span>${icon('cup',18)} ${won} / 7 badges</span></div></div>
-${nextStep()}<div id=livWelcome hidden></div>${guideShortcuts()}<div class="islands"><section class="panel adventure"><div class=map>
+
+
+${readingResume()}${nextStep()}<div id=livWelcome hidden></div>${guideShortcuts()}<div class="islands"><section class="panel adventure"><div class=map>
 <img src="./quest-island.webp" alt="Danish island with a lighthouse, a harbour, a windmill and a castle" fetchpriority="high">
 ${trails.map((n,j)=>`<button class="pin ${db.wins[n]?'gold':''}" data-id="${n}" onclick="selectStop(${n})" aria-label="Quest ${j+1}, ${names[n]}" style="left:${coords[j][0]}%;top:${coords[j][1]}%"><span>${db.wins[n]?icon('check',18):j+1}</span><em>${names[n]}</em></button>`).join('')}
 <button class="pin ${playCount('lit')===8?'gold':''}" data-id=play onclick="selectStop('play')" aria-label="Lillevig harbour, short stories with sound" style="left:87%;top:65%"><span>${icon('lantern',18)}</span><em>Lillevig</em></button>
@@ -2231,7 +2306,7 @@ return `<section class="panel startCard"><div class=row>${livSprite}<div><h2>Hej
 // The latest exercise says what the learner was doing.
 const last=db.activity[days.at(-1)]?.at(-1)||'',kind=last.split(':')[0],due=reviewSummary().total+playDue().length
 const places={
-archive:['Exams','Past papers','Your answer sheets are saved','paperList()'],simulation:['Exams','Exam room','Practice and timed papers',"route('exams')"],
+pd3book:['Exams','PD3 reading','Review your full booklet results','readingHub()'],archive:['Exams','Past papers','Your answer sheets are saved','paperList()'],simulation:['Exams','Exam room','Practice and timed papers',"route('exams')"],
 forms:['Course','Grammar sentences',formProgress().right+' of '+formRows.length+' correct','formHub()'],
 card:['Words','Word cards',Object.keys(db.cards).filter(x=>db.cards[x].level>0).length+' of 131 learned','wordsOpen()'],vocabulary:['Words','My vocabulary',vocabEntries().length+' saved words','vocabHome()']}
 places.writing=places.chart=places.traffic=['Quest 6 · PD3','Writing studio','Your draft is saved on this device','play(5)']
@@ -2616,11 +2691,11 @@ function planStudy(key){
    const sim=db.draft[writingKey(y)]
    return sim?.end>Date.now()&&!sim.finished
   }).sort((a,b)=>db.draft[writingKey(a)].end-db.draft[writingKey(b)].end)[0]
-  if(running)return planActivity('Writing · '+running,'Your timed draft is still running. Return to your saved response without restarting the timer.','Resume simulation','writingTest(false,'+running+')')+planPaper([0])
+  if(running)return planActivity('Writing · '+running,'Your timed draft is still running. Return to your saved response without restarting the timer.','Resume simulation','writingTest(false,'+running+')')+planReading()
   const last=db.runs[5]?.pos
   const i=labTasks[last]&&labWords(last)?last:[3,5,4,0,1,2].find(n=>labWords(n))??(labTasks[last]?last:3)
   const w=labWords(i)
-  return planActivity('Writing · '+writingYear(i),labTasks[i][0]+' · '+(w?w+(w===1?' word':' words')+' saved on this device.':'Adapted '+(isEssay(i)?'essay':'email')+' task with feedback.'),w?'Resume draft':'Open writing','play(5,false,'+i+')')+planPaper([0])
+  return planActivity('Writing · '+writingYear(i),labTasks[i][0]+' · '+(w?w+(w===1?' word':' words')+' saved on this device.':'Adapted '+(isEssay(i)?'essay':'email')+' task with feedback.'),w?'Resume draft':'Open writing','play(5,false,'+i+')')+planReading()
  }
  if(key==='residence'){
   const done=sheets.filter((_,i)=>db.checks?.['fact'+i]).length
@@ -2723,7 +2798,8 @@ const guideItems=[
 ]
 function guideUrl(k){return authority[k]||(k.startsWith('https://')?k:authority.cit+k+'/')}
 const planLabels=['Resources & FAQ','Danish topics','Residence','Citizenship','Past papers','Oral prep']
-function guidePage(section,body){
+function guidePage(section,body,readingPath){
+ if(readingPath)return readingScreen(readingPath,'<div class="row wrap between"><h1 tabindex=-1>PD3 · Reading 1</h1>'+btn('All reading','readingHub()','soft compact')+'</div><div class=guide>'+body+'</div>')
 address(['resources','topics','residence','citizenship','papers','oral'][section])
 clearInterval(timer);daily=false;profile();dialog.close();id=r=reviewKey=null;view='exams';nav();scrollTo(0,0)
 main.innerHTML=`<div class="page guide"><div class="row wrap between"><div class=eyebrow>Denmark · Study plan</div>${btn('← Map','home()','soft compact')}</div><h1>${planLabels[section]}</h1><div class="guideNav">${planLabels.map((s,i)=>btn(s,'guide('+i+')',(section===i?'primary':'soft')+' compact')).join('')}</div>${body}</div>`
@@ -2807,6 +2883,336 @@ const archive=[
 ['Medborgerskabsprøven','27 May 2025',30,'4uansktc/medborgerskabsproeven-2025-05','','oannrwhy/medborgerskabsproeven-2025-05-retteark',[...'BCAABACACBBABBCACBACACBAB']]
 ]
 const mayResidence=7
+
+// SIRI, summer 2023. Questions and texts stay in the official PDFs.
+// Each entry links to the relevant text page and adds original teaching notes.
+const bookNotes=[
+ [2,'Point of view','Hvem kan blive overrasket? Hold hendes egen holdning adskilt fra andres.','Hun læser både for sin fornøjelses skyld og for at forstå andre. Det er andre, der måske undrer sig. Ordet »kun« gør påstanden om afslapning for snæver.'],
+ [2,'Whose experience?','Læg mærke til, hvornår hun taler om kollegerne, og hvornår hun taler om sig selv.','Træningen giver kollegerne energi til at lytte til medarbejderne. Bekymringen om familien gælder hende selv, hvis hun skulle træne så tidligt.'],
+ [3,'Contrast','Sammenlign de to bogtyper. Hvilken slags beskrivelse sætter hun pris på?','I romanerne møder hun mennesker med hver deres erfaringer. De konkrete råd hører derimod til i fagbøgerne. Hun siger ikke, at romanerne er hurtigere at læse.'],
+ [4,'Cause and effect','Læs videre efter hullet. Hvad skal være forklaret, før »derfor« giver mening?','Først nævnes et handicap. Definitionen i C forklarer, hvordan det kan begrænse en person. Så giver den mulige konsekvens for arbejdet mening.'],
+ [4,'What does “det” refer to?','Hvad henviser det første »det« efter hullet til?','Efter hullet får en ordning et navn. A beskriver ordningen ved at forklare, at arbejdsgiveren får økonomisk støtte. Et tal om beskæftigelse ville ikke forklare navnet.'],
+ [4,'Comparing groups','Find den gruppe, der allerede er beskrevet, og den gruppe, der mangler.','Før hullet står tallet for gruppen uden handicap. I F sammenlignes den med gruppen med handicap over samme tidsrum. Så kan forfatteren vurdere resultatet.'],
+ [5,'Across a page break','Læs slutningen af side 4. Hvem er de 18 på næste side?','De studerende er bekymrede for fremtiden. G introducerer de interviewede, så tallet 15 ud af 18 bagefter kan vise forskellen mellem frygt og erfaring.'],
+ [5,'Building an argument','Find forslaget lige før hullet. Hvilket konkret problem skal det løse?','Et kursus i jobsøgning kan lære deltagerne at sætte ord på deres kompetencer. D forklarer behovet for kurset. Næste sætning tilføjer et andet forslag.'],
+ [6,'Meaning in context','Hvad har de høje udgifter og behovet for mere energi til fælles?','Begge dele gør omstillingen sværere. »Udfordring« kan dække begge problemer. En fordel ville være noget positivt.'],
+ [6,'Consequence','Er næste sætning et eksempel, en modsætning eller en følge?','Satsningen på vindenergi forklarer, hvorfor der er kommet flere møller. »Derfor« viser følgen. Efter dette forfelt kommer det bøjede udsagnsord.'],
+ [6,'Explanation','Læg mærke til, hvilken sætning der forklarer den anden.','Modstanden nævnes først. Synet og lyden af møllerne forklarer den bagefter. »Nemlig« indleder den forklaring, mens »dermed« ville pege på en følge.'],
+ [6,'A drawback','Hvad bliver dyrere ved den nye løsning?','Placeringen på havet løser ét problem, men skaber et nyt. »Problematikken« peger på udgiften. En forudsætning ville være et krav, der skulle opfyldes først.'],
+ [6,'Cause or result?','Hvad kommer først, placeringen eller ændringen i huspriserne?','Møllernes placering er den mulige årsag. Faldende huspriser er det resultat, borgerne frygter. Derfor passer »følgen af«.'],
+ [6,'Time and process','Læs videre og afgør, om processen tager mere eller mindre tid.','En klage kan gøre sagsbehandlingen længere. »Forlænge« passer til en forsinkelse. »Forkorte« ville betyde det modsatte.'],
+ [6,'Fixed preposition','Hvilken holdning kan få et projekt til at gå i stå? Tjek også forholdsordet.','Det er protesterne, der kan forsinke projektet. Man siger »modstand mod« noget, men »opbakning til« noget, man støtter.'],
+ [6,'Evidence','Hvilket resultat af undersøgelsen kan få virksomhederne til at droppe planen?','Hvis man kan påvise en risiko for skade, kan projektet blive opgivet. »Bekræfte« støtter mistanken. De andre muligheder taler imod den.']
+]
+const bookPart=i=>i<3?'2A':i<8?'2B':'3'
+const bookPage=i=>i<3?2:i<8?3:4
+const bookLetters=i=>letters.slice(0,i<3?3:i<8?7:4)
+const bookSlot=timed=>timed?'pd3Book23Timed':'pd3Book23Practice'
+const bookItem=i=>'PD3 · Summer 2023 · '+qno(3,i)
+function bookLinks(i,review=false){
+ const page=bookPage(i),text=review?bookNotes[i][0]:[2,4,6][page-2]
+ const textLabel=!review&&page<4?'Text · pp. '+text+'–'+(text+1):'Text · p. '+text
+ return `<div class=rdSources>${link(files[3]+'#page='+page,'Questions · p. '+page+' ↗')}${link(files[10]+'#page='+text,textLabel+' ↗')}</div>`
+}
+function bookExplanation(i){
+ return `<div class=rdExplain><b>${bookNotes[i][1]}</b><p lang=da>${bookNotes[i][3]}</p><small>Original Danskdag explanation</small></div>`
+}
+function bookPrompt(i,l,review=false){
+ return bookItem(i)+' · '+bookNotes[i][1]+'\n'+bookNotes[i][2]+(l?'\nMy choice: '+l:'')+(review?'\nKey: '+exams[3][3][i]+'\n'+bookNotes[i][3]:'')
+}
+function bookResultRow(sheet,i){
+ const choice=sheet.s.picks[i],answer=sheet.s.key[i]
+ return `<details class=details><summary>${qno(3,i)} · ${bookNotes[i][1]}${sheet.s.solved.includes(i)?'<span class=sheetSolved> · Solved in practice</span>':''}</summary>
+ <p>${choice==='-'?'Left unanswered':'You chose '+choice} · <strong>Correct answer ${answer}</strong></p>${bookExplanation(i)}${bookLinks(i,true)}<div data-postreview=${i}></div></details>`
+}
+function readingRoute(part){
+ if(part==='first'||part==='first-test'){
+  const timed=part==='first-test'
+  if(!timed||db.draft.archive0test||db.draft.archive0?.end&&!db.draft.archive0.finished)return paper(0,timed)
+ }
+ if(part==='practice'||part==='timed'){
+  const timed=part==='timed'
+  if(!timed||db.draft[bookSlot(true)])return openBook(timed)
+ }
+ return readingHub()
+}
+function readingScreen(part,html){
+ clearInterval(timer);dialog.close();profile();daily=false;r=id=reviewKey=null;view='exams'
+ address('reading'+(part?'/'+part:''));nav()
+ main.innerHTML='<div class="page rdPage">'+html+'</div>'
+ scrollTo(0,0);main.querySelector('h1')?.focus({preventScroll:true});companion?.update()
+}
+function bookDeadline(end){
+ return end<=Date.now()?'Time up':'Ends at '+new Date(end).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})
+}
+function readingHub(){
+ function card(first){
+  const name=first?'Reading 1':'Reading 2',minutes=first?archive[0][2]:exams[3][2]
+  const attempt=db.draft.archive0
+  const p=first?(attempt?.end&&!attempt.finished?null:attempt):db.draft[bookSlot(false)]
+  const t=first?(db.draft.archive0test||(attempt?.end&&!attempt.finished?attempt:null)):db.draft[bookSlot(true)]
+  const pdf=first?paperUrl(archive[0][3]):files[3],text=first?paperUrl(archive[0][4]):files[10]
+  const status=(s,label)=>!s||s.finished?'':`<p class=rdStatus>${label} · ${Object.values(s.answers).filter(v=>v.trim()).length} of ${first?15:16} answered${s.end?' · '+bookDeadline(s.end):''}</p>`
+  const last=first?-1:db.history.findIndex(h=>h.booklet&&readSheet(h))
+  return `<section class="panel body rdPaper"><div class="row wrap between"><h2>${name}</h2><span class=rdBadge>${minutes} min</span></div>
+   ${first?'<p>Part 1 · Scan the text collection and type 15 short answers in Danish. Compare other valid wording with the key after submission.</p>':
+   `<p>Use both PDFs for all 16 answers. Checking individual answers marks your result as guided practice. The timed test covers all three sections.</p>
+   <div class=rdParts>${[['2A','Interpret an interview','3 × 2'],['2B','Match paragraphs','5 × 2'],['3','Fill gaps in context','8 × 1']].map(([n,title,weight])=>`<div><b>${n}</b><span>${title}</span><small>${weight} pts</small></div>`).join('')}</div>`}
+   <div class=rdSources>${link(pdf+'#page=2','Questions ↗')}${link(text,'Reading text ↗')}</div>
+   ${status(p,'Practice')}${status(t,'Timed')}
+   <div class=rdActions>${btn(p?.finished?'Review practice':p?'Resume practice':'Practice',first?'paper(0)':'openBook(false)','primary','data-rd-practice')}
+   ${btn(t?.finished?'Review test':t?(t.end<=Date.now()?'See timed result':'Resume test'):'Timed · '+minutes+' min',first?'sheetMode(0,true)':'beginBook()','soft','data-rd-timed')}</div>
+   ${last>=0?btn('Last booklet result · '+esc(db.history[last].msg.split(' · ').at(-1)),'showSheet('+last+')','link compact'):''}</section>`
+ }
+ readingScreen('',`<div class="row wrap between"><div class=eyebrow>PD3 · B2 · Summer 2023</div>${btn('Exam room',"route('exams')",'soft compact')}</div>
+ <h1 tabindex=-1>PD3 reading</h1><p>Open the official questions and text in separate tabs. Enter your answers here. Practice is untimed. Tests hide help and the clock keeps running when you leave.</p>
+ ${card(true)}${card(false)}
+ <section class="panel body rdPaper"><div class=eyebrow>Original Danskdag practice</div><h2>Adapted extracts</h2><p>Short versions of 2A, 2B and 3 with instant feedback. These use the same answer positions as the booklet. Try the booklet first for a fresh test.</p>${btn('Open adapted extracts','exam(7)')}</section>
+ <p class=small>Drafts stay in this browser. Scores are practice feedback only. ${link(files[13],'Official PD3 format and materials ↗')}</p>`)
+}
+function beginBook(){
+ if(!db.draft[bookSlot(true)]&&!confirm('Start the 65-minute test now? Your practice answers stay separate. The timer continues if you leave.'))return
+ openBook(true)
+}
+function readingResume(){
+ const entries=[['Reading 1',db.draft.archive0test||db.draft.archive0,'paper(0,true)'],['Reading 2',db.draft[bookSlot(true)],'openBook(true)']]
+ return entries.filter(([,state])=>state?.end&&!state.finished).map(([name,state,go])=>{
+  const left=Math.ceil((state.end-Date.now())/60000)
+  return '<section class="row wrap between rdResume"><b>PD3 · '+name+' · '+bookDeadline(state.end)+'</b>'+btn(left>0?'Resume timed reading':'See timed result',go,'soft compact')+'</section>'
+ }).join('')
+}
+function planReading(){
+ const test=db.draft[bookSlot(true)],practice=db.draft[bookSlot(false)]
+ if(test)return planActivity('PD3 · Reading 2','Return to the same timed booklet. The clock keeps running.',test.end<=Date.now()?'See timed result':'Resume test','openBook(true)')
+ if(db.draft.archive0test?.end&&!db.draft.archive0test.finished)return planPaper([0])
+ if(practice)return planActivity('PD3 · Reading 2',Object.keys(practice.answers).length+' of 16 answered in your booklet.','Resume practice','openBook(false)')
+ if(db.draft.archive0?.finished&&!paperMisses(0,db.draft.archive0).length)return planActivity('PD3 · Reading 2','Try the full texts for 2A, 2B and 3.','Open booklets','readingHub()')
+ return planPaper([0])
+}
+
+// Enhance the existing Part 1 inputs in place so changing view keeps both the
+// answer and the associated tutor. The text collection is for scanning.
+function firstControls(state,persist){
+ const fields=Array.from(document.querySelectorAll('[data-q]'))
+ if(!fields.length)return
+ const grid=main.querySelector('.sheetGrid'),bar=main.querySelector('.sheetBar')
+ const idx=()=>state.at||0
+ if(!Number.isInteger(state.at)||!fields[state.at])state.at=0
+ const single=()=>state.single!==false
+ bar.insertAdjacentHTML('afterend',`<div id=rdFirst><div class="row wrap between rdStep">
+  <label>Question <select id=firstJump></select></label>${btn('All answers','','soft compact','id=firstView')}</div>
+  <div class=rdSources>${link(paperUrl(archive[0][3])+'#page=2','Questions · p. 2 ↗')}${link(paperUrl(archive[0][4]),'Text collection ↗')}</div></div>`)
+ grid.insertAdjacentHTML('afterend',`<div class=rdActions id=firstSteps>${btn('Previous','','soft','id=firstPrev')}${btn('Next','','primary','id=firstNext')}</div>`)
+ const jump=$('#firstJump'),viewBtn=$('#firstView'),next=$('#firstNext'),prev=$('#firstPrev')
+ function options(){
+  jump.innerHTML=fields.map((f,i)=>`<option value=${i} ${idx()===i?'selected':''}>${i+1} · ${f.value.trim()?'Filled':'Blank'}</option>`).join('')
+ }
+ function draw(focus=false){
+  options()
+  const at=idx(),p=at<7?2:3
+  const source=$('#rdFirst a')
+  source.href=paperUrl(archive[0][3])+'#page='+p;source.textContent='Questions · p. '+p+' ↗'
+  grid.classList.toggle('rdSingle',single())
+  fields.forEach((f,i)=>f.closest('.sheetItem').hidden=single()&&i!==at)
+  viewBtn.textContent=single()?'All answers':'One at a time'
+  prev.disabled=at===0
+  next.textContent=at===fields.length-1?'Review answers':'Next'
+  $('#firstSteps').hidden=!single()
+  if(focus){fields[at].focus({preventScroll:true});fields[at].scrollIntoView({block:'nearest'})}
+ }
+ function move(i,focus=true){
+  if(!fields[i]||state.finished)return
+  state.at=i;persist();draw(focus)
+ }
+ function advanceField(){
+  if(idx()<fields.length-1)move(idx()+1)
+  else{state.single=false;move(0)}
+ }
+ jump.onchange=()=>move(Number(jump.value))
+ viewBtn.onclick=()=>{state.single=!single();move(idx(),single())}
+ prev.onclick=()=>move(idx()-1)
+ next.onclick=advanceField
+ fields.forEach((f,i)=>{
+  f.addEventListener('focus',()=>{if(idx()!==i)move(i,false)})
+  f.addEventListener('input',options)
+  f.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&!e.repeat){e.preventDefault();advanceField()}})
+ })
+ draw()
+}
+
+// An in-progress booklet stays in the current profile's private drafts.
+// A retry has a transient queue and never writes to the original sheet.
+function openBook(timed=false,round=null){
+ const slot=bookSlot(timed),owner=db
+ const queue=round?round.queue:bookNotes.map((_,i)=>i)
+ const state=round?{at:0,answers:{}}:db.draft[slot]??={answers:{},at:0,...(timed?{end:Date.now()+exams[3][2]*60000}:{})}
+ const picks=state.answers
+ if(!Number.isInteger(state.at)||state.at<0||state.at>=queue.length)state.at=0
+ const current=()=>queue[state.at]
+ const deadline=timed?state.end:0
+ let closed=false,locked=false,explained=false
+ const path=round?'':timed?'timed':'practice'
+ readingScreen(path,`<div id=rdSession class="panel body rdPaper">
+  <div class="row wrap between rdTop">${timed?'<span class=simLabel>Test · Help off</span>':'<span class=rdBadge>'+(round?round.label:'Booklet practice')+'</span>'}
+  ${btn(round?'Back to result':'Save & exit','','soft compact','id=rdExit')}</div>
+  <div class="row wrap between rdProgress"><b id=rdCount></b>${timed?'<strong class=rdTime id=rdClock role=timer></strong>':'<span class=small>Summer 2023</span>'}</div>
+  <div id=rdMeter></div><div id=rdItem></div>
+  </div>`)
+ const root=$('#rdSession')
+ const active=()=>!closed&&db===owner&&$('#rdSession')===root&&(round||db.draft[slot]===state)
+ const persist=()=>{if(!round)localStorage.setItem(localKey,JSON.stringify(db))}
+ function submit(expired=false){
+  if(!active())return
+  const gap=queue.filter(i=>!picks[i]).length
+  if(!expired&&!confirm((gap?gap+' unanswered. ':'All 16 answered. ')+'Submit Reading 2 and view your feedback?'))return tick()
+  if(!active())return
+  closed=true;clearInterval(timer)
+  expired=!!(timed&&Date.now()>=deadline)
+  const {miss}=score(7,picks)
+  const points=24-miss.reduce((sum,i)=>sum+(i<8?2:1),0)
+  const h={id:7,booklet:true,date:new Date().toLocaleDateString(),msg:'Full booklet · '+(expired?'Time up':timed?'Timed':state.guided?'Guided practice':'Practice')+' · '+points+' / 24 points',miss:miss.map(i=>qno(3,i))}
+  for(const i of queue)if(picks[i]){
+   const ok=picks[i]===exams[3][3][i]
+   if(ok)markSheetSolved(3,i,true)
+   livMark('book:'+i,ok)
+  }
+  eventDay('pd3book:2023')
+  saveSheet(h,picks);db.history.unshift(h);delete db.draft[slot];save()
+  address('reading');showSheet(0)
+ }
+ function tick(){
+  if(!active())return false
+  if(!timed)return true
+  const left=Math.ceil((deadline-Date.now())/1000)
+  if(left<=0){submit(true);return false}
+  $('#rdClock').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0')+' left'
+  return true
+ }
+ function finishRound(){
+  if(!active())return
+  closed=true
+  showSheet(round.index,'','This round · '+round.correct+' correct · '+(round.checked-round.correct)+' wrong · '+(queue.length-round.checked)+' left unchecked')
+ }
+ function go(to){
+  if(!tick())return
+  if(to===queue.length)return round?finishRound():submit()
+  if(!Number.isInteger(to)||to<0||to>=queue.length)return
+  state.at=to;locked=explained=false;persist();draw()
+ }
+ function firstEmpty(){
+  for(let n=1;n<=queue.length;n++){
+   const j=(state.at+n)%queue.length
+   if(!picks[queue[j]])return j
+  }
+  return -1
+ }
+ function refresh(){
+  const i=current(),done=round?round.checked:Object.keys(picks).length
+  $('#rdCount').textContent=done+' / '+queue.length+(round?' checked':' answered')
+  $('#rdMeter').innerHTML=meter(done,queue.length)
+  root.querySelectorAll('[data-letter]').forEach(el=>{
+   const l=el.dataset.letter,selected=picks[i]===l
+   el.setAttribute('aria-pressed',String(selected))
+   el.disabled=locked
+   el.classList.toggle('rdPicked',selected)
+   const used=otherGap(l)
+   const note=used==null?'':'Used in '+qno(3,used)
+   el.querySelector('small').textContent=note
+   el.setAttribute('aria-label',l+(note?', '+note:''))
+  })
+  $('#rdClear').disabled=locked||!picks[i]
+  if(round){
+   $('#rdCheck').disabled=locked||!picks[i]
+   $('#rdNext').textContent=locked?(state.at+1===queue.length?'Finish round':'Next'):'Skip'
+  }else{
+   if(!timed)$('#rdPeek').disabled=!picks[i]||explained
+   const target=firstEmpty()
+   $('#rdBlank').disabled=target<0||target===state.at
+   $('#rdJump').innerHTML=queue.map((v,j)=>`<option value="${j}" ${j===state.at?'selected':''}>${qno(3,v)} · ${picks[v]||'Blank'}</option>`).join('')
+  }
+ }
+ function otherGap(l){
+  if(round||bookPart(current())!=='2B')return
+  return queue.find(i=>i!==current()&&bookPart(i)==='2B'&&picks[i]===l)
+ }
+ function choose(l){
+  if(locked||!tick())return
+  const i=current()
+  if(l&&(!bookLetters(i).includes(l)||l===picks[i]))return
+  const other=otherGap(l)
+  if(other!=null){
+   if(!confirm('Move '+l+' from '+qno(3,other)+' to '+qno(3,i)+'? This will leave '+qno(3,other)+' blank.')||!tick())return
+   delete picks[other]
+  }
+  explained=false
+  if(l)picks[i]=l;else delete picks[i]
+  persist();refresh()
+  $('#rdNotice').textContent=(l?'Saved '+l:'Answer cleared')+(other==null?'':' · '+qno(3,other)+' now blank')
+ }
+ // In untimed practice, checking reveals the answer. A later edit is
+ // allowed but the result keeps its guided-practice label.
+ function showFeedback(i){
+  const key=exams[3][3][i]
+  $('#rdNotice').innerHTML='<b>'+(picks[i]===key?'Correct · '+key:'Correct answer · '+key)+'</b>'+bookExplanation(i)
+  $('#rdNotice').scrollIntoView({block:'nearest'})
+ }
+ function peek(){
+  const i=current()
+  if(!active()||timed||round||!picks[i]||explained)return
+  state.guided=explained=true;persist();refresh()
+  $('#rdNext').focus({preventScroll:true});showFeedback(i)
+ }
+ function checkRetry(){
+  const i=current()
+  if(locked||!active()||!picks[i])return
+  locked=true;round.checked++
+  const key=exams[3][3][i],ok=picks[i]===key
+  if(ok){round.correct++;markSheetSolved(3,i,true)}
+  livMark('book:'+i,ok);eventDay('pd3book:2023');save()
+  refresh()
+  $('#rdNext').focus({preventScroll:true});showFeedback(i)
+ }
+ function draw(){
+  const i=current(),part=bookPart(i),last=state.at===queue.length-1
+  const label=part==='2A'?'Choose one answer':part==='2B'?'Find the missing paragraph':'Choose the missing word or phrase'
+  $('#rdItem').innerHTML=`<div class="row between wrap rdStep"><h1 id=rdTitle tabindex=-1>PD3 · ${qno(3,i)}</h1>
+   ${round?'<span class=small>'+(state.at+1)+' of '+queue.length+'</span>':'<label>Jump <select id=rdJump></select></label>'}</div>
+   ${bookLinks(i)}
+   <p id=rdTask>${label} from the PDFs.${part==='2B'&&!round?' Use each letter at most once.':''}</p>
+   <div class=rdLetters role=group aria-labelledby="rdTitle rdTask">${Array.from(bookLetters(i),l=>`<button data-letter=${l} aria-pressed=false>${l}<small></small></button>`).join('')}</div>
+   <div class="row wrap between rdClearRow"><span class=small>${i<8?'2 points':'1 point'}</span>${btn('Clear answer','','link compact','id=rdClear')}</div>
+   ${!timed&&!round?btn('Check answer','','primary','id=rdPeek aria-controls=rdNotice'):''}
+   <div role=status id=rdNotice></div>
+   <div class=rdActions>${round?btn('Check answer','','primary','id=rdCheck'):btn('Previous','','soft','id=rdPrev '+(state.at?'':'disabled'))}
+    ${btn(last&&!round?'Submit answers':'Next','',timed||last&&!round?'primary':'soft','id=rdNext')}</div>
+   ${round?'':`<div class=rdActions>${btn('Next blank','','link compact','id=rdBlank')}${last?'':btn('Submit early','','link compact','id=rdSubmit')}</div>`}
+   ${timed?'':`<div id=rdHelp><details><summary>Hint in Danish</summary><p lang=da>${bookNotes[i][2]}</p><small>Original Danskdag hint</small></details></div>`}`
+  root.querySelectorAll('[data-letter]').forEach(el=>el.onclick=()=>choose(el.dataset.letter))
+  $('#rdClear').onclick=()=>choose('')
+  $('#rdNext').onclick=()=>go(state.at+1)
+  if(round)$('#rdCheck').onclick=checkRetry
+  else{
+   $('#rdPrev').onclick=()=>go(state.at-1)
+   $('#rdBlank').onclick=()=>go(firstEmpty())
+   $('#rdJump').onchange=e=>go(Number(e.target.value))
+   if(!last)$('#rdSubmit').onclick=()=>submit()
+  }
+  if(!timed&&!round)$('#rdPeek').onclick=peek
+  if(!timed)addAI($('#rdHelp'),()=>bookPrompt(i,picks[i],locked||explained),bookItem(i))
+  refresh();scrollTo(0,0);$('#rdTitle').focus({preventScroll:true})
+ }
+ root.onkeydown=e=>{
+  if(e.ctrlKey||e.altKey||e.metaKey||e.isComposing||e.repeat||dialog.open||!e.target.matches('#rdTitle,[data-letter]'))return
+  const l=e.key.toUpperCase()
+  if(l.length===1&&bookLetters(current()).includes(l)){e.preventDefault();choose(l)}
+ }
+ $('#rdExit').onclick=()=>{if(!tick())return;if(round)return finishRound();readingHub()}
+ persist()
+ if(!tick())return
+ draw()
+ if(timed)timer=setInterval(tick,500)
+}
+
 // Questions with only A and B in the official PDF, by paper. Every other civic question has A, B and C.
 // The form, retry practice, restored drafts and scoring all read the letters from paperLetters.
 const paperTwoChoices={
@@ -2962,7 +3368,7 @@ function paperRetry(n,testing=false){
  show()
 }
 function paperList(){
-guidePage(4,`<div class="panel body focusBox"><h2>Official papers · interactive answers</h2><p>PD3 · Summer 2023 includes 15 Danish explanations with page links after submission. Open <strong>Why?</strong> to see how to find each answer.</p><p>Open the authority’s original PDF beside the answer sheet. After submission, choose Review practice or Review simulation to retry missed and blank answers without changing your score. Practice includes Ask AI. Test simulation starts the clock immediately and hides help until submission. Answers stay on this device. Only summary scores can sync.</p>${btn('Citizenship &amp; residence with Liv','livCivics()')} ${btn('Adapted exams in Danskdag',"route('exams')")}</div>${archive.map(([name,date,min,,,__,ans],i)=>{
+guidePage(4,`<div class="panel body focusBox"><h2>Official papers · interactive answers</h2><p>PD3 · Summer 2023 includes 15 Danish explanations with page links after submission. Open <strong>Why?</strong> to see how to find each answer.</p><p>Open the authority’s original PDF beside the answer sheet. After submission, choose Review practice or Review simulation to retry missed and blank answers without changing your score. Practice includes Ask AI. Test simulation starts the clock immediately and hides help until submission. Answers stay on this device. Only summary scores can sync.</p>${btn('PD3 · Both reading booklets','readingHub()','primary')} ${btn('Citizenship &amp; residence with Liv','livCivics()')} ${btn('Adapted exams in Danskdag',"route('exams')")}</div>${archive.map(([name,date,min,,,__,ans],i)=>{
 let state=db.draft['archive'+i],test=db.draft['archive'+i+'test']||(state?.end&&!state.finished?state:null),result=db.paperScores?.[i];if(test===state)state=null
 return `<div class="panel body row between wrap"><div><div class=eyebrow>${date} · ${min} min</div><h2>${name}</h2><small>${ans.length} questions ${result?'· Last score '+result.total+'/'+ans.length+(paperIsCitizenship(i)?' · Values '+result.values+'/5':''):''}</small></div>${btn(state?.finished?'Review practice':state?'Resume practice':'Practice','paper('+i+')','primary')}${btn(test?.finished?'Review simulation':test?'Resume simulation':paperIsCitizenship(i)?'Full exam simulation':'Test simulation','sheetMode('+i+',true)')}</div>`}).join('')}`)
 }
@@ -2982,13 +3388,13 @@ if(db.draft[base]?.end&&!db.draft[base].finished){db.draft[base+'test']??=db.dra
 
 let [name,date,minutes,booklet,reading,key,answers]=archive[n],keyName=base+(testing?'test':''),state=db.draft[keyName]??={answers:{}},a=state.answers,recheck=recheckPaper(n,state),finished=!!state.finished,result=gradePaper(n,a)
 let num=j=>j+1+(n===2?12:0)
-guidePage(4,`<section class="panel body">${finished?'':modePicker('sheetMode('+n+',true)',minutes,testing,paperIsCitizenship(n)?'Full exam simulation':'Test simulation')}<div class=eyebrow>${date} · ${minutes} minutes</div><h2>${name}</h2><p>Read the official questions in a new tab and answer here. ${n>=3?'Each question shows the letters printed in the paper. Answer as of the original date.':'Use short answers or the indicated letters. Compare any unmatched wording with the official key.'}</p>
-<div class="row wrap">${link(paperUrl(booklet),'Questions ↗')}${reading?link(paperUrl(reading),'Reading booklet ↗'):''}${finished?link(paperUrl(key),'Official key ↗'):''}</div>
+guidePage(4,`<section class="panel body">${finished?'':modePicker('sheetMode('+n+',true)',minutes,testing,paperIsCitizenship(n)?'Full exam simulation':'Test simulation')}<div class=eyebrow>${date} · ${minutes} minutes</div>${n===0?'':'<h2>'+name+'</h2>'}<p>${n===0?'Use both official PDFs. Press Enter to advance.':'Read the official questions in a new tab and answer here.'} ${n>=3?'Each question shows the letters printed in the paper. Answer as of the original date.':'Use short answers or the indicated letters. Compare any unmatched wording with the official key.'}</p>
+${n===0&&!finished?'':'<div class="row wrap">'+link(paperUrl(booklet),'Questions ↗')+(reading?link(paperUrl(reading),'Reading booklet ↗'):'')+(finished?link(paperUrl(key),'Official key ↗'):'')+'</div>'}
 ${finished?`<div class=reading><h2>${result.total} / ${answers.length} ${result.passed==null?'matched':result.passed?'· Practice pass':'· Keep practising'}</h2>${paperIsCitizenship(n)?'Values '+result.values+'/5 · Need 36 overall and 4 values.':n>=3?'Target 20/25.':'Matches use the current answer list. Other wording may be valid. Saved scores do not change on review.'}<p>${state.expired?'Timer ended. ':''}Review the answers below. ${result.total<answers.length&&!paperMisses(n,state).length?'All missed answers matched in retry practice.':''}</p>${retryButton(n,testing,state)} ${btn('New attempt','newPaper('+n+','+testing+')','soft')} ${btn('All papers','paperList()')}</div>`:`<div class="sheetBar row between wrap"><b id=sheetCount></b>${testing?'<b id=sheetClock></b>':''}</div>`}
 ${recheck.length?`<div class="note bad" id=sheetRecheck role=status><b>Choose again · Question ${recheck.map(num).join(', ')}</b><p>Your saved draft had C here, but the paper offers only A and B. Your other answers are unchanged.</p></div>`:''}
 <div class="sheetGrid ${n===mayResidence?'maySheet ':''}${n<3?'longAnswer':''}">${answers.map((answer,j)=>`<div class=sheetItem><label>${num(j)}. ${finished?(result.ok[j]?'✓':'×'):''}${n<3?`<input type=text lang=da maxlength=180 autocomplete=off spellcheck=false aria-label="Answer ${num(j)}" data-q=${j} value="${esc(a[j]||'')}" placeholder="${n===1&&j>=6||n===2&&j>=8?'Letter':'Kort svar'}" ${finished?'disabled':''}>`:`<select data-q=${j} aria-label="Answer ${num(j)}" ${finished?'disabled':''}><option value="">–</option>${[...new Set([...paperLetters(n,j),...(finished&&a[j]?[a[j]]:[])])].map(l=>'<option '+(a[j]===l?'selected':'')+'>'+l+'</option>').join('')}</select>`}</label>${finished&&!result.ok[j]?'<small>Key · '+answer.split('|').slice(0,3).join(' / ')+'</small>':''}${finished&&n===0?readingNote(j):''}</div>`).join('')}</div>
 ${finished&&n===mayResidence?mayReview(result):''}
-${finished?'':btn('Check answers','', 'primary gap','id=gradeSheet')} ${btn('Back to papers','paperList()','soft gap')}</section>`)
+${finished?'':btn('Check answers','', 'primary gap','id=gradeSheet')} ${btn('Back to papers','paperList()','soft gap')}</section>`,n===0?(testing?'first-test':'first'):'')
 function persist(){localStorage.setItem(localKey,JSON.stringify(db))}
 function count(){let c=Object.values(a).filter(s=>s.trim()).length;$('#sheetCount').textContent=c+' / '+answers.length+' answered';return c}
 function end(expired){if(state.finished)return;state.finished=true;state.expired=expired;let {total,values,ok}=gradePaper(n,a);ok.forEach((v,j)=>{if(a[j]?.trim())livMark('paper:'+n+':'+j,v)});db.paperScores??={};db.paperScores[n]={total,values};eventDay('archive:'+n);save();paper(n,testing)}
@@ -3006,6 +3412,7 @@ persist();count()
 document.querySelectorAll('[data-q]').forEach(x=>x.oninput=()=>{if(state.end&&Date.now()>=state.end)return end(true);a[x.dataset.q]=x.value;if(x.value&&state.recheck?.includes(+x.dataset.q)){state.recheck=state.recheck.filter(j=>j!==+x.dataset.q);if(!state.recheck.length){delete state.recheck;$('#sheetRecheck')?.remove()}}persist();count()})
 $('#gradeSheet').onclick=()=>{if(state.end&&Date.now()>=state.end)return end(true);let gap=answers.length-count();if(!gap||confirm(gap+' unanswered. Submit this attempt?'))end(false)}
 function start(){if(!state.end)state.end=Date.now()+minutes*60000;persist();$('#sheetClock').disabled=true;timer=setInterval(tick,500);tick()}
+if(n===0)firstControls(state,persist)
 if(testing)start()
 }
 function newPaper(n,testing){if(confirm('Replace the saved answers for this paper? Your latest score stays until you submit again.')){delete db.draft['archive'+n+(testing?'test':'')];paper(n,testing)}}
@@ -3614,7 +4021,7 @@ function openStudyLink(){
   quest:()=>questOpen(questPlaces.indexOf(number)),
   words:()=>wordsOpen(),vocabulary:vocabHome,
   exams:()=>route('exams'),review:()=>route('review'),progress:()=>route('progress'),
-  attempts:attemptHistory,coach:()=>livOpen(),civics:livCivics,practice:focusHub,forms:formHub,daily:dailyStart,
+  attempts:attemptHistory,reading:()=>readingRoute(number),coach:()=>livOpen(),civics:livCivics,practice:focusHub,forms:formHub,daily:dailyStart,
   resources:()=>faq(),topics:themes,residence,citizenship:nationality,papers:paperList,oral:()=>rehearsal(),
   dates:()=>examPlanner(),'dates-pd3':()=>examPlanner('pd3'),'dates-pd2':()=>examPlanner('pd2'),'dates-residence':()=>examPlanner('residence'),'dates-citizenship':()=>examPlanner('citizenship')
  }
@@ -3656,7 +4063,7 @@ if(v==='practice')return courses()
 if(v==='play')return playOpen()
 clearInterval(timer);view=v;r=id=reviewKey=null;nav();scrollTo(0,0);address(v)
 let html=''
-if(v==='exams')html=`${guideShortcuts()}<h1>Exam room</h1><p>Choose an adapted paper. Timed attempts reveal solutions after submission.</p>${plannerLink()}${focusIntro()}<div class="panel body"><h2>Indfødsretsprøven</h2><p>Pass with 36 of 45, including 4 of the 5 values questions. Answer as of the date of the exam.</p>${[10,9].map(trail).join('')}</div><div class="panel body"><h2>PD3 & residence</h2>${[7,8].map(trail).join('')}<p class=small>The residence test is separate from citizenship. PD3 here covers reading sections 2A, 2B and 3. Open the writing studio below for an email and essay.</p></div><div class="panel body"><h2>PD3 · Writing</h2><p>Summer 2022 and 2023 · Practise an email and one essay per paper. Choose the year in the studio.</p>${btn('Open writing studio','play(5)','primary')}${writingShortcut()}</div><div class="panel body"><h2>Official resources</h2><p>${link(files[12],'Citizenship syllabus')} · ${link(files[13],'PD3 requirements')} · ${link('https://uim.dk/arbejdsomraader/statsborgerskab/udenlandske-statsborgere/betingelser/danskkundskaber','Language rules and PD2 exceptions')}</p>Practice scores are for study only. Check current eligibility separately.</div>`
+if(v==='exams')html=`${guideShortcuts()}<h1>Exam room</h1><p>Choose an adapted paper. Timed attempts reveal solutions after submission.</p>${plannerLink()}${focusIntro()}<div class="panel body"><h2>Indfødsretsprøven</h2><p>Pass with 36 of 45, including 4 of the 5 values questions. Answer as of the date of the exam.</p>${[10,9].map(trail).join('')}</div><div class="panel body"><h2>PD3 · Reading</h2><p>Use the summer 2023 booklets with two interactive answer sheets, or work on shorter extracts.</p>${btn('Official booklets · 25 + 65 min','readingHub()','primary')}${trail(7)}</div><div class="panel body"><h2>Residence</h2>${trail(8)}<p class=small>The residence test is separate from citizenship.</p></div><div class="panel body"><h2>PD3 · Writing</h2><p>Summer 2022 and 2023 · Practise an email and one essay per paper. Choose the year in the studio.</p>${btn('Open writing studio','play(5)','primary')}${writingShortcut()}</div><div class="panel body"><h2>Official resources</h2><p>${link(files[12],'Citizenship syllabus')} · ${link(files[13],'PD3 requirements')} · ${link('https://uim.dk/arbejdsomraader/statsborgerskab/udenlandske-statsborgere/betingelser/danskkundskaber','Language rules and PD2 exceptions')}</p>Practice scores are for study only. Check current eligibility separately.</div>`
 if(v==='review'){
 // What is ready comes first. "Nothing to review" shows only when it is true of everything.
 const ready=playReview()+writtenReview()+courseReview(),exam=examMistakes()
@@ -3709,6 +4116,7 @@ return [q.text||q.prompt,(q.choices||[]).map((v,i)=>letters[i]+'. '+v).join('\n'
 function exam(n){
 let [g,start,end]=quests[n],practice=db.runs[n],sim=db.runs['test'+n]||(practice?.end?practice:null),drill=isDrill(n),label=runLabel(n)
 dialog.innerHTML=exitBtn+`<div class=eyebrow>${exams[g][1]} · ${end-start} questions${drill?' · Focused practice':''}</div><h2>${names[n]}</h2>
+${g===3?'<p>Short adapted extracts from the summer 2023 set. For the full texts and official tasks, use the booklets.</p>'+btn('PD3 reading · Official booklets','readingHub()','soft compact'):''}
 <button class="modeCard modeDefault" onclick="dialog.close();play(${n})"><strong>${practice&&!practice.end?'Resume practice':'Practice'} →</strong><small>Default · Ask AI, word help and instant feedback</small></button>
 <button class=modeCard onclick="dialog.close();play(${n},true)"><strong>${sim?'Resume '+label.toLowerCase():label} →</strong><small>${drill?'Optional · ':''}${runMinutes(n)} minutes · No AI or hints. Results after submission.</small></button>
 <p class=small>Attempts are saved separately. The ${drill?'drill':'test'} clock keeps running if you leave. Unanswered questions count as incorrect.</p>${drill?wholePaper(g):''}`
@@ -3716,7 +4124,7 @@ dialog.showModal()
 }
 // What a drill is not, and the way to the whole paper.
 function wholePaper(g){
-return g===3?'<p class=small>This is part of the reading paper, not an exam result.</p>'+btn('PD3 reading set · 16 questions','dialog.close();exam(7)','soft compact'):
+return g===3?'<p class=small>This is part of the reading paper, not an exam result.</p>'+btn('Adapted extracts · 16 questions','dialog.close();exam(7)','soft compact'):
 '<p class=small>This is part of a paper, not an exam result. The citizenship exam has 45 questions. Pass with 36, including 4 of the 5 values answers.</p>'+btn('Full paper · 45 questions','dialog.close();exam(10)','soft compact')
 }
 function runFor(n,timed,start,minutes){
@@ -4181,7 +4589,7 @@ if(paperYear)msg='Summer '+paperYear+' · '+msg
 if(r.end&&k<=3)for(let i=a;i<b;i++)if(r.answers[i])track(k,i,r.answers[i])
 let bonus=won&&!db.wins[n]?reward(n):0
 if(won)db.wins[n]=true
-const h={id,date:new Date().toLocaleDateString(),msg:(r.end?runLabel(id):'Practice')+' · '+msg,miss:miss.map(i=>qno(g,i))}
+const h={id,date:new Date().toLocaleDateString(),msg:(k===3?'Adapted extracts · ':'')+(r.end?runLabel(id):'Practice')+' · '+msg,miss:miss.map(i=>qno(g,i))}
 saveSheet(h,r.answers)
 db.history.unshift(h)
 delete db.runs[r.end?'test'+id:id];save()
