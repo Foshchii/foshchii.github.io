@@ -13,7 +13,7 @@ window.danskdagLanguage=(code,options={})=>{
    if(!/\{#?\}/.test(from)){exact.set(from,to);continue}
    const kinds=[],source=from.split(/(\{#?\})/).map(part=>{
     if(part==='{#}'){kinds.push('#');return '(\\d[\\d\\p{L}.,:–-]*?|[A-J])'}
-    if(part==='{}'){kinds.push('');return '((?:(?! · |[.!…] )[^\\n])+?)'}
+    if(part==='{}'){kinds.push('');return '((?!·)(?:(?! · |[.!…] )[^\\n])+?)'}
     return part.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')
    }).join('')
    const pieces=from.split(/\{#?\}/)
@@ -32,7 +32,7 @@ window.danskdagLanguage=(code,options={})=>{
  // A text can come with an arrow or a tick, or hold several parts with a dot between them, or several sentences.
  function core(s){
   if(exact.has(s))return exact.get(s)
-  const m=/^([←↑↓✓✗×＋+•·\s]*)([^]*?)([\s→↗↓↑✓›·]*)$/u.exec(s)
+  const m=/^([←↑↓✓✗×＋+•·\s]*)([^]*?)([\s→↗↓↑✓›·●○]*)$/u.exec(s)
   if(m&&(m[1]||m[3])&&exact.has(m[2]))return m[1]+exact.get(m[2])+m[3]
   let found=whole(s)
   if(found!==undefined)return found

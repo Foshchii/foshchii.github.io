@@ -312,6 +312,16 @@ button:focus-visible,.replySetting select:focus-visible{outline:3px solid var(--
 .nativeChoices span{font-weight:400;font-size:15px;line-height:1.45}
 .modeBar>*,.askNow{overflow-wrap:break-word}
 :lang(uk) .sheetItem .askNow span{display:none}
+@media(max-width:375px){
+ :lang(uk) nav .tab{letter-spacing:-.025em}
+ :lang(uk) .lvPairs .talkChoice{padding-inline:8px;font-size:15px}
+}
+@media(max-width:340px){
+ :lang(uk) nav .tab{font-size:12px}
+ :lang(uk) dialog h2{font-size:24px}
+ :lang(uk) .lvPairs .talkChoice{padding-inline:5px;font-size:13.5px}
+ :lang(uk) .planOptions button{font-size:14px;padding-inline:6px}
+}
 .nativeLost{margin:0;padding:10px 16px;text-align:center;background:var(--soft);color:var(--fg)}
 .replySetting{display:grid;gap:8px;margin:22px 0 8px;padding-top:18px;border-top:1px solid var(--line);font-weight:650}
 .replySetting select{padding:12px 14px;min-height:46px;color:var(--fg);background:var(--faint);border:1px solid var(--line);border-radius:12px;font-size:16px}
@@ -977,7 +987,7 @@ main :is(h1,h2)[tabindex="-1"]:focus{outline:none}
 .lvGoN{grid-column:2}.lvGoW{grid-column:1}.lvGoS{grid-column:2}
 .lvWon{display:grid;place-items:center;width:104px;height:104px;margin:20px auto 4px;border-radius:50%;background:var(--soft)}
 .lvWon svg{width:62px;height:74px}
-.lvPairs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lvPairs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;overflow-wrap:break-word}
 .lvPairs .talkChoice{margin:0;justify-content:center;text-align:center;min-height:72px}
 .lvPairs .talkChoice:disabled{text-decoration:none;background:var(--fog);color:var(--mint);border-color:var(--mint);opacity:1}
 #lvHeard{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
