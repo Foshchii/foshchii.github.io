@@ -3163,7 +3163,7 @@ function wordBuilder(box,{words,bank=words.map((_,n)=>n),order=[],label='Your se
  // Near the top or bottom of the screen the page moves along, until the whole sentence is in view.
  function edge(){
   if(!drag?.ghost)return
-  const r=line.getBoundingClientRect(),bar=document.getElementById('loginBar').offsetHeight,by=drag.py<56+bar&&r.top<8+bar?-8:drag.py>innerHeight-56&&r.bottom>innerHeight-8?8:0
+  const r=line.getBoundingClientRect(),bar=document.getElementById('loginBar').offsetHeight,by=drag.py<Math.max(56,bar+24)&&r.top<8+bar?-8:drag.py>innerHeight-56&&r.bottom>innerHeight-8?8:0
   if(by){const y=scrollY;scrollBy(0,by);if(scrollY!==y)aim()}
   requestAnimationFrame(edge)
  }
