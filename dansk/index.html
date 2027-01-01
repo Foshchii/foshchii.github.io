@@ -2973,7 +2973,7 @@ reply.querySelector('button').focus({preventScroll:true});bring(reply)
 if(q.choices){items.forEach((s,n)=>{let b=document.createElement('button');b.className='answer';b.textContent=s;b.onclick=()=>{if(b.classList.contains('tried'))return;if(normDA(s)!==normDA(q.key))tried(b);check(s)};controls.append(b)})}
 else if(q.tiles){
 controls.innerHTML='<p>Tap or drag the words into order. Tap a placed word to take it out.</p><div id=sentenceWords></div>'+btn('Check sentence','','primary gap','id=sentence disabled')
-wordBuilder($('#sentenceWords'),{words:items,changed:order=>{picked=order;reply.innerHTML='';$('#sentence').disabled=picked.length!==items.length}})
+wordBuilder($('#sentenceWords'),{words:items,changed:order=>{picked=order;reply.innerHTML='';$('#sentence').disabled=picked.length!==items.length;if(!$('#sentence').disabled)bring($('#sentence'))}})
 $('#sentence').onclick=()=>check(picked.map(n=>items[n]).join(' '))
 }else{
 controls.innerHTML='<form><input lang=da autocomplete=off autocapitalize=none spellcheck=false aria-label="Danish answer" required placeholder="Skriv på dansk…">'+btn('Check answer','','primary gap')+'</form>'
@@ -4116,7 +4116,7 @@ let t=$('#talkText');t.oninput=()=>draft=t.value
 input.querySelectorAll('button[type=button]').forEach(b=>b.onclick=()=>{t.setRangeText(b.textContent,t.selectionStart,t.selectionEnd,'end');draft=t.value;t.focus()})
 $('#talkForm').onsubmit=e=>{e.preventDefault();respond(t.value)}
 }else{
-wordBuilder(input,{words:pool,label:'Your reply',changed:order=>{draft=order.map(n=>pool[n]).join(' ');$('#talkCheck').disabled=order.length!==pool.length}})
+wordBuilder(input,{words:pool,label:'Your reply',changed:order=>{draft=order.map(n=>pool[n]).join(' ');$('#talkCheck').disabled=order.length!==pool.length;if(!$('#talkCheck').disabled)bring($('#talkCheck'))}})
 input.querySelector('.wordTools').insertAdjacentHTML('beforeend',btn('Check','','primary','id=talkCheck disabled'))
 $('#talkCheck').onclick=()=>respond(draft)
 }
@@ -4201,6 +4201,7 @@ function playOffer(){
 
 let game=null,gameLoad=null,gameTries=0,playing=false
 const gameHost={
+ bring,
  main,esc,icon,btn,meter,link,shuffle:mixWords,words:wordBuilder,today:dateKey,lessonHead,chapterHead,
  stage:i=>Math.floor(i/18),head:playHead,due:playDue,lessonDone:i=>!!study().done[i],testPassed:h=>study().tests[h]>=5,offer:playOffer,state:playState,xp,save,
  // The header shows XP, so draw it again without leaving the game.

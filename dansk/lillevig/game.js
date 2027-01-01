@@ -145,7 +145,7 @@ function controls(target) {
       onclick="game.act('pick','${i}')"><b aria-hidden="true">${"ABC"[i]}</b>${da(text)}</button>`).join("");
   } else if (x.kind === "tiles") {
     const full = order => { $("#lvCheck").disabled = order.length !== x.answer.length; };
-    host.words(box, { words: x.answer, bank: a.bank, order: v, changed(order) { a.value = order; $("#lvFeedback").innerHTML = ""; full(order); host.save(); } });
+    host.words(box, { words: x.answer, bank: a.bank, order: v, changed(order) { a.value = order; $("#lvFeedback").innerHTML = ""; full(order); host.save(); if (order.length === x.answer.length) host.bring($("#lvCheck")); } });
     full(v);
   } else if (x.kind === "basket") {
     const n = counts(x, v);
