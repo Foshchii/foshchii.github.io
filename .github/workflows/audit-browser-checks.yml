@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: ["do.mjs . phone:lesson", "do.mjs . phone:tests", "do.mjs . phone:quiz", "do.mjs . phone:talk", "do.mjs . phone:forms", "do.mjs . phone:words", "do.mjs . phone:harbour", "do.mjs . phone:papers", "do.mjs . tablet:lesson", "do.mjs . tablet:tests", "do.mjs . tablet:quiz", "do.mjs . tablet:talk", "do.mjs . tablet:forms", "do.mjs . tablet:words", "do.mjs . tablet:harbour", "do.mjs . tablet:papers", "do.mjs . computer:lesson", "do.mjs . computer:tests", "do.mjs . computer:quiz", "do.mjs . computer:talk", "do.mjs . computer:forms", "do.mjs . computer:words", "do.mjs . computer:harbour", "do.mjs . computer:papers", "server.mjs . sync", "server.mjs . login", "server.mjs . invites", "server.mjs . ai"]
+        part: ["after.mjs . small", "after.mjs . stale", "after.mjs old stale", "server.mjs . sync", "server.mjs . login", "server.mjs . invites", "server.mjs . ai", "do.mjs . phone:lesson", "do.mjs . phone:tests", "do.mjs . phone:quiz", "do.mjs . phone:talk", "do.mjs . phone:forms", "do.mjs . phone:words", "do.mjs . tablet:lesson", "do.mjs . tablet:tests", "do.mjs . tablet:quiz", "do.mjs . tablet:talk", "do.mjs . tablet:forms", "do.mjs . tablet:words", "do.mjs . computer:lesson", "do.mjs . computer:tests", "do.mjs . computer:quiz", "do.mjs . computer:talk", "do.mjs . computer:forms", "do.mjs . computer:words"]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

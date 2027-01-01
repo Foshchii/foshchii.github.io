@@ -39,10 +39,10 @@ function inPage(){
  const note=(o,f,w)=>{const old=o[f];o[f]=function(...a){__did.push(w);return old.apply(this,a)}}
  note(HTMLMediaElement.prototype,'play','sound');if(window.speechSynthesis)note(speechSynthesis.constructor.prototype,'speak','sound');if(navigator.clipboard)navigator.clipboard.writeText=async()=>{__did.push('copied')}
  window.open=()=>{__did.push('new tab');return null};window.print=()=>__did.push('print')
- const shown=e=>{const b=e.getBoundingClientRect(),c=getComputedStyle(e);return b.width>1&&b.height>1&&c.visibility!=='hidden'&&c.pointerEvents!=='none'&&!e.closest('[hidden],[inert]')}
+ const shown=e=>{const b=e.getBoundingClientRect(),c=getComputedStyle(e);return b.width>1&&b.height>1&&c.visibility!=='hidden'&&c.pointerEvents!=='none'&&!e.closest('[hidden],[inert]')&&e.checkVisibility({contentVisibilityAuto:true,visibilityProperty:true})&&!(e.closest('details:not([open])')&&!e.closest('summary'))}
  const plain=t=>(t||'').trim().replace(/\s+/g,' ').replace(/\d+/g,'#').slice(0,60)
  const label=e=>(e.getAttribute('aria-label')||(e.type==='checkbox'||e.type==='radio'?e.closest('label')?.textContent:'')||e.textContent||e.value||e.title||'').trim().replace(/\s+/g,' ').slice(0,70)
- window.__list=()=>{const d=document.querySelector('dialog[open]');return [...(d||document).querySelectorAll('button,a[href],summary,[role=button],input[type=checkbox],input[type=radio],select')].filter(e=>!e.disabled&&shown(e)).map((e,i)=>{e.dataset.pressId=i;return {i,label:label(e),head:!!e.closest('header'),liv:!!e.closest('#livPeek,#livWelcome,#livDrawer,[id^=liv]'),sig:e.tagName+'|'+plain(e.getAttribute('onclick'))+'|'+(e.getAttribute('onclick')?'':plain(label(e)))+'|'+e.className.replace(/\b(on|active|selected)\b/g,'')+'|'+(e.parentElement?.className||'')+(d?'|window':''),href:e.tagName==='A'?e.href:'',target:e.target||'',tag:e.tagName}})}
+ window.__list=()=>{document.querySelectorAll('[data-press-id]').forEach(e=>delete e.dataset.pressId);const d=document.querySelector('dialog[open]');return [...(d||document).querySelectorAll('button,a[href],summary,[role=button],input[type=checkbox],input[type=radio],select')].filter(e=>!e.disabled&&e.getAttribute('aria-disabled')!=='true'&&shown(e)).map((e,i)=>{e.dataset.pressId=i;return {i,label:label(e),now:!!e.closest('[aria-current],[aria-pressed=true],[aria-selected=true]'),place:location.hash.replace(/\d+/g,'#').replace(/\/.*/,'')+'~'+plain(document.querySelector('main h1')?.textContent)+'~'+(d?plain(d.querySelector('h1,h2')?.textContent||'window'):''),head:!!e.closest('header'),liv:!!e.closest('#livPeek,#livWelcome,#livDrawer,[id^=liv]'),sig:e.tagName+'|'+plain(e.getAttribute('onclick'))+'|'+(e.getAttribute('onclick')?'':plain(label(e)))+'|'+e.className.replace(/\b(on|active|selected)\b/g,'')+'|'+(e.parentElement?.className||'')+(d?'|window':''),href:e.tagName==='A'?e.href:'',target:e.target||'',tag:e.tagName}})}
  window.__state=()=>{const d=document.querySelector('dialog[open]');return [location.hash.replace(/\d+/g,'#'),plain(document.querySelector('main h1')?.textContent),d?plain(d.querySelector('h1,h2')?.textContent||d.textContent):'',document.querySelector('#livDrawer:not([hidden])')?'chat':'',[...new Set(__list().filter(x=>!x.head).map(x=>x.sig))].sort().join('~')].join('§')}
  // The whole text with the clocks left out, and whether each control is on, to tell "nothing changed" from "changed out of sight".
  window.__all=()=>{const t=[...document.querySelectorAll('#time,.clock,[role=timer]')],o=t.map(e=>e.style.display);t.forEach(e=>e.style.display='none');const s=document.body.innerText+[...document.querySelectorAll('input,textarea,select,details,button')].map(e=>(e.value||'')+(e.checked||'')+(e.open||'')+(e.getAttribute('aria-pressed')||'')+e.disabled).join();t.forEach((e,i)=>e.style.display=o[i]);return s}
@@ -90,12 +90,12 @@ async function press(hash,trail,x){
   await p.waitForTimeout(120)
   const snap=()=>p.screenshot({animations:'disabled'});let a=await snap();await p.waitForTimeout(150);const calm=a.equals(a=await snap())
   const before=await p.evaluate(()=>{__did.length=0;__seen=0;const d=document.querySelector('dialog[open]');return {all:__all(),url:location.href,win:d?(d.querySelector('h1,h2')?.textContent||'window').trim().slice(0,60):'',h1:document.querySelector('main h1')?.textContent}})
-  let refused='';try{if(y.tag==='SELECT')await el.selectOption({index:1},{timeout:2500});else if(wide)await el.click({timeout:2500});else await el.tap({timeout:2500})}catch(e){refused=e.message.split('\n').find(l=>/intercepts|disabled|stable|visible|outside/.test(l))||e.message.slice(0,90)}
+  let refused='';try{if(y.tag==='SELECT')await el.selectOption({index:1},{timeout:2500});else if(wide)await el.click({timeout:2500});else await el.tap({timeout:2500})}catch(e){refused=(e.message.match(/- (<.*intercepts pointer events|element is (?:outside|not)[^\n]*)/)||[])[1]||e.message.replace(/\s+/g,' ').slice(0,160)}
   count.presses++
   await p.waitForTimeout(950)
   const gone=p.url().split('#')[0]!==U
   if(gone){count.ok++;return}
-  const b=await snap(),after=await p.evaluate(()=>{const d=document.querySelector('dialog[open]');return {all:__all(),url:location.href,win:d?(d.querySelector('h1,h2')?.textContent||'window').trim().slice(0,60):'',h1:document.querySelector('main h1')?.textContent,did:[...new Set(__did)],seen:__seen}})
+  const b=await snap(),after=await p.evaluate(()=>{const d=document.querySelector('dialog[open]');return {all:__all(),url:location.href,win:d?(d.querySelector('h1,h2')?.textContent||'window').trim().slice(0,60):'',h1:document.querySelector('main h1')?.textContent,did:[...new Set(__did)],seen:__seen,toast:!!document.querySelector('#toast.on')}})
   const same=calm?a.equals(b):after.all===before.all
   let kind='';
   if(refused)kind='BLOCKED'
@@ -104,9 +104,10 @@ async function press(hash,trail,x){
   else if(same&&after.did.includes('sound'))kind=''
   else if(same&&after.did.length)kind='SILENT'
   else if(same&&after.all!==before.all)kind='UNSEEN'
+  else if(same&&x.now)kind='' // it was already chosen, and says so
   else if(same&&after.seen>3)kind='BLINK'
   else if(same)kind='NOTHING'
-  else if(before.win&&!after.win&&!/^(Close|×|✕|Exit|Cancel|Not now|Keep|Back)/i.test(x.label)&&after.h1===before.h1)kind='CLOSED'
+  else if(before.win&&!after.win&&!after.toast&&!/^(Close|×|✕|Exit|Cancel|Not now|Keep|Back)/i.test(x.label)&&after.h1===before.h1)kind='CLOSED'
   if(kind){flag(kind,at,x,[refused,w.errors[0],after.did.join(','),kind==='CLOSED'?before.win:'',calm?'':'moving picture'].filter(Boolean).join(' · ').slice(0,220));if(shots<24){shots++;const f=`${path.basename(root)==="old"?"live":"press"}_${who}${part}-${String(shots).padStart(2,"0")}`;await writeFile(`shots/${f}.png`,b);console.log('         picture',f)}}else count.ok++
   const state=await p.evaluate(()=>__state())
   if(!states.has(state)&&trail.length<3&&!refused&&!w.errors.length){states.add(state);queue.push([hash,[...trail,{i:y.i,sig:y.sig,label:x.label}]])}
@@ -122,14 +123,14 @@ async function open([hash,trail]){
   const state=await w.page.evaluate(()=>__state());if(!trail.length)states.add(state)
   const old=w.errors.length;await w.page.evaluate(()=>scrollTo(0,0));list=await w.page.evaluate(()=>__list())
   texts=!trail.some(s=>s.fill)&&await w.page.evaluate(()=>[...document.querySelectorAll('dialog[open] input,dialog[open] textarea,main input,main textarea,#livDrawer:not([hidden]) textarea')].some(e=>!/checkbox|radio|hidden/.test(e.type)&&!e.disabled&&e.getBoundingClientRect().width&&!e.value))
-  for(const x of list)if(x.href){const u=x.href.split('#')[0];if(u.startsWith(base)){const f=new URL(u).pathname;if(!links.has(u)){links.set(u,at);try{await readFile(path.join(root,f.endsWith('/')?f+'index.html':f))}catch{flag('DEADLINK',at,x,u.slice(base.length))}}}else if(!x.target)flag('LEAVES',at,x,'opens '+new URL(x.href).host+' in this tab')}
+  for(const x of list)if(x.href){const u=x.href.split('#')[0];if(u.startsWith(base)){const f=new URL(u).pathname;if(!links.has(u)){links.set(u,at);try{await readFile(path.join(root,f.endsWith('/')?f+'index.html':f))}catch{flag('DEADLINK',at,x,u.slice(base.length))}}}else if(!x.target&&!/^(data|blob|mailto):/.test(u))flag('LEAVES',at,x,'opens '+new URL(x.href).host+' in this tab')}
  }catch(e){console.log('         lost opening',at,e.message.slice(0,100));return}finally{await w.ctx.close().catch(()=>{})}
  count.states++
  if(texts&&trail.length<3)queue.push([hash,[...trail,{fill:true}]])
  for(const x of list){
   if(x.target==='_blank'&&x.href&&!x.href.startsWith(base)){const k='out '+x.href;if(!done.has(k)){done.set(k,1)};continue}
   // The same button in the header is pressed on a few screens; rows of alike buttons are pressed three times a screen.
-  const k=(x.head?'head|':hash.replace(/\d+/g,'#')+'|'+trail.map(s=>s.fill?'fill':s.sig).join('>')+'|')+x.sig,n=done.get(k)||0;if(n>=(x.head?4:3))continue;done.set(k,n+1);jobs.push([hash,trail,x])
+  const k=(x.head?'head|':x.place+(trail.some(s=>s.fill)?'|typed|':'|'))+x.sig,n=done.get(k)||0;if(n>=(x.head?4:3))continue;done.set(k,n+1);jobs.push([hash,trail,x])
  }
 }
 const jobs=[]
