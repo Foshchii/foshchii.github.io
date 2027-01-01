@@ -2717,7 +2717,7 @@ function wordBuilder(box,{words,bank=words.map((_,n)=>n),order=[],label='Your se
   if(drag.py<r.top-24||drag.py>r.bottom+12||drag.px<r.left-40||drag.px>r.right+40)return null
   const {n,h,wide}=drag,others=order.filter(x=>x!==n),room=line.clientWidth-px('paddingLeft')-px('paddingRight'),gap=px('columnGap')
   const cx=drag.px-drag.dx+wide[n]/2-r.left-line.clientLeft-px('paddingLeft'),cy=drag.py-drag.dy-r.top-line.clientTop-px('paddingTop')
-  const off=(x,row)=>Math.hypot(cx-x,2.5*(cy-row*(h+px('rowGap'))))
+  const off=(x,row)=>Math.hypot(cx-x,6*(cy-row*(h+px('rowGap'))))
   let best=0,near=Infinity
   for(let at=0;at<=others.length;at++){
    const spots=[];let x=0,row=0
