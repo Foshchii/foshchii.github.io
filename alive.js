@@ -786,6 +786,8 @@ function setupFlipCards(root, disposers) {
 /* ---------------- mobile burger nav ---------------- */
 // The burger button is injected into the nav with display:none;
 // mobile.css shows it under 760px and hides the desktop link row.
+// The menu is a modal <dialog>: the browser keeps focus inside it, makes the
+// page behind it inert and closes it on Escape.
 
 function setupMobileNav(root, disposers) {
   const nav = root.querySelector('[data-m="nav"]');
@@ -795,23 +797,33 @@ function setupMobileNav(root, disposers) {
   const btn = document.createElement('button');
   btn.setAttribute('data-m', 'burger');
   btn.setAttribute('aria-label', 'open menu');
+  btn.setAttribute('aria-haspopup', 'dialog');
+  btn.setAttribute('aria-expanded', 'false');
   btn.style.cssText = 'display:none;align-items:center;gap:8px;background:transparent;border:1px solid #2E323D;color:#E8E9EC;font:500 12px "IBM Plex Mono",monospace;padding:10px 14px;cursor:pointer;letter-spacing:.04em;';
   btn.innerHTML = '<span style="color:#67E8F9;font-size:14px;line-height:1">≡</span>menu';
   nav.appendChild(btn);
 
-  let ov = null, escFn = null;
+  let ov = null;
   const close = () => {
     if (!ov) return;
     const o = ov; ov = null;
+    // No longer modal from here: the inline display keeps it on screen, out of
+    // reach, while it fades.
+    if (o.open) o.close();
+    o.inert = true;
     o.style.opacity = '0';
     document.body.style.overflow = '';
-    if (escFn) { document.removeEventListener('keydown', escFn); escFn = null; }
+    btn.setAttribute('aria-expanded', 'false');
+    btn.focus({ preventScroll: true });
     setTimeout(() => o.remove(), 260);
   };
   const open = () => {
     if (ov) return;
-    ov = document.createElement('div');
-    ov.style.cssText = 'position:fixed;inset:0;z-index:9998;background:rgba(13,14,17,.97);display:flex;flex-direction:column;padding:14px 20px 28px;opacity:0;transition:opacity .25s ease;overflow:auto;font-family:"IBM Plex Mono",monospace;';
+    ov = document.createElement('dialog');
+    ov.setAttribute('aria-label', 'Menu');
+    ov.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
+    ov.addEventListener('close', close);
+    ov.style.cssText = 'position:fixed;inset:0;z-index:9998;box-sizing:border-box;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;color:#E8E9EC;background:rgba(13,14,17,.97);display:flex;flex-direction:column;padding:14px 20px 28px;opacity:0;transition:opacity .25s ease;overflow:auto;font-family:"IBM Plex Mono",monospace;';
     const head = document.createElement('div');
     head.style.cssText = 'display:flex;align-items:center;justify-content:space-between;padding:2px 0 14px;border-bottom:1px solid #24262C;';
     const brand = document.createElement('div');
@@ -826,17 +838,22 @@ function setupMobileNav(root, disposers) {
     head.appendChild(x);
     ov.appendChild(head);
 
-    const list = document.createElement('div');
+    const list = document.createElement('nav');
+    list.setAttribute('aria-label', 'Main navigation');
     list.style.cssText = 'display:flex;flex-direction:column;margin-top:6px;';
+    // The page transition has the click already; the menu gets out of its way.
+    list.addEventListener('click', (e) => { if (e.target.closest('a')) close(); });
     Array.from(links.querySelectorAll('a')).forEach((a, i) => {
       const active = getComputedStyle(a).color === 'rgb(232, 233, 236)';
       const c = document.createElement('a');
       c.href = a.getAttribute('href') || '#';
+      if (a.hasAttribute('aria-current')) c.setAttribute('aria-current', a.getAttribute('aria-current'));
       c.style.cssText = 'display:flex;align-items:center;gap:12px;padding:15px 2px;border-bottom:1px solid #1B1D23;text-decoration:none;font:400 19px "IBM Plex Mono",monospace;color:' + (active ? '#E8E9EC' : '#7E838F') + ';opacity:0;transform:translateY(8px);transition:opacity .3s ease ' + (50 + i * 40) + 'ms, transform .3s ease ' + (50 + i * 40) + 'ms;';
       if (active) {
         const mark = document.createElement('span');
         mark.style.cssText = 'color:#67E8F9;';
         mark.textContent = '>';
+        mark.setAttribute('aria-hidden', 'true');
         c.appendChild(mark);
       }
       c.appendChild(document.createTextNode(a.textContent));
@@ -850,9 +867,10 @@ function setupMobileNav(root, disposers) {
     ov.appendChild(foot);
 
     document.body.appendChild(ov);
+    if (ov.showModal) ov.showModal(); else ov.setAttribute('open', '');
+    x.focus({ preventScroll: true });
+    btn.setAttribute('aria-expanded', 'true');
     document.body.style.overflow = 'hidden';
-    escFn = (e) => { if (e.key === 'Escape') close(); };
-    document.addEventListener('keydown', escFn);
     requestAnimationFrame(() => {
       if (!ov) return;
       ov.style.opacity = '1';
