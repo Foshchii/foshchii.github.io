@@ -542,6 +542,8 @@ dialog{max-height:calc(100dvh - 28px);overscroll-behavior:contain}
 @media(max-width:400px){nav:has(#livHead):has(.account i) .logo svg{display:none}}
 @media(max-width:385px){.stats:has(#livHead) .badge{display:none}}
 @media(max-width:340px){.stats:has(#livHead) .account{padding-inline:7px}}
+/* Seven tabs in one row on the narrowest phones. */
+@media(max-width:345px){.tab{font-size:12px;letter-spacing:-.02em}}
 @media(max-width:370px){
  #stop:not(:has(.row button+button)) .row:last-child{flex:0 1 98px}
  #stop .row:last-child .primary{padding-inline:10px}
