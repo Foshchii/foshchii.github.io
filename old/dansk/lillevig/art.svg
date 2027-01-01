@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true">
+  <symbol id="lv-pip" viewBox="0 0 96 96">
+    <path d="M8 77q-6-4-4-11l11-18Q20 8 53 10q27 1 29 31l-1 22q2 11-9 19Q41 97 8 77Z" fill="#fffdf5" stroke="#294354" stroke-width="3"/>
+    <path d="M6 69q8-21 27-14-8 14-23 21Z" fill="#92c8d4"/>
+    <path d="M24 66q23 9 52-3l-3 11q-20 11-47 2Z" fill="#f36c50" stroke="#294354" stroke-width="3"/>
+    <path d="M30 75l-7 15 9-3 5 5 6-14" fill="#e55b45" stroke="#294354" stroke-width="3"/>
+    <path d="M65 44l27 8-10 6-19-3Z" fill="#ffc253" stroke="#294354" stroke-width="2.8" stroke-linejoin="round"/>
+    <ellipse cx="50" cy="43" rx="4" ry="5.3" fill="#233846"/><circle cx="51.5" cy="41.5" r="1.3" fill="#fff"/>
+    <ellipse cx="40" cy="52" rx="7" ry="4" fill="#ffb797"/>
+    <path d="M21 28l6-14Q49-4 70 10l8 13" fill="#ffca50" stroke="#294354" stroke-width="3"/>
+    <path d="M37 14l-3 9m14-13-1 11m12-11 3 9" stroke="#dc9134" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M16 28q32-12 65-8l3 9q-31-3-65 9Z" fill="#ffdc74" stroke="#294354" stroke-width="3" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="lv-lantern" viewBox="0 0 64 76">
+    <path d="M20 20v-3a12 12 0 0124 0v3" fill="none" stroke="#795041" stroke-width="4"/>
+    <rect x="13" y="16" width="38" height="47" rx="17" fill="#ffbd45" stroke="#994f39" stroke-width="3"/>
+    <rect x="23" y="19" width="18" height="41" rx="9" fill="#fff0a3"/>
+    <path d="M18 19h28M18 60h28m-14 1v9" fill="none" stroke="#82433b" stroke-width="6" stroke-linecap="round"/>
+    <path d="M15 32h34m-34 14h34" fill="none" stroke="#eb8f43" stroke-width="2"/>
+  </symbol>
+  <symbol id="lv-bolle" viewBox="0 0 100 96">
+    <ellipse cx="50" cy="80" rx="39" ry="6" fill="#d7b578" opacity=".4"/>
+    <path d="M8 55C8 32 25 15 50 15c27 0 43 18 43 42 0 15-15 24-42 24C21 81 8 73 8 55Z" fill="#e99748" stroke="#9a5337" stroke-width="3.5"/>
+    <path d="M12 49Q19 17 50 17q31 0 40 32c-3 9-20 15-39 15-18 0-34-6-39-15" fill="#ffbd69"/>
+    <path d="M23 48q5-15 19-20M42 52q6-16 19-21M62 52q4-9 11-12" stroke="#bc6637" stroke-linecap="round" stroke-width="7" fill="none"/>
+    <path d="M23 44q5-13 16-18M41 47q5-13 17-18M61 48l7-9" stroke="#ffe1a1" stroke-linecap="round" stroke-width="4" fill="none"/>
+    <path d="M18 62l4 2m9 5 3 1m36-5 3-2m9-9 2-2" stroke="#ba622e" stroke-width="2.5" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="lv-æble" viewBox="0 0 100 96">
+    <ellipse cx="50" cy="84" rx="32" ry="5" fill="#d6998a" opacity=".42"/>
+    <path d="M49 34Q21 19 15 47c-4 15 10 41 24 37 6-2 10-4 20 0 16 5 29-23 26-39C80 23 65 25 49 34Z" fill="#e85045" stroke="#9b3c38" stroke-width="3.4"/>
+    <path d="M48 34Q21 21 17 49t30 26c11-3 33-20 30-38Q68 27 48 34" fill="#fb6c55"/>
+    <path d="M50 36Q48 19 40 11" fill="none" stroke="#693e2b" stroke-linecap="round" stroke-width="5"/>
+    <path d="M48 26Q53 6 79 10q-8 22-31 16Z" fill="#68ae6c" stroke="#257263" stroke-width="3.2"/>
+    <path d="M35 39q-9 3-9 13" stroke="#ffb388" stroke-width="6" fill="none" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="lv-mælk" viewBox="0 0 100 96">
+    <ellipse cx="50" cy="85" rx="34" ry="5" fill="#82bace" opacity=".42"/>
+    <path d="M29 32L41 15V8h31v9l8 13v49l-17 7H29Z" fill="#6fc2de" stroke="#2d648c" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M62 31l10-13 7 13-1 46-16 7Z" fill="#3890bc"/>
+    <path d="M30 32h31l10-15H41ZM30 43h31v27H30Z" fill="#f4fffa"/>
+    <path d="M44 46Q27 64 45 66q15-2-1-20" fill="#549dc7"/>
+    <path d="M29 32h33v53M41 16h31" fill="none" stroke="#2d648c" stroke-width="3"/>
+  </symbol>
+</svg>

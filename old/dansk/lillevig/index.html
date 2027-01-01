@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Lillevig · Danskdag · Sviatoslav Foshchii</title>
+  <link rel="canonical" href="https://foshchii.com/dansk/">
+  <script>
+    // Lillevig is a part of Danskdag. Old links and bookmarks open the same place there.
+    (() => {
+      const [page, id] = location.hash.slice(1).split("/").map(x => /^[a-z]\w*$/.test(x) ? x : "");
+      const place = { play: id, bottles: id || "lessons", twist: id && "twist/" + id, album: "lanterns", encore: id && "encore/" + id, pairs: "pairs" }[page];
+      location.replace("../#lillevig" + (place ? "/" + place : ""));
+    })();
+  </script>
+</head>
+<body>
+  <p>Lillevig is now a part of Danskdag. <a href="../">Open Danskdag</a></p>
+</body>
+</html>
