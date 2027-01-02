@@ -1462,6 +1462,7 @@ function tutorLanguage(){
 const tutorNative=()=>native==='en'?'':'My native language is '+({uk:'Ukrainian'})[native]+': compare Danish with it, not with English, and keep the Danish in Danish. '
 function mode(){
  dialog.innerHTML=exitBtn+'<h2>Settings</h2>'+nativePicker(true)+'<h3 class=gap>Appearance</h3><div class=themeGroup>'+['system','light','dark'].map(v=>`<button data-tone-choice="${v}" aria-pressed="${tone===v}" class="${tone===v?'on':''}">${v[0].toUpperCase()+v.slice(1)}</button>`).join('')+'</div><small>System follows your device’s appearance.</small><label class=replySetting>AI reply language<select id=tutorLanguage>'+Object.entries(tutorLanguages).map(([v,label])=>'<option value="'+v+'">'+label+'</option>').join('')+'</select></label><small>Saved on this device. Applies to your next message in every tutor chat.</small>'
+ window.danskdagMotion?.settings(dialog)
  dialog.insertAdjacentHTML('beforeend',`<h3 class=gap>Liv · Study coach</h3><label class=livOption><input type=checkbox id=livTrack ${db.livOff?'':'checked'}>Track checked answers</label><label class=livOption><input type=checkbox id=livNotify ${db.livQuiet?'':'checked'}>Welcome me and offer help</label><label class=livOption><input type=checkbox id=livVisible ${db.livHidden?'':'checked'}>Show floating Liv</label><label class=livOption><input type=checkbox id=livMotion ${db.livStill?'':'checked'}>Animate Liv</label><small>Stores topic totals for 30 days and up to 300 exercise results with your progress. Pausing stops new entries.</small>
  <h3 class=gap>Play · Games with sound</h3><label class=livOption><input type=checkbox id=playEars ${db.lillevig?.ears?'checked':''}>Listen first, hide the written clue</label>${db.lillevig?'<button class=link onclick="playReset()">Clear game progress</button>':''}`)
  $('#playEars').onchange=e=>{playState().ears=e.target.checked;save();if(playing)game?.redraw()}
@@ -7095,4 +7096,4 @@ sdk.integrity='sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+P
 sdk.onload=async()=>{await initAuth();begin()}
 sdk.onerror=()=>{const u=savedLogin();if(u)hold(u);begin();state('Login service unavailable');if($('#signButton'))$('#err').textContent='The login library is blocked. Allow cdn.jsdelivr.net and reload.'}
 document.head.append(sdk)
-</script></body></html>
+</script><script type=module src="motion/motion.js"></script></body></html>
