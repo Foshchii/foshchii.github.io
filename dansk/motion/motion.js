@@ -138,7 +138,7 @@ function weigh(s, ms) {
 
 function step(now) {
   waiting = 0;
-  const pass = Math.min(100, now - before);
+  const pass = Math.max(0, Math.min(100, now - before));
   before = now;
   clock += pass / 1000;
   for (const s of shows.values()) if (s.seen && s.canvas.isConnected && now - s.last > 1000 / s.pace - 6) {
