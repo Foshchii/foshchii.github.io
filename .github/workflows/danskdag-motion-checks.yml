@@ -1,0 +1,28 @@
+# Temporary: looks at Danskdag's moving pictures in real browsers. Never merged.
+name: Danskdag motion checks (temporary)
+on:
+  push:
+    branches: [claude/danskdag-motion-checks]
+permissions:
+  contents: read
+concurrency:
+  group: danskdag-motion-checks-${{ github.sha }}
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ["node .github/mbench/motion.mjs . look:phone", "node .github/mbench/motion.mjs . look:computer"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: mkdir bench && echo '{"private":true}' > bench/package.json && npm install --prefix bench playwright-core@1.56.1 axe-core@4.10.3
+      - run: cd bench && npx playwright-core install --with-deps webkit
+        if: contains(matrix.part, 'webkit')
+      - run: ${{ matrix.part }}
+      - run: python3 -m pip -q install pillow && python3 .github/mbench/sheet.py x
+        if: always() && !contains(matrix.part, 'clip')
