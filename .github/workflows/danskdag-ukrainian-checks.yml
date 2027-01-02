@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: ["NATIVE=uk node .github/bench/joining.mjs . phone", "NATIVE=uk node .github/bench/joining.mjs . computer", "NATIVE=uk node .github/bench/weak.mjs . phone", "NATIVE=uk node .github/bench/layout.mjs . 320:0/2", "NATIVE=uk node .github/bench/layout.mjs . 320:1/2", "NATIVE=uk node .github/bench/layout.mjs . 360:0/2", "NATIVE=uk node .github/bench/layout.mjs . 360:1/2", "NATIVE=uk node .github/bench/layout.mjs . 390:0/2", "NATIVE=uk node .github/bench/layout.mjs . 390:1/2", "NATIVE=uk node .github/bench/layout.mjs . 390:0/1:dark", "NATIVE=uk node .github/bench/do.mjs . phone:lesson", "NATIVE=uk node .github/bench/do.mjs . phone:quiz", "NATIVE=uk node .github/bench/do.mjs . phone:values", "NATIVE=uk node .github/bench/do.mjs . computer:values"]
+        part: ["NATIVE=uk node .github/bench/do.mjs . phone:steps", "NATIVE=uk node .github/bench/do.mjs . phone:kept", "NATIVE=uk node .github/bench/do.mjs . tablet:steps", "NATIVE=uk node .github/bench/do.mjs . tablet:kept", "NATIVE=uk node .github/bench/do.mjs . computer:steps", "NATIVE=uk node .github/bench/do.mjs . computer:kept", "node .github/bench/do.mjs . phone:steps", "node .github/bench/do.mjs . phone:kept", "node .github/bench/do.mjs . tablet:steps", "node .github/bench/do.mjs . tablet:kept", "node .github/bench/do.mjs . computer:steps", "node .github/bench/do.mjs . computer:kept"]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

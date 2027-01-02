@@ -1112,6 +1112,36 @@ main :is(h1,h2)[tabindex="-1"]:focus{outline:none}
  .proofTabs .action{font-size:14px}
 }
 
+/* Steps · one question of a test at a time on a phone, and the way back in a lesson */
+.stepHead,.stepBar{display:none}
+.stepRow{margin-bottom:12px;gap:4px 12px}
+.stepRow .eyebrow{margin:0}
+.stepRow+.meter{margin-top:0}
+.stepLinks{gap:4px 18px;flex-wrap:wrap}
+.stepLinks .action{min-height:44px;padding:6px 0;font-size:15px}
+.keptNote{gap:2px 14px;margin:14px 0 0;padding:6px 16px;background:var(--soft);color:var(--fg);border-radius:14px;font-size:15px}
+.keptNote .action{min-height:44px;padding:6px 0;font-size:15px}
+.pastFirst>p,.pastFirst>.modeBar{display:none}
+.oneByOne{display:flex;flex-wrap:wrap;gap:10px}
+.oneByOne>.stepHead,.oneByOne>.panel.now{display:block;flex:0 0 100%;min-width:0;margin:0}
+.oneByOne>.stepHead{margin-top:18px;scroll-margin-top:10px}
+.oneByOne>.stepHead .eyebrow{margin-bottom:8px}
+.oneByOne>.stepHead .meter{margin:0 0 4px}
+.oneByOne>.panel:not(.now){display:none}
+.oneByOne>.panel:focus{outline:none}
+.oneByOne>.stepBar{display:contents}
+.oneByOne .action{margin:0;min-height:50px}
+.oneByOne .action[hidden]{display:none}
+.oneByOne>.stepBar>.soft{flex:0 1 auto}
+.oneByOne>.stepBar>.primary,.oneByOne>.action{flex:1 1 52%}
+button.action.early:enabled{flex:0 0 100%;min-height:44px;background:none;color:var(--accent);box-shadow:none}
+.stepMarks{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin:0 0 12px}
+.stepMarks[hidden]{display:none}
+.stepMarks button{display:grid;place-items:center;min-height:44px;padding:2px 0;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--sub);font-size:14px;line-height:1.1;font-weight:700}
+.stepMarks i{font-style:normal;font-size:13px}
+.stepMarks .yes{color:var(--mint);background:var(--fog);border-color:var(--mint)}
+.stepMarks button[aria-current]{outline:2px solid var(--accent);outline-offset:1px}
+
 /* Citizenship, Danish values */
 .dv{max-width:760px;margin:auto;overflow-wrap:anywhere}
 .dv>.panel{margin-top:14px}
@@ -1523,7 +1553,7 @@ if(localKey!==guestKey)dirty=!!localStorage.getItem(localKey+'.dirty')
 // Why an account's own record is open without a login: '' for a guest, 'opening', 'ended' or 'unreachable'.
 let away=localKey===guestKey?'':'opening',started=false
 // Another tab has saved. Take in what it added, or this tab would write over it.
-window.addEventListener('storage',e=>{if(e.key===localKey&&e.newValue)try{const x=JSON.parse(e.newValue);joinProgress(db,x);for(const k in x.draft)db.draft[k]||=x.draft[k]}catch{}})
+window.addEventListener('storage',e=>{if(e.key===localKey&&e.newValue)try{const x=JSON.parse(e.newValue);joinProgress(db,x);for(const k in x.draft)db.draft[k]||=x.draft[k];if(x.draft?.answers)db.draft.answers={...db.draft.answers,...x.draft.answers}}catch{}})
 function cloudData(){let {draft,...data}=db;return data}
 function state(msg){status=msg;let el=$('#account');if(el){el.innerHTML=user?'<i class="'+(msg==='Synced'?'':msg==='Saving…'?'pending':'error')+'"></i>Account':connecting?'Loading…':'Log in';el.title=msg;el.disabled=connecting}if($('#state'))$('#state').textContent=msg;loginBar()}
 // The bar on top of every screen while nobody is logged in.
@@ -1653,6 +1683,8 @@ function joinDrafts(mine,other){
   const old=mine[k]
   if(k==='quizSheets'||k.endsWith('-versions'))mine[k]=[...(Array.isArray(v)?v:[]),...(Array.isArray(old)?old:[])].slice(0,k==='quizSheets'?sheetLimit:5)
   else if(old==null||old==='')mine[k]=v
+  // Short answers belong to one box each, and the one that was typed last counts.
+  else if(k==='answers')mine[k]={...old,...v}
   else if(v&&typeof v==='object'&&typeof old==='object'){if(!v.finished&&old.finished||!!v.finished===!!old.finished&&filled(v)>filled(old))mine[k]=v}
   else if(typeof v==='string'&&typeof old==='string'&&v.trim()&&!old.includes(v.trim())&&/\s/.test(v.trim()))mine[k]=v.includes(old.trim())?v:old.trimEnd()+'\n\n'+T('— Written while logged out —')+'\n\n'+v
  }
@@ -3186,12 +3218,13 @@ function syncReviewTab(){
 }
 // Every main screen has an address, so Back, Forward, reload and a shared link keep the learner's place. A screen calls
 // this when it is drawn. Steps inside an exercise or a paper keep the address of the screen they belong to.
+// step: the address changes inside the same exercise, so Back still leaves the exercise.
 // routed: false until the address the page was opened with has been followed. following: an address is being followed.
 let routed=false,following=false,touched=false
-function address(place=''){
+function address(place='',step=false){
  const hash=place&&'#'+place
  if(!routed||location.hash===hash)return
- history[following?'replaceState':'pushState'](null,'',location.pathname+location.search+hash)
+ history[following||step?'replaceState':'pushState'](null,'',location.pathname+location.search+hash)
 }
 const questPlaces=['values','history','affairs','words','reading','writing','oral','pd3','residence','june','november']
 function nav(){
@@ -3310,6 +3343,89 @@ function firstWrong(){const el=main.querySelector('.correction .bad');if(!el)ret
 function nextBox(form){
  const boxes=[...form.querySelectorAll('input')].filter(el=>/^(text|)$/.test(el.getAttribute('type')||''))
  boxes.forEach((el,i)=>{el.enterKeyHint=i+1<boxes.length?'next':'done';el.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing||i+1>=boxes.length)return;e.preventDefault();boxes[i+1].focus()})})
+}
+// Half-written answers. What stands in the box of an exercise stays on this device under the exercise's own name, so that
+// leaving, a reload or another language doesn't lose it. It goes once the answer is right, or the test is handed in.
+const keptAnswer=code=>db.draft.answers?.[code]||''
+function keepAnswer(code,text){
+ if(keptAnswer(code)===text)return
+ const all=db.draft.answers??={}
+ if(text)all[code]=text;else delete all[code]
+ localStorage.setItem(localKey,JSON.stringify(db))
+}
+function keepBox(field,code){field.value=keptAnswer(code);field.addEventListener('input',()=>keepAnswer(code,field.value))}
+// The words of a sentence that was laid before, found again among words that now lie in another order.
+function keptOrder(code,words){
+ const left=words.map((_,n)=>n),order=[]
+ for(const word of keptAnswer(code).split(' ')){const at=left.findIndex(n=>words[n]===word);if(at>=0)order.push(left.splice(at,1)[0])}
+ return order
+}
+// A test that was left in the middle opens with its answers. codes: the names they are kept under. again: what else a
+// clean start needs.
+function keptTest(form,codes,again){
+ if(!codes.some(keptAnswer))return
+ form.insertAdjacentHTML('beforebegin','<div class="row wrap between keptNote"><span>You’re back where you stopped.</span>'+btn('Start over','','link','type=button')+'</div>')
+ const note=form.previousElementSibling
+ note.querySelector('button').onclick=()=>{
+  if(!confirm('Clear your answers and start over?'))return
+  form.querySelectorAll('[data-tool=clear]').forEach(b=>b.click())
+  codes.forEach(c=>keepAnswer(c,''));form.reset();note.remove()
+  if(again)again();else form.querySelector('input:not([type=hidden]),.wordTile')?.focus()
+ }
+}
+// On a phone, a long test shows one question at a time. A wider screen keeps it on one page. All questions stay in the
+// form either way, so marking, saving and logging in don't depend on which one is showing.
+const oneByOne=matchMedia('(max-width:650px),(max-width:950px) and (max-height:500px)')
+let onSteps=null
+oneByOne.addEventListener('change',()=>onSteps?.())
+function questionSteps(form,at=0){
+ const items=[...form.querySelectorAll(':scope > .panel')],last=items.length-1,box=n=>items[n].querySelector('input'),page=form.parentElement
+ const head=document.createElement('div'),bar=document.createElement('div'),hand=form.querySelector(':scope > button'),whole=hand.textContent
+ let marks=null,moved=null
+ at=Math.max(0,Math.min(at,last))
+ head.className='stepHead';head.innerHTML='<div class=eyebrow></div><div class=stepMarks role=group aria-label="Your answers" hidden></div>'+meter(0,1)
+ bar.className='stepBar';bar.innerHTML=btn('← Previous','','soft','type=button')+btn('Next →','','primary','type=button')
+ form.prepend(head);hand.before(bar)
+ const [back,next]=bar.children,fill=head.querySelector('.meter i'),say=(el,text)=>{if(el.said!==text)el.textContent=el.said=text}
+ function show(){
+  if(!form.isConnected)return
+  const one=oneByOne.matches
+  form.classList.toggle('oneByOne',one);page.classList.toggle('pastFirst',one&&(at>0||!!marks))
+  items.forEach((el,n)=>el.classList.toggle('now',n===at))
+  say(head.firstChild,'Question '+(at+1)+' of '+items.length);fill.style.width=100*(at+1)/items.length+'%'
+  back.hidden=at===0;next.hidden=at===last
+  say(next,marks||box(at).value.trim()?'Next →':'Skip →')
+  if(hand.isConnected){say(hand,one&&at<last?'Finish now':whole);hand.hidden=one&&at===0;hand.classList.toggle('early',one&&at<last)}
+  if(marks)[...head.querySelectorAll('.stepMarks button')].forEach((b,n)=>n===at?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'))
+ }
+ function go(n,quiet){
+  at=n;show();if(quiet)return
+  moved?.(at)
+  const place=marks?items[at]:box(at)
+  if(marks)place.tabIndex=-1
+  place.focus({preventScroll:true});head.scrollIntoView({block:'start',behavior:'instant'})
+ }
+ back.onclick=()=>go(at-1);next.onclick=()=>go(at+1)
+ form.addEventListener('input',show)
+ // Enter goes on to the next question. nextBox does that when all questions are showing.
+ form.addEventListener('keydown',e=>{if(!oneByOne.matches||e.key!=='Enter'||e.isComposing||at===last||!e.target.matches('input'))return;e.preventDefault();e.stopPropagation();go(at+1)},true)
+ // Turning the phone goes on with the question in use.
+ form.addEventListener('focusin',e=>{const n=items.findIndex(el=>el.contains(e.target));if(n>=0&&n!==at&&!oneByOne.matches){at=n;moved?.(at)}})
+ onSteps=show;show()
+ return {
+  get at(){return at},go,
+  onMove(f){moved=f},
+  // Handed in before the last question, by the button that says so.
+  get early(){return oneByOne.matches&&at<last},
+  // results: true, false, or null for an empty box. The first one that isn't right is shown first.
+  review(results){
+   marks=results;hand.remove();moved=null
+   const row=head.querySelector('.stepMarks');row.hidden=false
+   row.innerHTML=results.map((yes,n)=>'<button type=button class='+(yes?'yes':'no')+' aria-label="Question '+(n+1)+', '+(yes?'correct':yes===null?'unanswered':'missed')+'">'+(n+1)+'<i aria-hidden=true>'+(yes?'✓':yes===null?'–':'×')+'</i></button>').join('')
+   ;[...row.children].forEach((b,n)=>b.onclick=()=>go(n))
+   go(Math.max(0,results.findIndex(yes=>!yes)),true)
+  }
+ }
 }
 // æ, ø and å for a keyboard that lacks them. With several boxes, one row follows the box in use.
 function letterKeys(box){
@@ -3557,12 +3673,14 @@ if(j<9){let s=l[j],key=s.split('/')[0].replace(/[\[\]]/g,'');return {type:'Rebui
 return {type:'Recall the Danish term',prompt:v[j-9][1],key:v[j-9][0],full:v[j-9].join(' · ')}
 }
 function cueWord(s){return s.split(' ').map(w=>w[0]+'·'.repeat(w.length-1)).join(' ')}
-function drill(i,again){
-let c=study(),j=again??(c.steps[i]||0);if(j>=12)return composeLesson(i)
-if(again==null)address('lesson/'+(i+1)+'/practice')
-c.missed??={};let key=i+':'+j,usedHint=false;let q=exercise(i,j),items=mixWords(q.choices||q.tiles||[]),picked=[]
+// again: one missed activity, from Review. at: an earlier activity of the lesson under way. It opens solved, and can be
+// done once more. The place in the lesson only moves forward, so looking back costs nothing.
+function drill(i,again,at){
+let c=study(),next=c.steps[i]||0,back=again==null&&at>=0&&at<next,j=again??(back?at:next);if(j>=12)return composeLesson(i)
+if(again==null)address('lesson/'+(i+1)+'/practice'+(back?'/'+(j+1):''),location.hash.startsWith('#lesson/'+(i+1)+'/practice'))
+c.missed??={};let key=i+':'+j,code='lesson:'+key,usedHint=false;let q=exercise(i,j),items=mixWords(q.choices||q.tiles||[]),picked=[]
 if(q.tiles&&items.join(' ')===q.key)items.reverse()
-coursePage(lessonHead(i)+`<section class="panel body">${modePicker("miniTest('lesson',"+i+")",0,false,'Skills check')}<div class="eyebrow gap">${j+1} / 12 · ${q.type}</div>${meter(j,12)}${q.passage?'<div class=reading lang=da>'+q.passage+'</div>':''}<h2 class=gap data-here>${q.prompt}</h2><p>${q.cue||''}</p><div id=controls></div><div id=reply role=status></div><details class=gap id=hintStudy><summary>Hint & explanation</summary><p>${q.rule|| (q.passage?'Look for the sentence that answers the question.':'Use the term from this lesson.')} ${!q.choices?cueWord(q.key):''}</p><details><summary>Show model answer</summary><div class=reading>${q.full}</div></details></details></section>`)
+coursePage(lessonHead(i)+`<section class="panel body">${modePicker("miniTest('lesson',"+i+")",0,false,'Skills check')}<div class="row between wrap gap stepRow"><div class=eyebrow>${j+1} / 12 · ${q.type}</div>${again!=null?'':stepLinks(i,j,back)}</div>${meter(back?next:j,12)}${q.passage?'<div class=reading lang=da>'+q.passage+'</div>':''}<h2 class=gap data-here>${q.prompt}</h2><p>${q.cue||''}</p><div id=controls></div><div id=reply role=status></div><details class=gap id=hintStudy><summary>Hint & explanation</summary><p>${q.rule|| (q.passage?'Look for the sentence that answers the question.':'Use the term from this lesson.')} ${!q.choices?cueWord(q.key):''}</p><details><summary>Show model answer</summary><div class=reading>${q.full}</div></details></details></section>`)
 if(again==null)startAt(main.querySelector('.panel .eyebrow'))
 $('#reply').insertAdjacentHTML('afterend','<div id=drillAsk data-liv-topic="'+esc(q.prompt+' '+(q.cue||''))+'"></div>')
 if(again!=null)reopens(()=>drill(i,again))
@@ -3575,28 +3693,41 @@ let controls=$('#controls'),reply=$('#reply')
 $('#hintStudy').ontoggle=e=>{if(e.target.open)usedHint=true}
 function check(s){
 if(normDA(s))livMark('lesson:'+key,normDA(s)===normDA(q.key))
-if(normDA(s)!==normDA(q.key)){usedHint=true;c.missed[key]=true;save();reply.innerHTML='<div class="note bad"><b>Try again.</b> '+(q.tiles?wordsRight(s,q.key):'')+((q.choices?otherWord(i,s):q.tiles?'':almost(s,q.key))||q.rule||(q.passage?'Read the passage again.':'Match the word used in this lesson.'))+'</div>';bring(reply);return}
+if(normDA(s)===normDA(q.key))keepAnswer(code,'')
+else{usedHint=true;c.missed[key]=true;save();reply.innerHTML='<div class="note bad"><b>Try again.</b> '+(q.tiles?wordsRight(s,q.key):'')+((q.choices?otherWord(i,s):q.tiles?'':almost(s,q.key))||q.rule||(q.passage?'Read the passage again.':'Match the word used in this lesson.'))+'</div>';bring(reply);return}
 if(again!=null){if(!usedHint)delete c.missed[key];eventDay('retry:'+key);save();controls.innerHTML='';reply.innerHTML='<div class="note good"><b>✓ Correct</b><br>'+q.full+'<br>'+(usedHint?'Try this once more without help to clear it.':'Removed from your review queue.')+'</div>'+btn('Back to review',"route('review')",'primary');bring(reply);reply.querySelector('.primary').focus({preventScroll:true});return}
-c.steps[i]=j+1;eventDay('study:'+i+':'+j);save()
+c.steps[i]=Math.max(c.steps[i]||0,j+1);eventDay('study:'+i+':'+j);save()
 controls.innerHTML=''
-reply.innerHTML=`<div class="note good"><b>✓ Correct</b><br>${q.full}${q.rule?'<br>'+q.rule:''}</div>${btn(j===11?'Go to writing':'Continue','goOn(()=>drill('+i+'))','primary')}`
-reply.querySelector('button').focus({preventScroll:true});bring(reply)
+solved('✓ Correct');reply.querySelector('button').focus({preventScroll:true});bring(reply)
 }
+function solved(word){
+const on=c.steps[i]
+reply.innerHTML=`<div class="note good"><b>${word}</b><br>${q.full}${q.rule?'<br>'+q.rule:''}</div><div class="row wrap">${btn(on===12?'Go to writing':back?'Continue with activity '+(on+1):'Continue','goOn(()=>drill('+i+'))','primary')}${back?btn('Try it again','','soft','id=redo'):''}</div>`
+if(back)$('#redo').onclick=()=>{reply.innerHTML='';ask();(controls.querySelector('input,.answer,.wordTile')||controls).focus({preventScroll:true})}
+}
+function ask(){
 if(q.choices){items.forEach((s,n)=>{let b=document.createElement('button');b.className='answer';b.textContent=s;b.onclick=()=>{if(b.classList.contains('tried'))return;if(normDA(s)!==normDA(q.key))tried(b);check(s)};controls.append(b)})}
 else if(q.tiles){
 controls.innerHTML='<p>Tap or drag the words into order. Tap a placed word to take it out.</p><div id=sentenceWords></div>'+btn('Check sentence','','primary gap','id=sentence disabled')
-wordBuilder($('#sentenceWords'),{words:items,changed:order=>{picked=order;reply.innerHTML='';$('#sentence').disabled=picked.length!==items.length;if(!$('#sentence').disabled)bring($('#sentence'))}})
+picked=keptOrder(code,items);$('#sentence').disabled=picked.length!==items.length
+wordBuilder($('#sentenceWords'),{words:items,order:picked,changed:order=>{picked=order;keepAnswer(code,order.map(n=>items[n]).join(' '));reply.innerHTML='';$('#sentence').disabled=picked.length!==items.length;if(!$('#sentence').disabled)bring($('#sentence'))}})
 $('#sentence').onclick=()=>check(picked.map(n=>items[n]).join(' '))
 }else{
 controls.innerHTML='<form><input lang=da autocomplete=off autocapitalize=none spellcheck=false aria-label="Danish answer" required placeholder="Skriv på dansk…">'+btn('Check answer','','primary gap')+'</form>'
-letterKeys(controls)
+letterKeys(controls);keepBox(controls.querySelector('input'),code)
 controls.querySelector('form').onsubmit=e=>{e.preventDefault();check(e.target.querySelector('input').value)}
 }
+}
+if(back)solved('✓ Solved');else ask()
+}
+// The way to the activities before and after the one that is open. New ones come by solving.
+function stepLinks(i,j,back){
+return '<div class="row stepLinks">'+(j?btn('← Previous','goOn(()=>drill('+i+',null,'+(j-1)+'))','link'):'')+(back?btn('Next →','goOn(()=>drill('+i+',null,'+(j+1)+'))','link'):'')+'</div>'
 }
 function composeLesson(i){
 let c=study(),l=lessons[i],k='lesson-'+i,ready=c.steps[i]===12
 address('lesson/'+(i+1)+'/writing')
-coursePage(lessonHead(i)+`<section class="panel body"><div class=eyebrow>Writing · Self-review</div><h2 data-here>${l[10]}</h2><p>Draft saved only on this device. Compare meaning, word order and endings with the example.</p><textarea lang=da id=composition aria-label="Write in Danish" rows=6></textarea><p id=countDA></p>${btn('Check writing',"mountCoach($('#composition'),$('#courseEdits'));bring($('#courseEdits'))",'soft gap')}<div id=courseEdits aria-live=polite></div><details class=gap id=modelDA><summary>Compare with an example</summary><div class=reading lang=da>${l[11]}</div><p>${l[2]}</p></details>${ready?'<label class=checkLine><input id=checkedDA type=checkbox> I compared my text with the example</label>'+btn(c.done[i]?'Finish review':'Finish lesson · +30 XP','','primary','id=finishDA disabled aria-describedby=finishTip')+'<p id=finishTip class=small></p>':btn('Continue activities','drill('+i+')','primary gap')}</section>`)
+coursePage(lessonHead(i)+`<section class="panel body"><div class="row between wrap stepRow"><div class=eyebrow>Writing · Self-review</div>${ready?stepLinks(i,12):''}</div><h2 data-here>${l[10]}</h2><p>Draft saved only on this device. Compare meaning, word order and endings with the example.</p><textarea lang=da id=composition aria-label="Write in Danish" rows=6></textarea><p id=countDA></p>${btn('Check writing',"mountCoach($('#composition'),$('#courseEdits'));bring($('#courseEdits'))",'soft gap')}<div id=courseEdits aria-live=polite></div><details class=gap id=modelDA><summary>Compare with an example</summary><div class=reading lang=da>${l[11]}</div><p>${l[2]}</p></details>${ready?'<label class=checkLine><input id=checkedDA type=checkbox> I compared my text with the example</label>'+btn(c.done[i]?'Finish review':'Finish lesson · +30 XP','','primary','id=finishDA disabled aria-describedby=finishTip')+'<p id=finishTip class=small></p>':btn('Continue activities','drill('+i+')','primary gap')}</section>`)
 addAI($('#composition').parentElement,()=>l[10]+'\n'+$('#composition').value,l[0],true)
 letterKeys($('#composition').parentElement)
 let t=$('#composition'),review=$('#checkedDA'),f=$('#finishDA');t.value=db.draft[k]||''
@@ -3608,16 +3739,19 @@ function taskMeaning(q){
 return ({'use der':'who','use desto':'the more','before using inden':'before','is processed using -s':'is processed',...window.danskdagLang?.cues})[q.cue]||q.cue||'Write in Danish'
 }
 function chapterTest(h,sim=false){
-address('chapter/'+(h+1))
-let c=study(),list=[]
+address('chapter/'+(h+1)+(sim?'/test':''))
+let c=study(),list=[],code=j=>'chapter:'+h+(sim?':test:':':')+j
 for(let j=0;j<3;j++){let i=h*3+j;list.push({...cloze(lessons[i][9]),rule:lessons[i][2],i},{...exercise(i,9+j),i})}
 coursePage(btn('← Course','courses('+Math.floor(h/6)+','+h+')')+`<h1 class=gap>${chapters[h]}</h1><p>Chapter test · Use the exact terms from the lessons. ${sim?'':'Initial letters and length are given.'} Pass with 5 of 6 for 50 XP once.</p>${modePicker('chapterTest('+h+',true)',0,sim)}<form id=unitTest>${list.map((q,j)=>`<div class="panel body"><label>${j+1}. ${q.prompt}<small>${sim?taskMeaning(q):q.cue||'Write in Danish'}${sim?'':' · '+cueWord(q.key)}</small><input autocomplete=off autocapitalize=none spellcheck=false lang=da></label><div class=correction></div></div>`).join('')}${btn('Submit test','','primary gap')}</form><div id=grade role=status></div>`)
 if(!sim)$('#unitTest').querySelectorAll('input').forEach((el,j)=>addAI(el.closest('.panel'),()=>gapAsk(list[j],el),'Danish grammar'))
 nextBox($('#unitTest'));letterKeys($('#unitTest'))
+const codes=list.map((_,j)=>code(j));$('#unitTest').querySelectorAll(':scope > .panel > label > input').forEach((el,j)=>keepBox(el,codes[j]))
+keptTest($('#unitTest'),codes)
 $('#unitTest').onsubmit=e=>{
 e.preventDefault();const blank=[...e.target.querySelectorAll(':scope > .panel > label > input')].filter(x=>!x.value.trim()).length;if(blank&&!confirm('Submit with '+blank+' unanswered question'+(blank===1?'':'s')+'?'))return
 let score=0
 e.target.querySelectorAll(':scope > .panel > label > input').forEach((el,j)=>{el.disabled=true;let q=list[j],yes=normDA(el.value)===normDA(q.key);if(el.value.trim())livMark('chapter:'+h+':'+j,yes);score+=Number(yes);el.closest('.panel').querySelector('.correction').innerHTML='<div class="note '+(yes?'good':'bad')+'">'+(yes?'✓ Correct':'Review · '+q.key)+'<br>'+q.full+(q.rule?'<br>'+q.rule:'')+'</div>'})
+codes.forEach(c=>keepAnswer(c,''));main.querySelector('.keptNote')?.remove()
 completeSimulation();e.target.onsubmit=evt=>evt.preventDefault();c.tests[h]=Math.max(c.tests[h]||0,score);eventDay('test:'+h);save();nav();e.target.querySelector(':scope > button').remove()
 $('#grade').innerHTML='<h2 class=gap>'+score+'/6 · '+(score>=5?'Passed':'Review the corrections')+'</h2><div class="row wrap gap">'+(score<6?btn('See what was wrong · '+(6-score),'firstWrong()','soft'):'')+btn('Retake','chapterTest('+h+')','soft')+(score>=5&&h<23?btn('Next chapter','learn('+(h*3+3)+')','primary'):btn('Course','courses('+Math.floor(h/6)+')','primary'))+'</div>'
 $('#grade').scrollIntoView()
@@ -3632,22 +3766,31 @@ function gapAsk(q,el){
  const checked=el.closest('.panel').querySelector('.correction').innerText.trim()
  return q.prompt+'\n'+(q.cue||'')+'\nMy answer: '+(el.value||'none yet')+'\n'+(checked?'After checking: '+checked:unsolved)
 }
-function placement(sim=false){
-address('placement')
+function placement(sim=false,at){
+address('placement'+(sim?'/test':''))
 let list=[3,7,9,16,19,24,28,34,36,39,45,50,54,60,63,69].map(i=>({...cloze(lessons[i][9]),i}))
-coursePage(btn('← Course','courses()')+`<h1 class=gap>Find your level</h1><p>16 short grammar gaps. ${sim?'':'Use the first letters and lengths to recall the target forms.'} Skip any you don’t know. This is a study suggestion, not a language certificate.</p>${modePicker('placement(true)',0,sim)}<form id=levelTest>${list.map((q,j)=>`<div class="panel body"><label>${j+1}. ${q.prompt}<small>${sim?taskMeaning(q):q.cue}${sim?'':' · '+cueWord(q.key)}</small><input autocomplete=off spellcheck=false lang=da></label><div class=correction></div></div>`).join('')}${btn('See recommendation','','primary gap')}</form><div id=suggestion></div>`)
-if(!sim)$('#levelTest').querySelectorAll('input').forEach((el,j)=>addAI(el.closest('.panel'),()=>gapAsk(list[j],el),'Danish grammar'))
-nextBox($('#levelTest'));letterKeys($('#levelTest'))
-$('#levelTest').onsubmit=e=>{
+coursePage(btn('← Course','courses()')+`<h1 class=gap>Find your level</h1><p>16 short grammar gaps. ${sim?'':'Use the first letters and lengths to recall the target forms.'} Skip any you don’t know. This is a study suggestion, not a language certificate.</p>${modePicker('placement(true)',0,sim)}<form id=levelTest>${list.map((q,j)=>`<div class="panel body"><label>${j+1}. ${q.prompt}<small>${sim?taskMeaning(q):q.cue}${sim?'':' · '+cueWord(q.key)}</small><input autocomplete=off autocapitalize=none spellcheck=false lang=da></label><div class=correction></div></div>`).join('')}${btn('See recommendation','','primary gap')}</form><div id=suggestion></div>`)
+const form=$('#levelTest'),boxes=[...form.querySelectorAll(':scope > .panel > label > input')],name='placement'+(sim?':test':''),codes=boxes.map((_,j)=>name+':'+j),spot=name+':at'
+if(!sim)boxes.forEach((el,j)=>addAI(el.closest('.panel'),()=>gapAsk(list[j],el),'Danish grammar'))
+boxes.forEach((el,j)=>keepBox(el,codes[j]))
+const steps=questionSteps(form,at??+keptAnswer(spot))
+nextBox(form);letterKeys(form)
+keptTest(form,oneByOne.matches?[...codes,spot]:codes,()=>steps.go(0))
+steps.onMove(n=>keepAnswer(spot,n?String(n):''))
+reopens(()=>placement(sim,steps.at))
+form.onsubmit=e=>{
 e.preventDefault();let scores=[0,0,0,0]
-e.target.querySelectorAll(':scope > .panel > label > input').forEach((el,j)=>{let q=list[j],yes=normDA(el.value)===normDA(q.key);scores[Math.floor(j/4)]+=Number(yes);el.closest('.panel').querySelector('.correction').innerHTML='<div class=reading>'+(yes?'✓ ':'')+q.full+'<br>'+lessons[q.i][2]+'</div>'})
-if(sim){
- completeSimulation();e.target.onsubmit=evt=>evt.preventDefault()
- e.target.querySelectorAll('input,button').forEach(el=>el.disabled=true)
-}
+const blank=boxes.filter(el=>!el.value.trim()).length
+if(steps.early&&blank&&!confirm('Submit with '+blank+' unanswered question'+(blank===1?'':'s')+'?'))return
+const results=boxes.map((el,j)=>{let q=list[j],yes=normDA(el.value)===normDA(q.key);el.disabled=true;scores[Math.floor(j/4)]+=Number(yes);el.closest('.panel').querySelector('.correction').innerHTML='<div class="note '+(yes?'good':'bad')+'">'+(yes?'✓ Correct':'Review · '+q.key)+'<br>'+q.full+'<br>'+lessons[q.i][2]+'</div>';return yes||(el.value.trim()?false:null)})
+for(const c of [...codes,spot])keepAnswer(c,'')
+main.querySelector('.keptNote')?.remove();completeSimulation();form.onsubmit=evt=>evt.preventDefault()
 let level=scores.findIndex(n=>n<3);if(level<0)level=3
-$('#suggestion').innerHTML='<div class="panel body"><h2>Try '+stages[level]+'</h2><p>'+scores.map((n,j)=>stages[j].split(' ')[0]+' '+n+'/4').join(' · ')+'</p><p>Start with the first stage below 3/4, or the final stage if you passed all four. Scroll up for solutions.</p>'+btn('Open stage','courses('+level+')','primary')+'</div>'
-$('#suggestion').scrollIntoView()
+// The result stands above the answers, so that nobody has to scroll past sixteen corrections to find it.
+const out=$('#suggestion');form.before(out)
+out.innerHTML='<div class="panel body"><h2>Try '+stages[level]+'</h2><p>'+scores.map((n,j)=>stages[j].split(' ')[0]+' '+n+'/4').join(' · ')+'</p><p>Start with the first stage below 3/4, or the final stage if you passed all four. Your answers are below.</p><div class="row wrap">'+btn('Open stage','courses('+level+')','primary')+btn('Retake','placement('+sim+')','soft')+'</div></div>'
+steps.review(results)
+const title=out.querySelector('h2');title.tabIndex=-1;title.focus({preventScroll:true});out.scrollIntoView()
 }
 }
 
@@ -4941,7 +5084,7 @@ ${history?'<details><summary>Earlier messages</summary><div lang=da>'+history+'<
 <div id=talkFeedback role=status></div><div class="row wrap gap" id=talkActions>${btn('Hint','','soft compact','id=talkHint')}${btn('Show answer','','soft compact','id=talkReveal')}</div>
 <div id=talkAI data-liv-topic="${esc(question+' · '+task)}"></div></section>`,'play')
 startAt(main.querySelector('.talkStage h1'))
-let input=$('#talkInput'),feedback=$('#talkFeedback'),actions=$('#talkActions'),draft='',pool=mixWords(target.split(' ')),hintLevel=0
+let input=$('#talkInput'),feedback=$('#talkFeedback'),actions=$('#talkActions'),code='talk:'+key,draft='',pool=mixWords(target.split(' ')),hintLevel=0
 if(pool.join(' ')===target)pool.reverse()
 function retryLater(){helped=true;delete s.retry[key];s.retry[key]=true;save()}
 function respond(v,reason=''){
@@ -4957,7 +5100,7 @@ return}
 finish(false)
 }
 function finish(reveal){
-finished=true
+finished=true;keepAnswer(code,'')
 let gain=!reveal&&!s.solved[key]?5:0
 if(reveal)retryLater()
 else{s.solved[key]=true;if(!helped)delete s.retry[key];eventDay('dialogue:'+key)}
@@ -4977,13 +5120,14 @@ if(choice){
 mixWords([2,4,6]).forEach((n,j)=>{let b=document.createElement('button');b.className='talkChoice';b.innerHTML='<b>'+letters[j]+'</b><span>'+row[n]+'</span>';input.append(b);b.onclick=()=>{if(b.classList.contains('tried'))return;if(n!==2)tried(b);respond(row[n],row[n+1])}})
 }else if(typed){
 input.innerHTML='<p class=reading>'+line.replace(/\[.*?\]/,' ______ ')+'</p><form id=talkForm><input id=talkText autocomplete=off autocapitalize=none spellcheck=false maxlength=90 required aria-label="Missing Danish expression" placeholder="Skriv udtrykket …"><div class="row wrap gap">'+['æ','ø','å'].map(a=>'<button type=button class="action compact soft">'+a+'</button>').join('')+'<button class="action primary" lang=en>Check</button></div></form>'
-let t=$('#talkText');t.oninput=()=>draft=t.value
-input.querySelectorAll('button[type=button]').forEach(b=>b.onclick=()=>{t.setRangeText(b.textContent,t.selectionStart,t.selectionEnd,'end');draft=t.value;t.focus()})
+let t=$('#talkText');keepBox(t,code);draft=t.value;t.oninput=()=>draft=t.value
+input.querySelectorAll('button[type=button]').forEach(b=>b.onclick=()=>{t.setRangeText(b.textContent,t.selectionStart,t.selectionEnd,'end');t.dispatchEvent(new Event('input',{bubbles:true}));t.focus()})
 $('#talkForm').onsubmit=e=>{e.preventDefault();respond(t.value)}
 }else{
-wordBuilder(input,{words:pool,label:'Your reply',changed:order=>{draft=order.map(n=>pool[n]).join(' ');$('#talkCheck').disabled=order.length!==pool.length;if(!$('#talkCheck').disabled)bring($('#talkCheck'))}})
+const laid=keptOrder(code,pool);draft=laid.map(n=>pool[n]).join(' ')
+wordBuilder(input,{words:pool,order:laid,label:'Your reply',changed:order=>{draft=order.map(n=>pool[n]).join(' ');keepAnswer(code,draft);$('#talkCheck').disabled=order.length!==pool.length;if(!$('#talkCheck').disabled)bring($('#talkCheck'))}})
 input.querySelector('.wordTools').insertAdjacentHTML('beforeend',btn('Check','','primary','id=talkCheck disabled'))
-$('#talkCheck').onclick=()=>respond(draft)
+$('#talkCheck').disabled=laid.length!==pool.length;$('#talkCheck').onclick=()=>respond(draft)
 }
 addAI($('#talkAI'),()=>question+'\nTask: '+task+'\n'+(typed?line.replace(/\[.*?\]/,'___'):'')+(choice?'\nChoices: '+[...input.querySelectorAll('.talkChoice > span')].map(x=>x.textContent).join(' / '):'')+'\nAttempt: '+(draft||'none yet')+'\n'+(finished?'Example: '+answer:unsolved),d[0],false,()=>{if(!finished)retryLater()})
 }
@@ -5360,11 +5504,11 @@ function openStudyLink(){
  // A window that belongs to the screen before would otherwise stay on top of this one.
  if(dialog.open)dialog.close()
  if($('#livDrawer:not([hidden])'))companion.close(false)
- const place=location.hash.slice(1),[page,number,part]=place.split('/'),i=number-1
+ const place=location.hash.slice(1),[page,number,part,step]=place.split('/'),i=number-1
  const places={
-  '':home,course:()=>courses(stages[i]?i:undefined),grammar:referenceOpen,placement:()=>placement(),
-  lesson:()=>!lessons[i]?courses():part==='practice'?drill(i):part==='writing'?composeLesson(i):learn(i),
-  chapter:()=>chapters[i]?chapterTest(i):courses(),
+  '':home,course:()=>courses(stages[i]?i:undefined),grammar:referenceOpen,placement:()=>placement(number==='test'),
+  lesson:()=>!lessons[i]?courses():part==='practice'?drill(i,null,step-1):part==='writing'?composeLesson(i):learn(i),
+  chapter:()=>chapters[i]?chapterTest(i,part==='test'):courses(),
   conversations:()=>dialogues[i]?talkPlay(i):talkHub(),
   quest:()=>questOpen(questPlaces.indexOf(number)),
   words:()=>wordsOpen(),vocabulary:vocabHome,
@@ -5538,7 +5682,7 @@ function chartCoach(missedOnly=false,firstIndex=-1){
    addAI($('#chartAsk'),()=>chartData+'\n'+draft.value,'PD3 paragraph',true);return
   }
   let form=$('#chartForm')
-  letterKeys(form)
+  letterKeys(form);if(!q.choices)keepBox(form.querySelector('[name=reply]'),'chart:'+q.i)
   const chartState=()=>{
    const value=form.querySelector('[name=reply]:checked,[name=reply]:not([type=radio])')?.value?.trim(),mine=value?'My answer: '+(q.choices?q.choices[value]:value)+'\n':''
    return mine+(form.querySelector('fieldset').disabled?'Right answer: '+q.key+'\n'+q.why:unsolved)
@@ -5551,7 +5695,7 @@ function chartCoach(missedOnly=false,firstIndex=-1){
    if(!value?.trim())return
    let ok=normDA(q.choices?q.choices[value]:value)===normDA(q.key)
    if(ok)score++
-   livMark('chart:'+q.i,ok);progress[q.i]=ok;db.chartPractice=progress;eventDay('chart:'+q.i);save()
+   keepAnswer('chart:'+q.i,'');livMark('chart:'+q.i,ok);progress[q.i]=ok;db.chartPractice=progress;eventDay('chart:'+q.i);save()
    form.querySelector('fieldset').disabled=true;form.querySelector('button.primary').remove()
    let out=$('#chartFeedback')
    out.innerHTML='<div class="note '+(ok?'good':'bad')+'"><strong>'+(ok?'✓ Correct':'Review this answer')+'</strong><p lang=da>'+esc(q.key)+'</p>'+esc(q.why)+'</div><button class="action primary">'+(current+1===list.length?'See results':'Next question')+'</button>'
@@ -5754,7 +5898,7 @@ function formRound(topic,remaining=false,firstIndex=-1,scope=null){
   <div id=formResult role=status></div>${proofReference(Math.floor(i/6))}<div id=formAsk></div></section></div>`)
   let field=$('#formAnswer'),form=$('#formTask'),out=$('#formResult')
   $('#skipForm').onclick=()=>{if(!field.disabled){skipped.push(i);step++;draw()}}
-  letterKeys(form)
+  letterKeys(form);keepBox(field,'form:'+i)
   if(step)field.focus()
   reopens(()=>formRound(topic,remaining,i,scope))
   addAI($('#formAsk'),()=>q.prompt+'\nMy answer: '+(field.value||'none yet')+'\n'+(field.disabled?'Right answer: '+key+'\n'+why:unsolved),'Danish grammar')
@@ -5763,7 +5907,7 @@ function formRound(topic,remaining=false,firstIndex=-1,scope=null){
    let answer=normDA(field.value)
    if(!answer||field.disabled)return
    let ok=answer===key
-   field.disabled=true;form.querySelector('.letterKeys')?.remove();form.querySelector('button.primary').remove();$('#skipForm').remove()
+   keepAnswer('form:'+i,'');field.disabled=true;form.querySelector('.letterKeys')?.remove();form.querySelector('button.primary').remove();$('#skipForm').remove()
    if(ok)score++;else misses.push(i)
    livMark('form:'+i,ok,answer===trap?0:-1);db.formScores??={};db.formScores[i]=ok;eventDay('forms:'+i);save()
    out.innerHTML=`<div class="note ${ok?'good':'bad'}"><strong>${ok?'✓ Correct':'Correct form · '+key}</strong><p lang=da>${sentence.replace('___','<b>'+key+'</b>')}</p>${answer===trap?tip:why}</div><button class="action primary">${step+1===queue.length?'See results':'Next sentence'}</button>`
@@ -5785,7 +5929,7 @@ if(type==='words')return [...new Set(deck)].slice(0,20).map(key=>{let [da,en,uk]
 }
 function miniTest(type,index=type==='forms'?null:0){
 const list=buildTest(type,index)
-// Keep an unfinished round and its inputs in memory only for this check.
+// The answers stay on this device until the check is handed in, like those of the other tests.
 const wasSet=daily==='set',previousView=view,y=window.scrollY||0,owner=epoch
 const practice=type!=='set'&&main?.firstElementChild
 function returnToPractice(){
@@ -5795,17 +5939,25 @@ function returnToPractice(){
  view=previousView;nav();main.replaceChildren(practice);scrollTo(0,y)
  main.querySelector('.modeBar button')?.focus({preventScroll:true})
 }
-if(!list?.length||!confirm('Start a separate '+list.length+'-question skills check? You can edit answers until submission. Help and results stay hidden. Leaving ends this short attempt.'))return
+if(!list?.length||!confirm('Start a separate '+list.length+'-question skills check? You can edit answers until submission. Help and results stay hidden. If you leave, your answers stay on this device.'))return
+const codes=list.map((q,j)=>'check:'+(type==='forms'?'form:'+q.formId:type==='words'?'word:'+q.key:type==='set'?'set:'+q.prompt:type+':'+(index??0)+':'+j))
 coursePage(`<div class="panel body simPage">${modePicker('',0,true,'Skills check')}<h1>${list.length} questions</h1>${type==='forms'?'<p>Original grammar practice</p>':''}${type==='chart'?'<p>Original writing skills check · Fictional figures</p>':''}<p>Untimed skills check. Submit once to see your results.</p><form id=simForm>${list.map((q,j)=>`<fieldset class=simItem><legend>${j+1}. ${esc(q.prompt)}</legend>${q.reading||q.passage?'<div class=reading>'+esc(q.reading||q.passage)+'</div>':''}${q.choices?q.choices.map((v,n)=>'<label><input type=radio name=q'+j+' value='+n+'> '+esc(v)+'</label>').join(''):q.tiles?'<div data-tiles='+j+'></div><input type=hidden name=q'+j+'>':'<input autocomplete=off autocorrect=off autocapitalize=none spellcheck=false aria-label="Answer '+(j+1)+'" name=q'+j+'>'}<div class=simReview></div></fieldset>`).join('')}<button class="action primary">Submit test</button></form><div id=simResult role=status></div></div>`)
 main.querySelectorAll('[data-tiles]').forEach(el=>{
-const j=+el.dataset.tiles,words=list[j].tiles,answer=main.querySelector('[name=q'+j+']')
-wordBuilder(el,{words,label:'Answer '+(j+1),changed:order=>answer.value=order.map(n=>words[n]).join(' ')})
+const j=+el.dataset.tiles,words=list[j].tiles,answer=main.querySelector('[name=q'+j+']'),order=keptOrder(codes[j],words),line=order=>answer.value=order.map(n=>words[n]).join(' ')
+line(order);wordBuilder(el,{words,order,label:'Answer '+(j+1),changed:order=>keepAnswer(codes[j],line(order))})
 })
+list.forEach((q,j)=>{
+const field=main.querySelectorAll('#simForm [name=q'+j+']')
+if(q.choices)field.forEach(el=>{el.checked=q.choices[el.value]===keptAnswer(codes[j]);el.onchange=()=>keepAnswer(codes[j],q.choices[el.value])})
+else if(!q.tiles)keepBox(field[0],codes[j])
+})
+keptTest($('#simForm'),codes)
 nextBox($('#simForm'));letterKeys($('#simForm'))
 $('#simForm').onsubmit=e=>{
 e.preventDefault()
 let form=e.target,data=new FormData(form),score=0,answers=list.map((q,j)=>{let v=data.get('q'+j);return q.choices?q.choices[v]||'':v.trim()})
 if(answers.some(s=>!s)&&!confirm('Submit with unanswered questions?'))return
+codes.forEach(c=>keepAnswer(c,''));main.querySelector('.keptNote')?.remove()
 form.querySelectorAll('fieldset').forEach((el,j)=>{
 let q=list[j],correct=(type==='talk'?talkNorm:normDA)(answers[j])===(type==='talk'?talkNorm:normDA)(q.key)
 if(answers[j])livMark(type==='forms'?'form:'+q.formId:type==='chart'?'chart:'+j:type==='lesson'?'lesson:'+index+':'+j:type==='talk'?'talk:'+index+':'+j:'sim:'+index+':'+j,correct)
