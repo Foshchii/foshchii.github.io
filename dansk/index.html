@@ -1120,7 +1120,7 @@ main :is(h1,h2)[tabindex="-1"]:focus{outline:none}
 .stepLinks{gap:4px 18px;flex-wrap:wrap}
 .stepLinks .action{min-height:44px;padding:6px 0;font-size:15px}
 .keptNote{gap:2px 14px;margin:14px 0 0;padding:6px 16px;background:var(--soft);color:var(--fg);border-radius:14px;font-size:15px}
-.keptNote .action{min-height:44px;padding:6px 0;font-size:15px}
+.keptNote .action{flex:none;min-height:44px;padding:6px 0;font-size:15px}
 .pastFirst>p,.pastFirst>.modeBar{display:none}
 .oneByOne{display:flex;flex-wrap:wrap;gap:10px}
 .oneByOne>.stepHead,.oneByOne>.panel.now{display:block;flex:0 0 100%;min-width:0;margin:0}
@@ -3364,7 +3364,7 @@ function keptOrder(code,words){
 // clean start needs.
 function keptTest(form,codes,again){
  if(!codes.some(keptAnswer))return
- form.insertAdjacentHTML('beforebegin','<div class="row wrap between keptNote"><span>You’re back where you stopped.</span>'+btn('Start over','','link','type=button')+'</div>')
+ form.insertAdjacentHTML('beforebegin','<div class="row between keptNote"><span>You’re back where you stopped.</span>'+btn('Start over','','link','type=button')+'</div>')
  const note=form.previousElementSibling
  note.querySelector('button').onclick=()=>{
   if(!confirm('Clear your answers and start over?'))return
@@ -3681,7 +3681,6 @@ if(again==null)address('lesson/'+(i+1)+'/practice'+(back?'/'+(j+1):''),location.
 c.missed??={};let key=i+':'+j,code='lesson:'+key,usedHint=false;let q=exercise(i,j),items=mixWords(q.choices||q.tiles||[]),picked=[]
 if(q.tiles&&items.join(' ')===q.key)items.reverse()
 coursePage(lessonHead(i)+`<section class="panel body">${modePicker("miniTest('lesson',"+i+")",0,false,'Skills check')}<div class="row between wrap gap stepRow"><div class=eyebrow>${j+1} / 12 · ${q.type}</div>${again!=null?'':stepLinks(i,j,back)}</div>${meter(back?next:j,12)}${q.passage?'<div class=reading lang=da>'+q.passage+'</div>':''}<h2 class=gap data-here>${q.prompt}</h2><p>${q.cue||''}</p><div id=controls></div><div id=reply role=status></div><details class=gap id=hintStudy><summary>Hint & explanation</summary><p>${q.rule|| (q.passage?'Look for the sentence that answers the question.':'Use the term from this lesson.')} ${!q.choices?cueWord(q.key):''}</p><details><summary>Show model answer</summary><div class=reading>${q.full}</div></details></details></section>`)
-if(again==null)startAt(main.querySelector('.panel .eyebrow'))
 $('#reply').insertAdjacentHTML('afterend','<div id=drillAsk data-liv-topic="'+esc(q.prompt+' '+(q.cue||''))+'"></div>')
 if(again!=null)reopens(()=>drill(i,again))
 const drillState=()=>{
@@ -3719,6 +3718,8 @@ controls.querySelector('form').onsubmit=e=>{e.preventDefault();check(e.target.qu
 }
 }
 if(back)solved('✓ Solved');else ask()
+// Only now is the page as long as it will be.
+if(again==null)startAt(main.querySelector('.panel .eyebrow'))
 }
 // The way to the activities before and after the one that is open. New ones come by solving.
 function stepLinks(i,j,back){
