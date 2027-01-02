@@ -232,7 +232,9 @@ export async function island({ picture, clean, mask, fine = 1, rest = () => {} }
     if (rim[i] && abs(s % W - i % W) > 20) return i;
     return s >= 0 && s < points && shore[s] > (back[s] ? 6 : 14) && wet(cls[s]) ? s : i;
   };
-  const shine = (i, o) => { const l = light[wave[i]]; if (l && (l < 0 ? grain[i] > 90 : grain[i] > (l > 1 ? 70 : 150))) tint(o, l < 0 ? -7 : l * 7); };
+  // The swell: a trough, still water, the slope, the shoulder and the crest of a wave. How many strokes, and how much lighter.
+  const need = [80, 0, 140, 70, 105], more = [-9, 0, 9, 16, 34];
+  const shine = (i, o) => { const l = light[wave[i]]; if (l && grain[i] > need[l + 1]) tint(o, more[l + 1]); };
   // One turn of the water: odd is 0 for the even rows and 1 for the odd ones.
   function sea(v, t, odd) {
     /* open sea: each stroke slides along with the wind, fades into the next one and starts again */
@@ -240,7 +242,7 @@ export async function island({ picture, clean, mask, fine = 1, rest = () => {} }
       const p = mod(n / 256 + t / 7, 1), q = mod(p + .5, 1), far = k => round((k - .5) * 15) + round((k - .5) * 4) * W;
       slide[n] = far(p); other[n] = far(q); share[n] = (1 - abs(2 * p - 1)) * 255;
       const s = sin((n / 256 - t / 9) * TAU);
-      light[n] = s > .8 ? 2 : s > .55 ? 1 : s < -.8 ? -1 : 0;
+      light[n] = s > .94 ? 3 : s > .78 ? 2 : s > .5 ? 1 : s < -.78 ? -1 : 0;
     }
     for (let k = 0, { at, to } = v.open[odd]; k < at.length; k++) {
       const i = at[k], n = when[i];
@@ -261,14 +263,14 @@ export async function island({ picture, clean, mask, fine = 1, rest = () => {} }
     }
 
     /* the shore: a line of foam comes in, and the surf runs up and back */
-    for (let n = 0; n < 256; n++) { const p = mod(n / 256 + t / 5.5, 1); surf[n] = round(sin(p * TAU) * 2.3); line[n] = 27 - 27 * p; }
+    for (let n = 0; n < 256; n++) { const p = mod(n / 256 + t / 5.5, 1); surf[n] = round(sin(p * TAU) * 3); line[n] = 27 - 27 * p; }
     for (let k = 0, { at, to } = v.beach[odd]; k < at.length; k++) {
       const i = at[k], o = to[k], n = wave[i], d = shore[i];
       const go = round(surf[n] * (1 - d / 33)), s = i - go * out[i];
       if (s < 0 || s >= points || !wet(cls[s])) { put(o, base, i); if (go > 0 && d < 7) tint(o, 26); }
       else put(o, base, s);
       const far = abs(d - line[n]);
-      if (far < 1.7 && d > 4 && grain[i] > 96) { const a = (27 - d) / 27 * .5 + .12; for (let j = 0; j < g; j++) for (let m = 0; m < g; m++) { const q = o + j * stride + m; out32[q] = over(out32[q], 196, 236, 232, a); } }
+      if (far < 2.1 && d > 4 && grain[i] > 84) { const a = (27 - d) / 27 * .55 + .22; for (let j = 0; j < g; j++) for (let m = 0; m < g; m++) { const q = o + j * stride + m; out32[q] = over(out32[q], 196, 236, 232, a); } }
     }
 
     /* the harbour and the moat: the reflections sway */
@@ -290,10 +292,10 @@ export async function island({ picture, clean, mask, fine = 1, rest = () => {} }
     out32 = dots;
 
     /* wavelets that rise, run a little and sink again */
-    for (let n = 0; n < 120; n++) {
+    for (let n = 0; n < 150; n++) {
       const c = t / 3.4 + hash(n, 3), turn = floor(c), u = c - turn, i = deep[hash(n, turn + 11) * deep.length | 0], y = i / W | 0, x = i % W + round(u * 6);
       if (x < v.x0 - 12 || x > v.x0 + v.w + 12 || y < v.y0 - 2 || y > v.y0 + v.h + 2) continue;
-      const up = sin(u * PI), half = round(1 + up * (2.6 + hash(n, 4) * 2.6)), a = up * .62;
+      const up = sin(u * PI), half = round(1 + up * (2.6 + hash(n, 4) * 2.6)), a = up * .74;
       for (let d = -half; d <= half; d++) { const end = abs(d) > half - 2; point(x + d, y + (end ? 1 : 0), 132, 208, 198, end ? a * .6 : a, true); if (!end) point(x + d, y + 1, 0, 52, 66, a * .45, true); }
     }
 
