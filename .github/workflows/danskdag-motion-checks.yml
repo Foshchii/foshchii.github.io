@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: ["FILM=map node .github/mbench/motion.mjs . clip:phone", "FILM=harbour node .github/mbench/motion.mjs . clip:phone", "FILM=castle node .github/mbench/motion.mjs . clip:phone", "FILM=map node .github/mbench/motion.mjs . clip:computer", "FILM=harbour node .github/mbench/motion.mjs . clip:computer", "FILM=castle node .github/mbench/motion.mjs . clip:computer"]
+        part: ["FILM=map node .github/mbench/motion.mjs . clip:phone", "FILM=harbour node .github/mbench/motion.mjs . clip:phone", "FILM=castle node .github/mbench/motion.mjs . clip:phone", "FILM=map node .github/mbench/motion.mjs . clip:computer", "FILM=harbour node .github/mbench/motion.mjs . clip:computer", "FILM=castle node .github/mbench/motion.mjs . clip:computer", "node .github/mbench/motion.mjs . use:phone", "node .github/mbench/motion.mjs . use:computer", "NATIVE=uk node .github/mbench/motion.mjs . use:phone", "ENGINE=webkit node .github/mbench/motion.mjs . use:phone", "ENGINE=webkit node .github/mbench/motion.mjs . use:computer", "MOTION=reduce node .github/mbench/motion.mjs . less:phone", "node .github/mbench/motion.mjs . broken:phone", "node .github/mbench/motion.mjs . load:phone", "node .github/mbench/motion.mjs . smooth:phone", "MOTION=no-preference node .github/mbench/old/do.mjs . phone:harbour", "node .github/mbench/old/do.mjs . phone:quiz"]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
