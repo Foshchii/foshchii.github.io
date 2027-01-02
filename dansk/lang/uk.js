@@ -161,7 +161,7 @@ danskdagLang.texts({
  "Quest map":"Карта",
  "Practise these words":"Тренувати ці слова",
  "MTWTFSS":"ПВСЧПСН",
- "{#} studied":"тренування було",
+ "{#} studied":"вправ: {1}",
  "Original wording and options differ.":"В оригіналі інші формулювання й варіанти відповідей.",
  "The key applies to the PDF.":"Ключ стосується PDF.",
  "Official question {#}":"Офіційне питання {1}",
