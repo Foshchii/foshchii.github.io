@@ -8,16 +8,19 @@ const folder = new URL('dansk/', process.argv[2] ? new URL(process.argv[2].repla
 const read = name => readFileSync(new URL(name, folder), 'utf8')
 const page = read('index.html')
 // The declaration of one table, up to the line that puts the translation in place.
-const tables = [...page.matchAll(/^localise\('(\w+)',(\w+)\)/gm)].map(call => {
-  const [, table, name] = call
+const tables = [...page.matchAll(/^localise\('(\w+)',((?:Object\.values\()?(\w+).*)\)$/gm)].map(call => {
+  const [, table, rows, name] = call
   const start = page.lastIndexOf(`\nconst ${name}=`, call.index)
   let source = page.slice(start, call.index)
   // A table may be followed by other code: stop at the first line that makes the declaration complete.
   for (let end = source.indexOf('\n', 1); end > 0; end = source.indexOf('\n', end + 1)) {
     try { new Script(source.slice(0, end)); if (!/^\s*[.\[(`]/.test(source.slice(end + 1))) { source = source.slice(0, end); break } } catch {}
   }
-  return `{${source}\n;danskdagLang.table('${table}',${name})}`
+  return `{${source}\n;danskdagLang.table('${table}',${rows})}`
 })
+
+// Stands in for anything a table takes from elsewhere in the page.
+const stand = new Proxy(function () {}, { get: (_, key) => key === Symbol.toPrimitive ? () => '' : stand, apply: () => stand })
 
 for (const file of readdirSync(new URL('lang/', folder)).filter(name => /^[a-z]{2}\.js$/.test(name))) {
   const code = file.slice(0, 2)
@@ -31,7 +34,7 @@ for (const file of readdirSync(new URL('lang/', folder)).filter(name => /^[a-z]{
     catch (error) {
       const name = /^(\w+) is not defined$/.exec(error.message)?.[1]
       if (!name) throw error
-      world[name] = ''
+      world[name] = stand
     }
   }
   const missing = [...world.danskdagLang.missing].filter(text => /[A-Za-z]{2}/.test(text))
