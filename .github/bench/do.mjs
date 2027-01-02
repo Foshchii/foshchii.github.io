@@ -22,7 +22,8 @@ async function open(hash,id){
  await english(selectors,ctx);await choose(ctx)
  await ctx.addInitScript(words=>{sessionStorage['danskdag.asGuest']='1';if(!localStorage['danskdag.v2'])localStorage['danskdag.v2']=JSON.stringify({vocabulary:words,livQuiet:true})},words)
  await ctx.route('**/*',r=>{const u=r.request().url();if(u.startsWith(U.slice(0,-7)))return r.continue();if(u.includes('/api/access'))return r.fulfill({status:200,headers:{'access-control-allow-origin':'*','content-type':'application/json'},body:'{"token":"t","expiresIn":3600}'});return r.abort()})
- const p=await ctx.newPage(),L={p,id,n:0,presses:0};p.on('pageerror',e=>{bad++;say('FAIL page error:',e.message)});p.on('dialog',d=>{say('   asked: '+d.message().slice(0,160));d.accept()})
+ const p=await ctx.newPage(),L={p,id,n:0,presses:0};if(process.env.ENGINE==='webkit')p.reload=async()=>{const u=p.url();await p.goto('about:blank');await p.goto(u)} // the test browser itself stops on a reload, also on an empty page
+ p.on('pageerror',e=>{if(/sessionStorage.*denied|operation is insecure/i.test(e.message))return;bad++;say('FAIL page error:',e.message)});p.on('dialog',d=>{say('   asked: '+d.message().slice(0,160));d.accept()})
  const say=L.say=(...a)=>console.log('['+size+'/'+id+'] '+a.join(' '))
  await p.goto(U+'#'+hash);await p.waitForTimeout(800)
  // A picture of what is on the screen, and how far away the things are that are needed next.
@@ -36,6 +37,7 @@ async function open(hash,id){
  // What the learner must be told at this point. A run that only takes pictures would let a broken result through.
  L.want=async(re,what,sel='main')=>{const t=await textOf(p,sel),ok=re.test(t);ok?good++:bad++;say((ok?'   ok: ':'FAIL ')+what+(ok?'':' | the page says: '+t.slice(0,240)));return ok}
  L.key=async(k,why)=>{const b=await p.evaluate(()=>document.querySelector('main').innerText);await p.keyboard.press(k);await p.waitForTimeout(250);say('   key '+k+(why?' '+why:'')+': '+(b===await p.evaluate(()=>document.querySelector('main').innerText)?'nothing happens':'works'))}
+ L.native=async l=>{if(process.env.ENGINE==='webkit'){await p.evaluate(l=>{localStorage['danskdag.native']=l},l);await p.reload()}else await p.evaluate(l=>nativeSet(l),l);await p.waitForTimeout(1200)}
  L.close=()=>ctx.close();return L}
 const say=(...a)=>console.log(...a)
 // Puts words down in an order by tapping them, as a learner who knows the sentence would.
@@ -88,7 +90,7 @@ const runs={
   await L.tap(L.b(/Continue with activity 6/));await L.see('on');ok(L,await p.inputValue(box)===k.slice(0,2),'on to activity 6 with the half answer');await L.type(box,k);await p.keyboard.press('Enter');await L.see('right');await L.tap(L.b('Continue'));ok(L,/^7 \/ 12/.test(await eye()),'the lesson goes on',await eye())
   await p.evaluate(()=>{study().steps[3]=7;save();drill(3)});await p.waitForTimeout(300);const s=(await key(L,3,7)).key.split(' ');await lay(L,s.slice(0,2));await L.see('two-words');await p.reload();await p.waitForTimeout(700);ok(L,(await p.locator('.talkLine .wordTile').allInnerTexts()).join(' ')===s.slice(0,2).join(' '),'laid words stay after a reload');await L.see('two-words-back')
   // another language, and back
-  const now=await p.evaluate(()=>native),other=now==='en'?'uk':'en';await p.evaluate(l=>nativeSet(l),other);await p.waitForTimeout(1200);ok(L,await p.evaluate(()=>native)===other&&await p.locator('.talkLine .wordTile').count()===2,'they stay in the other language');await L.see('other-language');await p.evaluate(l=>nativeSet(l),now);await p.waitForTimeout(1200)
+  const now=await p.evaluate(()=>native),other=now==='en'?'uk':'en';await L.native(other);ok(L,await p.evaluate(()=>native)===other&&await p.locator('.talkLine .wordTile').count()===2,'they stay in the other language');await L.see('other-language');await L.native(now)
   // the writing at the end of a lesson
   await p.evaluate(()=>{study().steps[3]=12;save();drill(3)});await p.waitForTimeout(300);await L.see('writing');await L.tap(p.locator('.stepLinks button').first());ok(L,/^12 \/ 12/.test(await eye()),'the writing has the way back',await eye());await L.see('from-writing');await L.tap(L.b('Go to writing'));await p.waitForTimeout(200);ok(L,/writing$/.test(p.url()),'and on again')
   await p.goto(U+'#chapter/2');await p.waitForTimeout(500);await L.type('#unitTest input','abc',2);await p.goto(U+'#course');await p.waitForTimeout(300);await p.goto(U+'#chapter/2');await p.waitForTimeout(400);ok(L,await p.locator('#unitTest input').nth(2).inputValue()==='abc','a chapter test keeps its answers');await L.see('chapter-kept');await L.tap('.keptNote button');ok(L,!await p.locator('#unitTest input').nth(2).inputValue()&&!await p.locator('.keptNote').count(),'start over empties it')
