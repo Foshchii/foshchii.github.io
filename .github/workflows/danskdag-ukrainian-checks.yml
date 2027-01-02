@@ -15,30 +15,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: ["NATIVE=uk node .github/bench/joining.mjs . phone", "NATIVE=uk node .github/bench/joining.mjs . tablet", "NATIVE=uk node .github/bench/joining.mjs . computer", "NATIVE=uk node .github/bench/weak.mjs . phone", "NATIVE=uk node .github/bench/weak.mjs . tablet", "NATIVE=uk node .github/bench/weak.mjs . computer", "NATIVE=uk node .github/bench/layout.mjs . 320:1/2", "NATIVE=uk node .github/bench/do.mjs . phone:words", "NATIVE=uk node .github/bench/random.mjs . 1 5", "NATIVE=uk node .github/bench/random.mjs . 2 5", "node .github/bench/weak.mjs . phone", "node .github/bench/weak.mjs . tablet", "node .github/bench/weak.mjs . computer", "node .github/bench/after.mjs . stale", "node .github/bench/old29.mjs . flow", "node .github/bench/first.mjs . after D01", "node .github/bench/server.mjs . sync", "node .github/bench/server.mjs . login", "node .github/bench/server.mjs . stay", "node .github/bench/layout.mjs . 320:1/2", "SHEET=560 NATIVE=uk node .github/bench/gallery.mjs . phone", "SHEET=900 NATIVE=uk node .github/bench/gallery.mjs . computer"]
+        part: ["NATIVE=uk node .github/bench/do.mjs . phone:forms", "NATIVE=uk node .github/bench/do.mjs . phone:draft", "NATIVE=uk node .github/bench/do.mjs . computer:draft", "node .github/bench/do.mjs . phone:forms", "node .github/bench/do.mjs . phone:draft", "node .github/bench/do.mjs . computer:draft"]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: 22
       - run: mkdir bench && echo '{"private":true}' > bench/package.json && npm install --prefix bench playwright-core@1.56.1 axe-core@4.10.3
-      - run: ${{ matrix.part }}
-      - run: python3 -m pip -q install pillow && python3 .github/bench/sheet.py ${{ contains(matrix.part,'gallery') && 'single' || 'x' }}
-        if: always()
-  webkit:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        part: ["ENGINE=webkit NATIVE=uk node .github/bench/joining.mjs . phone", "ENGINE=webkit node .github/bench/joining.mjs . computer", "ENGINE=webkit node .github/bench/after.mjs . worder", "ENGINE=webkit node .github/bench/after.mjs . chat", "ENGINE=webkit node .github/bench/after.mjs . wchat", "ENGINE=webkit node .github/bench/after.mjs . find", "ENGINE=webkit node .github/bench/after.mjs . header", "ENGINE=webkit node .github/bench/after.mjs . round", "ENGINE=webkit node .github/bench/after.mjs . beginner", "ENGINE=webkit node .github/bench/after.mjs . returning", "ENGINE=webkit node .github/bench/after.mjs . links", "ENGINE=webkit node .github/bench/after.mjs . lesson", "ENGINE=webkit node .github/bench/after.mjs . play", "ENGINE=webkit node .github/bench/after.mjs . small", "ENGINE=webkit node .github/bench/after.mjs . stale", "ENGINE=webkit node .github/bench/server.mjs . places", "ENGINE=webkit node .github/bench/server.mjs . stay", "ENGINE=webkit node .github/bench/server.mjs . sync", "ENGINE=webkit node .github/bench/server.mjs . login"]
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-      - run: mkdir bench && echo '{"private":true}' > bench/package.json && npm install --prefix bench playwright-core@1.56.1 axe-core@4.10.3
-      - run: cd bench && npx playwright-core install --with-deps webkit
       - run: ${{ matrix.part }}
       - run: python3 -m pip -q install pillow && python3 .github/bench/sheet.py ${{ contains(matrix.part,'gallery') && 'single' || 'x' }}
         if: always()

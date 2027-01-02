@@ -1,7 +1,7 @@
 # wf.py <uk|all> : writes the workflow for the temporary branch
 import sys
 uk=[f+' . '+s for f in ('joining.mjs','weak.mjs') for s in ('phone','tablet','computer')]+[f'layout.mjs . {w}:{i}/2' for w in (320,360,390,820,1280) for i in (0,1)]+['layout.mjs . 1024:0/1','layout.mjs . 390:0/1:dark']
-uk+=[f'do.mjs . {s}:{g}' for s in ('phone','tablet','computer') for g in ('lesson','tests','quiz','talk','forms','words','harbour','papers')]
+uk+=[f'do.mjs . {s}:{g}' for s in ('phone','tablet','computer') for g in ('lesson','tests','quiz','talk','forms','draft','words','harbour','papers')]
 press=[f'press.mjs . {w}:{i}/{n} 11' for w,n in (('practised',5),('desk',4),('member',4),('owner',2),('new',2)) for i in range(n)]
 uk+=press+['random.mjs . 1 5','random.mjs . 2 5']
 en=['weak.mjs . '+s for s in ('phone','tablet','computer')]+[ 'after.mjs . '+x for x in 'header find beginner returning back links keyboard lesson cover scan play order worder chat wchat round small stale'.split()]+['old29.mjs . '+x for x in ('lessons','finales','stories','flow','layout light','layout dark')]+[f'first.mjs . after D0{i}' for i in range(1,5)]+[f'random.mjs . {i} 5' for i in (1,2,3)]+['server.mjs . '+x for x in 'sync login invites ai stay bar places axe'.split()]+[u for u in uk if u.startswith('do.mjs')]+press+[f'layout.mjs . {w}:{i}/2' for w in (320,360,390,820) for i in (0,1)]

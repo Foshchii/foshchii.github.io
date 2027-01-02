@@ -1048,6 +1048,45 @@ main :is(h1,h2)[tabindex="-1"]:focus{outline:none}
 .rdPage .rdPaper button.action:disabled{background:var(--faint);color:var(--sub);box-shadow:none;border:1px dashed var(--sub);opacity:1;cursor:default}
 .rdPage #rdHelp .askNow,.rdPage #rdHelp>details{max-width:100%}
 .rdPage #rdNotice{scroll-margin-block:20px}
+
+/* Proofreading · switch practice groups without losing sentence progress. */
+.proofTabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;background:var(--faint);border:1px solid var(--line);border-radius:16px;margin:12px 0 18px}
+.proofTabs .action{background:transparent;border:0;box-shadow:none;padding:9px 5px;color:var(--sub);font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+.proofTabs .action[aria-pressed=true]{color:var(--accent);background:var(--surface);box-shadow:0 1px 5px #10162b1c}
+.proofTabs .action:hover{color:var(--accent)}
+.proofRule{margin:8px 0 14px;padding:0 13px;background:var(--faint);border-radius:12px;overflow-wrap:anywhere;font-size:15px;line-height:1.5}
+.proofRule summary{color:var(--accent);cursor:pointer;padding:11px 0;min-height:44px;font-weight:650}
+.proofRule a{display:inline-flex;align-items:center;min-height:44px;color:var(--accent);font-weight:600;line-height:1.4;text-underline-offset:3px}
+.proofRule[open]{padding-bottom:6px}
+.formCoach .proofRule p,.coach .proofRule p{margin:6px 0;color:var(--fg)}
+.proofRule p[lang=da]{border-left:3px solid var(--accent);padding-left:12px}
+.coach .proofRule{background:var(--surface);margin:14px 0 2px}
+.proofEdit .row>.action{min-width:0;white-space:normal;height:auto;line-height:1.4;flex:1 1 98px}
+.proofEdit button,.coach #undoFix{min-height:44px}
+.proofEdit .proofTry{display:block;text-align:left;white-space:normal;font-size:15px;line-height:1.4;color:var(--accent);padding:10px 0}
+.proofTry:before{content:'＋ ';font-weight:700}
+.proofTry[aria-expanded=true]:before{content:'− '}
+.proofBox{border:1px solid var(--line);background:var(--surface);padding:14px;border-radius:14px;color:var(--fg);line-height:1.5;overflow-wrap:anywhere}
+.proofBox .row{gap:4px}
+.proofBox .proofPrompt{font-size:18px;font-weight:650;line-height:1.45;margin:10px 0}
+.proofAnswers{display:flex;flex-wrap:wrap;gap:8px}
+.proofAnswers .action{height:auto;flex:1 1 115px;white-space:normal;line-height:1.35;max-width:100%;padding:10px 8px;overflow-wrap:anywhere}
+.proofAnswers .action:disabled{opacity:1;color:var(--sub);background:var(--faint);border-color:var(--line);box-shadow:none}
+.proofBox .note{font-size:15px;line-height:1.5;margin:12px 0;padding:12px}
+.proofBox .note p{margin:8px 0}
+.proofBox [data-next]{padding:6px 0;margin-top:4px}
+.proofBox [data-next]:not(.link){padding-inline:14px}
+.coach :is(button,a,summary):focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.coach [tabindex],.proofRule,.proofBox button{scroll-margin-block:85px}
+.formCoach .note,.formCoach .reading,.formCoach h1{overflow-wrap:anywhere}
+@media(max-width:520px){
+ .formCoach .roundCards .panel{padding:18px}
+ .proofBox,.lab .coach,.coach{padding:12px}
+ .proofEdit .row>.action{font-size:14px;padding:8px 5px}
+ .proofBox .proofAnswers .action{flex-basis:90px;padding:10px 5px}
+ .proofRule{padding-inline:10px}
+ .proofTabs .action{font-size:14px}
+}
 </style>
 <body><div id=loginBar role=region aria-label="Login" hidden></div><header></header><main></main><dialog></dialog>
 <script>
@@ -1872,7 +1911,25 @@ const livPractice=[
  [6,'Asta henter begge ___ børn.','sine','sin','sit','Begge signals the plural. Asta is picking up both of her own children.'],
  [7,'Kan du sige mig, hvor ___?','stationen ligger','ligger stationen','om stationen ligger','After hvor in this embedded question, stationen comes before ligger.'],
  [7,'Jeg vil gerne vide, ___ en ledig tid.','om du har','om har du','har du','Use om for a yes/no question and put du before har.'],
- [7,'Ved du, hvorfor ___ endnu?','han ikke er kommet','han er ikke kommet','er han ikke kommet','The embedded question puts ikke before the finite verb er.']
+ [7,'Ved du, hvorfor ___ endnu?','han ikke er kommet','han er ikke kommet','er han ikke kommet','The embedded question puts ikke before the finite verb er.'],
+ [8,'Andelen ___ fra år til år.','varierer','variere',null,'Varierer carries the present tense. Andelen is the subject.'],
+ [8,'Vi bør ___ konsekvenserne først.','overveje','overvejer',null,'Bør already carries tense. Use the infinitive overveje after it.'],
+ [8,'Hun prøver at ___ sit valg.','forklare','forklarer',null,'Prøver is in the present. The infinitive after at is forklare.'],
+ [9,'De nye tal ___ på hjemmesiden.','ligger','lægger',null,'The figures are already there. No one is placing them.'],
+ [9,'I går ___ redaktøren tallene på nettet.','lagde','lå',null,'Redaktøren placed tallene online. Use lægge in the past, lagde.'],
+ [9,'Vi har ___ en kopi i mappen.','lagt','ligget',null,'En kopi is the object. The perfect form of lægge is har lagt.'],
+ [10,'Ingen af os har ___ erfaring med det.','nogen','nogle',null,'Ingen rules out any experience. Erfaring here is singular.'],
+ [10,'Jeg vil gerne nævne ___ få eksempler.','nogle','nogen',null,'Nogle få means a small positive number.'],
+ [10,'Vi så ___ af de samme problemer igen.','nogle','nogen',null,'The writer reports seeing some of the problems again.'],
+ [11,'Der er et nyt ___ ved skolen.','busstoppested','bus stoppested',null,'Bus names the type of stop. The compound keeps both s letters.'],
+ [11,'Min nabo har en ___ med altan.','lys stue','lysstue',null,'Lys describes how bright the room is. An ordinary adjective stays separate.'],
+ [11,'Har du købt en ___ til Aarhus?','togbillet','tog billet',null,'Tog tells us which type of ticket. Join the two parts.'],
+ [12,'Det er aldrig ___ sent at begynde.','for','får',null,'For sent means too late. For indicates degree here.'],
+ [12,'Hver fredag ___ jeg en ny vagtplan.','får','for',null,'I receive a schedule. The time phrase puts får before jeg.'],
+ [12,'Vi må skynde os, ___ toget går om lidt.','for','får',null,'The train leaving soon explains the need to hurry. For connects two main clauses.'],
+ [13,'Han kiggede ud ___ vinduet.','ad','af',null,'His gaze passes through the window. Use ad for this direction.'],
+ [13,'Jeg steg ___ toget i Odense.','af','ad',null,'Stige af means to get off. You leave the train.'],
+ [13,'Vi cyklede hele vejen op ___ bakken.','ad','af',null,'The hill is the route you follow uphill.']
 ]
 const civicTopics=['Danish values','History & society','Residence test']
 // Append only. The row number and unshuffled option index identify attempts in Liv's log.
@@ -1910,7 +1967,7 @@ function livQuestion(code,repeat=false){
  const [kind,n]=code.split(':')
  if(kind==='coach'&&livPractice[n]){
   const [g,prompt,key,a,b,why]=livPractice[n]
-  return {code,topic:formTopics[g],prompt,key,choices:mixWords([key,a,b]),why,repeat}
+  return {code,topic:formTopics[g],prompt,key,choices:mixWords([key,a,b].filter(Boolean)),why,repeat}
  }
  if(kind!=='civic'||!livCivicRows[n])return
  const [group,at,num,page,prompt,options,why]=livCivicRows[n]
@@ -2815,7 +2872,7 @@ ${trails.map((n,j)=>`<button class="pin ${db.wins[n]?'gold':''}" data-id="${n}" 
 </div><div id=stop aria-live=polite></div></section>
 <div class=rail><section class="panel mini daily"><div class="row between"><div class=eyebrow>Daily challenge</div><span class=flame><svg width=16 height=19 viewBox="0 0 20 24"><path fill="#f46826" d="M10 0Q18 7 15 11L18 8C27 26 0 29 1 15Q1 10 5 7L6 12Q11 7 10 0Z"/><path fill="#ffcc57" d="M11 12C9 16 6 16 7 20Q11 26 14 19Z"/></svg>${streak()} day streak</span></div><h2>${done===5?'Daily goal reached':'Five for today'}</h2><p class=small>${done===5?oneDay().right+' correct. Come back tomorrow for a fresh set.':missed?'Revisit missed answers first, then practise new material.':'A short mix of citizenship and Danish reading questions.'}</p>${week()}<button class="action primary" onclick="dailyStart()">${done===5?'See results':done?'Continue challenge':'Start challenge'}<span>${done} / 5</span></button></section>
 <section class="panel mini"> <h3>Study tools</h3>
-<button class=tool onclick="formHub()"><span class=toolicon>${icon('book')}</span><span>Grammar sentences<small>${formProgress().right} / ${formRows.length} correct</small></span>${icon('list',18)}</button>
+<button class=tool onclick="formHub()"><span class=toolicon>${icon('book')}</span><span>Grammar &amp; proofreading<small>${formProgress().right} / ${formRows.length} correct</small></span>${icon('list',18)}</button>
 <button class=tool onclick="play(5)"><span class=toolicon>${icon('pen')}</span><span>Writing studio<small>PD3 · Check a draft</small></span>${icon('list',18)}</button>
 <button class=tool onclick="vocabHome()"><span class=toolicon>${icon('book')}</span><span>My vocabulary<small>${vocabEntries().length} saved · ${vocabEntries().filter(vocabDue).length} due</small></span>${icon('list',18)}</button>
 <button class=tool onclick="wordsOpen()"><span class=toolicon>${icon('book')}</span><span>Word cards<small>${count} / 131 learned</small></span>${icon('list',18)}</button>
@@ -2837,7 +2894,7 @@ return `<section class="panel startCard"><div class=row>${livSprite}<div><h2>Hej
 const last=db.activity[days.at(-1)]?.at(-1)||'',kind=last.split(':')[0],due=reviewSummary().total+playDue().length
 const places={
 pd3book:['Exams','PD3 reading','Review your full booklet results','readingHub()'],archive:['Exams','Past papers','Your answer sheets are saved','paperList()'],simulation:['Exams','Exam room','Practice and timed papers',"route('exams')"],
-forms:['Course','Grammar sentences',formProgress().right+' of '+formRows.length+' correct','formHub()'],
+forms:['Course','Grammar & proofreading',formProgress().right+' of '+formRows.length+' correct','formHub()'],
 card:['Words','Word cards',Object.keys(db.cards).filter(x=>db.cards[x].level>0).length+' of 131 learned','wordsOpen()'],vocabulary:['Words','My vocabulary',vocabEntries().length+' saved words','vocabHome()']}
 places.writing=places.chart=places.traffic=['Quest 6 · PD3','Writing studio','Your draft is saved on this device','play(5)']
 let card
@@ -3007,12 +3064,12 @@ coursePage(`<div class=eyebrow>${n} / 72 lessons</div><h1>Learning path</h1>${co
 <div class=units>${chapters.slice(stage*6,stage*6+6).map((title,j)=>{
 let h=stage*6+j,b=h*3,t=c.tests[h]
 return `<section class="panel body"><div class=eyebrow>Chapter ${h+1}</div><h2 ${here===h?'data-here':''}>${title}</h2>${lessons.slice(b,b+3).map(([name,rule],m)=>`<div class=lessonRow><button class=item onclick="learn(${b+m})"><span><small>${b+m+1} · ${rule}</small>${name}</span><strong class=link>${c.done[b+m]?'✓':c.steps[b+m]?c.steps[b+m]+'/12':'→'}</strong></button>${lessonPlay(b+m)}</div>`).join('')}<div class="row wrap gap">${btn(icon('cup')+' '+(t==null?'Chapter test':(t>=5?'Passed':'Retry')+' · '+t+'/6'),'chapterTest('+h+')')}${btn(icon('lantern')+' Finale game'+(playHas('bottles',finaleId(h))?' ✓':''),"playOpen('"+finaleId(h)+"')")}</div></section>`
-}).join('')}</div><h2 class=gap>More for the course</h2><div class="row wrap">${btn(icon('book')+' Grammar & words','referenceOpen()')}${btn('Grammar sentences · '+formRows.length,'formHub()')}</div>${guideShortcuts()}`)
+}).join('')}</div><h2 class=gap>More for the course</h2><div class="row wrap">${btn(icon('book')+' Grammar & words','referenceOpen()')}${btn('Grammar sentences · '+proofStart*6,'formHub()')}${btn('Proofreading · '+proofRows.length,'formHub(true)')}</div>${guideShortcuts()}`)
 if(typeof here==='number')main.querySelector('h2[data-here]')?.closest('section').scrollIntoView()
 }
 function referenceOpen(){
 address('grammar')
-coursePage(btn('← Course','courses()')+'<h1 class=gap>Grammar & words</h1>'+btn('Grammar sentences · '+formRows.length,'formHub()','primary gap')+'<p>Search 72 lessons by rule, example, Danish word or English meaning.</p><input type=search aria-label="Search lessons" placeholder="Try inversion, selvom, rent…" oninput="lookupLesson(this.value)"><div id=refResults></div>')
+coursePage(btn('← Course','courses()')+'<h1 class=gap>Grammar & words</h1>'+btn('Grammar sentences · '+proofStart*6,'formHub()','primary gap')+btn('Proofreading · '+proofRows.length,'formHub(true)','soft gap')+'<p>Search 72 lessons by rule, example, Danish word or English meaning.</p><input type=search aria-label="Search lessons" placeholder="Try inversion, selvom, rent…" oninput="lookupLesson(this.value)"><div id=refResults></div>')
 lookupLesson('')
 }
 function example(s){return s.split('/')[0].replace('[','<b>').replace(']','</b>')}
@@ -4880,7 +4937,7 @@ function openStudyLink(){
   quest:()=>questOpen(questPlaces.indexOf(number)),
   words:()=>wordsOpen(),vocabulary:vocabHome,
   exams:()=>route('exams'),review:()=>route('review'),progress:()=>route('progress'),
-  attempts:attemptHistory,reading:()=>readingRoute(number),coach:()=>livOpen(),round:()=>livRound(number),civics:livCivics,practice:focusHub,forms:formHub,daily:dailyStart,
+  attempts:attemptHistory,reading:()=>readingRoute(number),coach:()=>livOpen(),round:()=>livRound(number),civics:livCivics,practice:focusHub,forms:formHub,proofreading:()=>formHub(true),daily:dailyStart,
   resources:()=>faq(),topics:themes,residence,citizenship:nationality,papers:paperList,oral:()=>rehearsal(),
   dates:()=>examPlanner(),'dates-pd3':()=>examPlanner('pd3'),'dates-pd2':()=>examPlanner('pd2'),'dates-residence':()=>examPlanner('residence'),'dates-citizenship':()=>examPlanner('citizenship')
  }
@@ -5071,7 +5128,63 @@ function chartCoach(missedOnly=false,firstIndex=-1){
  show()
 }
 
-const formTopics=['God, godt or gode?','Verb forms in context','Fixed expressions','Danish word order','Linking ideas','Passive verbs','Sin, sit, sine or someone else’s?','Indirect questions']
+
+ // Append-only. Saved form and Liv records refer to these rows by number.
+ // Six typed sentences and three shorter transfer questions per rule.
+ const proofStart=8
+ const proofRules=[
+  ['Nutids-r','R-problemer','Try the same verb slot with cykler or cykle. If cykler fits, use the present ending. After a modal such as kan, use the infinitive.','Jeg vurderer tallene. → Jeg skal vurdere tallene.'],
+  ['Ligge or lægge?','Ligge-eller-laegge','Look for a direct object. Use lægge when someone places something. Ligge describes where it is. The past forms are lagde and lå.','Jeg lægger brevet på hylden. → Brevet ligger på hylden.'],
+  ['Nogen or nogle?','Nogen-eller-nogle','Think about what you mean. Nogen often means “any at all”, especially with a negative or a condition. Nogle means “some” or “a few”.','Vi har nogle idéer. → Vi har ikke nogen idéer.'],
+  ['One word or two?','Et-eller-flere-ord','Write an ordinary compound noun as one word. An adjective describing a noun stays separate. A space can change the meaning.','En dansklærer underviser i dansk. En dansk lærer er fra Danmark.'],
+  ['For or får?','Faar-eller-for','Får is the present of få. Try replacing it with må få. Use for to introduce a reason, to mean “too” or as a preposition.','Vi får mere tid, for vi starter tidligere.'],
+  ['Ad or af?','Ad-eller-af','Picture a route along or through something for ad. For movement away from something, try fra. If it fits, af is usually right.','Hun går op ad trappen og tager jakken af.']
+ ]
+ const proofRows=[
+  ['Figuren ___ forskellen mellem to aldersgrupper.','viser','Figuren is the subject. Viser carries the present tense.','vise','There is no helper verb before this gap. Compare Figuren kan vise.','Bøj vise i nutid.'],
+  ['Kommunen vil ___ ventetiden på et svar.','forkorte','Vil already carries tense. The next verb stays in the infinitive.','forkorter','Compare Kommunen forkorter ventetiden with Kommunen vil forkorte ventetiden.','Bøj forkorte.'],
+  ['Mange unge ___ offentlig transport frem for bilen.','foretrækker','Foretrækker is the finite verb. Use the same present ending with one person or many.','foretrække','The plural subject does not remove the final r. Compare Hun foretrækker and De foretrækker.','Bøj foretrække i nutid.'],
+  ['Det er svært at ___ de to undersøgelser.','sammenligne','Here at introduces the infinitive. Er is the present tense verb in the main clause.','sammenligner','Try at cykle. You would not say at cykler in this slot.','Bøj sammenligne.'],
+  ['Hvordan ___ du forskellen på de to tal?','forklarer','In a direct question, the finite verb comes before du. Keep the final r.','forklare','Inversion moves the verb, but it does not change the tense. Compare Du forklarer forskellen.','Bøj forklare i nutid.'],
+  ['Kan vi ___ åbningstiderne uden at ansætte flere?','ændre','Kan is the finite verb even with vi between the two verbs.','ændrer','Read the statement first. Vi kan ændre becomes Kan vi ændre?','Bøj ændre.'],
+
+  ['Mit sundhedskort ___ i den blå taske.','ligger','The card is already in the bag. I den blå taske tells us where.','lægger','There is no object being placed. Compare Jeg lægger mit sundhedskort i tasken.','Vælg ligger eller lægger.'],
+  ['Jeg ___ min ansøgning i postkassen nu.','lægger','You place something. Min ansøgning is the object.','ligger','Ask “what am I putting in the box?” The answer is min ansøgning, so choose lægger.','Vælg lægger eller ligger.'],
+  ['Sidste år ___ huslejen på 8.000 kroner om måneden.','lå','Ligge på describes a level. The past tense of ligge is lå.','lagde','Lagde would need someone placing something. Here the rent was at a certain level.','Vælg lagde eller lå.'],
+  ['På mødet i går ___ vi en plan for næste måned.','lagde','The expression is at lægge en plan. In the past, lægge becomes lagde.','lå','Vi is the subject after the verb. En plan is the object, so use lagde.','Vælg lå eller lagde.'],
+  ['Vi har allerede ___ pengene til side.','lagt','Lægge til side means to set aside. After har use lagt.','ligget','We set the money aside. Compare Pengene har ligget i skuffen, where the money stays there.','Vælg lagt eller ligget.'],
+  ['Sagen har ___ på mit skrivebord i flere uger.','ligget','The file has stayed in one place. The perfect form of ligge is har ligget.','lagt','Lagt describes placing something. Here the file itself is the subject.','Vælg ligget eller lagt.'],
+
+  ['Vi har ikke fået ___ svar endnu.','nogen','Ikke … nogen means no answers at all. The cue asks about answers in the plural.','nogle','Nogle would mean a few. The writer has received no answers at all.','Vælg nogen eller nogle. Der er nul svar.'],
+  ['Jeg har skrevet ___ forslag ned til mødet.','nogle','The writer has a few specific suggestions. Use nogle for this positive quantity.','nogen','Here the writer means a few, not any at all.','Vælg nogle eller nogen. Jeg har tre forslag.'],
+  ['Er der ___ ledige pladser tilbage?','nogen','You are asking whether even one space is available. Nogen expresses that open question.','nogle','Nogle can ask about a few places. Here even one would be enough.','Vælg nogle eller nogen. Selv en enkelt plads er nok.'],
+  ['På mit hold foretrak ___ af deltagerne at arbejde hjemme, mens resten valgte kontoret.','nogle','The contrast with resten divides the participants into two groups. Nogle means some of them.','nogen','The sentence identifies a specific subset. Use nogle af deltagerne.','Vælg nogen eller nogle. Det gælder en del af deltagerne.'],
+  ['Hvis du har ___ spørgsmål overhovedet, må du gerne ringe.','nogen','Overhovedet makes the meaning “any at all” explicit in the condition.','nogle','Use nogle for a few particular questions. Overhovedet signals a different meaning.','Vælg nogen eller nogle.'],
+  ['Der gik ___ uger, før jeg fik besked.','nogle','The writer waited a few weeks. Nogle expresses a small, unspecified number.','nogen','There is a positive amount of time here. Compare Der gik et par uger.','Vælg nogle eller nogen i betydningen “et par”.'],
+
+  ['Jeg har fået en ny ___ tæt på stationen.','arbejdsplads','Arbejds- specifies what kind of place it is. The two parts form one noun.','arbejds plads','Keep the linking s and remove the space. The plural is arbejdspladser.','Skriv arbejds + plads som ét eller to ord.'],
+  ['Det er en ___ med udsigt over havnen.','stor lejlighed','Stor describes the size of the apartment. Adjective and noun remain separate.','storlejlighed','Here stor is an ordinary description. Compare en meget stor lejlighed.','Skriv stor + lejlighed som ét eller to ord. Beskriv størrelsen.'],
+  ['Der mangler en ___ mellem skolen og stationen.','cykelsti','Cykel tells us the type of path. Cykelsti is a single noun.','cykel sti','A type of path takes a compound. Compare the description en smal sti.','Skriv cykel + sti som ét eller to ord.'],
+  ['Hun arbejder som ___ og underviser i dansk i Berlin.','dansklærer','The first part names the subject taught. Dansklærer means a teacher of Danish.','dansk lærer','Dansk lærer describes a teacher’s nationality. Here the focus is on the school subject.','Skriv dansk + lærer. Fortæl, hvilket fag hun underviser i.'],
+  ['Min søster har fået en ___ som kollega på skolen.','dansk lærer','Dansk describes the person’s nationality. It is an adjective here.','dansklærer','Dansklærer would tell us what the person teaches. The cue specifies nationality.','Skriv dansk + lærer. Fortæl, hvor læreren er fra.'],
+  ['En lavere hastighed kan forbedre ___ i byen.','trafiksikkerheden','The phrase names a single concept. The definite ending belongs on the last part of the compound.','trafik sikkerheden','Join trafik and sikkerheden. Compare trafikulykken and trafiksikkerheden.','Skriv trafik + sikkerheden som ét eller to ord.'],
+
+  ['Hvis vi deler opgaverne, ___ vi mere tid til kunderne.','får','Får means get. The opening condition places this present tense verb before vi.','for','The main clause needs a verb. Try replacing the gap with må få in Vi må få mere tid.','Vælg for eller får.'],
+  ['Boligen er ___ dyr til mit budget.','for','For before dyr means too expensive. Er is already the verb.','får','Får would mean get. Here the word describes the degree of dyr.','Vælg får eller for.'],
+  ['Jeg går tidligt, ___ jeg skal hente min datter.','for','For joins two main clauses and introduces the reason.','får','The second clause has its own verb, skal. It explains why the writer leaves early.','Vælg for eller får.'],
+  ['Hvornår ___ vi svar på ansøgningen?','får','The writer asks when they will receive a reply. The expression is at få svar.','for','The question needs a finite verb before vi. Compare Vi får svar i morgen.','Vælg får eller for.'],
+  ['Tak ___ hjælpen med flytningen.','for','Use the preposition for to name what you are grateful for.','får','This is a way to thank someone. Learn tak for as a pair.','Vælg får eller for.'],
+  ['Flere ansatte ___ mulighed for at arbejde hjemme.','får','Får mulighed for means get the opportunity to do something.','for','The first word is the verb får. The preposition for comes after mulighed.','Vælg for eller får.'],
+
+  ['Vi gik hen ___ stien langs kanalen.','ad','The path is the route you follow. You could also say langs stien.','af','Af would suggest leaving the path. Here you follow it.','Vælg ad eller af.'],
+  ['Tasken faldt ___ bagagebæreren i svinget.','af','The bag leaves the rack. Af marks movement away from a surface.','ad','The rack is where the bag falls from, not a route it follows.','Vælg af eller ad.'],
+  ['Cyklen står lænet op ___ muren.','ad','Op ad describes contact with a surface that supports something.','af','The wall supports the bicycle. It does not show where the bike came from.','Vælg af eller ad.'],
+  ['Prisen afhænger ___ antallet af deltagere.','af','Afhænge af is a fixed expression meaning depend on.','ad','Keep the preposition in the pair afhænge af, even before a long noun phrase.','Vælg ad eller af.'],
+  ['Der må kun gå to personer ind ___ gangen.','ad','Ad gangen expresses how many can enter at one time.','af','This refers to a group size, not to movement away from a corridor.','Vælg af eller ad i betydningen “på én gang”.'],
+  ['Halvdelen ___ de adspurgte cykler til arbejde.','af','Use af for a proportion of a group. De adspurgte is the whole group.','ad','Think of halvdelen af, en tredjedel af and 40 procent af.','Vælg ad eller af.']
+ ]
+
+const formTopics=['God, godt or gode?','Verb forms in context','Fixed expressions','Danish word order','Linking ideas','Passive verbs','Sin, sit, sine or someone else’s?','Indirect questions',...proofRules.map(rule=>rule[0])]
 const formRows=[
  ['Hun gav mig en ___ forklaring.','god','Forklaring takes en. In an indefinite singular en phrase, use god.','godt','Godt matches an et noun or describes how something happens. Here you are describing en forklaring.'],
  ['Det er et ___ forslag.','godt','Forslag takes et. Add -t to god in et godt forslag.','god','God would fit en god idé. Here the article is et.'],
@@ -5120,7 +5233,8 @@ const formRows=[
  ['Jeg vil gerne vide, hvor ___.','jeg skal møde','Place jeg before the modal skal. The infinitive møde comes last.','skal jeg møde','Hvor skal jeg møde? is the direct question. Inside a request use hvor jeg skal møde.','Omskriv “Hvor skal jeg møde?” Skriv tre ord.'],
  ['Kan du forklare, hvorfor ___?','bussen ikke kommer','In the embedded question, place ikke after bussen and before kommer.','bussen kommer ikke','Bussen kommer ikke is a statement. After hvorfor in this request, move ikke before kommer.','Omskriv “Hvorfor kommer bussen ikke?” Skriv tre ord.'],
  ['Jeg vil gerne vide, ___ fristen.','om kommunen har ændret','Om introduces the yes/no question. Kommunen comes before har, and ændret stays after har.','om har kommunen ændret','Move kommunen ahead of har when you embed this question after om.','Omskriv “Har kommunen ændret fristen?” Skriv fire ord.'],
- ['Ved du, hvilken bus ___?','jeg skal tage','Keep hvilken bus together. The subject jeg then comes before skal.','skal jeg tage','Ved du already makes the sentence a question. Inside it, use jeg skal tage.','Omskriv “Hvilken bus skal jeg tage?” Skriv tre ord.']
+ ['Ved du, hvilken bus ___?','jeg skal tage','Keep hvilken bus together. The subject jeg then comes before skal.','skal jeg tage','Ved du already makes the sentence a question. Inside it, use jeg skal tage.','Omskriv “Hvilken bus skal jeg tage?” Skriv tre ord.'],
+ ...proofRows
 ]
 function formQuestion(i){
  const [sentence,key,why]=formRows[i]
@@ -5132,27 +5246,57 @@ function formProgress(t){
  const count=v=>indices.filter(i=>db.formScores?.[i]===v).length
  return {right:count(true),missed:count(false),left:count(undefined)}
 }
-function formHub(){
- address('forms')
- const {right,missed,left}=formProgress()
- const next=formTopics.findIndex((_,t)=>formProgress(t).left)
- const tips=['Match the noun or describe an action.','Choose the tense from the time clue.','Complete everyday Danish phrases.','Put the verb and ikke in the right place.','Link reasons, results and contrasts.','Switch between sendes and blev sendt.','Identify the owner, then check the noun.','Turn a direct question into a polite written request.']
- coursePage(`<div class="chartCoach formCoach"><div class="row wrap between">${btn('← Course','courses()','soft compact')}${modePicker("miniTest('forms')",0,false,'Skills check')}</div>
- <div class=eyebrow>Written Danish · Original practice</div><h1>Grammar sentences</h1>
- <section class="panel body focusBox"><div class="row wrap between"><strong>${right} / ${formRows.length} correct</strong><span>${left} unanswered</span></div>${meter(right,formRows.length)}
- <p>${next>=0?'Up next · '+formTopics[next]:'All sentences attempted. '+(missed?'Revisit the ones you missed.':'Choose any round to practise again.')}</p>
- <div class="row wrap">${next>=0?btn(right+missed?'Continue practice':'Start practice','formRound('+next+',true)','primary'):''}${missed?btn('Retry mistakes · '+missed,'formRound(-1)',next<0?'primary':'soft'):''}</div></section>
- <h2 class=gap>Choose a round</h2><p>Six sentences per round. Skip any sentence to leave it for later. Your latest checked answer counts.</p>
- <div class=roundCards>${formTopics.map((topic,t)=>{
- const p=formProgress(t)
- return `<section class="panel body"><div class="row between wrap"><span class=eyebrow>Round 0${t+1}</span><strong>${p.right} / 6</strong></div>${meter(p.right,6)}<h2>${topic}</h2><p>${tips[t]}</p>
- <div class="row wrap">${btn(!p.left?'Practise again':p.left===6?'Start round':'Continue · '+p.left+' left','formRound('+t+','+!!p.left+')','soft')}${p.left>0&&p.left<6?btn('All six','formRound('+t+')','soft compact'):''}</div></section>`
- }).join('')}</div></div>`)
+
+function proofReference(group){
+ const rule=proofRules[group-proofStart]
+ if(!rule)return ''
+ const [title,path,tip,example]=rule
+ return `<details class=proofRule><summary>Rule · ${esc(title)}</summary>
+  <p>${esc(tip)}</p><p lang=da>${esc(example)}</p>
+  ${link('https://dsn.dk/wp-content/uploads/2024/12/'+path+'.pdf','Dansk Sprognævn · PDF ↗')}</details>`
 }
-function formRound(topic,remaining=false,firstIndex=-1){
- let queue=formRows.map((_,i)=>i).filter(i=>topic===-1?db.formScores?.[i]===false:Math.floor(i/6)===topic&&(!remaining||db.formScores?.[i]===undefined))
+function proofMix(){
+ // One question per topic. Prefer a mistake, then a new sentence, then a random review.
+ const indices=proofRules.map((_,j)=>{
+  const ids=Array.from({length:6},(_,n)=>(proofStart+j)*6+n)
+  const rank=i=>db.formScores?.[i]===false?0:db.formScores?.[i]===undefined?1:2
+  return mixWords(ids).sort((a,b)=>rank(a)-rank(b))[0]
+ })
+ miniTest('forms',indices)
+}
+function formHub(proof=false){
+ address(proof?'proofreading':'forms')
+ const topics=formTopics.map((_,i)=>i).filter(i=>(i>=proofStart)===proof)
+ const ids=formRows.map((_,i)=>i).filter(i=>topics.includes(Math.floor(i/6)))
+ const stats=topics.map(t=>formProgress(t))
+ const right=stats.reduce((n,p)=>n+p.right,0),left=stats.reduce((n,p)=>n+p.left,0)
+ const missed=ids.length-right-left,next=topics.find(t=>formProgress(t).left)
+ const tips=['Match the noun or describe an action.','Choose the tense from the time clue.','Complete everyday Danish phrases.','Put the verb and ikke in the right place.','Link reasons, results and contrasts.','Switch between sendes and blev sendt.','Identify the owner, then check the noun.','Turn a direct question into a polite written request.',
+ 'Decide which verb carries the tense.','Describe a location or put something in place.','Distinguish “any” from “some”.','Check compounds and changes in meaning.','Tell a verb from a linking word.','Follow a route or move away from a place.']
+ const mode=proof?'proofMix()':"miniTest('forms',["+ids+"])"
+ coursePage(`<div class="chartCoach formCoach"><div class="row wrap between">${btn('← Course','courses()','soft compact')}${modePicker(mode,0,false,proof?'Mixed check · 6':'Skills check')}</div>
+ <div class=eyebrow>Written Danish · Original practice</div><h1 tabindex=-1>${proof?'Proofreading':'Grammar sentences'}</h1>
+ <div role=group aria-label="Written practice" class=proofTabs>
+ ${['Grammar','Proofreading'].map((name,i)=>btn(name,'formHub('+!!i+')','soft','aria-pressed="'+(proof===!!i)+'"')).join('')}</div>
+ <section class="panel body focusBox"><div class="row wrap between"><strong>${right} / ${ids.length} correct</strong><span>${left} unanswered</span></div>${meter(right,ids.length)}
+ <p>${next!=null?'Up next · '+formTopics[next]:'All sentences attempted. '+(missed?'Revisit the ones you missed.':'Choose any round to practise again.')}</p>
+ <div class="row wrap">${next!=null?btn(right+missed?'Continue practice':'Start practice','formRound('+next+',true)','primary'):''}${missed?btn('Retry mistakes · '+missed,'formRound(-1,false,-1,'+proof+')',next==null?'primary':'soft'):''}</div></section>
+ <h2 class=gap>Choose a round</h2><p>${proof?'Type six answers per round or try a mixed check with one question from each topic.':'Six sentences per round. Skip any sentence to leave it for later.'} Your latest practice answer counts.</p>
+ <div class=roundCards>${topics.map(t=>{
+ const p=formProgress(t)
+ return `<section class="panel body"><div class="row between wrap"><span class=eyebrow>Round ${String((proof?t-proofStart:t)+1).padStart(2,'0')}</span><strong>${p.right} / 6</strong></div>${meter(p.right,6)}<h2>${formTopics[t]}</h2><p>${tips[t]}</p>
+ ${proofReference(t)}
+ <div class="row wrap">${btn(!p.left?'Practise again':p.left===6?'Start round':'Continue · '+p.left+' left','formRound('+t+','+!!p.left+')','soft')}${p.left>0&&p.left<6?btn('All six','formRound('+t+')','soft compact'):''}</div></section>`
+ }).join('')}</div>${proof?`<section class="panel body gap"><h2>Try it in your own writing</h2><p>In the PD3 Writing studio, choose Check writing. Some suggestions include three extra examples you can practise beside your draft. These are original exercises, separate from your exam results.</p>${btn('Writing studio','play(5)','soft')}</section>`:''}</div>`)
+ main.querySelector('h1')?.focus({preventScroll:true})
+}
+function formRound(topic,remaining=false,firstIndex=-1,scope=null){
+ const proof=scope??(topic>=proofStart)
+ const back='formHub('+proof+')'
+ if(topic>=0||scope!=null)address(proof?'proofreading':'forms')
+ let queue=formRows.map((_,i)=>i).filter(i=>topic===-1?db.formScores?.[i]===false&&(scope==null||(i>=proofStart*6)===scope):Math.floor(i/6)===topic&&(!remaining||db.formScores?.[i]===undefined))
  if(firstIndex>=0)queue.sort((a,b)=>Number(b===firstIndex)-Number(a===firstIndex))
- if(!queue.length)return formHub()
+ if(!queue.length)return formHub(proof)
  let step=0,score=0,misses=[],skipped=[]
  function draw(){
   let i=queue[step]
@@ -5161,31 +5305,31 @@ function formRound(topic,remaining=false,firstIndex=-1){
    ${skipped.length?'<p>Skipped sentences stay available and do not count as mistakes.</p>':''}
    ${skipped.length?btn('Return to skipped · '+skipped.length,'','soft','id=returnForms'):''}
    ${misses.map(n=>'<p class=reading lang=da>'+formRows[n][0].replace('___','<strong>'+formRows[n][1]+'</strong>')+'</p>').join('')}
-   <div class="row wrap gap">${misses.length?btn('Retry this round’s mistakes','','primary','id=retryForms'):topic>=0&&topic<formTopics.length-1?btn('Next round','formRound('+(topic+1)+')','primary'):''}${btn('All rounds','formHub()')}</div></section>`)
+   <div class="row wrap gap">${misses.length?btn('Retry this round’s mistakes','','primary','id=retryForms'):topic>=0&&topic<(proof?formTopics.length:proofStart)-1?btn('Next round','formRound('+(topic+1)+')','primary'):''}${btn('All rounds',back)}</div></section>`)
    function repeat(items){queue=items;misses=[];skipped=[];step=score=0;draw()}
    if(misses.length)$('#retryForms').onclick=()=>repeat(misses)
    if(skipped.length)$('#returnForms').onclick=()=>repeat(skipped)
    return
   }
   let q=formQuestion(i),[sentence,key,why,trap,tip]=formRows[i]
-  coursePage(`<div class="chartCoach formCoach"><div class="row wrap between">${btn('← All rounds','formHub()','soft compact')}${modePicker("miniTest('forms',"+(topic<0?JSON.stringify(queue):topic)+")",0,false,'Skills check')}</div>
+  coursePage(`<div class="chartCoach formCoach"><div class="row wrap between">${btn('← All rounds',back,'soft compact')}${modePicker("miniTest('forms',"+(topic<0?JSON.stringify(queue):topic)+")",0,false,'Skills check')}</div>
   <section class="panel body"><div class=eyebrow>Original practice · ${formTopics[Math.floor(i/6)]} · ${step+1} / ${queue.length}</div>${meter(step,queue.length)}
   <h1 lang=da id=formSentence data-liv-topic="${esc(q.prompt)}">${sentence.replace(/___([.,?!]?)/,'<span class=noBreak><span class="wordGap">___</span>$1</span>')}</h1><form id=formTask><label lang=da for=formAnswer>${q.prompt.slice(0,-sentence.length)}</label>
   <input id=formAnswer aria-describedby=formSentence lang=da required maxlength=60 autocomplete=off autocapitalize=none spellcheck=false pattern=".*\\S.*" placeholder="Skriv dit svar">
   <div class=formButtons><button class="action primary">Check answer</button><button type=button class="action soft" id=skipForm>Skip</button></div></form>
-  <div id=formResult role=status></div><div id=formAsk></div></section></div>`)
+  <div id=formResult role=status></div>${proofReference(Math.floor(i/6))}<div id=formAsk></div></section></div>`)
   let field=$('#formAnswer'),form=$('#formTask'),out=$('#formResult')
   $('#skipForm').onclick=()=>{if(!field.disabled){skipped.push(i);step++;draw()}}
   letterKeys(form)
   if(step)field.focus()
-  reopens(()=>formRound(topic,remaining,i))
+  reopens(()=>formRound(topic,remaining,i,scope))
   addAI($('#formAsk'),()=>q.prompt+'\nMy answer: '+(field.value||'none yet')+'\n'+(field.disabled?'Right answer: '+key+'\n'+why:unsolved),'Danish grammar')
   form.onsubmit=e=>{
    e.preventDefault()
    let answer=normDA(field.value)
    if(!answer||field.disabled)return
    let ok=answer===key
-   field.disabled=true;form.querySelector('button.primary').remove();$('#skipForm').remove()
+   field.disabled=true;form.querySelector('.letterKeys')?.remove();form.querySelector('button.primary').remove();$('#skipForm').remove()
    if(ok)score++;else misses.push(i)
    livMark('form:'+i,ok,answer===trap?0:-1);db.formScores??={};db.formScores[i]=ok;eventDay('forms:'+i);save()
    out.innerHTML=`<div class="note ${ok?'good':'bad'}"><strong>${ok?'✓ Correct':'Correct form · '+key}</strong><p lang=da>${sentence.replace('___','<b>'+key+'</b>')}</p>${answer===trap?tip:why}</div><button class="action primary">${step+1===queue.length?'See results':'Next sentence'}</button>`
@@ -5452,7 +5596,8 @@ if(tools){
 }
 scrollTo(0,y);$('.check').focus({preventScroll:true});$('#feedback').scrollIntoView({block:'nearest'});$('.actions').scrollIntoView({block:'nearest'})
 }
-function jump(i){if(!r||i<a||i>=b)return;if(r.end&&Date.now()>=r.end)return clock();dialog.close();r.pos=pos=i;save();render()}
+// Two submissions per writing paper, but six draft slots across both years.
+function jump(i){if(!r||!Number.isInteger(i)||i<a||i>=(id===5?labTasks.length:b))return;if(r.end&&Date.now()>=r.end)return clock();dialog.close();r.pos=pos=i;save();render()}
 function advance(){
 if(r?.end&&Date.now()>=r.end)return clock()
 if(daily==='set')return focusNext()
@@ -5536,35 +5681,151 @@ const labTasks=[
 ]
 function draftFindings(text){
 let results=[]
-function add(re,fix,why){
+function add(re,fix,why,topic=null,skip=null){
  for(let m of text.matchAll(re)){
- if(why.startsWith('If this')&&/\b(kan|skal|vil|må|bør|kunne|skulle|ville|burde|måtte|lad|lader|så|hørte) +$/iu.test(text.slice(0,m.index)))continue
+ if(skip?.(m))continue
  let replacement=fix(m),start=m.index,end=start+m[0].length
  if(results.some(x=>x.start<end&&x.end>start))continue
- results.push({start,end,source:m[0],replacement,why})
+ results.push({start,end,source:m[0],replacement,why,topic})
  }}
 add(/\b(kan|kunne|skal|skulle|vil|ville|bør|burde|må|måtte)\s+at\s+(\p{L}+)/giu,m=>m[1]+' '+m[2],'A modal verb takes the bare infinitive. Drop at here.')
-add(/\b(fordi|selvom|hvis|når|mens|da) +(jeg|du|han|hun|vi|de|man|det|den) +(kan|vil|har|er|skal|var|havde|kunne|ville|må|bør|kommer|arbejder|tror|synes) +(ikke|aldrig|altid|ofte)(?!\p{L})/giu,m=>[m[1],m[2],m[4],m[3]].join(' '),'In this subordinate clause the adverb normally comes before the finite verb.')
-add(/(?<![\p{L}\p{N}])(i dag|i morgen|i går|derfor|bagefter|desuden|alligevel|på den anden side|omvendt|først og fremmest) +(jeg|du|han|hun|vi|de|man|det|den) +(skal|er|var|har|havde|kan|må|vil|ville|bør|arbejder|kommer|går|mener|synes|tror|tager|bliver|ser|ønsker|vælger)(?!\p{L})/giu,m=>[m[1],m[3],m[2]].join(' '),'A fronted phrase fills position one in a main clause. Put the finite verb next, then the subject. Check that this is a main clause.')
+add(/\b(fordi|selvom|hvis|når|mens|da) +(jeg|du|han|hun|vi|de|man|det|den) +(kan|vil|har|er|skal|var|havde|kunne|ville|må|bør|kommer|arbejder|tror|synes) +(ikke|aldrig|altid|ofte)(?!\p{L})/giu,m=>[m[1],m[2],m[4],m[3]].join(' '),'In this subordinate clause the adverb normally comes before the finite verb.',3)
+add(/(?<![\p{L}\p{N}])(i dag|i morgen|i går|derfor|bagefter|desuden|alligevel|på den anden side|omvendt|først og fremmest) +(jeg|du|han|hun|vi|de|man|det|den) +(skal|er|var|har|havde|kan|må|vil|ville|bør|arbejder|kommer|går|mener|synes|tror|tager|bliver|ser|ønsker|vælger)(?!\p{L})/giu,m=>[m[1],m[3],m[2]].join(' '),'A fronted phrase fills position one in a main clause. Put the finite verb next, then the subject. Check that this is a main clause.',3)
 add(/\b(jeg|vi|han|hun|det|der|og|men|ikke|til|på|med|en|et|den|de|kan|er|har) +\1(?!\p{L})/giu,m=>m[1],'This word appears twice. Remove one if the repetition is accidental.')
-add(/\b(for at|skal|kan|vil|bør|må|ville|kunne) +(skrive|arbejde|komme|diskutere|tænke|købe|hjælpe|spise|vælge|forklare|sige|lære|bruge|være|gøre)r(?!\p{L})/giu,m=>m[1]+' '+m[2],'Use the infinitive here. The present tense ending -r belongs on a finite verb.')
-add(/\b(jeg|du|vi|han|hun|de|man) +(skrive|arbejde|komme|diskutere|tænke|købe|hjælpe|spise|vælge|forklare|sige|lære|bruge|mene|blive)(?!\p{L})/giu,m=>m[0]+'r','If this is a present tense statement, the verb needs -r. Keep the infinitive if a modal comes before the subject.')
-add(/\b(et +god|et +stor|et +ny|et +vigtig|et +dansk) +(job|hus|barn|liv|arbejde|tilbud|problem|eksempel|møde|spørgsmål|valg|område|sprog)(?!\p{L})/giu,m=>m[1]+'t '+m[2],'The adjective agrees with the neuter noun. Add -t after et in this example.')
+
+ // Use whole Danish words and narrow phrases. Preserve the actual matched
+ // offsets for Locate, even with repeated words or emoji in front of them.
+ const edge=String.raw`[\p{L}\p{M}\p{N}_-]`
+ const phrase=pattern=>new RegExp(`(?<!${edge})${pattern}(?!${edge})`,'giu')
+ const verbs='skrive|arbejde|komme|diskutere|tænke|købe|hjælpe|spise|vælge|forklare|sige|lære|bruge|mene|blive|køre|ændre|vurdere|sammenligne|overveje|sikre|forbedre|høre|føre|spare|levere|betale|acceptere|variere|stemme|vise|studere|forkorte|fortsætte|foretrække|reagere|svare|argumentere|prioritere|investere|reducere|fungere'
+ const modal='kan|kunne|skal|skulle|vil|ville|bør|burde|må|måtte'
+ add(phrase(`(?:${modal}|for at) +(?:${verbs}|være|gøre)r`),m=>m[0].slice(0,-1),'Use the infinitive here. The present tense ending -r belongs on a finite verb.',8)
+ add(phrase(`(?:jeg|du|vi|han|hun|de|man) +(?:${verbs})`),m=>m[0]+'r','If this is a present tense statement, the verb needs -r. Keep the infinitive if a modal comes before the subject.',8,
+  m=>new RegExp(`(?<!${edge})(?:${modal}|lad|lader|lod|så|hørte|ser|beder|bedes|plejer) +$`,'iu').test(text.slice(Math.max(0,m.index-24),m.index)))
+ function swap(pattern,from,to,group,why){
+  add(phrase(pattern),m=>m[0].replace(new RegExp(from,'iu'),s=>s===s.toUpperCase()?to.toUpperCase():s[0]===s[0].toUpperCase()?to[0].toUpperCase()+to.slice(1):to),why,group)
+ }
+ swap('(?:jeg|vi|du|hun|han|man|de) +ligger +(?:vægt på|en plan|penge til side|mærke til)','ligger','lægger',9,'Here you place emphasis, make a plan, set money aside or take note. Each expression uses lægge with an object.')
+ swap('(?:kortet|bogen|brevet|nøglen|telefonen|tasken|sagen|pengene|billetterne|nøglerne|dokumenterne) +lægger +(?:på|i|under|ved) +(?:bordet|skrivebordet|tasken|skuffen|mappen|lommen|hylden|sengen|gulvet|sofaen|døren)','lægger','ligger',9,'This describes the location of something already there. Use ligger when nothing is being placed.')
+ swap('(?:jeg|du|vi|han|hun|man|de) +ligger +(?:bogen|brevet|telefonen|pengene|nøglerne|tasken|kortet|min telefon|min taske|mit kort|mine nøgler) +(?:på|i|under|ved)','ligger','lægger',9,'You are putting an object somewhere. Lægger takes the object, as in jeg lægger nøglerne i skuffen.')
+ swap('(?:prisen|andelen|tallet|gennemsnittet|huslejen) +lægger +på(?= +\\d)','lægger','ligger',9,'Use ligge på to describe a level. The figure itself is the subject.')
+ swap('har +ligget +(?:vægt på|en plan|mærke til|penge til side)','ligget','lagt',9,'After har, use lagt when there is an object. Ligget describes something staying in a place.')
+ swap('(?:ikke|aldrig) +nogle +(?:som helst|spørgsmål|problemer|muligheder|penge|svar|planer|børn|venner|ændringer)','nogle','nogen',10,'If the negative means none at all, choose nogen. Keep nogle if you mean a particular set.')
+ swap('nogen +få +(?:dage|uger|år|timer|måneder|minutter|eksempler|procent|gange|personer)','nogen','nogle',10,'Nogle få expresses a small positive quantity, a few.')
+ swap('(?:har|fik|havde) +ikke +nogle +(?:idé|chance|anelse|grund|mulighed|erfaring|betydning)','nogle','nogen',10,'With a singular en-word after this negative, use nogen. Nogle would need a plural.')
+ add(phrase('(?:arbejds +plads(?:en|er|erne)?|cykel +sti(?:en|er|erne)?|tog +billet(?:ten|ter|terne)?|bus +stoppested(?:et|er|erne)?|trafik +sikkerhed(?:en)?|sundheds +tjek(?:ket)?|uddannelses +system(?:et)?|klima +forandring(?:en|er|erne)?|bolig +marked(?:et)?|arbejds +marked(?:et)?|skole +vej(?:en|e|ene)?|hjemme +arbejde(?:t)?)'),
+  m=>m[0].replace(/ +/,''),'If you mean this one concept, join the two parts of the compound noun.',11)
+ swap('(?:jeg|vi|du|han|hun|man|de) +for +(?:mulighed for|besked om|svar på|lov til|brug for|adgang til)','for','får',12,'The sentence needs the present tense of få here. Compare vi får svar with vi venter på svar.')
+ swap('(?:er|bliver|var|blev) +får +(?:dyrt?|dyre|meget|mange|lidt|få|sent|svært?|langt|høj[te]?|lav[te]?|tidligt)','får','for',12,'For means “too” here. The sentence already has a verb.')
+ swap('(?:tak|betaler|betalte) +får +(?:din|dit|dine|hjælpen|maden|billetten|turen)','får','for',12,'Tak for and betale for both use the preposition for.')
+ swap('(?:hen|op|ned) +af +(?:stien|bakken|gaden|trappen|vejen)','af','ad',13,'If this is the route you follow, use ad. Af suggests movement away from something.')
+ swap('(?:afhænger|afhang|afhængig|afhængige|uafhængig|uafhængige|halvdelen|tredjedel|fjerdedel|procent) +ad','ad','af',13,'Dependence and proportions both take af. Compare afhænger af and halvdelen af.')
+ swap('(?:stiger|steg|stået|stige|står|stod) +ad +(?:toget|bussen|metroen|cyklen)','ad','af',13,'Use af when you mean getting off a vehicle.')
+add(/\b(et +god|et +stor|et +ny|et +vigtig|et +dansk) +(job|hus|barn|liv|arbejde|tilbud|problem|eksempel|møde|spørgsmål|valg|område|sprog)(?!\p{L})/giu,m=>m[1]+'t '+m[2],'The adjective agrees with the neuter noun. Add -t after et in this example.',0)
 add(/\b(en) +(barn|hus|job|problem|eksempel|spørgsmål|møde|tilbud|valg)(?!\p{L})/giu,m=>(m[1]==='En'?'Et ':'et ')+m[2],'This noun takes et in the indefinite singular.')
 add(/\b(et) +(dag|ven|uge|måned|arbejdsplads|fordel|ulempe|mulighed|grund|løsning)(?!\p{L})/giu,m=>(m[1]==='Et'?'En ':'en ')+m[2],'Use en with this common-gender noun.')
 return results.sort((a,b)=>a.start-b.start)
 }
-function mountCoach(t,out){
-let history=[]
-function update(){
-let text=t.value,found=draftFindings(text)
-out.innerHTML='<div class="coach"><div class="row between wrap"><b>'+(!text.trim()?'Write a few sentences first':found.length?found.length+' possible edit'+(found.length===1?'':'s'):'No matches in the grammar checks')+'</b>'+(history.length?'<button type=button class=link id=undoFix>Undo edit</button>':'')+'</div><small>Local rules can miss errors or suggest an unnecessary edit. Check the context before accepting.</small>'+found.slice(0,8).map((f,i)=>`<section><div lang=da><del>${esc(f.source)}</del> → <strong>${esc(f.replacement)}</strong></div><p>${f.why}</p><div class="row wrap"><button type=button class="action soft compact" data-find="${i}">Locate</button><button type=button class="action primary compact" data-fix="${i}">Apply edit</button></div></section>`).join('')+'</div>'
-out.querySelectorAll('[data-find]').forEach(el=>el.onclick=()=>{let f=found[+el.dataset.find];t.focus();t.setSelectionRange(f.start,f.end)})
-out.querySelectorAll('[data-fix]').forEach(el=>el.onclick=()=>{if(t.value!==text)return update();let f=found[+el.dataset.fix];history.push(text);t.setRangeText(f.replacement,f.start,f.end,'end');t.dispatchEvent(new Event('input'));update()})
 
-let undo=out.querySelector('#undoFix');if(undo)undo.onclick=()=>{t.value=history.pop();t.dispatchEvent(new Event('input'));update()}
+// Inline practice uses only fixed examples. The draft stays in the editor.
+// Use the same question IDs and the same tracking preference as Review.
+function tryRule(box,group,back){
+ const owner=epoch,queue=livPractice.flatMap(([g],i)=>g===group?[i]:[])
+ let right=0,at=0,attempted=0
+ const active=()=>owner===epoch&&main.contains(box)
+ function draw(){
+  if(!active())return
+  const i=queue[at]
+  const q=livQuestion('coach:'+i)
+  let checked=false
+  box.innerHTML=`<div class="row wrap between"><small>Original practice · ${at+1} / ${queue.length}</small><button type=button class=link data-end>Back to draft</button></div>
+   <p class=proofPrompt tabindex=-1 lang=da>${esc(q.prompt)}</p>
+   <div class=proofAnswers lang=da>${q.choices.map(c=>`<button type=button class="action soft">${esc(c)}</button>`).join('')}</div>
+   <div role=status></div><button type=button class=link data-next>Skip</button>`
+  const prompt=box.querySelector('.proofPrompt'),result=box.querySelector('[role=status]'),next=box.querySelector('[data-next]')
+  const buttons=box.querySelectorAll('.proofAnswers button')
+  box.querySelector('[data-end]').onclick=back
+  buttons.forEach((b,j)=>b.onclick=()=>{
+   if(!active()||checked||!box.contains(b))return
+   checked=true;attempted++
+   const correct=q.choices[j]===q.key
+   if(correct)right++
+   if(!db.livOff){
+    livMark(q.code,correct,correct?-1:livPractice[i].indexOf(q.choices[j],3)-2,true)
+    save()
+   }
+   buttons.forEach(el=>el.disabled=true)
+   const [before,after]=q.prompt.split('___')
+   result.innerHTML=`<div class="note ${correct?'good':'bad'}"><b>${correct?'Correct':'Check the highlighted form'}</b>
+     <p lang=da>${esc(before)}<b>${esc(q.key)}</b>${esc(after)}</p>${esc(q.why)}</div>`
+   next.className='action primary compact';next.textContent=at+1<queue.length?'Next example':'Finish practice'
+   next.focus({preventScroll:true});bring(result,next)
+  })
+  next.onclick=()=>{
+   if(!active()||!box.contains(next))return
+   if(++at<queue.length)return draw()
+   box.innerHTML=`<b tabindex=-1>${attempted?right+' / '+attempted+' correct':'No answers checked'}${attempted<queue.length?' · '+(queue.length-attempted)+' skipped':''}</b><p>Your draft is unchanged. Review the suggestion before editing.</p><button type=button class="action soft" data-end>Back to draft</button>`
+   box.querySelector('[data-end]').onclick=back
+   box.querySelector('b').focus({preventScroll:true});bring(box)
+  }
+  prompt.focus({preventScroll:true});bring(prompt,next)
+ }
+ draw()
 }
-update()
+function mountCoach(t,out){
+ const history=[],owner=epoch
+ const active=()=>owner===epoch&&main.contains(t)&&main.contains(out)
+ function update(){
+  if(!active())return
+  const text=t.value,found=draftFindings(text)
+  const title=!text.trim()?'Write a few sentences first':found.length?found.length+' possible edit'+(found.length===1?'':'s'):'No matches in the grammar checks'
+  out.innerHTML=`<div class="coach"><div class="row between wrap"><b tabindex=-1 data-edits>${title}</b>${history.length?'<button type=button class=link id=undoFix>Undo edit</button>':''}</div>
+   <small>Local rules can miss errors or suggest an unnecessary edit. Check the context before accepting.</small>
+   ${found.slice(0,8).map((f,i)=>`<section class=proofEdit>
+    <div lang=da><del>${esc(f.source)}</del> → <strong>${esc(f.replacement)}</strong></div><p>${esc(f.why)}</p>
+    <div class="row wrap"><button type=button class="action soft compact" data-find="${i}">Locate</button>
+    <button type=button class="action primary compact" data-fix="${i}">Apply edit</button></div>
+    ${f.topic==null?'':proofReference(f.topic)+`<button type=button class="link proofTry" data-try="${i}" aria-controls="proofBox${i}" aria-expanded=false>Try 3 examples · ${esc(formTopics[f.topic])}</button><div class=proofBox id="proofBox${i}" hidden></div>`}
+   </section>`).join('')}
+   ${found.length>8?'<small>Showing the first eight. Check again after editing to see more.</small>':''}</div>`
+  function locate(i){
+   if(!active())return
+   if(t.value!==text)return update()
+   t.focus();t.setSelectionRange(found[i].start,found[i].end)
+   t.scrollIntoView({block:'center'})
+  }
+  function changed(){
+   t.dispatchEvent(new Event('input',{bubbles:true}))
+   update()
+   const h=out.querySelector('[data-edits]')
+   h?.focus({preventScroll:true});if(h)bring(h)
+  }
+  out.querySelectorAll('[data-find]').forEach(el=>el.onclick=()=>locate(+el.dataset.find))
+  out.querySelectorAll('[data-fix]').forEach(el=>el.onclick=()=>{
+   if(!active()||!out.contains(el))return
+   if(t.value!==text)return update()
+   const f=found[+el.dataset.fix]
+   history.push({edit:f,after:text.slice(0,f.start)+f.replacement+text.slice(f.end)})
+   t.setRangeText(f.replacement,f.start,f.end,'end');changed()
+  })
+  out.querySelectorAll('[data-try]').forEach(el=>el.onclick=()=>{
+   if(!active()||!out.contains(el))return
+   const i=+el.dataset.try,box=el.nextElementSibling
+   function close(){box.hidden=true;el.setAttribute('aria-expanded','false')}
+   if(!box.hidden)return close()
+   box.hidden=false;el.setAttribute('aria-expanded','true')
+   if(!box.firstChild)tryRule(box,found[i].topic,()=>{close();locate(i)})
+   else{box.querySelector('[tabindex]')?.focus({preventScroll:true});bring(box)}
+  })
+  const undo=out.querySelector('#undoFix')
+  if(undo)undo.onclick=()=>{
+   if(!active()||!out.contains(undo))return
+   if(history.at(-1)?.after!==t.value)return update()
+   const {edit:f}=history.pop()
+   t.setRangeText(f.source,f.start,f.start+f.replacement.length,'end');changed()
+  }
+ }
+ update()
 }
 const labKey=n=>'5-'+n
 const labWords=n=>words(db.draft[labKey(n)]||'')
