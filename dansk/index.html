@@ -2802,7 +2802,7 @@ function mountLiv(){
  function reset(){
   clearTimeout(remindTimer);clearTimeout(openTimer);clearTimeout(moodTimer);clearTimeout(idleTimer);idleOffered=false
   // A question typed before signing in is still there afterwards.
-  kept=!who||away||able!==aiOpen()?host?.querySelector('[data-query]')?.value||'':''
+  kept=!who||away||who===user?.id&&able!==aiOpen()?host?.querySelector('[data-query]')?.value||'':''
   owner=epoch;who=user?.id;able=aiOpen();host=hello=returnFocus=null;pane=chatTopic='';unread=false;correctRun=missRun=lastNudge=0
   root.innerHTML=`<button id="livLaunch" type="button" aria-label="Open Liv, your Viking study coach" aria-controls="livDrawer" aria-expanded="false">${livSprite}<span>Liv</span></button>
   <div id="livNudge" hidden></div>
