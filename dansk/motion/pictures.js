@@ -230,7 +230,7 @@ export async function island({ picture, clean, mask, fine = 1, rest = () => {} }
   const flow = i => {
     const n = when[i], s = i - (grain[i] < share[n] ? slide[n] : other[n]);
     if (rim[i] && abs(s % W - i % W) > 20) return i;
-    return s >= 0 && s < points && (shore[s] > 14 || back[s]) && wet(cls[s]) ? s : i;
+    return s >= 0 && s < points && shore[s] > (back[s] ? 6 : 14) && wet(cls[s]) ? s : i;
   };
   const shine = (i, o) => { const l = light[wave[i]]; if (l && (l < 0 ? grain[i] > 90 : grain[i] > (l > 1 ? 70 : 150))) tint(o, l < 0 ? -7 : l * 7); };
   // One turn of the water: odd is 0 for the even rows and 1 for the odd ones.

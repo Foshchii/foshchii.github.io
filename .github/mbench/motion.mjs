@@ -47,22 +47,17 @@ if(part==='look'){
 }
 if(part==='clip'){
  // Time stands still between two pictures, so the clip shows the real speed however slow this machine is.
-
- const [d,p]=await member();await ready(p);await p.waitForTimeout(1500)
- const film=async(name,hash,secs,sel,wide)=>{
-  await at(p,hash);await p.waitForTimeout(1500)
-  await p.evaluate(sel=>{const e=document.querySelector(sel),b=e.getBoundingClientRect();scrollBy(0,b.top-(innerHeight-b.height)/2)},sel);await p.waitForTimeout(400)
-  mkdirSync('film/'+name,{recursive:true});await p.clock.pauseAt(Date.now()+2000+Math.random()*10)
-  const n=secs*12
-  for(let i=0;i<n;i++){await p.clock.runFor(1000/12);await p.evaluate(t=>document.getAnimations().forEach(a=>{a.pause();a.currentTime=t}),4000+i*1000/12);await p.screenshot({path:`film/${name}/${String(i).padStart(4,'0')}.jpg`,type:'jpeg',quality:92})}
-  await p.clock.resume()
-  execFileSync('ffmpeg',['-y','-loglevel','error','-framerate','12','-i',`film/${name}/%04d.jpg`,'-vf',`scale=${wide}:-2:flags=lanczos`,'-c:v','libx264','-preset','slow','-crf','21','-pix_fmt','yuv420p','-movflags','+faststart',`film/${name}.mp4`]);give(name,`film/${name}.mp4`)
- }
- const w=size==='phone'?780:1366
- await film(size+'-map','',14,'.map',w);await film(size+'-harbour','lillevig',10,'.map',w);if(size!=='phone')await film(size+'-castle','exams',6,'.scene',w)
+ const day=n=>new Date(Date.now()+n*864e5).toISOString().slice(0,10);cloud.progress.lillevig.lit=Object.fromEntries(['band','bike','soup'].map(k=>[k,{n:1,due:day(3),seen:day(0),first:day(-2),recalled:false}]))
+ const [d,p]=await member();await ready(p);await p.waitForTimeout(7000)
+ const which=process.env.FILM||'map'
+ await at(p,{map:'',harbour:'lillevig',castle:'exams'}[which]);await p.waitForTimeout(1500)
+ const sel=which==='castle'?'.scene':'.map',secs={map:12,harbour:10,castle:6}[which],wide=size==='phone'?780:1366
+ await p.evaluate(sel=>{const e=document.querySelector(sel),b=e.getBoundingClientRect();if(sel==='.map')scrollBy(0,b.top-(innerHeight-b.height)/2)},sel);await p.waitForTimeout(400)
+ mkdirSync('film',{recursive:true});await p.clock.install();await p.waitForTimeout(300);await p.clock.pauseAt(await p.evaluate(()=>Date.now())+1500)
+ for(let i=0;i<secs*12;i++){await p.clock.runFor(1000/12);await p.evaluate(t=>document.getAnimations().forEach(a=>{a.pause();a.currentTime=t}),4000+i*1000/12);await p.screenshot({path:`film/${String(i).padStart(4,'0')}.jpg`,type:'jpeg',quality:93})}
+ const name=size+'-'+which;execFileSync('ffmpeg',['-y','-loglevel','error','-framerate','12','-i','film/%04d.jpg','-vf',`scale=${wide}:-2:flags=lanczos,fps=24`,'-c:v','libx264','-preset','slow','-crf','20','-pix_fmt','yuv420p','-movflags','+faststart',`film/${name}.mp4`]);give(name,`film/${name}.mp4`)
  ok('no page errors',!d.errors.length,d.errors)
 }
-
 const count=()=>{const real=CanvasRenderingContext2D.prototype.putImageData;window.__n=0;window.__ms=[];CanvasRenderingContext2D.prototype.putImageData=function(...a){window.__n++;return real.apply(this,a)};window.__shift=0;try{new PerformanceObserver(l=>{for(const e of l.getEntries())if(!e.hadRecentInput)window.__shift+=e.value}).observe({type:'layout-shift',buffered:true})}catch{}}
 const frames=async(p,ms=1500)=>{const a=await p.evaluate(()=>__n);await p.waitForTimeout(ms);return await p.evaluate(()=>__n)-a}
 if(part==='use'){
