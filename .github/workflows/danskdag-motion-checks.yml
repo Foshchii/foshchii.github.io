@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: ["node .github/mbench/motion.mjs . look:phone", "node .github/mbench/motion.mjs . look:computer"]
+        part: ["node .github/mbench/motion.mjs . clip:phone", "node .github/mbench/motion.mjs . clip:computer", "node .github/mbench/motion.mjs . use:phone", "node .github/mbench/motion.mjs . use:computer", "NATIVE=uk node .github/mbench/motion.mjs . use:phone", "MOTION=reduce node .github/mbench/motion.mjs . less:phone", "node .github/mbench/motion.mjs . broken:phone", "node .github/mbench/motion.mjs . load:phone", "node .github/mbench/motion.mjs . smooth:phone", "node .github/mbench/motion.mjs . smooth:computer"]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
