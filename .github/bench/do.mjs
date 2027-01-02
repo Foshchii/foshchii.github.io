@@ -22,7 +22,7 @@ async function open(hash,id){
  await english(selectors,ctx);await choose(ctx)
  await ctx.addInitScript(words=>{sessionStorage['danskdag.asGuest']='1';if(!localStorage['danskdag.v2'])localStorage['danskdag.v2']=JSON.stringify({vocabulary:words,livQuiet:true})},words)
  await ctx.route('**/*',r=>{const u=r.request().url();if(u.startsWith(U.slice(0,-7)))return r.continue();if(u.includes('/api/access'))return r.fulfill({status:200,headers:{'access-control-allow-origin':'*','content-type':'application/json'},body:'{"token":"t","expiresIn":3600}'});return r.abort()})
- const p=await ctx.newPage(),L={p,id,n:0,presses:0};if(process.env.ENGINE==='webkit')p.reload=async()=>{const u=p.url();await p.goto('about:blank');await p.goto(u)} // the test browser itself stops on a reload, also on an empty page
+ const p=await ctx.newPage(),L={p,id,n:0,presses:0};if(process.env.ENGINE==='webkit')p.reload=async()=>{const u=new URL(p.url());u.searchParams.set('r',++L.n+Date.now());await Promise.all([p.waitForEvent('load'),p.evaluate(x=>{location.replace(x)},u.href)])} // the test browser itself stops on a reload, also on an empty page
  p.on('pageerror',e=>{if(/sessionStorage.*denied|operation is insecure/i.test(e.message))return;bad++;say('FAIL page error:',e.message)});p.on('dialog',d=>{say('   asked: '+d.message().slice(0,160));d.accept()})
  const say=L.say=(...a)=>console.log('['+size+'/'+id+'] '+a.join(' '))
  await p.goto(U+'#'+hash);await p.waitForTimeout(800)

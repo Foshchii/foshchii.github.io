@@ -31,7 +31,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: ["ENGINE=webkit node .github/bench/do.mjs . phone:steps", "ENGINE=webkit node .github/bench/do.mjs . phone:kept", "ENGINE=webkit node .github/bench/do.mjs . computer:kept", "ENGINE=webkit NATIVE=uk node .github/bench/do.mjs . phone:steps"]
+        part: ["ENGINE=webkit node .github/bench/do.mjs . phone:kept", "ENGINE=webkit node .github/bench/do.mjs . computer:kept"]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

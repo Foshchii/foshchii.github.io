@@ -16,6 +16,7 @@ if len(sys.argv)>2 and 'changed' in sys.argv[2]:
 elif len(sys.argv)>2: parts=[p for p in parts if any(k in p for k in sys.argv[2].split(','))]
 wk=['ENGINE=webkit node .github/bench/do.mjs . '+x for x in ('phone:steps','phone:kept','computer:kept')]+['ENGINE=webkit NATIVE=uk node .github/bench/do.mjs . phone:steps','ENGINE=webkit NATIVE=uk node .github/bench/joining.mjs . phone','ENGINE=webkit node .github/bench/joining.mjs . computer']+([] if sys.argv[1]=='uk' else ['ENGINE=webkit node .github/bench/'+x for x in kit])
 if len(sys.argv)>2 and 'webkit-do' in sys.argv[2]: wk=[x for x in wk if 'do.mjs' in x]
+if len(sys.argv)>2 and 'webkit-kept' in sys.argv[2]: wk=[x for x in wk if ':kept' in x]
 q=lambda l:'['+', '.join('"'+x+'"' for x in l)+']'
 steps='''      - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
