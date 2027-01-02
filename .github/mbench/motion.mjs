@@ -47,7 +47,7 @@ if(part==='look'){
 }
 if(part==='clip'){
  // Time stands still between two pictures, so the clip shows the real speed however slow this machine is.
- execFileSync('sudo',['apt-get','install','-y','-qq','ffmpeg'],{stdio:'ignore'})
+
  const [d,p]=await member();await ready(p);await p.waitForTimeout(1500)
  const film=async(name,hash,secs,sel,wide)=>{
   await at(p,hash);await p.waitForTimeout(1500)

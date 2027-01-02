@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: ["node .github/mbench/motion.mjs . clip:phone", "node .github/mbench/motion.mjs . clip:computer", "node .github/mbench/motion.mjs . use:phone", "node .github/mbench/motion.mjs . use:computer", "NATIVE=uk node .github/mbench/motion.mjs . use:phone", "MOTION=reduce node .github/mbench/motion.mjs . less:phone", "node .github/mbench/motion.mjs . broken:phone", "node .github/mbench/motion.mjs . load:phone", "node .github/mbench/motion.mjs . smooth:phone", "node .github/mbench/motion.mjs . smooth:computer"]
+        part: ["node .github/mbench/motion.mjs . clip:phone", "node .github/mbench/motion.mjs . clip:computer", "node .github/mbench/motion.mjs . use:phone", "node .github/mbench/motion.mjs . use:computer", "ENGINE=webkit node .github/mbench/motion.mjs . use:phone", "node .github/mbench/motion.mjs . load:phone", "node .github/mbench/motion.mjs . smooth:phone", "node .github/mbench/motion.mjs . look:computer"]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -23,6 +23,8 @@ jobs:
       - run: mkdir bench && echo '{"private":true}' > bench/package.json && npm install --prefix bench playwright-core@1.56.1 axe-core@4.10.3
       - run: cd bench && npx playwright-core install --with-deps webkit
         if: contains(matrix.part, 'webkit')
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+        if: contains(matrix.part, 'clip')
       - run: ${{ matrix.part }}
       - run: python3 -m pip -q install pillow && python3 .github/mbench/sheet.py x
         if: always() && !contains(matrix.part, 'clip')

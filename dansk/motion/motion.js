@@ -51,18 +51,20 @@ function read(width, height, paint) {
   paint(pen);
   return pen.getImageData(0, 0, width, height).data;
 }
-const colours = data => new Uint32Array(data.buffer);
+const colours = data => new Uint32Array(data.buffer), rest = () => new Promise(go => setTimeout(go));
 // The island in one dot for each picture point, or in four where the screen shows that much.
 const island = fine => once("island" + fine, async () => {
   const [picture, mask, plates] = await Promise.all([image(file("../quest-island.webp")), image(file("mask.webp")), image(file("plates.webp"))]);
   const { width: w, height: h } = tools.size, W = w * fine, H = h * fine, k = fine / 2;
-  const made = tools.island({
-    fine, mask: colours(read(w, h, pen => pen.drawImage(mask, 0, 0))).map(c => c & 255),
-    picture: colours(read(W, H, pen => pen.drawImage(picture, 0, 0, W, H))),
-    clean: colours(read(W, H, pen => {
-      pen.drawImage(picture, 0, 0, W, H);
+  // Each of these holds the page for a moment, so it can answer a tap in between.
+  const still = pen => pen.drawImage(picture, 0, 0, W, H), dots = async (...what) => { await rest(); return colours(read(...what)); };
+  const made = await tools.island({
+    fine, rest, mask: (await dots(w, h, pen => pen.drawImage(mask, 0, 0))).map(c => c & 255),
+    picture: await dots(W, H, still),
+    clean: await dots(W, H, pen => {
+      still(pen);
       for (const [x, y, pw, ph, ax, ay] of tools.plates) pen.drawImage(plates, ax, ay, pw, ph, x * k, y * k, pw * k, ph * k);
-    }))
+    })
   });
   if (!made) throw new Error("The picture can't be read here");
   return made;
@@ -81,7 +83,7 @@ function show(name, holder, make, steps = pace) {
     const { width, height, draw } = make(), canvas = Object.assign(document.createElement("canvas"), { width, height, className: "picMove new" });
     canvas.setAttribute("aria-hidden", "true");
     const pen = canvas.getContext("2d"), frame = new ImageData(width, height), out = new Uint32Array(frame.data.buffer);
-    s = { name, canvas, seen: false, last: 0, pace: steps, cost: 0, drawn: 0, paint(t) { draw(out, t); pen.putImageData(frame, 0, 0); } };
+    s = { name, canvas, seen: false, last: 0, pace: slow ? 6 : steps, cost: 0, drawn: 0, paint(t) { draw(out, t); pen.putImageData(frame, 0, 0); } };
     shows.set(name, s);
     seen.observe(canvas);
     requestAnimationFrame(() => requestAnimationFrame(() => canvas.classList.remove("new")));
@@ -117,18 +119,21 @@ async function place(holder) {
   if (harbour) Object.assign(shows.get(name).canvas.style, { left: (part[0] - (w - cut)) / cut * 100 + "%", width: part[2] / cut * 100 + "%" });
 }
 
-// A device that needs long for a picture gets a simpler one, then fewer steps, and in the end a still one.
+// A device that needs long for a picture gets a simpler one and half as many steps, and in the end a still one.
 let slow = 0;
 function weigh(s, ms) {
   s.cost += ms;
   if (++s.drawn % 24) return;
   const each = s.cost / 24;
   s.cost = 0;
-  if (each < 26) return;
-  slow++;
-  if (slow === 1 && got.island2) { delete got.island2; delete got.island2made; for (const one of shows.values()) one.canvas.remove(); shows.clear(); look(); }
-  else if (slow < 3) for (const one of shows.values()) one.pace = 6;
-  else giveUp();
+  if (slow && each > 55) return giveUp();
+  if (slow || each < 26) return;
+  slow = 1;
+  if (!got.island2) { for (const one of shows.values()) one.pace = 6; return; }
+  delete got.island2; delete got.island2made;
+  for (const one of shows.values()) one.canvas.remove();
+  shows.clear();
+  look();
 }
 
 function step(now) {

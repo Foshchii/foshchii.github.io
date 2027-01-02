@@ -73,7 +73,8 @@ const flocks = [
 // A gull seen from above and the side: wings up, level, down. # is white, + is grey, @ is the beak.
 const gull = [["#.......#", "+#.....#+", ".+##.##+.", "...###@.."], [".........", "###...###", "+++###+++", "...+##@.."], [".........", "..#####..", "###+##@##", "+.......+"]];
 
-export function island({ picture, clean, mask, fine = 1 }) {
+// Made in steps of a few milliseconds with a rest() between them, so that the page stays quick while it is prepared.
+export async function island({ picture, clean, mask, fine = 1, rest = () => {} }) {
   const g = fine, FW = W * g, points = W * H;
   const cls = new Uint8Array(points);
   // Lossless, so the values come back as they were saved. A browser that scrambles what a page reads from a canvas
@@ -83,12 +84,19 @@ export function island({ picture, clean, mask, fine = 1 }) {
   if (odd > 50) return null;
 
   // One layer for each of the 1 or 4 dots that make up a picture point.
-  const layers = from => Array.from({ length: g * g }, (_, n) => {
-    const dx = n % g, dy = n / g | 0, out = new Uint32Array(points);
-    for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) out[i] = from[(y * g + dy) * FW + x * g + dx];
-    return out;
-  });
-  const base = layers(clean), first = layers(picture);
+  const layers = async from => {
+    if (g === 1) return [from];
+    const all = [];
+    for (let n = 0; n < g * g; n++) {
+      const dx = n % g, dy = n / g | 0, out = new Uint32Array(points);
+      for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) out[i] = from[(y * g + dy) * FW + x * g + dx];
+      all.push(out);
+      await rest();
+    }
+    return all;
+  };
+  await rest();
+  const base = await layers(clean), first = await layers(picture);
 
   /* what can be cut out */
   const boats = sailing.map(({ box, ...way }) => {
@@ -105,12 +113,14 @@ export function island({ picture, clean, mask, fine = 1 }) {
   const wet = c => c === SEA || c === GLITTER;
   const shore = new Uint8Array(points).fill(60);
   for (let i = 0; i < points; i++) { const c = cls[i]; if (!wet(c) && c !== CALM && c !== SHIP && c !== FLAG) shore[i] = 0; }
+  await rest();
   const near = (i, j, by) => { if (shore[j] + by < shore[i]) shore[i] = shore[j] + by; };
   // Distances in thirds of a point: 3 to a side, 4 to a corner.
   for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) if (shore[i]) {
     if (x) near(i, i - 1, 3);
     if (y) { near(i, i - W, 3); if (x) near(i, i - W - 1, 4); if (x < W - 1) near(i, i - W + 1, 4); }
   }
+  await rest();
   for (let y = H - 1, i = points - 1; y >= 0; y--) for (let x = W - 1; x >= 0; x--, i--) if (shore[i]) {
     if (x < W - 1) near(i, i + 1, 3);
     if (y < H - 1) { near(i, i + W, 3); if (x < W - 1) near(i, i + W + 1, 4); if (x) near(i, i + W - 1, 4); }
@@ -123,6 +133,7 @@ export function island({ picture, clean, mask, fine = 1 }) {
   // When each point of the sea changes, what it takes to change it, and which wave it belongs to.
   const when = new Uint8Array(points), grain = new Uint8Array(points), wave = new Uint8Array(points), back = new Uint8Array(points), out = new Int16Array(points);
   for (let y = 0, i = 0; y < H; y++) {
+    if (y % 64 === 0) await rest();
     const slip = floor(hash(y, 5) * 8), late = hash(y, 9) * 22;
     for (let x = 0; x < W; x++, i++) {
       const c = cls[i];
@@ -156,6 +167,7 @@ export function island({ picture, clean, mask, fine = 1 }) {
       else mill.push(i);
     }
   }
+  await rest();
   // The sun on the water: which points are gold, and what the water beside them looks like.
   const gold = new Uint8Array(points), spark = new Uint8Array(points), beside = new Int32Array(points);
   const isGold = c => { const r = c & 255, gr = c >> 8 & 255, b = c >> 16 & 255; return r > 72 && r > b * 1.06 && gr > b * .85; };
@@ -167,7 +179,11 @@ export function island({ picture, clean, mask, fine = 1 }) {
       if (j !== undefined) { beside[i] = j; if (r > 6) gold[i] = 2; break; }
     }
   }
+  await rest();
   const deep = open.filter(i => shore[i] > 42);
+  // Where a stroke can slide without a look at where it comes from.
+  const free = new Uint8Array(points);
+  for (const i of open) if (shore[i] >= 50 && !rim[i] && i > 4 * W && i < points - 4 * W && [-8, 8, -8 - 2 * W, 8 + 2 * W].every(d => wet(cls[i + d]))) free[i] = 1;
   const crowns = trees.map(([x, y, rx, ry], n) => {
     const rows = [];
     for (let v = -ry; v <= ry * .8; v += 2) {
@@ -182,57 +198,60 @@ export function island({ picture, clean, mask, fine = 1 }) {
     const inside = list => Int32Array.from(list.filter(i => { const x = i % W, y = i / W | 0; return x >= x0 && x < x0 + w && y >= y0 && y < y0 + h; }));
     const spot = list => list.map(i => ((i / W | 0) - y0) * g * w * g + (i % W - x0) * g);
     const part = list => { const at = inside(list); return { at, to: spot(at) }; };
-    return { x0, y0, w, h, width: w * g, height: h * g, used: [], open: part(open), beach: part(beach), calm: part(calm), glow: part(glow), ship: ship.map(part), flag: part(flag), wheat: part(wheat), mill: part(mill),
+    // The water is drawn in two turns, the even rows and then the odd ones: each row has strokes of its own, so nobody
+    // sees it, and it is half the work.
+    const turns = list => [0, 1].map(odd => part(list.filter(i => (i / W & 1) === odd)));
+    return { x0, y0, w, h, width: w * g, height: h * g, water: new Uint32Array(w * g * h * g), turn: 0, open: turns(open.filter(i => free[i])), edge: turns(open.filter(i => !free[i])), beach: turns(beach), calm: turns(calm), glow: turns(glow), ship: ship.map(part), flag: part(flag), wheat: part(wheat), mill: part(mill),
       crowns: crowns.filter(c => c.rows.some(([y, a, b]) => y >= y0 && y < y0 + h && b > x0 && a < x0 + w)) };
   }
 
-  function draw(out32, v, t) {
-    const stride = v.width, ox = v.x0 * g, oy = v.y0 * g;
-    for (const o of v.used) out32[o] = 0;
-    v.used.length = 0;
-    // Everything that is always covered: the points of a list, each taken from another point.
-    const put = g === 1
-      ? (o, from, s) => { out32[o] = from[0][s]; }
-      : (o, from, s) => { out32[o] = from[0][s]; out32[o + 1] = from[1][s]; out32[o + stride] = from[2][s]; out32[o + stride + 1] = from[3][s]; };
-    const tint = g === 1
-      ? (o, by) => { out32[o] = lighter(out32[o], by); }
-      : (o, by) => { out32[o] = lighter(out32[o], by); out32[o + 1] = lighter(out32[o + 1], by); out32[o + stride] = lighter(out32[o + stride], by); out32[o + stride + 1] = lighter(out32[o + stride + 1], by); };
-    // One dot of the screen, and one picture point, for the things that move over the picture.
-    const dot = (X, Y, r, gr, b, a, sea) => {
-      X -= ox; Y -= oy;
-      if (X < 0 || Y < 0 || X >= stride || Y >= v.height) return;
-      const o = Y * stride + X, c = cls[((Y + oy) / g | 0) * W + ((X + ox) / g | 0)];
-      if (sea && !wet(c)) return;
-      if (!out32[o]) v.used.push(o);
-      out32[o] = a >= 1 ? pack(r, gr, b) : over(out32[o], r, gr, b, a);
-    };
-    const point = (x, y, r, gr, b, a, sea) => { for (let j = 0; j < g; j++) for (let k = 0; k < g; k++) dot(x * g + k, y * g + j, r, gr, b, a, sea); };
+  // What is being drawn on: the dots, how many go in a row and a column, and where the view begins.
+  let out32, stride, tall, ox, oy;
+  // Everything that is always covered: the points of a list, each taken from another point.
+  const put = g === 1
+    ? (o, from, s) => { out32[o] = from[0][s]; }
+    : (o, from, s) => { out32[o] = from[0][s]; out32[o + 1] = from[1][s]; out32[o + stride] = from[2][s]; out32[o + stride + 1] = from[3][s]; };
+  const tint = g === 1
+    ? (o, by) => { out32[o] = lighter(out32[o], by); }
+    : (o, by) => { out32[o] = lighter(out32[o], by); out32[o + 1] = lighter(out32[o + 1], by); out32[o + stride] = lighter(out32[o + stride], by); out32[o + stride + 1] = lighter(out32[o + stride + 1], by); };
+  // One dot of the screen, and one picture point, for the things that move over the picture.
+  const dot = (X, Y, r, gr, b, a, sea) => {
+    X -= ox; Y -= oy;
+    if (X < 0 || Y < 0 || X >= stride || Y >= tall) return;
+    const o = Y * stride + X, c = cls[((Y + oy) / g | 0) * W + ((X + ox) / g | 0)];
+    if (sea && !wet(c)) return;
+    out32[o] = a >= 1 ? pack(r, gr, b) : over(out32[o], r, gr, b, a);
+  };
+  const point = (x, y, r, gr, b, a, sea) => { for (let j = 0; j < g; j++) for (let k = 0; k < g; k++) dot(x * g + k, y * g + j, r, gr, b, a, sea); };
 
+  const swayAt = (y, t) => round(1.5 * sin(y * .82 + t * 1.9) + .9 * sin(y * .33 - t * 1.25));
+  const slide = new Int32Array(256), other = new Int32Array(256), share = new Uint8Array(256), light = new Int8Array(256), twinkle = new Uint8Array(256), surf = new Int8Array(256), line = new Float32Array(256);
+  const half = (a, b) => (0xff000000 | (a >>> 1 & 0x7f7f7f) + (b >>> 1 & 0x7f7f7f)) >>> 0;
+  const flow = i => {
+    const n = when[i], s = i - (grain[i] < share[n] ? slide[n] : other[n]);
+    if (rim[i] && abs(s % W - i % W) > 20) return i;
+    return s >= 0 && s < points && (shore[s] > 14 || back[s]) && wet(cls[s]) ? s : i;
+  };
+  const shine = (i, o) => { const l = light[wave[i]]; if (l && (l < 0 ? grain[i] > 90 : grain[i] > (l > 1 ? 70 : 150))) tint(o, l < 0 ? -7 : l * 7); };
+  // One turn of the water: odd is 0 for the even rows and 1 for the odd ones.
+  function sea(v, t, odd) {
     /* open sea: each stroke slides along with the wind, fades into the next one and starts again */
-    const slide = new Int32Array(256), other = new Int32Array(256), share = new Uint8Array(256), light = new Int8Array(256);
     for (let n = 0; n < 256; n++) {
       const p = mod(n / 256 + t / 7, 1), q = mod(p + .5, 1), far = k => round((k - .5) * 15) + round((k - .5) * 4) * W;
       slide[n] = far(p); other[n] = far(q); share[n] = (1 - abs(2 * p - 1)) * 255;
       const s = sin((n / 256 - t / 9) * TAU);
       light[n] = s > .8 ? 2 : s > .55 ? 1 : s < -.8 ? -1 : 0;
     }
-    const flow = i => {
-      const n = when[i], s = i - (grain[i] < share[n] ? slide[n] : other[n]);
-      if (rim[i] && abs(s % W - i % W) > 20) return i;
-      return s >= 0 && s < points && (shore[s] > 14 || back[s]) && wet(cls[s]) ? s : i;
-    };
-    for (let k = 0, { at, to } = v.open; k < at.length; k++) {
-      const i = at[k], o = to[k];
-      put(o, base, flow(i));
-      const l = light[wave[i]];
-      if (l && (l < 0 ? grain[i] > 90 : grain[i] > (l > 1 ? 70 : 150))) tint(o, l < 0 ? -7 : l * 7);
+    for (let k = 0, { at, to } = v.open[odd]; k < at.length; k++) {
+      const i = at[k], n = when[i];
+      put(to[k], base, i - (grain[i] < share[n] ? slide[n] : other[n]));
+      shine(i, to[k]);
     }
+    for (let k = 0, { at, to } = v.edge[odd]; k < at.length; k++) { put(to[k], base, flow(at[k])); shine(at[k], to[k]); }
 
     /* the sun on the water twinkles: each glint fades, rests and comes back */
-    const twinkle = new Uint8Array(256);
     for (let n = 0; n < 256; n++) { const s = sin(t * (.8 + n % 7 * .13) + n * 1.7); twinkle[n] = s < -.72 ? 0 : s < -.42 ? 1 : s > .84 ? 3 : 2; }
-    const half = (a, b) => (0xff000000 | (a >>> 1 & 0x7f7f7f) + (b >>> 1 & 0x7f7f7f)) >>> 0;
-    for (let k = 0, { at, to } = v.glow; k < at.length; k++) {
+    for (let k = 0, { at, to } = v.glow[odd]; k < at.length; k++) {
       const i = at[k], o = to[k];
       if (!gold[i]) { const s = flow(i); put(o, base, gold[s] ? i : s); continue; }
       const lit = max(twinkle[spark[i]], gold[i] - 1), s = i - round(sin((i / W | 0) * .9 + t * 1.3) * .9), from = gold[s] ? s : i;
@@ -242,9 +261,8 @@ export function island({ picture, clean, mask, fine = 1 }) {
     }
 
     /* the shore: a line of foam comes in, and the surf runs up and back */
-    const surf = new Int8Array(256), line = new Float32Array(256);
     for (let n = 0; n < 256; n++) { const p = mod(n / 256 + t / 5.5, 1); surf[n] = round(sin(p * TAU) * 2.3); line[n] = 27 - 27 * p; }
-    for (let k = 0, { at, to } = v.beach; k < at.length; k++) {
+    for (let k = 0, { at, to } = v.beach[odd]; k < at.length; k++) {
       const i = at[k], o = to[k], n = wave[i], d = shore[i];
       const go = round(surf[n] * (1 - d / 33)), s = i - go * out[i];
       if (s < 0 || s >= points || !wet(cls[s])) { put(o, base, i); if (go > 0 && d < 7) tint(o, 26); }
@@ -254,14 +272,22 @@ export function island({ picture, clean, mask, fine = 1 }) {
     }
 
     /* the harbour and the moat: the reflections sway */
-    const sway = y => round(1.5 * sin(y * .82 + t * 1.9) + .9 * sin(y * .33 - t * 1.25));
     let rowOf = -1, by = 0;
-    for (let k = 0, { at, to } = v.calm; k < at.length; k++) {
+    for (let k = 0, { at, to } = v.calm[odd]; k < at.length; k++) {
       const i = at[k], y = i / W | 0;
-      if (y !== rowOf) { rowOf = y; by = sway(y); }
+      if (y !== rowOf) { rowOf = y; by = swayAt(y, t); }
       const s = i - by;
       put(to[k], base, cls[s] === CALM ? s : i);
     }
+  }
+
+  function draw(dots, v, t) {
+    stride = v.width; tall = v.height; ox = v.x0 * g; oy = v.y0 * g;
+    out32 = v.water;
+    if (!v.turn) sea(v, t, 1);
+    sea(v, t, v.turn++ & 1);
+    dots.set(v.water);
+    out32 = dots;
 
     /* wavelets that rise, run a little and sink again */
     for (let n = 0; n < 120; n++) {
@@ -305,7 +331,6 @@ export function island({ picture, clean, mask, fine = 1 }) {
           const i = y * W + px, c = cls[i];
           if (c !== LAND || cls[i - lean] !== LAND) continue;
           const o = (y - v.y0) * g * stride + (px - v.x0) * g;
-          for (let j = 0; j < g; j++) for (let m = 0; m < g; m++) v.used.push(o + j * stride + m);
           put(o, first, i - lean);
         }
       }
@@ -323,9 +348,8 @@ export function island({ picture, clean, mask, fine = 1 }) {
           const sx = floor(cx + dx * c + dy * s), sy = floor(cy - dx * s + dy * c);
           if (!sailCls(sx / g | 0, sy / g | 0)) continue;
           const px = X - ox, py = Y - oy;
-          if (px < 0 || py < 0 || px >= stride || py >= v.height) continue;
+          if (px < 0 || py < 0 || px >= stride || py >= tall) continue;
           const o = py * stride + px;
-          if (!out32[o]) v.used.push(o);
           out32[o] = picture[sy * FW + sx];
         }
       }
@@ -368,7 +392,7 @@ export function island({ picture, clean, mask, fine = 1 }) {
       const px = (X0 + mid) / g, py = foot / g - 2, half = b.w / g / 2 * wide - 2;
       // Reflection, wake, then the boat itself.
       for (let j = 2; j < 11; j++) for (let i = -5; i <= 5; i++)
-        if (hash(j, 70 + (i + 9) / 3 | 0) > .42 + j * .03 && j % 2) point(floor(px + i + sway(j * 3 + n)), floor(py + j + 1), 212, 190, 150, .42 - j * .025, true);
+        if (hash(j, 70 + (i + 9) / 3 | 0) > .42 + j * .03 && j % 2) point(floor(px + i + swayAt(j * 3 + n, t)), floor(py + j + 1), 212, 190, 150, .42 - j * .025, true);
       for (let k = 0; k < 24; k++) {
         const a = speed * (1 - k / 24), x = floor(px - side * (half + k)), old = floor(k + t * 2.6);
         if (hash(old, 21) > .3) point(x, floor(py - 1 + k * .22), 236, 248, 248, a * .85, true);
