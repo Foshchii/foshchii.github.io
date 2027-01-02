@@ -84,7 +84,7 @@ window.danskdagLanguage=(code,options={})=>{
   },
   practice:at(5),civics:at(6),guide:at(1,2),themes:at(3,4,5,10),sheets:at(6),
   dialogues:row=>row.map(turn=>Array.isArray(turn)?at(...(turn.length===8?[1,3,5,7]:turn.length===5?[1,3,4]:[1,3]))(turn):turn),
-  chart:at(4),forms:at(2,4),prompts:at(2),writing:at(3)
+  chart:at(4),forms:at(2,4),values:at(2,3),prompts:at(2),writing:at(3)
  }
  const table=(name,list)=>{list.forEach((row,i)=>{list[i]=tables[name](row)});return list}
  // The page is drawn from templates, so new pieces are translated as they arrive, before they are painted.

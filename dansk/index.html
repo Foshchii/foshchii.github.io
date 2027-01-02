@@ -1109,6 +1109,57 @@ main :is(h1,h2)[tabindex="-1"]:focus{outline:none}
  .proofRule{padding-inline:10px}
  .proofTabs .action{font-size:14px}
 }
+
+/* Citizenship, Danish values */
+.dv{max-width:760px;margin:auto;overflow-wrap:anywhere}
+.dv>.panel{margin-top:14px}
+.dv .eyebrow{display:flex;align-items:center;gap:7px;letter-spacing:1px;color:var(--sub)}
+.dv h1{margin-top:8px}
+.dv h2{margin-top:26px}
+.dv .simLabel{margin:0;padding:5px 10px}
+.dv a,.dvWhy a{display:inline-flex;align-items:center;color:var(--accent);font-weight:650;min-height:44px;text-underline-offset:3px}
+.dv .compact,.dv button:not(.askWrap *){min-height:44px}
+.dv :is(button,a,summary):focus-visible,.dvWhy :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.dv button[hidden]{display:none}
+.dvModes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:var(--faint);border-radius:15px;padding:4px;gap:5px;margin:20px 0 8px}
+.dvModes button{background:transparent;color:var(--sub);font-size:16px}
+.dvModes button[aria-pressed=true]{color:var(--accent);background:var(--surface);box-shadow:0 2px 6px #10172a18,inset 0 0 0 1px var(--accent)}
+.dvFine,#dvHint,.dv .dvCard small,.dvReview p{font-size:15px;color:var(--sub);line-height:1.55}
+.dvGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:20px 0}
+.dvCard,.dvChoice{font:inherit;display:flex;align-items:center;gap:12px;width:100%;text-align:left;color:var(--fg);border:1px solid var(--line);border-radius:15px;background:var(--surface);padding:14px 16px}
+.dvCard{justify-content:space-between}
+.dvCard strong{font-size:17px}
+.dv .dvCard small{font-size:14px;margin:1px 0}
+.dvGo{color:var(--accent);font-size:14px;font-weight:750;flex:none;text-align:right}
+.dv .dvHit,.dv .dvCard .dvHit{color:var(--mint)}
+.dvRail{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:14px 0 22px}
+.dvRail button{padding:4px;border-radius:12px;background:var(--faint);color:var(--sub);border:1px solid var(--line);font-size:15px;font-weight:700}
+.dvRail [data-state=right],.dv .dvRight{color:var(--mint);background:var(--fog);border-color:var(--mint)}
+.dvRail [data-state=selected],.dvChoice[aria-pressed=true]:not(.dvRight){color:var(--accent);background:var(--soft);border-color:var(--accent)}
+.dvRail button[aria-current]{background:#6046d8;color:white;border-color:#6046d8}
+.dv .dvPrompt{font-size:clamp(20px,3vw,26px);line-height:1.36;letter-spacing:-.02em;margin:0 0 20px}
+#dvChoices{display:grid;gap:10px}
+.dvChoice{font-size:17px;line-height:1.4;padding:12px;font-weight:550}
+.dvChoice b{display:grid;place-items:center;flex:none;font-size:15px;min-width:32px;min-height:32px;border-radius:10px;background:var(--faint)}
+.dvChoice[aria-pressed=true] b{color:var(--surface);background:var(--accent)}
+.dvChoice.dvRight b{background:var(--mint);color:var(--surface)}
+.dvActions{margin:18px 0 6px;gap:10px}
+.dvActions button{flex:1 1 auto}
+.dvActions button.primary{flex-grow:3}
+.dvActions .primary:disabled{background:var(--faint);color:var(--sub);box-shadow:none}
+.dvExplain,.dvNote{padding:14px 16px;background:var(--faint);border-radius:12px;margin:14px 0;color:var(--fg)}
+.dvExplain{border-left:4px solid var(--accent)}
+.dvExplain.dvSuccess{border-color:var(--mint)}
+.dvExplain .dvNote{margin:8px 0 0;padding:0}
+.dvNote b{color:var(--accent)}
+.dvNote p{margin:6px 0 0}
+.dvReview,.dvWhy{border-top:1px solid var(--line);overflow-wrap:anywhere}
+.dv .dvReview summary,.dvWhy summary{cursor:pointer;min-height:44px;padding:14px 0;color:var(--fg);font-weight:700}
+.dvWhy summary{color:var(--accent)}
+.dvReview p[lang=da]{color:var(--fg);font-weight:550}
+@media (hover:hover){.dvCard:hover,.dvChoice:enabled:hover,.dvRail button:not([aria-current]):hover{background:var(--soft);border-color:var(--accent);color:var(--accent)}}
+@media(max-width:700px){.dvGrid{grid-template-columns:minmax(0,1fr);gap:8px;margin:14px 0}.dvCard{padding:11px 13px}.dv>.row,.dv .dvFine{gap:4px 10px}.dvRail{gap:5px}.dvActions button{padding-inline:10px}.dv .dvPrompt{margin-bottom:14px}}
+@media(max-width:390px){.dvRail button{font-size:14px;padding:1px}.dvCard{gap:6px;padding:10px}.dvGo{flex:0 1 auto;min-width:64px}.dvCard strong{font-size:16px}.dv .dvCard small{font-size:13px}.dv .row{gap:6px}}
 </style>
 <body><div id=loginBar role=region aria-label="Login" hidden></div><header></header><main></main><dialog></dialog>
 <script>
@@ -2076,7 +2127,12 @@ function livCivicQueue(group){
 }
 // One question of a round, from the code that the practice history keeps.
 function livQuestion(code,repeat=false){
- const [kind,n]=code.split(':')
+ const [kind,n,v]=code.split(':')
+ if(kind==='dv'&&valuePapers[n]?.[5][+v]){
+  const q=valueQuestion(n,+v)
+  return {...q,topic:civicTopics[0],source:q.date+' · '+(41+Number(v)),repeat,options:q.choices,choices:mixWords(q.choices),
+   why:q.phrase+' · '+q.meaning+'. '+q.why,links:'<div class="row wrap gap">'+link(q.questionUrl,'Original PDF ↗')+link(q.keyUrl,'Answer key ↗')+'</div>'}
+ }
  if(kind==='coach'&&livPractice[n]){
   const [g,prompt,key,a,b,why]=livPractice[n]
   return {code,topic:formTopics[g],prompt,key,choices:mixWords([key,a,b].filter(Boolean)),why,repeat}
@@ -2090,7 +2146,7 @@ function livQuestion(code,repeat=false){
 function livMissed(){
  const from=dateKey(-29),seen=new Set(),missed=[]
  if(!db.livOff)for(const [day,code,ok] of (db.liv?.log||[]).slice().reverse()){
-  if(day<from||seen.has(code)||!/^(coach|civic):/.test(code))continue
+  if(day<from||seen.has(code)||!/^(coach|civic|dv):/.test(code))continue
   seen.add(code)
   if(!ok&&livQuestion(code))missed.push(code)
  }
@@ -2112,7 +2168,7 @@ function livCivics(){
   return `<section class="panel body"><div class=eyebrow>${paper[0]} · ${paper[1]}</div><h2>${topic}</h2>
   <p>${['Equal pay, freedom of expression, violence and trust in the police','Viking kings, Danish towns, bridges and constitutional change','Working conditions, unemployment, health care, liberation and courts'][g]}</p>
   <div id="civicMeter${g}">${civicMeter(g)}</div>
-  <div class="row wrap">${btn('Practise 3 questions','livRound(\''+roundNames[g]+'\')','primary')}${link(paperUrl(paper[3]),'Official paper ↗')}</div></section>`
+  <div class="row wrap">${btn('Practise 3 questions','livRound(\''+roundNames[g]+'\')','primary')}${g===0?btn('All 8 values sets','valuesHub()'):''}${link(paperUrl(paper[3]),'Official paper ↗')}</div></section>`
  }).join('')}${btn('Full papers & simulations','paperList()')}`)
 }
 
@@ -2148,6 +2204,10 @@ function livDrillQueue(plan){
  const topic=plan.first?.topic||plan.week.rows[0]?.name
  const missed=plan.open.find(c=>livItem(c).topic===topic)
  const group=topic==='Medborgerskabsprøven'?2:topic==='Indfødsretsprøven'?(+missed?.split(':')[2]>=40?0:1):civicTopics.indexOf(topic)
+ if(group===0){
+  const values=plan.open.filter(c=>c.startsWith('dv:')).map(c=>livQuestion(c,true)).filter(Boolean)
+  if(values.length)return [...values,...livCivicQueue(group)].slice(0,3)
+ }
  if(group>=0)return livCivicQueue(group)
  const slots=[]
  // Replay exact missed grammar items, then check transfer with fresh sentences.
@@ -2621,6 +2681,10 @@ function mountLiv(){
 function livItem(code){
  const [kind,a,b]=code.split(':'),i=+a,j=+b
  const result=(topic,label,action,prompt='',key='')=>({topic,label,action,prompt,key})
+ if(kind==='dv'&&valuePapers[i]?.[5][j]){
+  const q=valueQuestion(i,j)
+  return result(civicTopics[0],q.date+' · '+(41+j),'runValues('+i+')',q.prompt,q.key)
+ }
  if(kind==='civic'&&livCivicRows[i]){
   const [g,n,num,page,prompt,options]=livCivicRows[i]
   return result(civicTopics[g],archive[n][1]+' · '+num,'livCivics()',prompt,options[0])
@@ -2658,6 +2722,7 @@ function livTrim(){
 function livChoice(code,index){
  const [kind,a,b]=code.split(':')
  if(kind==='exam')return bank[a]?.[b]?.choices[index]||''
+ if(kind==='dv'&&valuePapers[a]?.[5][+b])return valueQuestion(a,+b).choices[index]||''
  if(kind==='civic')return livCivicRows[a]?.[5][index]||''
  if(kind==='form'&&index===0)return formRows[a]?.[3]||''
  if(kind==='coach'&&index>0)return livPractice[a]?.[2+index]||''
@@ -4344,7 +4409,7 @@ function paperRetry(n,testing=false){
    return
   }
   const j=queue[i],num=j+(n===2?13:1),letter=n>=3||n===1&&j>=6||n===2&&j>=8
-  const url=paperUrl(booklet)+(n===mayResidence?'#page='+(3+Math.floor(j/5)):'')
+  const url=paperUrl(booklet)+((n===5||n===6)&&j>=40?'#page=11':n===mayResidence?'#page='+(3+Math.floor(j/5)):'')
   const field=n>=3?'<select required id=retryField><option value="">Choose a letter</option>'+paperLetters(n,j).map(x=>'<option>'+x+'</option>').join('')+'</select>':
    '<input id=retryField required lang=da autocomplete=off spellcheck=false '+(letter?'maxlength=1 pattern="[A-Za-z]"':'maxlength=180')+'>'
   guidePage(4,'<section class="panel body">'+heading+'<p>Round · '+(i+1)+' of '+queue.length+' · '+left+' left to match</p>'+meter(i,queue.length)+
@@ -4369,7 +4434,7 @@ function paperRetry(n,testing=false){
    }
    feedback.innerHTML='<div class=reading><b>'+(ok?'✓ Matched':skip?'Skipped · stays in review':'No match · stays in review')+'</b><p>Accepted '+(letter?'letter':'wording')+' · <span lang=da>'+esc(answers[j].split('|').join(' / '))+'</span></p>'+
     (!letter&&!ok?'<p>Other wording may be valid. Compare your answer with the key.</p>':'')+
-    (n===0?readingNote(j,true):'')+
+    (n===0?readingNote(j,true):valueSheetNote(n,j))+
     (n===mayResidence?'<small>Original Danskdag note</small><p lang=da>'+esc(mayNotes[j])+'</p>':'')+
     '<div class="row wrap">'+btn(i+1===queue.length?'See results':'Next question','','primary','id=retryNext')+link(paperUrl(key),'Official key ↗')+'</div></div>'
    $('#retryNext').onclick=()=>{i++;show()}
@@ -4407,6 +4472,7 @@ ${finished?`<div class=reading><h2>${result.total} / ${answers.length} ${result.
 ${recheck.length?`<div class="note bad" id=sheetRecheck role=status><b>Choose again · Question ${recheck.map(num).join(', ')}</b><p>Your saved draft had C here, but the paper offers only A and B. Your other answers are unchanged.</p></div>`:''}
 <div class="sheetGrid ${n===mayResidence?'maySheet ':''}${n<3?'longAnswer':''}">${answers.map((answer,j)=>`<div class=sheetItem><label><span class=noBreak>${num(j)}. ${finished?(result.ok[j]?'✓':'×'):''}</span>${n<3?`<input type=text lang=da maxlength=180 autocomplete=off spellcheck=false aria-label="Answer ${num(j)}" data-q=${j} value="${esc(a[j]||'')}" placeholder="${n===1&&j>=6||n===2&&j>=8?'Letter':'Kort svar'}" ${finished?'disabled':''}>`:`<select data-q=${j} aria-label="Answer ${num(j)}" ${finished?'disabled':''}><option value="">–</option>${[...new Set([...paperLetters(n,j),...(finished&&a[j]?[a[j]]:[])])].map(l=>'<option '+(a[j]===l?'selected':'')+'>'+l+'</option>').join('')}</select>`}</label>${finished&&!result.ok[j]?'<small>Key · '+answer.split('|').slice(0,3).join(' / ')+'</small>':''}${finished&&n===0?readingNote(j):''}</div>`).join('')}</div>
 ${finished&&n===mayResidence?mayReview(result):''}
+${finished&&(n===5||n===6)?'<div class=gap><h3>Danish values · answer notes</h3>'+answers.slice(40).map((_,i)=>valueSheetNote(n,40+i)).join('')+btn('Practise this set','runValues('+(n===5?202511:202505)+')')+'</div>':''}
 ${finished?'':btn('Check answers','', 'primary gap','id=gradeSheet')} ${btn('Back to papers','paperList()','soft gap')}</section>`,n===0?(testing?'first-test':'first'):'')
 function persist(){localStorage.setItem(localKey,JSON.stringify(db))}
 function count(){let c=Object.values(a).filter(s=>s.trim()).length;$('#sheetCount').textContent=c+' / '+answers.length+' answered';return c}
@@ -4512,11 +4578,250 @@ const civicChapters=[
 ['Special topics','The monarchy, geography, population, health, education, climate and the Danish realm',[13,19,35],[17,18,22]]]
 function chapterKeys(i){return civicChapters[i].slice(2).flatMap((ids,g)=>ids.map(n=>g+':'+(n-1)))}
 focusTopics.push(...civicChapters.map(c=>c[0]))
+
+// Original exercises based on SIRI questions 41–45. Keep the question numbers,
+// choice order and answer letters aligned with the linked paper for each date.
+const valuePapers={
+ 202511:['November 2025','Equal pay & free speech',archive[5][3],archive[5][5],archive[5][6].slice(40).join(''),[
+  ['En person bruger vold eller truer med vold for at hindre Folketinget i at træffe en beslutning. Kan forsøget koste 16 års fængsel?','forsøget','the attempt','The paper asks whether a 16-year sentence is possible. The attempt to stop a decision by Parliament is the conduct in question.'],
+  ['En kvinde og en mand udfører det samme arbejde. Er deres arbejdsgiver efter loven forpligtet til at give dem lige løn?','forpligtet til','required to','The employer has a duty to give equal pay for equal work. A question about the law is different from a survey of what people earn.'],
+  ['Er kritik af en anden persons religion som udgangspunkt en strafbar handling?','som udgangspunkt','as a general rule','Criticising a belief is generally allowed. The question concerns criticism itself and makes no claim about every possible statement.'],
+  ['Hvor mange i Danmark fandt det uacceptabelt, hvis en mand af og til slog sin partner, ifølge Eurobarometer om vold mod kvinder fra 2024?','af og til','occasionally','94% rejected this behaviour. Watch the prefix u- in uacceptabelt. The survey asked who found it unacceptable.',['37 %','65 %','94 %']],
+  ['Hvor stor en del af borgerne regnede med at få hjælp fra politiet ved behov i Justitsministeriets tryghedsundersøgelse fra 2023?','regnede med','expected','About 85% trusted that help would be available. The figure measures confidence in the police.',['Omkring 35 %','Omkring 60 %','Omkring 85 %']]
+ ]],
+ 202505:['May 2025','Religion & press freedom',archive[6][3],archive[6][5],archive[6][6].slice(40).join(''),[
+  ['Kan det give en fængselsstraf at hjælpe en fremmed stats efterretningstjeneste med dens arbejde i Danmark?','efterretningstjeneste','intelligence service','The key treats assistance with a foreign intelligence service’s operations in Denmark as potentially punishable by imprisonment. Kan asks about possibility.'],
+  ['Kan en kvinde få en stilling som biskop i folkekirken?','biskop','bishop','Women can hold this office in the Church of Denmark. The question asks who is eligible, regardless of how many women hold the post.'],
+  ['Hvilken aldersgrænse kalder man den seksuelle lavalder i Danmark?','den seksuelle lavalder','the age of consent','The paper gives 15 years. Keep the specific age threshold separate from the age of legal adulthood.',['13 år','15 år','18 år']],
+  ['Må forældre lade deres barn indgå ægteskab ved en religiøs vielse, før barnet fylder 18?','religiøs vielse','religious wedding ceremony','The question includes a religious ceremony. In this example parental permission cannot make the ceremony lawful.'],
+  ['Hvilken plads fik Danmark blandt 180 lande i World Press Freedom Index i 2024?','hvilken plads','which rank','Denmark ranked second in the 2024 index. The number refers to a position on a list for that year.',['Nr. 2','Nr. 26','Nr. 51']]
+ ]],
+ 202411:['November 2024','Elections & civil rights','0ajdmdql/indfoedsretsproeven-2024-11','flmdlg0u/indfoedsretsproeven-2024-11-retteark','AABBA',[
+  ['Skal enhver dansk friskole fremme respekten for grundlæggende friheder og menneskerettigheder hos eleverne?','enhver','every','Independent schools also have this duty. The word fri in friskole does not exempt a school from the requirement.'],
+  ['Kan bevidst snyd, når stemmerne tælles efter et folketingsvalg, føre til fængsel?','bevidst snyd','deliberate cheating','Fraud in counting parliamentary votes can lead to prison. Bevidst matters here because it points to an intentional act.'],
+  ['Hvad er forbudt i Danmark?','at tvinge','to force','Leaving a religious community is a personal choice. Forcing someone into a religious wedding violates that freedom.',['Selv at forlade et trossamfund','At tvinge en anden til en religiøs vielse']],
+  ['Kan regeringen på egen hånd træffe den endelige afgørelse om at opløse en forening?','den endelige afgørelse','the final decision','The government cannot permanently dissolve an association on its own. The courts decide on dissolution.'],
+  ['Hvordan lå Danmark blandt 49 europæiske lande på Rainbow Map over LGBTI-rettigheder i 2024?','hvordan lå Danmark','where did Denmark rank','The 2024 comparison placed Denmark fifth. The 49 describes the size of the comparison group.',['Nr. 5','Nr. 15','Nr. 25']]
+ ]],
+ 202405:['May 2024','Family choices & trust','ylmf1tdq/indfoedsretsproeven-2024-05','pdkprgkg/indfoedsretsproeven-2024-05-retteark','ABBAC',[
+  ['Kan en person få en fængselsstraf for at tvinge en anden til at gifte sig mod sin vilje?','mod sin vilje','against one’s will','Coercion is the decisive detail. Forcing another person into marriage can carry a prison sentence.'],
+  ['Ved hvilken alder når man den seksuelle lavalder i Danmark?','lavalder','minimum age','The adjective seksuelle tells you which legal age the question asks about. The answer for this threshold is 15.',['13 år','15 år','18 år']],
+  ['Kan en forælder med loven i hånd kræve, at en børnehave kun serverer kød fra rituelt slagtede dyr?','kræve','to demand','A parent can express a preference. The paper asks whether the parent can insist on this as a legal right.'],
+  ['Et barn sendes på en genopdragelsesrejse, der alvorligt truer barnets helbred eller udvikling. Kan det medføre fængsel for den forælder, der sender barnet af sted?','medføre','to lead to','The serious danger to the child’s health or development is central. A parent can face imprisonment in the circumstances described.'],
+  ['Hvor mange havde tillid til at få hjælp fra politiet, når de havde brug for det, ifølge Justitsministeriets tryghedsundersøgelse i 2023?','tillid til','confidence in','About 85% expected help. The survey measures public trust. The date belongs to the survey, even though the exam was in 2024.',['Omkring 25 %','Omkring 55 %','Omkring 85 %']]
+ ]],
+ 202311:['November 2023','Freedom & the courts','x3vcejp1/indfoedsretsproeven-2023-11','edjpqoyw/indfoedsretsproeven-2023-11-retteark','ACBAB',[
+  ['Var Danmark i top ti i verden for politisk frihed og borgerrettigheder i Freedom Houses rapport fra 2023?','borgerrettigheder','civil rights','The 2023 paper places Denmark in this group. I top ti means anywhere in the first ten places.'],
+  ['Er stillingen som biskop i folkekirken åben for begge køn?','begge køn','both sexes','Women and men can become bishops. Kun restricts a statement to just one group.',['Nej, kun for mænd','Nej, kun for kvinder','Ja, for både mænd og kvinder']],
+  ['Har man ret til at kræve, at andre helt afholder sig fra at kritisere ens religion?','afholder sig fra','refrain from','The word helt makes this an absolute demand. The paper gives no right to silence all criticism of a belief.'],
+  ['Nogen forsøger med vold eller trusler om vold at hindre ministre i at træffe en beslutning. Kan straffen blive fængsel på livstid?','på livstid','for life','The question asks about the possible maximum penalty for an attempt against ministers. Kan leaves the actual sentence open.'],
+  ['Hvem kan beslutte at opløse en forening, som bruger vold for at nå sine mål?','opløse','to dissolve','The courts have the power to dissolve the association. Look for the authority that makes the judicial decision.',['Politiet','Domstolene']]
+ ]],
+ 202305:['May 2023','Equality & personal freedom','0qgkii0s/indfoedsretsproeven-2023-05','4vcnp542/indfoedsretsproeven-2023-05-retteark','ABAAA',[
+  ['En dansk statsborger deltager i menneskehandel uden for Danmark. Kan en domstol i Danmark straffe personen?','uden for Danmark','outside Denmark','The paper allows for prosecution and punishment in Denmark even when the trafficking took place abroad. Notice the person’s citizenship.'],
+  ['Har forældre ret til at vælge, hvem deres 18-årige barn må komme sammen med?','komme sammen med','date someone','The 18-year-old chooses their own partner. The question asks who has authority to decide, even if the parents have an opinion.'],
+  ['Skal hver enkelt friskole lære eleverne at respektere ligestilling mellem kønnene?','ligestilling','equality','This duty applies to every independent school. Mellem kønnene specifies gender equality.'],
+  ['Var Danmark et af de ti lande med størst pressefrihed i Reporters Without Borders’ indeks for 2022?','pressefrihed','freedom of the press','Denmark was in the top ten in that index. Use 2022, the year of the ranking, even though the question appeared in 2023.'],
+  ['Kan en præst eller imam få en fængselsstraf for under religiøs oplæring at bakke op om vold, terror, frihedsberøvelse eller tvang?','bakke op om','support','The key concerns endorsement during religious instruction. The distinction between supporting an act and discussing it matters.']
+ ]],
+ 202211:['November 2022','Consent & individual rights','0gsm03il/indfoedsretsproeven-2022-11','0qqiknz2/indfoedsretsproeven-2022-11-retteark','ABBAB',[
+  ['En person tvinger en anden til en religiøs vielse. Risikerer den, der bruger tvang, at komme i fængsel?','tvang','coercion','The person who uses force can face imprisonment. Follow den, der to identify whose conduct is being assessed.'],
+  ['Gør samtykke fra en person under 15 år det lovligt at have samleje med vedkommende?','samtykke','consent','Consent alone does not remove the age threshold. Under 15 år means younger than 15.'],
+  ['Må man slå den person, man er gift med?','gift med','married to','Marriage gives no permission to hit a partner. Må asks about permission here.'],
+  ['Kan en voksen over 18 år skifte juridisk køn ved at få et nyt personnummer?','juridisk køn','legal gender','The question concerns a change to the official registration. Personnummer refers to the CPR number.'],
+  ['Har man et lovkrav på, at en svømmehal tilbyder særskilte tider for mænd og kvinder?','lovkrav','legal entitlement','There is no general right to demand separate opening hours. Whether a particular pool offers them is a different question.']
+ ]],
+ 202206:['June 2022','Public life & integrity','ostotbif/indfoedsretsproeven-2022-06','v1ajvi0d/indfoedsretsproeven-2022-06-retteark','BAABA',[
+  ['Er en daginstitution efter loven forpligtet til kun at bruge kød fra rituelt slagtede dyr, hvis en forælder kræver det?','efter loven','by law','The parent’s request does not create that legal duty. Look for the distinction between an obligation and a preference.'],
+  ['Kan folkekirken have en kvindelig biskop?','kvindelig','female','A woman can be a bishop in the Church of Denmark. The adjective describes who can hold the office.'],
+  ['En person med bopæl i Danmark slutter sig til en væbnet styrke i kamp mod den danske stat. Kan det føre til livsvarigt fængsel?','bopæl','place of residence','The question specifies residence in Denmark and joining a force fighting the Danish state. The key allows for a life sentence.'],
+  ['Tillader dansk lov, at man er gift med flere personer på samme tid?','på samme tid','at the same time','The restriction concerns simultaneous marriages. The number of marriages over a lifetime is a different issue.'],
+  ['Var Danmark i 2021 blandt de tre lande med mindst oplevet korruption i den offentlige sektor ifølge Transparency International?','mindst','least','Denmark was in the group with the least perceived public-sector corruption in the 2021 index. Mindst reverses the direction of the comparison.']
+ ]]
+}
+localise('values',Object.values(valuePapers).flatMap(paper=>paper[5]))
+
+function valueQuestion(set,i){
+ const [date,,paper,key,answers,rows]=valuePapers[set]
+ const [prompt,phrase,meaning,why,choices=['Ja','Nej']]=rows[i],letter=answers[i]
+ return {date,prompt,phrase,meaning,why,choices,letter,key:choices[letters.indexOf(letter)],code:'dv:'+set+':'+i,
+  questionUrl:paperUrl(paper)+'#page=11',keyUrl:paperUrl(key)+'#page=2'}
+}
+function valueNote(q){
+ return `<div class=dvNote><b lang=da>${esc(q.phrase)}</b> · ${esc(q.meaning)}<p>${esc(q.why)}</p></div>`
+}
+// Also explain the exact PDF items on the submitted 2025 sheets and their retries.
+function valueSheetNote(n,j){
+ if((n!==5&&n!==6)||j<40||j>44)return ''
+ const q=valueQuestion(n===5?202511:202505,j-40)
+ return `<details class=dvWhy><summary>Why? · ${j+1}</summary><b>Answer ${q.letter} · <span lang=da>${esc(q.key)}</span></b><small>Danskdag explanation and related phrase · ${q.date}</small>${valueNote(q)}${link(q.questionUrl,'Original · page 11 ↗')}</details>`
+}
+function valueDraft(set,test){return 'values-'+set+(test?'-test':'')}
+function valueScore(set,s){
+ return valuePapers[set][5].filter((row,i)=>s.answers[i]===valuePapers[set][4][i]).length
+}
+function valuesHub(test=false){
+ address(test?'values/test':'values')
+ const sets=Object.keys(valuePapers).reverse()
+ const cards=sets.map(set=>{
+  const [date,topic]=valuePapers[set],s=db.draft[valueDraft(set,test)]
+  const done=s?.finished,score=done?valueScore(set,s):0
+  const label=s?.retry?'Retry':done?'Review':s?'Resume':'Start'
+  const status=done?score+'/5':s?Object.keys(s.answers).length+'/5':''
+  return `<button type=button class=dvCard onclick="runValues(${set},${test})">
+   <span><strong>${date}</strong><small>${esc(topic)}</small></span>
+   <span class=dvGo>${status?'<small class="'+(done&&score>=4?'dvHit':'')+'">'+status+'</small>':''}${label} →</span></button>`
+ }).join('')
+ coursePage(`<div class=dv><div class="row wrap between">${btn('← Citizenship','nationality()','soft compact')}${link(citizenshipID,'Official rules ↗')}</div>
+  <section class="panel body"><div class="eyebrow">${icon('shield',17)} Indfødsretsprøven · 41–45</div><h1>Danish values</h1>
+   <p>Aim for <b>4 out of 5</b> on values. The full exam also requires at least <b>36 out of 45</b> overall.</p>
+   <div class=dvModes role=group aria-label="Round mode">${[false,true].map(t=>btn(t?'Self-test':'Practice','valuesHub('+t+')','compact',`aria-pressed=${test===t} data-dvmode=${t}`)).join('')}</div>
+   <p id=dvHint>${test?'Answer all five without hints, translation or AI. Review after submitting. No timer.':'Check each answer for an explanation and a Danish phrase to remember.'}</p>
+   <div class=dvGrid>${cards}</div>
+   <p class=dvFine>40 original Danskdag adaptations of SIRI questions from 2022–25. Answer for the date shown. Practice and self-test answers are saved separately on this device.</p>
+   <div class="row wrap between">${link(authority.nat,'Official past papers ↗')}${btn('Full exams','paperList()','soft compact')}</div>
+  </section></div>`,'exams')
+}
+function valuesRoute(number,part){
+ if(!Object.hasOwn(valuePapers,number))return valuesHub(number==='test')
+ runValues(+number,part==='test')
+}
+function runValues(set,test=false){
+ if(!Object.hasOwn(valuePapers,set))return valuesHub()
+ address('values/'+set+(test?'/test':''))
+ const storage=valueDraft(set,test),owner=localKey,paper=valuePapers[set],date=paper[0],items=paper[5].map((row,i)=>valueQuestion(set,i))
+ const fresh=()=>({answers:{},checked:{},at:0})
+ const state=db.draft[storage]??=fresh()
+ const current=()=>owner===localKey&&db.draft[storage]===state
+ const storeLocal=()=>localStorage.setItem(localKey,JSON.stringify(db))
+ const pending=()=>items.flatMap((q,i)=>state.answers[i]===q.letter||state.fixed?.[i]?[]:[i])
+ const mode=test?'Self-test':'Practice'
+ function page(body){
+  coursePage(`<div class=dv><div class="row wrap between">${btn('← All sets','valuesHub('+test+')','soft compact')}<b>${date}</b></div>
+  <section class="panel body">${body}</section></div>`,'exams')
+  companion?.update()
+  reopens(()=>runValues(set,test))
+ }
+ function result(){
+  const score=valueScore(set,state),left=pending(),count=5-Object.keys(state.answers).length
+  page(`<div class=eyebrow>${mode} · Danish values</div>
+   <h1>${score} / 5 · ${score>=4?'Target met':'Keep practising'}</h1>
+   <p>${count?count+' unanswered. ':''}The values target is 4/5. You also need 36/45 overall on the full exam.</p>
+   ${meter(score,5)}
+   <div class="row wrap gap">${left.length?btn('Retry missed · '+left.length,'','primary','id=dvRetry'):btn('Choose another set','valuesHub('+test+')','primary')}${btn('Start over','','soft','id=dvNew')}</div>
+   ${score<5?'<p class=dvFine>'+(left.length?'Retry missed and blank answers.':'All caught up!')+' Your original score stays the same.</p>':''}
+   <div class="row wrap">${link(items[0].questionUrl,'Questions 41–45 ↗')}${link(items[0].keyUrl,'Official answer key ↗')}</div>
+   <h2>Answer review</h2><p class=dvFine>Original Danskdag practice · ${date}. The letters match the official paper.</p>
+   ${items.map((q,i)=>{
+    const a=state.answers[i],ok=a===q.letter
+    return `<details class=dvReview ${!ok&&!state.fixed?.[i]?'open':''}><summary><span class="${ok?'dvHit':''}">${41+i} · ${ok?'✓ Correct':!a?'Blank':'Missed'}</span>${state.fixed?.[i]?' · Fixed on retry':''} · <span lang=da>${esc(q.phrase)}</span></summary>
+    <p lang=da>${esc(q.prompt)}</p>${a&&!ok?'<p>You chose '+esc(a)+' · <span lang=da>'+esc(q.choices[letters.indexOf(a)])+'</span></p>':''}
+    <b>Answer ${q.letter} · <span lang=da>${esc(q.key)}</span></b>${valueNote(q)}<div id=dvAsk${i}></div></details>`
+   }).join('')}
+   <div class="row wrap gap">${btn('All sets','valuesHub('+test+')')}${btn('Full papers','paperList()')}</div>`)
+  items.forEach((q,i)=>ask(q,i,state,$('#dvAsk'+i)))
+  if(left.length)$('#dvRetry').onclick=()=>{
+   if(!current())return
+   state.retry={...fresh(),queue:left};storeLocal();draw()
+  }
+  $('#dvNew').onclick=()=>{
+   if(!current()||!confirm('Replace this '+mode.toLowerCase()+' result for '+date+'? Other rounds stay saved.'))return
+   db.draft[storage]=fresh();storeLocal();runValues(set,test)
+  }
+ }
+ function ask(q,i,s,el){
+  addAI(el,()=>date+' · Danish values · '+(41+i)+'\n'+aiQuestion(q,q.choices[letters.indexOf(s.answers[i])],s.checked[i]||s.finished?'Answer '+q.letter+' · '+q.key+'. '+q.why:unsolved),'Danish values · '+date)
+ }
+ function grade(s,i,quiet){
+  const pick=s.answers[i],q=items[i]
+  if(!pick||s.checked[i])return
+  s.checked[i]=true
+  const ok=pick===q.letter
+  if(ok&&s===state.retry)(state.fixed??={})[i]=true
+  livMark(q.code,ok,letters.indexOf(pick),quiet)
+ }
+ function finish(s,queue){
+  const missing=queue.filter(j=>!s.answers[j]).length
+  if(missing&&!confirm(missing+' unanswered. Submit with blanks?'))return
+  const unmarked=queue.filter(j=>s.answers[j]&&!s.checked[j])
+  unmarked.forEach(j=>grade(s,j,true))
+  state.finished=true
+  delete state.retry
+  if(!db.livOff&&unmarked.length)save()
+  else storeLocal()
+  result()
+ }
+ function draw(){
+  if(!current())return
+  if(state.finished&&!state.retry)return result()
+  const retry=!!state.retry,s=state.retry||state,queue=s.queue||items.map((q,i)=>i),blind=test&&!retry
+  const i=queue[s.at],q=items[i],last=s.at===queue.length-1
+  const locked=()=>!!s.checked[i],pick=()=>s.answers[i],correct=()=>pick()===q.letter
+  page(`<div class="row between wrap"><div class=eyebrow>${retry?'Retry':mode} · ${s.at+1} of ${queue.length}</div>${blind?'<span class=simLabel>Help off</span>':'<small>Original practice</small>'}</div>
+   <div class=dvRail role=group aria-label="Questions">${queue.map((j,pos)=>`<button type=button data-dvpos=${pos} ${pos===s.at?'aria-current=step':''}>${41+j}</button>`).join('')}</div>
+   <h1 class=dvPrompt lang=da id=dvPrompt>${esc(q.prompt)}</h1>
+   <div id=dvChoices role=group aria-labelledby=dvPrompt lang=da>${q.choices.map((choice,j)=>`<button type=button class=dvChoice data-dvletter=${letters[j]}><b>${letters[j]}</b><span>${esc(choice)}</span></button>`).join('')}</div>
+   <div id=dvFeedback role=status></div>
+   <div class="row wrap dvActions">${btn('','','primary','type=button id=dvNext')}${btn('','','soft','type=button id=dvSkip')}</div>
+   <div id=dvAsk></div>
+   <div class="row wrap between dvFine"><span id=dvCount></span>${blind?'Original practice · '+date:link(q.questionUrl,'Official question '+(41+i)+' ↗')}</div>`)
+  const next=$('#dvNext'),skip=$('#dvSkip'),feedback=$('#dvFeedback'),steps=[...main.querySelectorAll('[data-dvpos]')],choices=[...main.querySelectorAll('[data-dvletter]')]
+  const active=()=>current()&&next.isConnected
+  function update(){
+   const checked=locked()
+   steps.forEach((b,pos)=>{
+    const j=queue[pos],done=s.checked[j],answered=s.answers[j],ok=answered===items[j].letter
+    b.dataset.state=done?ok?'right':'miss':answered?'selected':'blank'
+    b.textContent=(41+j)+(done?ok?' ✓':' ×':answered?' •':'')
+    b.setAttribute('aria-label','Question '+(41+j)+', '+(done?ok?'correct':'missed':answered?'answered':'unanswered'))
+   })
+   choices.forEach(b=>{
+    const a=b.dataset.dvletter
+    b.setAttribute('aria-pressed',String(pick()===a))
+    b.disabled=checked
+    b.classList.toggle('dvRight',checked&&a===q.letter)
+   })
+   next.disabled=!blind&&!checked&&!pick()
+   next.textContent=blind?(last?'Submit test':pick()?'Next':'Skip'):!checked?'Check answer':last?'See results':'Next'
+   skip.hidden=checked||blind&&!pick()
+   skip.textContent=pick()?'Clear':last?'Finish with blanks':'Skip'
+   skip.setAttribute('aria-label',pick()?'Clear answer':skip.textContent)
+   $('#dvCount').textContent=queue.filter(j=>s.answers[j]).length+' of '+queue.length+' answered'
+   if(checked)feedback.innerHTML=`<div class="dvExplain ${correct()?'dvSuccess':''}"><b>${correct()?'✓ Correct':'Correct answer'} · ${q.letter} · <span lang=da>${esc(q.key)}</span></b>${valueNote(q)}</div>`
+  }
+  function move(pos){
+   if(!active())return
+   if(pos===queue.length)return finish(s,queue)
+   s.at=pos;storeLocal();draw()
+  }
+  steps.forEach((b,j)=>b.onclick=()=>move(j))
+  choices.forEach(b=>b.onclick=()=>{
+   if(!active()||locked())return
+   s.answers[i]=b.dataset.dvletter;storeLocal();update()
+  })
+  skip.onclick=()=>{
+   if(!active()||locked())return
+   if(!pick())return move(s.at+1)
+   delete s.answers[i];storeLocal();update();choices[0].focus()
+  }
+  next.onclick=()=>{
+   if(!active()||next.disabled)return
+   if(blind||locked())return move(s.at+1)
+   grade(s,i,false)
+   if(db.livOff)storeLocal();else save()
+   update();next.focus({preventScroll:true});next.scrollIntoView({block:'nearest'})
+  }
+  update()
+  if(!blind)ask(q,i,s,$('#dvAsk'))
+ }
+ draw()
+}
+
 function nationality(){
-guidePage(3,`<section class="panel body focusBox"><div class=eyebrow>Indfødsretsprøven · 45 minutes</div><h2>36 out of 45, including 4 of 5 on values</h2><p>Study all six handbook chapters for the first 35 questions. The last ten cover news and values. These short sets use adapted June and November 2026 questions, grouped by subject. Read the full handbook for your sitting.</p>${link(authority.nat,'Official handbook and past papers ↗')}<div class="row wrap gap">${btn('Timed mock','exam(10)','primary')}${btn('Original papers','paperList()')}</div></section>`+
+guidePage(3,`<section class="panel body focusBox"><div class=eyebrow>Indfødsretsprøven · 45 minutes</div><h2>36 out of 45, including 4 of 5 on values</h2><p>Study all six handbook chapters for the first 35 questions. The last ten cover news and values. These short sets use adapted June and November 2026 questions, grouped by subject. Read the full handbook for your sitting.</p>${link(authority.nat,'Official handbook and past papers ↗')}<div class="row wrap gap">${btn('Timed mock','exam(10)','primary')}${btn('Danish values · 8 sets','valuesHub()')}${btn('Original papers','paperList()')}</div></section>`+
 [...civicChapters,['Current affairs','Follow recent Danish politics, society and culture before your test. Record dates, names and outcomes. Past answers apply to their original sitting.'],['Danish values','Individual freedom, equality, religion, free speech and rights. Aim for at least four correct in each paper.']].map(([title,note],i)=>{
 let topic=i<6?7+i:i===6?2:1,ks=focusKeys(topic),n=ks.filter(k=>db.mastered[k]).length
-return `<section class="panel body"><div class=eyebrow>${i<6?'Chapter '+(i+1):'Beyond the handbook'} · ${n}/${ks.length} mastered</div><h2>${title}</h2><p>${note}</p>${meter(n,ks.length)}<div class="row wrap gap">${btn('Practise '+Math.min(10,ks.length),'focusStart('+topic+')')}${i===6?link('https://www.dr.dk/nyheder','DR Nyheder ↗')+' '+link('https://nyheder.tv2.dk/','TV 2 ↗'):''}</div></section>`}).join(''))
+return `<section class="panel body"><div class=eyebrow>${i<6?'Chapter '+(i+1):'Beyond the handbook'} · ${n}/${ks.length} mastered</div><h2>${title}</h2><p>${note}</p>${meter(n,ks.length)}<div class="row wrap gap">${btn('Practise '+Math.min(10,ks.length),'focusStart('+topic+')')}${i===7?btn('Values by paper · 5 at a time','valuesHub()'):''}${i===6?link('https://www.dr.dk/nyheder','DR Nyheder ↗')+' '+link('https://nyheder.tv2.dk/','TV 2 ↗'):''}</div></section>`}).join(''))
 }
 function residence(){
 let n=sheets.filter((_,i)=>db.checks?.['fact'+i]).length
@@ -5063,7 +5368,7 @@ function openStudyLink(){
   words:()=>wordsOpen(),vocabulary:vocabHome,
   exams:()=>route('exams'),review:()=>route('review'),progress:()=>route('progress'),
   attempts:attemptHistory,reading:()=>readingRoute(number),coach:()=>livOpen(),round:()=>livRound(number),civics:livCivics,practice:focusHub,forms:formHub,proofreading:()=>formHub(true),daily:dailyStart,
-  resources:()=>faq(),topics:themes,residence,citizenship:nationality,papers:paperList,oral:()=>rehearsal(),
+  resources:()=>faq(),topics:themes,residence,citizenship:nationality,values:()=>valuesRoute(number,part),papers:paperList,oral:()=>rehearsal(),
   dates:()=>examPlanner(),'dates-pd3':()=>examPlanner('pd3'),'dates-pd2':()=>examPlanner('pd2'),'dates-residence':()=>examPlanner('residence'),'dates-citizenship':()=>examPlanner('citizenship')
  }
  // Older links to one exercise. They open it and leave the address as it was before.
@@ -5107,7 +5412,7 @@ if(v==='practice')return courses()
 if(v==='play')return playOpen()
 clearInterval(timer);view=v;r=id=reviewKey=null;nav();scrollTo(0,0);address(v)
 let html=''
-if(v==='exams')html=`${guideShortcuts()}<h1>Exam room</h1><p>Choose an adapted paper. Timed attempts reveal solutions after submission.</p>${plannerLink()}${focusIntro()}<div class="panel body"><h2>Indfødsretsprøven</h2><p>Pass with 36 of 45, including 4 of the 5 values questions. Answer as of the date of the exam.</p>${[10,9].map(trail).join('')}${btn('Past questions, 3 at a time','livCivics()','soft gap')}</div><div class="panel body"><h2>PD3 · Reading</h2><p>Use the summer 2023 booklets with two interactive answer sheets, or work on shorter extracts.</p>${btn('Official booklets · 25 + 65 min','readingHub()','primary')}${trail(7)}</div><div class="panel body"><h2>Residence</h2>${trail(8)}<p class=small>The residence test is separate from citizenship.</p></div><div class="panel body"><h2>PD3 · Writing</h2><p>Summer 2022 and 2023 · Practise an email and one essay per paper. Choose the year in the studio.</p>${btn('Open writing studio','play(5)','primary')}${writingShortcut()}</div><div class="panel body"><h2>Official resources</h2><p>${link(files[12],'Citizenship syllabus')} · ${link(files[13],'PD3 requirements')} · ${link('https://uim.dk/arbejdsomraader/statsborgerskab/udenlandske-statsborgere/betingelser/danskkundskaber','Language rules and PD2 exceptions')}</p>Practice scores are for study only. Check current eligibility separately.</div>`
+if(v==='exams')html=`${guideShortcuts()}<h1>Exam room</h1><p>Choose an adapted paper. Timed attempts reveal solutions after submission.</p>${plannerLink()}${focusIntro()}<div class="panel body"><h2>Indfødsretsprøven</h2><p>Pass with 36 of 45, including 4 of the 5 values questions. Answer as of the date of the exam.</p>${[10,9].map(trail).join('')}<div class="row wrap gap">${btn('Danish values · 8 sets','valuesHub()')}${btn('Past questions, 3 at a time','livCivics()')}</div></div><div class="panel body"><h2>PD3 · Reading</h2><p>Use the summer 2023 booklets with two interactive answer sheets, or work on shorter extracts.</p>${btn('Official booklets · 25 + 65 min','readingHub()','primary')}${trail(7)}</div><div class="panel body"><h2>Residence</h2>${trail(8)}<p class=small>The residence test is separate from citizenship.</p></div><div class="panel body"><h2>PD3 · Writing</h2><p>Summer 2022 and 2023 · Practise an email and one essay per paper. Choose the year in the studio.</p>${btn('Open writing studio','play(5)','primary')}${writingShortcut()}</div><div class="panel body"><h2>Official resources</h2><p>${link(files[12],'Citizenship syllabus')} · ${link(files[13],'PD3 requirements')} · ${link('https://uim.dk/arbejdsomraader/statsborgerskab/udenlandske-statsborgere/betingelser/danskkundskaber','Language rules and PD2 exceptions')}</p>Practice scores are for study only. Check current eligibility separately.</div>`
 if(v==='review'){
 // What is ready comes first. "Nothing to review" shows only when it is true of everything.
 const first=firstReview(),ready=first+playReview()+wordReview()+writtenReview()+courseReview(),exam=examMistakes()
