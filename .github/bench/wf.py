@@ -9,7 +9,7 @@ kit=['after.mjs . '+x for x in 'worder chat wchat find header round beginner ret
 parts=['NATIVE=uk node .github/bench/'+x for x in uk]+([] if sys.argv[1]=='uk' else ['node .github/bench/'+x for x in en])
 parts+=['SHEET=560 NATIVE=uk node .github/bench/gallery.mjs . phone','SHEET=900 NATIVE=uk node .github/bench/gallery.mjs . computer'] if len(sys.argv)>2 and 'gallery' in sys.argv[2] else []
 if len(sys.argv)>2: parts=[p for p in parts if any(k in p for k in sys.argv[2].split(','))]
-wk=['ENGINE=webkit NATIVE=uk node .github/bench/joining.mjs . phone','ENGINE=webkit node .github/bench/joining.mjs . computer']+([] if sys.argv[1]=='uk' else ['ENGINE=webkit node .github/bench/'+x for x in kit])
+wk=['ENGINE=webkit node .github/bench/do.mjs . '+x for x in ('phone:steps','phone:kept','computer:kept')]+['ENGINE=webkit NATIVE=uk node .github/bench/do.mjs . phone:steps','ENGINE=webkit NATIVE=uk node .github/bench/joining.mjs . phone','ENGINE=webkit node .github/bench/joining.mjs . computer']+([] if sys.argv[1]=='uk' else ['ENGINE=webkit node .github/bench/'+x for x in kit])
 q=lambda l:'['+', '.join('"'+x+'"' for x in l)+']'
 steps='''      - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

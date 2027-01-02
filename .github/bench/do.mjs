@@ -6,12 +6,12 @@ import http from 'node:http'
 import {readFile,mkdir} from 'node:fs/promises'
 import path from 'node:path'
 import {NATIVE,serve,choose,english,engines,byName,textOf} from './native.mjs'
-const rq=createRequire(path.resolve('bench/package.json')),{chromium,selectors}=rq('playwright-core'),root=path.resolve(process.argv[2]),[size,group]=process.argv[3].split(':')
+const rq=createRequire(path.resolve('bench/package.json')),{chromium,webkit,selectors}=rq('playwright-core'),root=path.resolve(process.argv[2]),[size,group]=process.argv[3].split(':')
 await mkdir('shots',{recursive:true})
 const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.webp':'image/webp','.mp3':'audio/mpeg'}
 const server=http.createServer(async(q,s)=>{try{let p=decodeURIComponent(new URL(q.url,'http://x').pathname);if(p.endsWith('/'))p+='index.html';const b=await readFile(path.join(root,p));s.writeHead(200,{'content-type':types[path.extname(p)]||'application/octet-stream'});s.end(serve(p,b))}catch{s.writeHead(404);s.end()}})
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const U='http://127.0.0.1:'+server.address().port+'/dansk/'
-const browser=await chromium.launch({channel:'chrome',args:['--autoplay-policy=no-user-gesture-required']})
+const browser=process.env.ENGINE==='webkit'?await webkit.launch():await chromium.launch({channel:'chrome',args:['--autoplay-policy=no-user-gesture-required']})
 await engines(selectors)
 const day=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString('sv-SE',{timeZone:'Europe/Copenhagen'})}
 const words={};for(const [w,m] of [['hus','house'],['bil','car'],['ærlig','honest'],['på gensyn','see you again'.slice(0,12)],['køre','to drive']])if(!w.includes(' '))words[(NATIVE||'en')+':'+w]={word:w,lang:NATIVE||'en',meaning:NATIVE?{house:'будинок',car:'автомобіль',honest:'чесний','to drive':'їхати'}[m]:m,level:0,date:day(-1),added:Date.now()-3*864e5}

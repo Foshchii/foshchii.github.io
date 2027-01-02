@@ -1140,6 +1140,8 @@ button.action.early:enabled{flex:0 0 100%;min-height:44px;background:none;color:
 .stepMarks button{display:grid;place-items:center;min-height:44px;padding:2px 0;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--sub);font-size:14px;line-height:1.1;font-weight:700}
 .stepMarks i{font-style:normal;font-size:13px}
 .stepMarks .yes{color:var(--mint);background:var(--fog);border-color:var(--mint)}
+.stepMarks .no{color:#ac352f;background:#fff0ee;border-color:#ec7365}
+[data-tone=dark] .stepMarks .no{color:#ffbbb6;background:#492938;border-color:#bb5d6a}
 .stepMarks button[aria-current]{outline:2px solid var(--accent);outline-offset:1px}
 
 /* Citizenship, Danish values */
@@ -3400,7 +3402,7 @@ function questionSteps(form,at=0){
  }
  function go(n,quiet){
   at=n;show();if(quiet)return
-  moved?.(at)
+  moved?.(at);page.querySelector('.keptNote')?.remove()
   const place=marks?items[at]:box(at)
   if(marks)place.tabIndex=-1
   place.focus({preventScroll:true});head.scrollIntoView({block:'start',behavior:'instant'})
@@ -3421,7 +3423,7 @@ function questionSteps(form,at=0){
   review(results){
    marks=results;hand.remove();moved=null
    const row=head.querySelector('.stepMarks');row.hidden=false
-   row.innerHTML=results.map((yes,n)=>'<button type=button class='+(yes?'yes':'no')+' aria-label="Question '+(n+1)+', '+(yes?'correct':yes===null?'unanswered':'missed')+'">'+(n+1)+'<i aria-hidden=true>'+(yes?'✓':yes===null?'–':'×')+'</i></button>').join('')
+   row.innerHTML=results.map((yes,n)=>'<button type=button class='+(yes?'yes':yes===null?'none':'no')+' aria-label="Question '+(n+1)+', '+(yes?'correct':yes===null?'unanswered':'missed')+'">'+(n+1)+'<i aria-hidden=true>'+(yes?'✓':yes===null?'–':'×')+'</i></button>').join('')
    ;[...row.children].forEach((b,n)=>b.onclick=()=>go(n))
    go(Math.max(0,results.findIndex(yes=>!yes)),true)
   }
@@ -3783,7 +3785,7 @@ form.onsubmit=e=>{
 e.preventDefault();let scores=[0,0,0,0]
 const blank=boxes.filter(el=>!el.value.trim()).length
 if(steps.early&&blank&&!confirm('Submit with '+blank+' unanswered question'+(blank===1?'':'s')+'?'))return
-const results=boxes.map((el,j)=>{let q=list[j],yes=normDA(el.value)===normDA(q.key);el.disabled=true;scores[Math.floor(j/4)]+=Number(yes);el.closest('.panel').querySelector('.correction').innerHTML='<div class="note '+(yes?'good':'bad')+'">'+(yes?'✓ Correct':'Review · '+q.key)+'<br>'+q.full+'<br>'+lessons[q.i][2]+'</div>';return yes||(el.value.trim()?false:null)})
+const results=boxes.map((el,j)=>{let q=list[j],yes=normDA(el.value)===normDA(q.key);el.disabled=true;scores[Math.floor(j/4)]+=Number(yes);el.closest('.panel').querySelector('.correction').innerHTML='<div class="note '+(yes?'good':'bad')+'">'+(yes?'✓ Correct':'Correct form · '+q.key)+'<br>'+q.full+'<br>'+lessons[q.i][2]+'</div>';return yes||(el.value.trim()?false:null)})
 for(const c of [...codes,spot])keepAnswer(c,'')
 main.querySelector('.keptNote')?.remove();completeSimulation();form.onsubmit=evt=>evt.preventDefault()
 let level=scores.findIndex(n=>n<3);if(level<0)level=3
