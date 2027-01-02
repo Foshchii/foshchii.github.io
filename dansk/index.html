@@ -1197,6 +1197,88 @@ button.action.early:enabled{flex:0 0 100%;min-height:44px;background:none;color:
 @media (hover:hover){.dvCard:hover,.dvChoice:enabled:hover,.dvRail button:not([aria-current]):hover{background:var(--soft);border-color:var(--accent);color:var(--accent)}}
 @media(max-width:700px){.dvGrid{grid-template-columns:minmax(0,1fr);gap:8px;margin:14px 0}.dvCard{padding:11px 13px}.dv>.row,.dv .dvFine{gap:4px 10px}.dvRail{gap:5px}.dvActions button{padding-inline:10px}.dv .dvPrompt{margin-bottom:14px}}
 @media(max-width:390px){.dvRail button{font-size:14px;padding:1px}.dvCard{gap:6px;padding:10px}.dvGo{flex:0 1 auto;min-width:64px}.dvCard strong{font-size:16px}.dv .dvCard small{font-size:13px}.dv .row{gap:6px}}
+
+/* PD3 2B writing. Let the draft and the current exercise share a desk. */
+.opStudio{max-width:1060px;margin:auto;overflow-wrap:anywhere}
+.opStudio .compact,.opStudio .link,.opStudio .action,.opStudio summary,.opStudio a{min-height:44px}
+.opStudio :is(button,input,textarea,summary,a):focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.opStudio .opBar{gap:6px}
+.opStudio .paperYears{width:auto}
+.opStudio .paperYears button{min-width:66px}
+.opTitle{margin:18px 0}
+.opTitle h1{font-size:clamp(25px,3vw,34px);letter-spacing:-.03em;margin:4px 0 0}
+.opTitle small{display:block;color:var(--sub);margin:4px 0 0;font-size:14px}
+.opTitle .eyebrow,.opStudio .eyebrow{letter-spacing:1px;color:var(--sub)}
+.opGoal{min-width:158px;text-align:right;font-size:15px;color:var(--sub);font-variant-numeric:tabular-nums}
+.opStudio .meter{height:6px;background:var(--line);margin:9px 0}
+.opStudio .meter i{background:var(--accent)}
+.opStudio .opGoal .meter i{background:var(--mint)}
+.opSteps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.opSteps button{min-width:0;display:grid;grid-template-columns:34px minmax(0,1fr);column-gap:11px;align-items:center;text-align:left;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:16px;padding:14px}
+.opSteps button span{grid-row:span 2;display:grid;place-items:center;background:var(--faint);color:var(--sub);border-radius:50%;height:34px}
+.opSteps button b{font-size:16px}
+.opSteps button small{font-weight:500;margin:0;font-size:14px}
+.opSteps button[aria-current]{background:var(--soft);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.opSteps button[aria-current] span{color:var(--surface);background:var(--accent)}
+.opSteps button[aria-current] small{color:var(--accent)}
+.opColumns{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);gap:18px;align-items:start}
+.opStudio .panel{padding:clamp(16px,2.4vw,27px);margin-top:16px}
+.opStudio .opEditor h2,.opStudio .opReview h2{font-size:clamp(20px,2vw,24px);line-height:1.35;margin:10px 0 4px;letter-spacing:-.02em}
+.opHelp summary{font-size:15px}
+.opHelp p[lang=da]{line-height:1.6}
+.opStudio #opText{background:var(--surface);border-color:var(--sub);line-height:1.6;resize:vertical;min-height:200px;margin:6px 0 0;display:block}
+.opStudio .letterKeys{flex-wrap:wrap;gap:6px}
+.opMeta{font-size:14px;gap:8px;color:var(--sub)}
+.opMeta small{margin:0;font-size:14px}
+.opActions{margin:14px 0 8px;gap:10px}
+.opActions button{flex:1 1 auto;padding-inline:12px}
+.opActions button.primary:disabled{background:var(--faint);color:var(--sub);box-shadow:none}
+.opColumns .opJump{display:none}
+.opStudio .opPractice .meter{margin:10px 0 16px}
+.opStudio .opPractice .simItem{margin:0;padding:0;border:none}
+#opExercise{font-size:18px;line-height:1.45;max-width:100%;margin-bottom:10px}
+.opStudio :is(#opExercise,#opText,#opPractice,#opAdvice,#opProof){scroll-margin-top:82px}
+#opForm label{cursor:pointer;line-height:1.5;font-size:16px;align-items:flex-start;color:var(--fg);margin:0 0 8px;padding:12px;border:1px solid var(--line);background:var(--surface)}
+#opForm input[type=radio]{flex:0 0 18px;width:18px;height:18px;margin:3px 0;accent-color:var(--accent)}
+#opForm label:has(:checked){background:var(--soft);border-color:var(--accent)}
+#opForm [disabled] label{cursor:default}
+#opForm [disabled] input{opacity:1;color:var(--fg);-webkit-text-fill-color:var(--fg)}
+.opStudio .note,.opStudio .reading,.opExample,.opBalance{font-size:16px;line-height:1.6;margin:14px 0}
+.opExample,.opBalance{border-radius:16px;background:var(--faint);padding:16px}
+.opStudio .opExample p{margin-bottom:0}
+.opBalance h3{margin:0 0 6px}
+.opRead{border-top:1px solid var(--line);padding:16px 0}
+.opRead p[lang=da]{white-space:pre-wrap;line-height:1.75;font-size:17px}
+.opRead .opTick{display:flex;align-items:flex-start;gap:12px;min-height:44px;padding:12px 14px;border-radius:12px;background:var(--faint);font-size:16px;line-height:1.5;color:var(--fg);margin:12px 0 0;cursor:pointer}
+.opRead .opTick:has(:checked){background:var(--fog);color:var(--mint)}
+.opRead .opTick input{width:20px;height:20px;flex:none;margin:2px 0;accent-color:var(--mint)}
+.opFooter{margin:14px 0 0;gap:8px}
+.opFooter span{color:var(--sub);font-size:15px}
+.opFooter a{display:inline-flex;align-items:center;font-weight:650;color:var(--accent);text-underline-offset:3px}
+@media(hover:hover){.opSteps button:hover,#opForm fieldset:enabled label:hover{border-color:var(--accent);background:var(--soft)}}
+@media(max-width:850px){
+ .opColumns{grid-template-columns:minmax(0,1fr);gap:0}
+ .opColumns .opJump{display:inline-flex;align-items:center;font-size:14px}
+ .opSteps button{display:flex;flex-direction:column;justify-content:center;text-align:center;padding:9px 4px}
+ .opSteps button span{display:none}
+ .opSteps button b,.opSteps button small{font-size:14px}
+ .opTitle{gap:8px;margin:10px 0 14px}
+ .opStudio .opGoal{display:flex;align-items:center;gap:12px;flex:auto;font-size:14px}
+ .opGoal .meter{flex:1}
+ .opStudio #opText{min-height:156px}
+}
+@media(max-width:570px){
+ .opSteps{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .opSteps button{padding:6px 8px;border-radius:12px}
+ .opSteps button small{font-size:13px}
+ .opTitle .opGoal{width:100%}
+ .opStudio .paperYears button{min-width:54px}
+ .opStudio .action{font-size:14px;padding:9px}
+ .opStudio #opEntry .letterKeys{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+ .opStudio #opEntry .danishKey{min-width:0;padding:0}
+ .opStudio .opEditor>.row:first-child{gap:4px 10px}
+ .opStudio .panel{margin-top:12px}
+}
 </style>
 <body><div id=loginBar role=region aria-label="Login" hidden></div><header></header><main></main><dialog></dialog>
 <script>
@@ -2168,6 +2250,10 @@ function livCivicQueue(group){
 // One question of a round, from the code that the practice history keeps.
 function livQuestion(code,repeat=false){
  const [kind,n,v]=code.split(':')
+ if(kind==='op'&&opinionRows[n]?.[+v]){
+  const q=opinionQuestion(n,+v,true)
+  return {...q,repeat,source:'PD3 · 2B · '+n,links:'<div class=gap>'+link(files[13],'Official PD3 format ↗')+'</div>'}
+ }
  if(kind==='dv'&&valuePapers[n]?.[5][+v]){
   const q=valueQuestion(n,+v)
   return {...q,topic:civicTopics[0],source:q.date+' · '+(41+Number(v)),repeat,options:q.choices,choices:mixWords(q.choices),
@@ -2186,7 +2272,7 @@ function livQuestion(code,repeat=false){
 function livMissed(){
  const from=dateKey(-29),seen=new Set(),missed=[]
  if(!db.livOff)for(const [day,code,ok] of (db.liv?.log||[]).slice().reverse()){
-  if(day<from||seen.has(code)||!/^(coach|civic|dv):/.test(code))continue
+  if(day<from||seen.has(code)||!/^(coach|civic|dv|op):/.test(code))continue
   seen.add(code)
   if(!ok&&livQuestion(code))missed.push(code)
  }
@@ -2249,6 +2335,13 @@ function livDrillQueue(plan){
   if(values.length)return [...values,...livCivicQueue(group)].slice(0,3)
  }
  if(group>=0)return livCivicQueue(group)
+ if(topic===opinionTopic&&missed){
+  const [,y,i]=missed.split(':')
+  const candidates=plan.open.filter(c=>c.startsWith('op:'))
+  const from=Math.floor(+i/3)*3
+  for(let j=from;j<from+3;j++)if(!candidates.includes('op:'+y+':'+j))candidates.push('op:'+y+':'+j)
+  return candidates.slice(0,3).map(c=>livQuestion(c,plan.open.includes(c)))
+ }
  const slots=[]
  // Replay exact missed grammar items, then check transfer with fresh sentences.
  for(const code of plan.open){
@@ -2721,6 +2814,10 @@ function mountLiv(){
 function livItem(code){
  const [kind,a,b]=code.split(':'),i=+a,j=+b
  const result=(topic,label,action,prompt='',key='')=>({topic,label,action,prompt,key})
+ if(kind==='op'&&opinionRows[i]?.[j]){
+  const [,prompt,key]=opinionRows[i][j]
+  return result(opinionTopic,'2B · '+i+' · '+(j+1),'opinionStudio('+i+','+Math.floor(j/3)+','+j+')',prompt,key)
+ }
  if(kind==='dv'&&valuePapers[i]?.[5][j]){
   const q=valueQuestion(i,j)
   return result(civicTopics[0],q.date+' · '+(41+j),'runValues('+i+')',q.prompt,q.key)
@@ -2762,6 +2859,7 @@ function livTrim(){
 function livChoice(code,index){
  const [kind,a,b]=code.split(':')
  if(kind==='exam')return bank[a]?.[b]?.choices[index]||''
+ if(kind==='op'&&index>=0&&index<3)return opinionRows[a]?.[+b]?.[2+index]||''
  if(kind==='dv'&&valuePapers[a]?.[5][+b])return valueQuestion(a,+b).choices[index]||''
  if(kind==='civic')return livCivicRows[a]?.[5][index]||''
  if(kind==='form'&&index===0)return formRows[a]?.[3]||''
@@ -5520,7 +5618,7 @@ function openStudyLink(){
   quest:()=>questOpen(questPlaces.indexOf(number)),
   words:()=>wordsOpen(),vocabulary:vocabHome,
   exams:()=>route('exams'),review:()=>route('review'),progress:()=>route('progress'),
-  attempts:attemptHistory,reading:()=>readingRoute(number),coach:()=>livOpen(),round:()=>livRound(number),civics:livCivics,practice:focusHub,forms:formHub,proofreading:()=>formHub(true),daily:dailyStart,
+  attempts:attemptHistory,opinion:()=>opinionStudio(number,Number(part)-1),reading:()=>readingRoute(number),coach:()=>livOpen(),round:()=>livRound(number),civics:livCivics,practice:focusHub,forms:formHub,proofreading:()=>formHub(true),daily:dailyStart,
   resources:()=>faq(),topics:themes,residence,citizenship:nationality,values:()=>valuesRoute(number,part),papers:paperList,oral:()=>rehearsal(),
   dates:()=>examPlanner(),'dates-pd3':()=>examPlanner('pd3'),'dates-pd2':()=>examPlanner('pd2'),'dates-residence':()=>examPlanner('residence'),'dates-citizenship':()=>examPlanner('citizenship')
  }
@@ -5565,7 +5663,7 @@ if(v==='practice')return courses()
 if(v==='play')return playOpen()
 clearInterval(timer);view=v;r=id=reviewKey=null;nav();scrollTo(0,0);address(v)
 let html=''
-if(v==='exams')html=`${guideShortcuts()}<h1>Exam room</h1><p>Choose an adapted paper. Timed attempts reveal solutions after submission.</p>${plannerLink()}${focusIntro()}<div class="panel body"><h2>Indfødsretsprøven</h2><p>Pass with 36 of 45, including 4 of the 5 values questions. Answer as of the date of the exam.</p>${[10,9].map(trail).join('')}<div class="row wrap gap">${btn('Danish values · 8 sets','valuesHub()')}${btn('Past questions, 3 at a time','livCivics()')}</div></div><div class="panel body"><h2>PD3 · Reading</h2><p>Use the summer 2023 booklets with two interactive answer sheets, or work on shorter extracts.</p>${btn('Official booklets · 25 + 65 min','readingHub()','primary')}${trail(7)}</div><div class="panel body"><h2>Residence</h2>${trail(8)}<p class=small>The residence test is separate from citizenship.</p></div><div class="panel body"><h2>PD3 · Writing</h2><p>Summer 2022 and 2023 · Practise an email and one essay per paper. Choose the year in the studio.</p>${btn('Open writing studio','play(5)','primary')}${writingShortcut()}</div><div class="panel body"><h2>Official resources</h2><p>${link(files[12],'Citizenship syllabus')} · ${link(files[13],'PD3 requirements')} · ${link('https://uim.dk/arbejdsomraader/statsborgerskab/udenlandske-statsborgere/betingelser/danskkundskaber','Language rules and PD2 exceptions')}</p>Practice scores are for study only. Check current eligibility separately.</div>`
+if(v==='exams')html=`${guideShortcuts()}<h1>Exam room</h1><p>Choose an adapted paper. Timed attempts reveal solutions after submission.</p>${plannerLink()}${focusIntro()}<div class="panel body"><h2>Indfødsretsprøven</h2><p>Pass with 36 of 45, including 4 of the 5 values questions. Answer as of the date of the exam.</p>${[10,9].map(trail).join('')}<div class="row wrap gap">${btn('Danish values · 8 sets','valuesHub()')}${btn('Past questions, 3 at a time','livCivics()')}</div></div><div class="panel body"><h2>PD3 · Reading</h2><p>Use the summer 2023 booklets with two interactive answer sheets, or work on shorter extracts.</p>${btn('Official booklets · 25 + 65 min','readingHub()','primary')}${trail(7)}</div><div class="panel body"><h2>Residence</h2>${trail(8)}<p class=small>The residence test is separate from citizenship.</p></div><div class="panel body"><h2>PD3 · Writing</h2><p>Summer 2022 and 2023 · Practise an email and one essay per paper. Choose the year in the studio.</p><div class="row wrap">${btn('Open writing studio','play(5)','primary')}${btn('2B · Build an opinion essay','opinionStudio()')}${writingShortcut()}</div></div><div class="panel body"><h2>Official resources</h2><p>${link(files[12],'Citizenship syllabus')} · ${link(files[13],'PD3 requirements')} · ${link('https://uim.dk/arbejdsomraader/statsborgerskab/udenlandske-statsborgere/betingelser/danskkundskaber','Language rules and PD2 exceptions')}</p>Practice scores are for study only. Check current eligibility separately.</div>`
 if(v==='review'){
 // What is ready comes first. "Nothing to review" shows only when it is true of everything.
 const first=firstReview(),ready=first+playReview()+wordReview()+writtenReview()+courseReview(),exam=examMistakes()
@@ -5926,6 +6024,7 @@ function formRound(topic,remaining=false,firstIndex=-1,scope=null){
 
 function buildTest(type,index){
 if(type==='forms')return formRows.flatMap((_,i)=>(Array.isArray(index)?index.includes(i):index==null||Math.floor(i/6)===index)?[{...formQuestion(i),formId:i}]:[])
+if(type==='opinion')return opinionRows[index].map((_,i)=>opinionQuestion(index,i))
 if(type==='chart')return chartQuestions()
 if(type==='set')return (daily==='set'?db.focus:db.day).keys.map(bankRow)
 if(type==='talk')return dialogues[index].slice(5).map(row=>({prompt:row[0]+' · '+row[1]+(row[2].includes('[')?' '+row[2].replace(/\[.*?\]/,'___'):''),choices:row.length===8?mixWords([row[2],row[4],row[6]]):null,key:talkKey(row),why:row[3],tiles:row.length===4?mixWords(row[2].split(' ')):null}))
@@ -5948,7 +6047,7 @@ function returnToPractice(){
 }
 if(!list?.length||!confirm('Start a separate '+list.length+'-question skills check? You can edit answers until submission. Help and results stay hidden. If you leave, your answers stay on this device.'))return
 const codes=list.map((q,j)=>'check:'+(type==='forms'?'form:'+q.formId:type==='words'?'word:'+q.key:type==='set'?'set:'+q.prompt:type+':'+(index??0)+':'+j))
-coursePage(`<div class="panel body simPage">${modePicker('',0,true,'Skills check')}<h1>${list.length} questions</h1>${type==='forms'?'<p>Original grammar practice</p>':''}${type==='chart'?'<p>Original writing skills check · Fictional figures</p>':''}<p>Untimed skills check. Submit once to see your results.</p><form id=simForm>${list.map((q,j)=>`<fieldset class=simItem><legend>${j+1}. ${esc(q.prompt)}</legend>${q.reading||q.passage?'<div class=reading>'+esc(q.reading||q.passage)+'</div>':''}${q.choices?q.choices.map((v,n)=>'<label><input type=radio name=q'+j+' value='+n+'> '+esc(v)+'</label>').join(''):q.tiles?'<div data-tiles='+j+'></div><input type=hidden name=q'+j+'>':'<input autocomplete=off autocorrect=off autocapitalize=none spellcheck=false aria-label="Answer '+(j+1)+'" name=q'+j+'>'}<div class=simReview></div></fieldset>`).join('')}<button class="action primary">Submit test</button></form><div id=simResult role=status></div></div>`)
+coursePage(`<div class="panel body simPage">${modePicker('',0,true,'Skills check')}<h1>${list.length} questions</h1>${type==='forms'?'<p>Original grammar practice</p>':''}${type==='opinion'?'<p>PD3 · 2B · Original practice · '+index+'</p>':''}${type==='chart'?'<p>Original writing skills check · Fictional figures</p>':''}<p>Untimed skills check. Submit once to see your results.</p><form id=simForm>${list.map((q,j)=>`<fieldset class=simItem><legend${type==='opinion'?' lang=da':''}>${j+1}. ${esc(q.prompt)}</legend>${q.reading||q.passage?'<div class=reading>'+esc(q.reading||q.passage)+'</div>':''}${q.choices?q.choices.map((v,n)=>'<label><input type=radio name=q'+j+' value='+n+'> '+esc(v)+'</label>').join(''):q.tiles?'<div data-tiles='+j+'></div><input type=hidden name=q'+j+'>':'<input autocomplete=off autocorrect=off autocapitalize=none spellcheck=false aria-label="Answer '+(j+1)+'" name=q'+j+'>'}<div class=simReview></div></fieldset>`).join('')}<button class="action primary">Submit test</button></form><div id=simResult role=status></div></div>`)
 main.querySelectorAll('[data-tiles]').forEach(el=>{
 const j=+el.dataset.tiles,words=list[j].tiles,answer=main.querySelector('[name=q'+j+']'),order=keptOrder(codes[j],words),line=order=>answer.value=order.map(n=>words[n]).join(' ')
 line(order);wordBuilder(el,{words,order,label:'Answer '+(j+1),changed:order=>keepAnswer(codes[j],line(order))})
@@ -5967,7 +6066,8 @@ if(answers.some(s=>!s)&&!confirm('Submit with unanswered questions?'))return
 codes.forEach(c=>keepAnswer(c,''));main.querySelector('.keptNote')?.remove()
 form.querySelectorAll('fieldset').forEach((el,j)=>{
 let q=list[j],correct=(type==='talk'?talkNorm:normDA)(answers[j])===(type==='talk'?talkNorm:normDA)(q.key)
-if(answers[j])livMark(type==='forms'?'form:'+q.formId:type==='chart'?'chart:'+j:type==='lesson'?'lesson:'+index+':'+j:type==='talk'?'talk:'+index+':'+j:'sim:'+index+':'+j,correct)
+if(answers[j]&&type==='opinion')livMark(q.code,correct,q.options.findIndex(x=>normDA(x)===normDA(answers[j])),true)
+else if(answers[j])livMark(type==='forms'?'form:'+q.formId:type==='chart'?'chart:'+j:type==='lesson'?'lesson:'+index+':'+j:type==='talk'?'talk:'+index+':'+j:'sim:'+index+':'+j,correct)
 if(!correct)el.dataset.retry='true'
 score+=Number(correct);el.querySelectorAll('input,.wordTile').forEach(input=>input.disabled=true)
 el.querySelector('.wordBuilder')?.classList.add(answers[j]?'closed':'blank')
@@ -6274,6 +6374,410 @@ const labTasks=[
 'I 2019 udgjorde de 18-24-årige 9 procent af Danmarks befolkning, men hele 17 procent af dem, der blev dræbt eller kom til skade i trafikken. For de 25-34-årige var forskellen mindre, nemlig tre procentpoint. For børn under 15 år var billedet omvendt. De udgjorde 16 procent af befolkningen og kun 5 procent af trafikofrene.\n\nEn mulig forklaring er, at mange unge lige har fået kørekort og endnu ikke har erfaring med at vurdere vanskelige situationer. Børn færdes måske oftere sammen med en voksen. Figuren viser dog hverken, hvor langt folk rejser, eller hvordan de kommer frem. Derfor kan vi ikke afgøre, om forskellene skyldes manglende erfaring.\n\nEfter min mening bør staten stille større krav til den praktiske køreundervisning. Det kunne for eksempel være nyttigt at øve sig i at opdage cyklister i mørke. Flere køretimer kan dog gøre det dyrere at tage kørekort. Derfor ville jeg først undersøge, om man kunne bruge nogle af de nuværende timer anderledes.\n\nKommunerne kan til gengæld ændre de fysiske forhold på vejene. Ved min lokale skole holder der ofte biler så tæt på et fodgængerfelt, at børnene ikke kan se, om der kommer trafik. Jeg ville prioritere at flytte parkeringspladserne og sænke hastigheden der. Det ville også beskytte de trafikanter, der aldrig selv kommer til at køre bil.']
 ]
 localise('writing',labTasks)
+
+ // Original study material for the three writing moves in PD3 2B.
+ // Year and row number are stable Liv IDs. Never record the learner's own prose.
+ const opinionTopic='PD3 opinion writing'
+ const opinionParts=['Experience','Comment','Discussion','Review essay']
+ const opinionChecks={
+  2022:[
+   'Jeg giver et konkret eksempel på, hvorfor folk var glade for at arbejde der.',
+   'Jeg forklarer, hvad en eller to af de valgte faktorer betyder for medarbejderne.',
+   'Jeg sammenligner lederens faglige og personlige egenskaber og begrunder, hvad jeg synes er vigtigst.'
+  ],
+  2023:[
+   'Jeg beskriver et bestemt sundhedstilbud på en arbejdsplads.',
+   'Jeg forklarer, hvad jeg synes om et eller to tilbud, og hvorfor.',
+   'Jeg diskuterer både fordele og ulemper og begrunder, hvor grænsen for arbejdspladsens indblanding bør gå.'
+  ]
+ }
+ const opinionPlans={
+  2022:[
+   ['Fortæl kort om en arbejdsplads, hvor folk var glade for at arbejde. Beskriv en konkret situation.',
+    'Hvor arbejdede du eller en bekendt? Hvad skete der en bestemt dag? Hvad gjorde det ved stemningen?',
+    'Da min bror begyndte som lærling, …'],
+   ['Vælg en eller to ting, fx samarbejde, løn, fleksible mødetider eller efteruddannelse. Kommentér dit valg.',
+    'Hvem har særlig glæde af ordningen? Giv et eksempel på, hvordan den ændrer en almindelig arbejdsdag.',
+    'Fleksible mødetider betyder især noget for …'],
+   ['Hvad betyder mest for en god arbejdsplads – lederens faglige viden eller evnen til at arbejde med mennesker? Begrund dit valg.',
+    'Giv et eksempel på, hvornår faglighed er afgørende, og et på, hvornår det er vigtigere at lytte. Hvilket hensyn vejer tungest for dig, og hvorfor?',
+    'På den ene side har et hold brug for … På den anden side … For mig vejer … tungest, fordi …']
+  ],
+  2023:[
+   ['Fortæl kort om et konkret sundhedstilbud på en arbejdsplads, du kender eller har hørt om.',
+    'Hvem stod for aktiviteten? Hvornår foregik den? Hvem deltog? Beskriv, hvad der skete, før du vurderer det.',
+    'På min tidligere arbejdsplads tilbød vi …'],
+   ['Kommentér et eller to tilbud, fx et sundhedstjek i arbejdstiden, en aktiv pause eller en løbeklub efter arbejde.',
+    'Hvad betyder tidspunktet for, hvem der kan være med? Gør din vurdering konkret med en situation fra hverdagen.',
+    'Jeg foretrækker en kort pause i arbejdstiden, fordi …'],
+   ['Hvilke fordele og ulemper kan der være ved, at en arbejdsplads interesserer sig for medarbejdernes livsstil? Begrund dit synspunkt.',
+    'Hvem kan få hjælp? Hvem kan føle sig presset? Hvad skal arbejdspladsen gøre for at respektere den enkeltes valg? Forklar, hvor din grænse går.',
+    'Selvom hensigten er god, … Derfor mener jeg, at …']
+  ]
+ }
+ // The two alternatives also let Liv revisit a typed or rearranged answer as a choice.
+ const opinionRows={
+  2022:[
+   ['pick','Hvilken sætning viser med et konkret eksempel, hvordan kollegerne hjalp hinanden?',
+    'Da jeg fik min første ordre, viste en kollega mig, hvordan jeg skulle pakke den.',
+    'Samarbejde er vigtigt for både nye og erfarne medarbejdere.',
+    'På min arbejdsplads var der tyve medarbejdere og tre ledere.',
+    'The order, the colleague and the action make this a scene the reader can picture. A general opinion or a staff count leaves the help unexplained.',
+    'Замовлення, колега та її дії дають читачеві конкретну картину. Загальна думка чи кількість працівників не показують, як колеги допомагали.'],
+   ['tiles','På min tidligere arbejdsplads ___ vores vagter.',
+    'planlagde vi selv','vi planlagde selv','planlægge vi selv',
+    'The opening phrase fills the first position. Put the verb planlagde before the subject vi. Compare “Vi planlagde selv vores vagter.”',
+    'На першому місці вже стоїть обставина місця. Поставте дієслово planlagde перед підметом vi. Порівняйте з «Vi planlagde selv vores vagter».'],
+   ['word','Skriv hjælpe i datid. Da jeg var ny, ___ min makker mig hver morgen.',
+    'hjalp','hjælper','hjulpet',
+    'Var places the scene in the past. Hjælpe has the irregular past form hjalp. With har you would use hjulpet.',
+    'Var вказує на минуле. Дієслово hjælpe у минулому часі має неправильну форму hjalp. Після har було б hjulpet.'],
+   ['pick','Hvilken kommentar forklarer, hvorfor fleksible mødetider kan være en fordel?',
+    'Når jeg møder tidligt, kan jeg gå i tide til at hente min datter, uden at jeg mister arbejdstimer.',
+    'På kontoret kunne vi vælge mellem flere forskellige mødetider.',
+    'Fleksibilitet, god løn og kurser er tre forhold, som mange sætter pris på.',
+    'The example connects the arrangement with a benefit for a person. A list names possible topics but leaves the reader asking why they matter.',
+    'Приклад показує, чим така домовленість корисна конкретній людині. Перелік лише називає теми, але не пояснює, чому вони важливі.'],
+   ['tiles','Det er svært at tage et kursus, hvis ___ tid til det.',
+    'ledelsen ikke afsætter','ledelsen afsætter ikke','afsætter ledelsen ikke',
+    'After hvis, put the subject first, then ikke, then the verb afsætter. The main clause would be “Ledelsen afsætter ikke tid.”',
+    'Після hvis спочатку йде підмет, потім ikke і дієслово afsætter. У головному реченні було б «Ledelsen afsætter ikke tid».'],
+   ['word','Skriv den rigtige form af fleksibel. Vi har brug for mere ___ arbejdstider.',
+    'fleksible','fleksibelt','fleksibel',
+    'Arbejdstider is plural. Use fleksible, with e at the end. Compare “en fleksibel arbejdstid”.',
+    'Arbejdstider стоїть у множині. Вживайте fleksible із закінченням e. Порівняйте з «en fleksibel arbejdstid».'],
+   ['pick','Hvilken afslutning afvejer to egenskaber hos en leder og begrunder en prioritering?',
+    'Faglig viden er nødvendig, men jeg vægter evnen til at lytte højere, fordi den får medarbejderne til at sige til i tide.',
+    'En leder skal både vide noget om sit fag og kunne tale med mennesker.',
+    'Jeg har haft to ledere, og den ene var uddannet på et universitet.',
+    'Men signals the contrast, højere ranks the qualities, and fordi justifies the choice. Either position can work if you support it.',
+    'Men передає протиставлення, højere показує пріоритет, а fordi вводить обґрунтування. Можна обрати будь-яку позицію, якщо її обґрунтувати.'],
+   ['tiles','Selvom chefen er dygtig til sit fag, ___ altid konflikterne i tide.',
+    'opdager hun ikke','hun opdager ikke','hun ikke opdager',
+    'The whole selvom clause comes first. Start the next main clause with opdager, then hun, then ikke.',
+    'Уся частина із selvom стоїть першою. Головне речення почніть з opdager, далі поставте hun та ikke.'],
+   ['word','Brug lægge i nutid. Jeg ___ større vægt på tillid end på teknisk viden.',
+    'lægger','ligger','lagt',
+    'The fixed expression is lægge vægt på. It tells the reader what you give importance to. Ligger describes a position or level.',
+    'Сталий вираз lægge vægt på вказує, чому ви надаєте значення. Ligger описує положення або рівень.']
+  ],
+  2023:[
+   ['pick','Hvilken sætning fortæller om et bestemt sundhedstilbud, som nogen har oplevet på arbejde?',
+    'På min søsters kontor holdt de hver tirsdag en pause, hvor en instruktør viste dem øvelser for ryggen.',
+    'Man burde gøre mere for at få folk til at bevæge sig i løbet af dagen.',
+    'Jeg tror, at flere virksomheder vil tilbyde motion i fremtiden.',
+    'A place, a routine and an activity answer the request for experience. You can draw on something you have heard about. Save proposals and predictions for later.',
+    'Місце, розклад і конкретне заняття описують досвід. Можна розповісти й про те, що ви чули. Пропозиції та прогнози залиште на потім.'],
+   ['tiles','Hver fredag efter frokost ___ en tur langs havnen.',
+    'gik vi alle','vi gik alle','alle vi gik',
+    'After a time phrase, the main verb comes before the subject. Gik is the past tense of gå.',
+    'Після обставини часу в головному реченні дієслово стоїть перед підметом. Gik — форма минулого часу від gå.'],
+   ['word','Skriv tilbyde i datid. Sidste år ___ firmaet alle ansatte et sundhedstjek.',
+    'tilbød','tilbudt','tilbyder',
+    'Sidste år puts the offer in the past. Use tilbød on its own or har tilbudt for the present perfect.',
+    'Sidste år вказує на минуле. Вживайте tilbød без допоміжного дієслова або har tilbudt у перфекті.'],
+   ['pick','Hvilken kommentar viser, hvad tidspunktet for en løbeklub kan betyde for deltagelsen?',
+    'Hvis klubben først mødes efter fyraften, kan ansatte med små børn få svært ved at være med.',
+    'Løbeklubben mødes klokken fem om tirsdagen uden for kantinen.',
+    'En god rute gennem en park kan gøre turen mere spændende.',
+    'The first part sets a condition and the second shows who may be left out. A meeting time alone describes the schedule.',
+    'Перша частина містить умову, друга показує, хто може не мати змоги взяти участь. Сам час зустрічі лише описує розклад.'],
+   ['tiles','Jeg foretrækker en fælles pause, fordi ___ bruge min fritid på den.',
+    'jeg ikke skal','ikke skal jeg','skal jeg ikke',
+    'In the fordi clause, the usual order is jeg, ikke, skal. Compare “Jeg skal ikke bruge min fritid på den.”',
+    'У підрядній частині з fordi звичайний порядок слів — jeg, ikke, skal. Порівняйте з «Jeg skal ikke bruge min fritid på den».'],
+   ['word','Bøj frivillig, så det passer til tilbud. Et sundhedstjek bør være et ___ tilbud.',
+    'frivilligt','frivillig','frivillige',
+    'Tilbud is an et-word. The singular adjective takes t here. Compare “en frivillig aktivitet”.',
+    'Tilbud — іменник з артиклем et. В однині тут потрібне закінчення t. Порівняйте з «en frivillig aktivitet».'],
+   ['pick','Hvilken sætning forklarer både en mulig gevinst og en risiko ved motion på arbejdet?',
+    'En fælles gåtur kan styrke sammenholdet, men man kan føle sig udenfor, hvis man ikke kan gå så langt.',
+    'En fælles gåtur kan styrke sammenholdet og give frisk luft.',
+    'De ansatte kan vælge mellem en gåtur og en løbetur hver uge.',
+    'A stronger community is the gain. Feeling excluded is the risk. Two benefits or two activities would leave one side of the discussion open.',
+    'Згуртованість — перевага. Відчуття, що тебе виключили з колективу, — ризик. Дві переваги чи два заняття висвітлили б лише один бік дискусії.'],
+   ['tiles','Hvis alle andre deltager, ___ svært at sige nej.',
+    'kan det være','det kan være','kan være det',
+    'The opening condition takes the first position. Kan comes next, followed by det and the infinitive være.',
+    'Умова займає першу позицію. Далі йдуть kan, підмет det та інфінітив være.'],
+   ['word','Skriv ét ord. På den ene side får vi støtte. På den ___ side vil vi selv bestemme.',
+    'anden','andet','andre',
+    'Use the pair “på den ene side … på den anden side” to weigh two perspectives. Add a reason for your own conclusion.',
+    'Пара «på den ene side … på den anden side» допомагає зіставити дві позиції. Поясніть, чому ви дійшли свого висновку.']
+  ]
+ }
+
+ if(window.danskdagLang?.code==='uk')danskdagLang.texts({
+  'PD3 opinion writing':'PD3 · Аргументоване есе',
+  'Build an opinion essay':'Написати аргументоване есе',
+  'Experience':'Досвід','Comment':'Коментар','Discussion':'Обговорення','Essay sections':'Частини есе',
+  'Try 3 exercises':'Виконати 3 вправи','Planning questions & sentence starter':'Запитання для плану та початок речення',
+  'Writing exercises':'Письмові вправи','Check your point':'Перевірте, чи ви розкрили думку',
+  'Read your essay':'Перечитайте есе','Next section':'Наступна частина','Review essay':'Переглянути есе',
+  'Write at least 200 words in total.':'Напишіть загалом щонайменше 200 слів.',
+  'Use about half for the final discussion.':'Присвятіть приблизно половину тексту обговоренню в останній частині.',
+  'These section drafts stay on this device, separate from the Writing studio and timed tests.':'Чернетки частин есе зберігаються на цьому пристрої окремо від студії письма та іспитів на час.',
+  'Discussion length':'Обсяг обговорення',
+  'Draft the discussion section to see how much of your essay it takes up.':'Напишіть обговорення, щоб побачити, яку частину есе воно займає.',
+  'Finish each section before moving the essay to the studio.':'Заповніть усі частини, щоб скопіювати есе до студії письма.',
+  'Edit section {#}':'Змінити частину {1}','Possible edits':'Можливі виправлення',
+  'Open this section and choose Check writing.':'Відкрийте цю частину й натисніть «Перевірити текст».',
+  'Continue writing':'Продовжити писати','Copy to Writing studio':'Скопіювати до студії письма',
+  'Your existing studio draft is safe. Copy the text above if you want to compare versions.':'Ваша чернетка у студії письма збережена. Скопіюйте текст вище, якщо хочете порівняти версії.',
+  'A studio draft already exists. Nothing was replaced.':'У студії письма вже є чернетка. Її не змінено.',
+  'Copy the selected text':'Скопіюйте виділений текст','Retry missed or skipped':'Повторити помилки й пропущені завдання',
+  'Practise all 3':'Повторити всі 3 вправи','Use this in your draft':'Спробуйте цей початок у своїй чернетці',
+  'Back to draft':'До чернетки','Tap or drag the words into order.':'Натискайте або перетягуйте слова в потрібному порядку.'
+ })
+
+function opinionQuestion(year,i,review=false){
+ const [kind,prompt,key,a,b,why,uk]=opinionRows[year][i]
+ const options=[key,a,b]
+ const tiles=kind==='tiles'&&!review?mixWords(key.split(' ')):null
+ if(tiles?.join(' ')===key)tiles.reverse()
+ return {code:'op:'+year+':'+i,topic:opinionTopic,kind,prompt,key,options,why:native==='uk'?uk:why,
+  choices:review||kind==='pick'?mixWords(options):null,tiles}
+}
+function opinionStudio(year=2022,part=0,drill=-1,step=false){
+ year=Number(year)===2023?2023:2022
+ part=Number.isInteger(part)&&part>=0&&part<=3?part:0
+ const task=writingPapers[year][2],plan=opinionPlans[year],owner=localKey
+ const key=j=>'opinion-'+year+'-'+j,read=j=>db.draft[key(j)]||''
+ const texts=plan.map((_,j)=>read(j)),sizes=texts.map(words),total=()=>sizes.reduce((a,b)=>a+b,0)
+ const source=year===2022?link(files[4]+'#page=5','Official task ↗'):link(files[13],'Official PD3 format ↗')
+ const change=(p,y=year)=>opinionStudio(y,p,-1,true)
+ const review=part===3
+ address('opinion/'+year+'/'+(part+1),step)
+ const title=labTasks[task][0],back='play(5,false,'+task+')'
+ const top=`<div class="row wrap between opBar">${btn('← Writing studio',back,'soft compact')}
+  <div class=paperYears role=group aria-label="Summer writing paper">${[2022,2023].map(y=>`<button type=button data-op-year=${y} aria-pressed=${y===year}>${y}</button>`).join('')}</div></div>
+  <div class="row wrap between opTitle"><div><div class=eyebrow>PD3 · B2 · 2B · Original practice</div>
+  <h1 lang=da>${esc(title)}</h1><small>Write at least 200 words in total. Use about half for the final discussion.</small></div>
+  <div class=opGoal><b id=opTotal></b>${meter(0,200)}</div></div>
+  <div class=opSteps role=group aria-label="Essay sections">${opinionParts.map((label,j)=>`<button type=button data-op-part=${j} ${j===part?'aria-current=step':''}><span aria-hidden=true>${j===3?icon('book',18):j+1}</span><b>${label}</b><small></small></button>`).join('')}</div>`
+ const body=review?'':`<div class=opColumns>
+  <section class="panel body opEditor">
+   <div class="row wrap between"><div class=eyebrow>${part+1} / 3 · ${opinionParts[part]}</div><button class="link opJump" type=button id=opToDrill>Try 3 exercises ↓</button></div>
+   <h2 id=opTask lang=da tabindex=-1 data-liv-topic="${esc(plan[part][0])}">${esc(plan[part][0])}</h2>
+   <details class=opHelp><summary>Planning questions & sentence starter</summary>
+   <p lang=da>${esc(plan[part][1])}</p><p lang=da><b>${esc(plan[part][2])}</b></p></details>
+   <div id=opEntry><textarea id=opText lang=da rows=7 placeholder="Skriv på dansk…" aria-labelledby=opTask></textarea></div>
+   <div class="row between wrap opMeta"><small>Saved on this device</small><b id=opCount></b></div>
+   <div class="row wrap opActions">${btn('Check writing','','soft','id=opCheck')}${btn(part===2?'Review essay →':'Next section →','','primary','id=opNext')}</div>
+   <div id=opAdvice role=status></div><div id=opProof></div><div id=opAsk></div>
+  </section>
+  <section class="panel body opPractice" id=opPractice aria-label="Writing exercises"></section>
+ </div>`
+ coursePage(`<div class=opStudio>${top}${review?'<section class="panel body opReview" id=opReview></section>':body}
+  <div class="row wrap between opFooter"><span>Summer ${year} · ${source}</span>${btn('Skills check · 9','miniTest(\'opinion\','+year+')','soft compact')}</div>
+  <p class=small>These section drafts stay on this device, separate from the Writing studio and timed tests.</p>
+ </div>`,'exams',true)
+ const studio=$('.opStudio'),steps=[...studio.querySelectorAll('[data-op-part]')]
+ const active=()=>owner===localKey&&studio.isConnected
+ reopens(()=>opinionStudio(year,part,drill))
+ function count(){
+  const n=total()
+  $('#opTotal').textContent=n+' / 200 words'
+  $('.opGoal .meter i').style.width=Math.min(100,n/2)+'%'
+  steps.forEach((b,j)=>{
+   const w=j===3?n:sizes[j]
+   b.querySelector('small').textContent=w+(w===1?' word':' words')
+  })
+  if(!review)$('#opCount').textContent=sizes[part]+(sizes[part]===1?' word':' words')
+ }
+ count()
+ steps.forEach((b,j)=>b.onclick=()=>{if(j!==part&&active())change(j)})
+ studio.querySelectorAll('[data-op-year]').forEach(b=>b.onclick=()=>{if(+b.dataset.opYear!==year&&active())change(part,+b.dataset.opYear)})
+ if(review){
+  opinionReview(year,task,texts,sizes,total(),active,change)
+  if(step)$('#opReview h2').focus({preventScroll:true})
+  return
+ }
+ if(step)$('#opTask').focus({preventScroll:true})
+ const field=$('#opText')
+ field.value=texts[part]
+ field.oninput=()=>{
+  if(!active())return
+  $('#opAdvice').replaceChildren();$('#opProof').replaceChildren()
+  db.draft[key(part)]=field.value
+  delete db.draft['op-check-'+year+'-'+part]
+  sizes[part]=words(field.value);count()
+  localStorage.setItem(localKey,JSON.stringify(db))
+ }
+ letterKeys($('#opEntry'))
+ $('#opNext').onclick=()=>{if(active())change(part+1)}
+ $('#opToDrill').onclick=()=>focusWriting('opExercise')
+ $('#opCheck').onclick=()=>{
+  if(!active())return
+  const out=$('#opAdvice'),size=sizes[part]
+  out.innerHTML=size?`<div class=reading><b>Check your point</b><p lang=da>${esc(plan[part][1])}</p>
+   ${part===2?opinionBalance(total(),size,task):''}</div>`:''
+  mountCoach(field,$('#opProof'))
+  const target=size?out:$('#opProof')
+  target.tabIndex=-1;target.focus({preventScroll:true});bring(target)
+ }
+ addAI($('#opAsk'),()=>title+' · '+plan[part][0]+'\n'+field.value,'PD3 · 2B',true)
+ bindOpinion(year,part,drill,active)
+}
+function opinionBalance(n,last,task){
+ if(!n)return '<p>Write a few sentences first.</p>'
+ if(!last)return '<p>Draft the discussion section to see how much of your essay it takes up.</p>'
+ return balanceResult(task,n,last)
+}
+function opinionReview(year,task,texts,sizes,n,active,change){
+ const joined=texts.map(t=>t.trim()).filter(Boolean).join('\n\n')
+ const box=$('#opReview'),missing=sizes.indexOf(0)
+ const draftKey=labKey(task),canTransfer=()=>!db.draft[draftKey]&&!readDB(localKey).draft[draftKey]
+ const checks=texts.map(t=>draftFindings(t).length)
+ const mark=j=>'op-check-'+year+'-'+j
+ box.innerHTML=`<div class=eyebrow>Self-review · No official grade</div><h2 tabindex=-1>Read your essay</h2>
+  ${missing>=0?'<p>Finish each section before moving the essay to the studio.</p>':''}
+  <div class=opBalance><h3>Discussion length</h3>${opinionBalance(n,sizes[2],task)}</div>
+  ${texts.map((text,j)=>`<div class=opRead><div class="row between wrap"><b>${j+1} · ${opinionParts[j]} · ${sizes[j]} ${sizes[j]===1?'word':'words'}</b>
+  ${btn('Edit section '+(j+1),'','soft compact','data-op-edit='+j)}</div>
+  ${sizes[j]?'<p lang=da>'+esc(text.trim())+'</p>':'<p class=small>No response</p>'}
+  ${checks[j]?'<small>Possible edits · '+checks[j]+'. Open this section and choose Check writing.</small>':''}
+  ${sizes[j]?'<label class=opTick lang=da><input type=checkbox data-op-check='+j+' '+(db.draft[mark(j)]?'checked':'')+'><span>'+esc(opinionChecks[year][j])+'</span></label>':''}</div>`).join('')}
+  <div class="row wrap opActions">${joined?btn('Copy text','','soft','id=opCopy'):''}
+  ${missing>=0?btn('Continue writing','','primary','id=opContinue'):canTransfer()?btn('Copy to Writing studio','','primary','id=opUse'):btn('Open writing studio','play(5,false,'+task+')','primary')}</div>
+  <div role=status id=opStatus>${missing<0&&!canTransfer()?'Your existing studio draft is safe. Copy the text above if you want to compare versions.':''}</div>
+  <div id=opManual></div>`
+ box.querySelectorAll('[data-op-edit]').forEach(b=>b.onclick=()=>{if(active())change(+b.dataset.opEdit)})
+ box.querySelectorAll('[data-op-check]').forEach(b=>b.onchange=()=>{
+  if(!active())return
+  db.draft[mark(+b.dataset.opCheck)]=b.checked
+  localStorage.setItem(localKey,JSON.stringify(db))
+ })
+ if($('#opContinue'))$('#opContinue').onclick=()=>{if(active())change(missing)}
+ if($('#opCopy'))$('#opCopy').onclick=async()=>{
+  if(!active())return
+  try{
+   await navigator.clipboard.writeText(joined)
+   if(active())$('#opStatus').textContent='Copied'
+  }catch{
+   if(!active())return
+   $('#opManual').innerHTML='<label>Copy the selected text<textarea rows=6 readonly lang=da></textarea></label>'
+   const t=$('#opManual textarea');t.value=joined;t.focus();t.select()
+  }
+ }
+ if($('#opUse'))$('#opUse').onclick=()=>{
+  if(!active())return
+  if(!canTransfer()){
+   $('#opStatus').textContent='A studio draft already exists. Nothing was replaced.'
+   return
+  }
+  db.draft[draftKey]=joined
+  play(5,false,task)
+ }
+}
+
+function bindOpinion(year,part,drill,active){
+ const box=$('#opPractice'),set=[0,1,2].map(n=>part*3+n)
+ // Remember the round on this device. A link from Liv can revisit a specific
+ // exercise without replacing the learner's position in their regular round.
+ const slot='op-round-'+year+'-'+part,fromLiv=set.includes(drill)
+ const state=!fromLiv&&db.draft[slot]
+ const subset=a=>Array.isArray(a)&&a.length<=3&&new Set(a).size===a.length&&a.every(i=>set.includes(i))
+ const resume=state&&subset(state.list)&&state.list.length&&Number.isInteger(state.index)
+  &&state.index>=0&&state.index<=state.list.length&&subset(state.missed)&&state.missed.every(i=>state.list.slice(0,state.index).includes(i))
+ let list=fromLiv?[drill]:resume?state.list:set,index=resume?state.index:0,missed=resume?state.missed.slice():[]
+ let saveRound=!fromLiv
+ function remember(at){
+  if(!saveRound)return
+  db.draft[slot]={list,index:at,missed:missed.slice()}
+  localStorage.setItem(localKey,JSON.stringify(db))
+ }
+ const label='PD3 · 2B · '+year
+ function start(queue){
+  if(!active())return
+  if(queue===set)saveRound=true
+  list=queue;index=0;missed=[];remember(index);draw(true)
+ }
+ function done(focus){
+  box.innerHTML=`<div class=eyebrow>Writing exercises</div><h2 id=opExercise tabindex=-1>${list.length-missed.length} / ${list.length} correct</h2>
+   ${missed.map(i=>`<p class=reading lang=da>${esc(opinionRows[year][i][1])}</p>`).join('')}
+   <div class="row wrap opActions">${missed.length?btn('Retry missed or skipped','','primary','id=opRetry'):''}${btn('Practise all 3','','soft','id=opAll')}</div>
+   <div class=opExample><b>Use this in your draft</b><p lang=da>${esc(opinionPlans[year][part][2])}</p></div>
+   ${btn('Back to draft',"focusWriting('opText')",'soft compact')}`
+  if(missed.length)$('#opRetry').onclick=()=>start(missed)
+  $('#opAll').onclick=()=>start(set)
+  if(focus)focusWriting('opExercise')
+ }
+ function draw(focus){
+  if(!active())return
+  if(index===list.length)return done(focus)
+  const i=list[index],q=opinionQuestion(year,i),saved=keptAnswer(q.code)
+  let graded=false,selected=q.choices?.includes(saved)?saved:'',answer=''
+  box.innerHTML=`<div class="row wrap between"><div class=eyebrow>Writing exercises</div><small>${index+1} / ${list.length}</small></div>
+   ${meter(index,list.length)}
+   <form id=opForm data-op-index=${i}>
+    <fieldset class=simItem><legend lang=da tabindex=-1 id=opExercise>${esc(q.prompt)}</legend>
+     ${q.choices?q.choices.map((v,j)=>`<label lang=da><input type=radio name=opPick value=${j} ${v===selected?'checked':''}><span>${esc(v)}</span></label>`).join(''):
+       q.tiles?'<small>Tap or drag the words into order.</small><div id=opTiles></div>':
+       '<input type=text lang=da id=opWord autocomplete=off autocapitalize=none spellcheck=false aria-label="Danish answer" placeholder="Skriv ét ord">'}
+    </fieldset>
+    <div role=status id=opResult></div>
+    <div class="row wrap opActions">${btn('Check answer','','primary','type=submit id=opGrade')}${btn('Skip','','soft','type=button id=opSkip')}</div>
+   </form><div id=opHint></div>
+   <button type=button class="link opJump" onclick="focusWriting('opText')">↑ Back to draft</button>`
+  const form=$('#opForm'),field=$('#opWord'),grade=$('#opGrade'),skip=$('#opSkip'),result=$('#opResult')
+  const current=()=>active()&&box.contains(form)
+  const ready=()=>grade.disabled=!selected.trim()||!!q.tiles&&selected.split(' ').length!==q.tiles.length
+  function select(v){
+   if(!current()||graded)return
+   selected=v;keepAnswer(q.code,v);ready()
+  }
+  if(q.choices){
+   form.querySelectorAll('input').forEach(el=>el.onchange=()=>{if(el.checked)select(q.choices[el.value])})
+  }else if(q.tiles){
+   const order=keptOrder(q.code,q.tiles),line=ids=>ids.map(n=>q.tiles[n]).join(' ')
+   selected=line(order)
+   wordBuilder($('#opTiles'),{words:q.tiles,order,changed:ids=>select(line(ids))})
+  }else{
+   field.value=selected=saved
+   field.oninput=()=>select(field.value)
+   letterKeys(form)
+  }
+  ready()
+  addAI($('#opHint'),()=>label+'\n'+aiQuestion(q,graded?answer:selected,graded?'Right answer: '+q.key+'\n'+q.why:unsolved),'PD3 · 2B')
+  skip.onclick=()=>{
+   if(!current()||graded)return
+   missed.push(i);index++;remember(index);draw(true)
+  }
+  form.onsubmit=e=>{
+   e.preventDefault()
+   if(!current()||graded||grade.disabled)return
+   graded=true;answer=selected.trim()
+   const ok=normDA(answer)===normDA(q.key)
+   if(!ok)missed.push(i)
+   remember(index+1)
+   keepAnswer(q.code,'')
+   if(!db.livOff){
+    livMark(q.code,ok,q.options.findIndex(x=>normDA(x)===normDA(answer)))
+    eventDay(q.code);save()
+   }
+   form.querySelector('fieldset').disabled=true
+   form.querySelectorAll('input,.wordTile').forEach(el=>el.disabled=true)
+   form.querySelector('.wordBuilder')?.classList.add('closed')
+   form.querySelector('.letterKeys')?.remove()
+   skip.remove();grade.remove()
+   result.innerHTML=`<div class="note ${ok?'good':'bad'}"><b>${ok?'✓ Correct':'Correct answer'}</b>
+    <p lang=da>${esc(q.kind==='pick'?q.key:q.prompt.replace('___',q.key))}</p>${esc(q.why)}</div>`
+   const next=document.createElement('button')
+   next.type='button';next.className='action primary';next.id='opMore'
+   next.textContent=index+1===list.length?'See results':'Next'
+   form.querySelector('.opActions').append(next)
+   next.onclick=()=>{if(current()){index++;draw(true)}}
+   next.focus({preventScroll:true});bring(result,next)
+  }
+  if(focus){
+   const target=$('#opExercise')
+   target.focus({preventScroll:true});bring(target,skip)
+  }
+ }
+ draw(false)
+}
+
 function draftFindings(text){
 let results=[]
 function add(re,fix,why,topic=null,skip=null){
@@ -6586,7 +7090,7 @@ function labOpen(){
  <div class="labTitle row between wrap"><div><div class=eyebrow>Prøve i Dansk 3 · B2</div><h1>Writing studio</h1></div>
  <div class=paperYears role=group aria-label="Summer writing paper">${[2022,2023].map(y=>'<button type=button aria-pressed="'+(year===y)+'" data-year="'+y+'" onclick="pickWritingTask('+writingPapers[y][part]+',true)">Summer '+y+'</button>').join('')}</div></div>
  <div class="row between wrap paperBar"><div class=modeBar><span class=modeNow>${icon('book',17)} Practice</span><button type=button onclick="writingTest(false,${year})">${icon('clock',17)} ${testLabel}</button></div>
- ${n===5?'<button class="link compact" onclick="openComparisons()">Practise this chart · 9 comparisons ↓</button>':'<button class="link compact" onclick="chartCoach()">Chart to argument · 12 drills →</button>'}</div>
+ ${part===2?btn('Build an opinion essay →','opinionStudio('+year+')','link compact'):n===5?'<button class="link compact" onclick="openComparisons()">Practise this chart · 9 comparisons ↓</button>':'<button class="link compact" onclick="chartCoach()">Chart to argument · 12 drills →</button>'}</div>
  <div class=paperTasks role=group aria-label="Summer ${year} tasks">
  ${ids.map((i,j)=>`<button type=button data-task="${i}" aria-pressed="${i===n}" onclick="pickWritingTask(${i})" aria-label="${['1 · Email','2A · Data','2B · Opinion'][j]} · ${esc(labTasks[i][0])}" aria-describedby="draftSize${i}">
  <span>${['1 · Email','2A · Data','2B · Opinion'][j]}</span><strong lang=da>${labTasks[i][0]}</strong><small id=draftSize${i}></small></button>`).join('')}</div>
