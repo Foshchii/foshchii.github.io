@@ -1490,6 +1490,7 @@ function tutorLanguage(){
 const tutorNative=()=>native==='en'?'':'My native language is '+({uk:'Ukrainian'})[native]+': compare Danish with it, not with English, and keep the Danish in Danish. '
 function mode(){
  dialog.innerHTML=exitBtn+'<h2>Settings</h2>'+nativePicker(true)+'<h3 class=gap>Appearance</h3><div class=themeGroup>'+['system','light','dark'].map(v=>`<button data-tone-choice="${v}" aria-pressed="${tone===v}" class="${tone===v?'on':''}">${v[0].toUpperCase()+v.slice(1)}</button>`).join('')+'</div><small>System follows your device’s appearance.</small><label class=replySetting>AI reply language<select id=tutorLanguage>'+Object.entries(tutorLanguages).map(([v,label])=>'<option value="'+v+'">'+label+'</option>').join('')+'</select></label><small>Saved on this device. Applies to your next message in every tutor chat.</small>'
+ window.danskdagMotion?.settings(dialog)
  dialog.insertAdjacentHTML('beforeend',`<h3 class=gap>Liv · Study coach</h3><label class=livOption><input type=checkbox id=livTrack ${db.livOff?'':'checked'}>Track checked answers</label><label class=livOption><input type=checkbox id=livNotify ${db.livQuiet?'':'checked'}>Welcome me and offer help</label><label class=livOption><input type=checkbox id=livVisible ${db.livHidden?'':'checked'}>Show floating Liv</label><label class=livOption><input type=checkbox id=livMotion ${db.livStill?'':'checked'}>Animate Liv</label><small>Stores topic totals for 30 days and up to 300 exercise results with your progress. Pausing stops new entries.</small>
  <h3 class=gap>Play · Games with sound</h3><label class=livOption><input type=checkbox id=playEars ${db.lillevig?.ears?'checked':''}>Listen first, hide the written clue</label>${db.lillevig?'<button class=link onclick="playReset()">Clear game progress</button>':''}${legalPages()}`)
  $('#playEars').onchange=e=>{playState().ears=e.target.checked;save();if(playing)game?.redraw()}
@@ -1886,7 +1887,7 @@ function otherWay(open){const typed=$('#email')?.value.trim()||dialog.querySelec
 const showPassword='<label class=tick><input type=checkbox onchange="$(\'#pw\').type=this.checked?\'text\':\'password\'"> Show password</label>'
 // Offered where this device holds practice from before the login.
 function addBox(){const points=guestWork();return points===null?'':`<label class=tick><input type=checkbox id=import checked><span>Add the progress made on this device without an account${points?' · '+points+' XP':''}</span></label>`}
-const legalPage=(page,text)=>`<a href="https://mindgarden.foshchii.com/${page}${native==='uk'?'-uk':''}.html" target=_blank rel="noopener noreferrer">${text}</a>`
+const legalPage=(page,text)=>`<a href="${page}${native==='uk'?'-uk':''}.html" target=_blank rel="noopener">${text}</a>`
 const legalPages=()=>'<div class=accountLinks>'+legalPage('privacy','Privacy ↗')+legalPage('terms','Terms ↗')+'</div>'
 // done: what has just happened by an emailed link, and the address that it was for.
 function account(welcome=false,done=null){
@@ -1900,15 +1901,16 @@ if(user)return
 const first=welcome===true&&matchMedia('(pointer:coarse)').matches?$('dialog h2'):done?.email?$('#pw'):$('#email')
 first.tabIndex=first.id?0:-1;first.focus()
 }
-// ---- A new account, the emailed links and a new password. Danskdag and Mindgarden have the same accounts, so Mindgarden's
-// server does the work: it checks the password, records what was agreed to, sends the emails and limits how often.
-let policyVersion='',waiting=null
+// ---- A new account, the emailed links and a new password. A service at Supabase, where the accounts are, does the work: it checks
+// the password, records what was agreed to, sends the emails and limits how often. It runs in Ireland, next to the database.
+// The date of the terms and the privacy policy (terms.html, privacy.html). The service refuses any other, and says which one it has.
+let policyVersion='2027-01-02',waiting=null
 async function accountRequest(route,body,token){
  let res
- try{res=await fetch('https://mindgarden.foshchii.com/api/'+route,{credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(25000),...(body?{method:'POST',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(body)}:{})})}
+ try{res=await fetch('https://yjxhgmtynginwlwmsuga.supabase.co/functions/v1/danskdag-account/'+route+'?forceFunctionRegion=eu-west-1',{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(25000),headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(body)})}
  catch(e){throw Object.assign(Error('network'),{code:e.name==='TimeoutError'&&navigator.onLine!==false?'timeout':'offline'})}
  const data=await res.json().catch(()=>({}))
- if(!res.ok)throw Object.assign(Error('refused'),{code:data.code||(res.status===429?'rate_limited':'')})
+ if(!res.ok)throw Object.assign(Error('refused'),{code:data.code||(res.status===429?'rate_limited':''),policyVersion:data.policyVersion})
  return data
 }
 const accountWords={
@@ -1958,8 +1960,6 @@ function signUp(byInvitation=false){
  ${addBox()}<p id=err role=alert></p><div class="row wrap gap"><button class="action primary" id=signButton>Create account</button>${btn('Continue without an account','dialog.close()','link','type=button')}</div></form>`
  if(!dialog.open)dialog.showModal()
  dialog.scrollTop=0;$('#email').focus({preventScroll:true})
- // Which version of the terms is agreed to.
- accountRequest('config').then(x=>policyVersion=x.policyVersion||'').catch(()=>{})
 }
 async function createAccount(ev){
  ev.preventDefault()
@@ -1969,7 +1969,6 @@ async function createAccount(ev){
  if(button.disabled)return
  formSays('');button.disabled=true;button.textContent='Creating your account…'
  try{
-  policyVersion||=(await accountRequest('config')).policyVersion||''
   await accountRequest('register',{email,password,accept:true,policyVersion,language:native})
   // The password stays in the memory of this page, so that it can log in once the address is confirmed.
   waiting={email,password,add};sessionStorage.setItem('danskdag.waiting',email)
@@ -1979,7 +1978,7 @@ async function createAccount(ev){
   else if(!user)toast('We have sent you an email. Open the link in it to finish your account.')
   if(confirmedNow)enterConfirmed()
  }catch(e){
-  if(e.code==='consent_required')accountRequest('config').then(x=>policyVersion=x.policyVersion||'').catch(()=>{})
+  if(e.policyVersion)policyVersion=e.policyVersion
   if(form.isConnected)formSays(accountProblem(e),{invalid_email:'email',weak_password:'pw',leaked_password:'pw'}[e.code])
  }finally{button.disabled=false;button.textContent='Create account'}
 }
@@ -7459,4 +7458,4 @@ sdk.integrity='sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+P
 sdk.onload=async()=>{await initAuth();begin()}
 sdk.onerror=()=>{const u=savedLogin();if(u)hold(u);begin();state('Login service unavailable');if($('#signButton'))$('#err').textContent='The login could not be loaded. Check your connection, and open the page again.'}
 document.head.append(sdk)
-</script></body></html>
+</script><script type=module src="motion/motion.js"></script></body></html>
