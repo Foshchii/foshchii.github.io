@@ -393,6 +393,18 @@ def check_lillevig():
             fail(name, 1, f"the recording for {clip} is missing: {recording}")
 
 
+def check_translation():
+    """Danskdag in another language shows English wherever its language file lacks a text. Not an error, but worth a note."""
+    node, script = shutil.which("node"), ROOT / ".github/scripts/check_translation.mjs"
+    if not node or not (ROOT / "dansk/lang").is_dir():
+        return
+    r = subprocess.run([node, str(script)], capture_output=True, text=True)
+    if r.returncode:
+        fail("dansk/lang", 1, (r.stderr.strip() or "check_translation.mjs failed").splitlines()[-1])
+    for line in r.stdout.splitlines():
+        notes.append(("dansk/lang", line))
+
+
 def main():
     pages = {name: parse(name) for name in html_pages()}
     refs = check_references(pages)
@@ -407,6 +419,7 @@ def main():
     scripts = check_js()
     check_guitar()
     check_lillevig()
+    check_translation()
 
     annotate = os.environ.get("GITHUB_ACTIONS") == "true"
     for file, msg in notes:
