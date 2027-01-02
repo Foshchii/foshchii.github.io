@@ -393,6 +393,24 @@ button:focus-visible,.replySetting select:focus-visible{outline:3px solid var(--
 .stayNote{display:block;margin:-6px 0 10px 24px}
 @media(max-width:650px){#loginBar{justify-content:space-between;min-height:46px;padding:4px 12px}#loginBar .long{display:none}#loginBar .brief{display:block;font-size:12.5px}#loginBar p{font-size:14px;line-height:1.25}}
 #syncSaid:not(:empty){margin:12px 0 0}
+/* Creating an account, in the login window and the yellow bar. */
+#loginBar .join{background:none;color:inherit;border:1.5px solid #2a1c00;padding:6.5px 16px}
+#loginBar .join:hover{background:#2a1c00;color:#fff}
+dialog:has(#email,#pw,.mailSent,#offerNew,[onclick*=askAddress]) h2+p{margin-top:8px}dialog h2[tabindex]{outline:none}
+.otherWay{font-size:15px}.otherWay .link{padding:6px 2px;text-decoration:underline;text-underline-offset:3px}
+.nativeGroup:has(~form){margin:12px 0 14px}
+#offerNew,#mailAgain{width:100%}
+.action.danger{background:#b3261e;color:#fff;border-color:#b3261e}.action.danger:enabled:hover{background:#8f1d17;color:#fff}
+.fieldNote,.fieldErr{display:block;margin:6px 0 0}
+.fieldErr,dialog form #err{color:#b3261e;font-weight:600}.fieldErr:empty{display:none}.mailSent #err{color:var(--fg);font-weight:600}
+[data-tone=dark] :is(.fieldErr,form #err){color:#ffb4a9}
+dialog input[aria-invalid=true]:not([type=checkbox]){border-color:#b3261e}
+dialog form .tick{display:flex;gap:10px;align-items:flex-start;font-weight:500;line-height:1.45;margin:14px 0 0}
+dialog form .tick input{flex:none;width:20px;height:20px;margin:1px 0 0}
+.sentTo{font-weight:700;color:var(--fg)}
+.accountLinks{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:16px;font-size:14px}
+.accountLinks a,.accountLinks button{padding:5px 0}
+@media(max-width:650px){#loginBar.fresh{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px}#loginBar.fresh[hidden]{display:none}#loginBar.fresh .brief{display:none}#loginBar.fresh p{align-self:end}#loginBar.fresh button:not(.join){grid-area:1/2/3/3;align-self:center}#loginBar .join,#loginBar .join:hover{justify-self:start;align-self:start;min-height:26px;padding:2px 0 5px;border:0;background:none;color:inherit;font-size:13.5px;text-align:left;text-decoration:underline;text-underline-offset:3px}}
 #syncNow[aria-disabled=true]{opacity:.7;cursor:progress}
 /* Liv lives outside the exercise renderer so a chat can stay mounted. */
 #companion{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));z-index:74;color:var(--fg);font-size:15px;line-height:1.45;--mint:#00746b;--fog:#e1faf3;--lift:0 12px 48px #13255325,0 2px 6px #13255310}
@@ -1206,6 +1224,16 @@ const nativeLanguages={
  en:{name:'English',locale:'en-GB',ask:'What is your native language?',note:'Explanations, menus, games and AI replies will use it. You can change it any time in Settings.'},
  uk:{name:'Українська',locale:'uk-UA',ask:'Яка ваша рідна мова?',note:'Нею будуть пояснення, меню, ігри та відповіді ШІ. Змінити її можна будь-коли в налаштуваннях.'}
 }
+// A link from an account email: #confirm/uk/… or #reset/uk/…, with a token that works once. The token leaves the address bar
+// before anything else runs, and is never stored. The page opens in the language of the email, unless this device has a choice.
+function readMailLink(){
+ const [,kind,code,token='']=/^#(confirm|reset)\/(\w*)\/?(.*)$/.exec(location.hash)||[]
+ if(!kind)return null
+ history.replaceState(null,'',location.pathname+location.search)
+ return {kind,code,token:/^[\w-]{43}$/.test(token)?token:''}
+}
+let mailLink=readMailLink()
+if(mailLink&&Object.hasOwn(nativeLanguages,mailLink.code)&&!localStorage.getItem('danskdag.native'))localStorage.setItem('danskdag.native',mailLink.code)
 // nativeChoice is what the learner chose, if anything. native is the language to use.
 const nativeKept=localStorage.getItem('danskdag.native'),nativeChoice=Object.hasOwn(nativeLanguages,nativeKept)?nativeKept:'',native=nativeChoice||'en'
 if(native!=='en')document.write('<script src="lang/language.js"><\/script><script src="lang/'+native+'.js"><\/script>')
@@ -1464,7 +1492,7 @@ function mode(){
  dialog.innerHTML=exitBtn+'<h2>Settings</h2>'+nativePicker(true)+'<h3 class=gap>Appearance</h3><div class=themeGroup>'+['system','light','dark'].map(v=>`<button data-tone-choice="${v}" aria-pressed="${tone===v}" class="${tone===v?'on':''}">${v[0].toUpperCase()+v.slice(1)}</button>`).join('')+'</div><small>System follows your device’s appearance.</small><label class=replySetting>AI reply language<select id=tutorLanguage>'+Object.entries(tutorLanguages).map(([v,label])=>'<option value="'+v+'">'+label+'</option>').join('')+'</select></label><small>Saved on this device. Applies to your next message in every tutor chat.</small>'
  window.danskdagMotion?.settings(dialog)
  dialog.insertAdjacentHTML('beforeend',`<h3 class=gap>Liv · Study coach</h3><label class=livOption><input type=checkbox id=livTrack ${db.livOff?'':'checked'}>Track checked answers</label><label class=livOption><input type=checkbox id=livNotify ${db.livQuiet?'':'checked'}>Welcome me and offer help</label><label class=livOption><input type=checkbox id=livVisible ${db.livHidden?'':'checked'}>Show floating Liv</label><label class=livOption><input type=checkbox id=livMotion ${db.livStill?'':'checked'}>Animate Liv</label><small>Stores topic totals for 30 days and up to 300 exercise results with your progress. Pausing stops new entries.</small>
- <h3 class=gap>Play · Games with sound</h3><label class=livOption><input type=checkbox id=playEars ${db.lillevig?.ears?'checked':''}>Listen first, hide the written clue</label>${db.lillevig?'<button class=link onclick="playReset()">Clear game progress</button>':''}`)
+ <h3 class=gap>Play · Games with sound</h3><label class=livOption><input type=checkbox id=playEars ${db.lillevig?.ears?'checked':''}>Listen first, hide the written clue</label>${db.lillevig?'<button class=link onclick="playReset()">Clear game progress</button>':''}${legalPages()}`)
  $('#playEars').onchange=e=>{playState().ears=e.target.checked;save();if(playing)game?.redraw()}
  $('#livTrack').onchange=e=>{db.livOff=!e.target.checked;save()}
  $('#livNotify').onchange=e=>{db.livQuiet=!e.target.checked;companion?.update();save()}
@@ -1493,7 +1521,8 @@ function nativeSet(code){
  localStorage.setItem('danskdag.native',code)
  if(code!==native&&navigator.onLine!==false){
   // Someone who was on the way to the login finds it open again.
-  if(!user&&dialog.open&&dialog.querySelector('#email,.nativeAsk'))sessionStorage.setItem('danskdag.loginNext','1')
+  const way=!user&&dialog.open&&(dialog.querySelector('.nativeAsk')?'join':dialog.querySelector('[data-way]')?.dataset.way)
+  if(way)sessionStorage.setItem('danskdag.loginNext',way)
   return location.reload()
  }
  if(code!==native)toast('Your choice is saved. The page changes language the next time you open it with a connection.')
@@ -1520,8 +1549,14 @@ function nativeAsk(then){
 // A new account without a choice is asked once, when its page is already open behind the window.
 let nativeNew=false
 function askNative(){if(nativeNew&&user&&!db.native&&!dialog.open)nativeAsk();nativeNew=false}
-// An invitation opens the login window. Someone who hasn't said what their native language is gets that question first.
-function joinOpen(){if(user||localStorage.getItem('danskdag.native'))account();else nativeAsk(account)}
+// An invitation opens the form for a new account, or the login where an account has been used before. Someone who hasn't
+// said what their native language is gets that question first.
+function joinOpen(){
+ const enter=()=>usedHere()?account():signUp(true)
+ if(user||localStorage.getItem('danskdag.native'))user?account():enter();else nativeAsk(enter)
+}
+// Whether somebody has logged in on this device before.
+const usedHere=()=>Object.keys(localStorage).some(k=>k.startsWith('danskdag.profile.'))
 // At a login the newest choice counts: the account's own, or one made on this device while logged out. An account without
 // a choice takes the language of this device. True when that changed the account's record.
 function nativeJoin(){
@@ -1564,7 +1599,7 @@ function cloudData(){let {draft,...data}=db;return data}
 function state(msg){status=msg;let el=$('#account');if(el){el.innerHTML=user?'<i class="'+(msg==='Synced'?'':msg==='Saving…'?'pending':'error')+'"></i>Account':connecting?'Loading…':'Log in';el.title=msg;el.disabled=connecting}if($('#state'))$('#state').textContent=msg;loginBar()}
 // The bar on top of every screen while nobody is logged in.
 const loginWords={
- guest:['Not logged in','Your progress stays on this device, and the AI can’t answer.','Progress stays on this device','Log in','account()'],
+ guest:['Not logged in','Your progress stays on this device only.','Progress stays on this device','Log in','account()'],
  ended:['Your login has ended','Your answers wait on this device until you log in again.','Answers wait on this device','Log in again','account()'],
  unreachable:['No connection','Your account can’t be reached. Your answers wait on this device.','Answers wait on this device','Try again','rejoin(true)']
 }
@@ -1574,8 +1609,9 @@ function loginBar(){
  const kind=user||connecting||away==='opening'||(!started&&savedLogin())?'':away||'guest'
  if(bar.dataset.kind===kind)return
  bar.dataset.kind=kind;bar.hidden=!kind;document.documentElement.classList.toggle('loggedOut',!!kind)
- const [what,means,brief,label,act]=loginWords[kind]||[]
- bar.innerHTML=kind?'<p><strong>'+what+'</strong> <span class=long>'+means+'</span><span class=brief>'+brief+'</span></p><button type=button onclick="'+act+'">'+label+'</button>':''
+ const [what,means,brief,label,act]=loginWords[kind]||[],fresh=kind==='guest'&&!usedHere()
+ bar.classList.toggle('fresh',fresh)
+ bar.innerHTML=kind?'<p><strong>'+what+'</strong> <span class=long>'+means+'</span><span class=brief>'+brief+'</span></p><button type=button onclick="'+act+'">'+label+'</button>'+(fresh?'<button type=button class=join onclick="signUp()">Create account</button>':''):''
 }
 function save(){
 syncReviewTab()
@@ -1705,9 +1741,22 @@ function guestWork(){
   return points||traces?points:null
  }finally{db=was}
 }
+// An account without an invitation keeps its progress like any other. Only the AI needs the invitation.
+let invited=false,askAge=false
+const aiOpen=()=>!!user&&invited
+function letIn(access){
+ const was=invited
+ invited=access.member===true;askAge=access.adult===false
+ if(user&&was!==invited){
+  // The chat and the Ask AI panels are built for one or the other.
+  const place=keepPlace();activeTutor=null;companion?.update();reopenChat(place)
+  toast(invited?'The AI is now on for your account.':'The AI is off for your account now. Your progress is still saved in it.')
+ }
+ return invited||access.progress===true
+}
 async function connect(u,{add=false,fresh=false}={}){
 let permission=await membership()
-if(!permission.member)return denyMembership()
+if(!letIn(permission))return denyMembership(permission.gone)
 let data=await pull(u.id)
 const place=keepPlace()
 isInviteOwner=permission.owner===true;activeTutor=null;accessTask=null
@@ -1735,7 +1784,8 @@ if(dirty)localStorage.setItem(key+'.dirty','1')
 if(nativeFollow())return
 connecting=false;state('Synced')
 dialog.close();if(redraw)returnTo(place);companion?.update();setTimeout(reopenChat,50,place);if(view==='map')companion?.greet(true)
-if(fresh)toast('You are logged in as '+u.email+'. '+(added?'The progress from this device is now in your account.':'Your progress is loaded.'),place?.chat!=null||place?.asking>=0)
+waiting=null;sessionStorage.removeItem('danskdag.waiting')
+if(fresh)toast('You are logged in as '+u.email+'. '+(added?'The progress from this device is now in your account.':data?'Your progress is loaded.':'From now on, your progress is saved in your account.'),place?.chat!=null||place?.asking>=0)
 if(dirty)save();if(inviteRequested&&isInviteOwner)showInvites();inviteRequested=false
 nativeNew=!data;if(started)askNative()
 }
@@ -1780,7 +1830,7 @@ function takeNewer(data){
 async function refreshProgress(force=false){
 if(!user||busy||dirty||dialog.open||(!force&&(touched||$('main textarea')||$('#livDrawer:not([hidden])')||r?.end)))return
 let uid=user.id,rev=revision,here=epoch
-try{let access=await membership();if(here!==epoch)return;if(!access.member)return denyMembership();let data=await pull(uid);if(here!==epoch||dirty||busy||revision!==rev||dialog.open||touched)return;if(!data||data.revision===rev){state('Synced');return}
+try{let access=await membership();if(here!==epoch)return;if(!letIn(access))return denyMembership(access.gone);let data=await pull(uid);if(here!==epoch||dirty||busy||revision!==rev||dialog.open||touched)return;if(!data||data.revision===rev){state('Synced');return}
 takeNewer(data);toast('Newer progress from another device is loaded.')
 }catch{state('Saved on this device · not synced')}
 }
@@ -1805,7 +1855,8 @@ async function rejoin(asked=false){
  connecting=true;state('Loading…')
  try{
   const {data,error}=await inTime(client.auth.getSession(),12000)
-  if(data.session)await inTime(connect(data.session.user),12000)
+  // When another tab has just logged in, the login window here closes, and the page says why.
+  if(data.session)await inTime(connect(data.session.user,{fresh:dialog.open&&!!dialog.querySelector('[data-way],.mailSent')}),12000)
   else if(savedLogin())throw error||Error('network')
   else{connecting=false;if(away)away='ended';state('Login ended');if(asked)account()}
  }catch{connecting=false;const u=savedLogin();if(u)hold(u);else state('Guest');if(asked)toast('Still no connection to your account. Your answers wait on this device.')}
@@ -1830,28 +1881,299 @@ function toast(text,up=false){
  const box=document.getElementById('toast');clearTimeout(toastTimer)
  box.textContent=text;box.classList.toggle('up',up);box.classList.add('on');toastTimer=setTimeout(()=>box.classList.remove('on'),6000)
 }
-function account(welcome=false){
-const points=user?null:guestWork()
-dialog.innerHTML=exitBtn+(user?`<h2>Your account</h2>${isInviteOwner?btn('Manage invitations','showInvites()','primary gap'):''}<p class=small>AI is included with your approved account. No separate code is needed.</p><p class=gap>${esc(user.email)}</p><p id=state class=tag>${status}</p><p class="small gap">Answers, mistakes, XP and results sync to your Mindgarden account. Writing drafts stay on this device.</p>${btn('Sync now','manualSync()','primary','id=syncNow')}<p id=syncSaid role=status></p>${btn('Log out','logout()','soft gap','id=logoutNow')}<div id=err role=alert></div>`:`<h2>${welcome===true?'Welcome back. You are logged out':away==='ended'?'Your login has ended':'Log in to Danskdag'}</h2>${nativePicker()}<p>${welcome===true||away?'Log in to see your progress and use the AI.':'Use the Mindgarden email that received your invitation.'} ${away?'Your answers wait on this device.':'Logged out, your progress stays on this device, and the AI can’t answer.'}</p><form method="post" onsubmit="authenticateLearner(event)"><label for=email>Email</label><input id=email name=email autocapitalize=none spellcheck=false type=email autocomplete=username required><label for=pw>Password</label><input id=pw name=password type=password autocomplete=current-password required><label><input type=checkbox onchange="document.getElementById('pw').type=this.checked?'text':'password'"> Show password</label><label><input type=checkbox id=stay checked> Keep me logged in on this device</label><small class=stayNote>Untick it on a shared computer.</small>${points===null?'':`<label><input type=checkbox id=import checked> Add the progress made on this device without an account${points?' · '+points+' XP':''}</label>`}<p id=err role=alert></p><div class="row wrap gap"><button class="action primary" id=signButton>Log in</button>${btn(away?'Not now':'Continue without an account','dialog.close()','link','type=button')}</div></form><details class="gap" ${welcome===true||away?'':'open'}><summary style="cursor:pointer;font-weight:700">Invited for the first time or forgot your password?</summary><p>For a new invitation, register in Mindgarden with the invited email, confirm it and log in here within seven days. Existing users can choose Forgot password in Mindgarden.</p><a class="action soft" href="https://mindgarden.foshchii.com/" rel="noopener noreferrer" target="_blank">Open Mindgarden ↗</a></details>`)
+// Each of the two windows leads to the other, and a typed address goes along.
+const waysIn=on=>on==='in'?'<p class=otherWay>New here? <button type=button class=link onclick="otherWay(signUp)" id=toSignUp>Create account</button></p>':'<p class=otherWay>Have an account already? <button type=button class=link onclick="otherWay(account)" id=toLogin>Log in</button></p>'
+function otherWay(open){const typed=$('#email')?.value.trim()||dialog.querySelector('.sentTo')?.textContent||'';open();$('#email').value=typed;if(typed)$('#pw').focus()}
+const showPassword='<label class=tick><input type=checkbox onchange="$(\'#pw\').type=this.checked?\'text\':\'password\'"> Show password</label>'
+// Offered where this device holds practice from before the login.
+function addBox(){const points=guestWork();return points===null?'':`<label class=tick><input type=checkbox id=import checked><span>Add the progress made on this device without an account${points?' · '+points+' XP':''}</span></label>`}
+const legalPage=(page,text)=>`<a href="${page}${native==='uk'?'-uk':''}.html" target=_blank rel="noopener">${text}</a>`
+const legalPages=()=>'<div class=accountLinks>'+legalPage('privacy','Privacy ↗')+legalPage('terms','Terms ↗')+'</div>'
+// done: what has just happened by an emailed link, and the address that it was for.
+function account(welcome=false,done=null){
+const title=done?done.title:welcome===true?'Welcome back. You are logged out':away==='ended'?'Your login has ended':'Log in to Danskdag'
+dialog.innerHTML=exitBtn+(user?`<h2>Your account</h2>${isInviteOwner?btn('Manage invitations','showInvites()','primary gap'):''}<p class=gap><strong translate=no>${esc(user.email)}</strong></p><p id=state class=tag>${status}</p><p class="small gap">Answers, mistakes, XP and results sync to your account. Writing drafts stay on this device.</p><p class=small>${invited?'The AI is included.':'The AI needs an invitation to this address from the person who runs Danskdag.'} One account works for Danskdag and Mindgarden.</p>${btn('Sync now','manualSync()','primary','id=syncNow')}<p id=syncSaid role=status></p>${btn('Log out','logout()','soft gap','id=logoutNow')}<div id=err role=alert></div><div class=accountLinks>${btn('Download my data','downloadData()','link','id=download')}${btn('Delete account','askDelete()','link','id=toDelete')}</div>${legalPages()}`
+:`<h2>${title}</h2>${done?'':waysIn('in')+nativePicker()}<p>${done?done.text:welcome===true||away?'Log in to see your progress. ':'An account from Mindgarden works here too. '}${done?'':away?'Your answers wait on this device.':'Logged out, your progress stays on this device only.'}</p><form method=post data-way=in onsubmit="authenticateLearner(event)"><label for=email>Email</label><input id=email name=email autocapitalize=none spellcheck=false type=email autocomplete=username required value="${esc(done?.email||'')}"><label for=pw>Password</label><input id=pw name=password type=password autocomplete=current-password required>${showPassword}<label class=tick><input type=checkbox id=stay checked><span>Keep me logged in on this device<br><small>Untick it on a shared computer.</small></span></label>${addBox()}<p id=err role=alert></p><div class="row wrap gap"><button class="action primary" id=signButton>Log in</button>${btn('Forgot your password?',"askAddress('reset')",'link','type=button id=forgot')}${btn(away?'Not now':'Continue without an account','dialog.close()','link','type=button')}</div></form>`)
 if(!dialog.open)dialog.showModal()
+dialog.scrollTop=0
 if(user)return
 // On a phone, the keyboard comes up only once the learner has asked for the form.
-const first=welcome===true&&matchMedia('(pointer:coarse)').matches?$('dialog h2'):$('#email')
+const first=welcome===true&&matchMedia('(pointer:coarse)').matches?$('dialog h2'):done?.email?$('#pw'):$('#email')
 first.tabIndex=first.id?0:-1;first.focus()
+}
+// ---- A new account, the emailed links and a new password. A service at Supabase, where the accounts are, does the work: it checks
+// the password, records what was agreed to, sends the emails and limits how often. It runs in Ireland, next to the database.
+// The date of the terms and the privacy policy (terms.html, privacy.html). The service refuses any other, and says which one it has.
+let policyVersion='2027-01-02',waiting=null
+async function accountRequest(route,body,token){
+ let res
+ try{res=await fetch('https://yjxhgmtynginwlwmsuga.supabase.co/functions/v1/danskdag-account/'+route+'?forceFunctionRegion=eu-west-1',{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(25000),headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(body)})}
+ catch(e){throw Object.assign(Error('network'),{code:e.name==='TimeoutError'&&navigator.onLine!==false?'timeout':'offline'})}
+ const data=await res.json().catch(()=>({}))
+ if(!res.ok)throw Object.assign(Error('refused'),{code:data.code||(res.status===429?'rate_limited':''),policyVersion:data.policyVersion})
+ return data
+}
+const accountWords={
+ offline:'There is no connection. Check it, and try again. What you typed is still here.',
+ timeout:'The server did not answer. Try again in a moment.',
+ rate_limited:'Too many tries. Wait a minute, and try again.',
+ consent_required:'The terms have just changed. Open them, and press the button again.',
+ sign_ups_full:'Many people have signed up today, so new accounts have to wait. Try again tomorrow.',
+ invalid_email:'Check the address. Something is missing or mistyped.',
+ wrong_password:'That password is not right.',
+ invalid_session:'Log out, and log in again.',
+ weak_password:'Choose a longer password, with at least 8 characters.',
+ leaked_password:'This password is on a public list of stolen passwords, so it is easy to guess. Choose a different one.',
+ email_failed:'The email could not be sent, so there is no account yet. Check the address, and try again in a minute.'
+}
+const accountProblem=e=>accountWords[e.code]||'The account server has a problem just now. Try again in a moment.'
+// A message belongs to the field that it is about. Without one it stands above the button.
+function formSays(text,field){
+ dialog.querySelectorAll('[aria-invalid]').forEach(x=>x.removeAttribute('aria-invalid'))
+ dialog.querySelectorAll('.fieldErr').forEach(x=>x.textContent='')
+ const input=field&&$('#'+field),place=input&&$('#'+field+'Err')
+ $('#err').textContent=place?'':text
+ if(!place)return
+ place.textContent=text
+ if(text){input.setAttribute('aria-invalid','true');input.focus()}
+}
+function addressProblem(address){
+ if(!address)return 'Type your email address.'
+ if(/[\u0400-\u04ff]/.test(address))return 'Type the address in Latin letters. Your keyboard may be set to another language.'
+ return /^[^\s@<>()[\]\\,;:"]+@[^\s@<>()[\]\\,;:"]+\.[^\s@<>()[\]\\,;:"]{2,}$/.test(address)?'':accountWords.invalid_email
+}
+function passwordProblem(word){
+ if(word!==word.trim())return 'Take away the space at the start or the end of the password.'
+ if(word.length<8)return accountWords.weak_password
+ // The server reads 72 bytes, and a letter like ї or æ takes two.
+ return new TextEncoder().encode(word).length>72?'Choose a shorter password.':''
+}
+const emailField=(value='')=>`<label for=email>Email</label><input id=email name=email autocapitalize=none spellcheck=false type=email inputmode=email autocomplete=username maxlength=254 aria-describedby=emailErr value="${esc(value)}"><small class=fieldErr id=emailErr role=alert></small>`
+const newPassword=`<input id=pw name=password type=password autocomplete=new-password maxlength=100 aria-describedby="pwNote pwErr"><small class=fieldNote id=pwNote>At least 8 characters.</small><small class=fieldErr id=pwErr role=alert></small>${showPassword}`
+// byInvitation: opened from the link in an invitation.
+function signUp(byInvitation=false){
+ if(user)return account()
+ dialog.innerHTML=exitBtn+`<h2>Create an account</h2>${waysIn('new')}${nativePicker()}<p>${byInvitation===true?'Use the address that your invitation was sent to. Then the AI is included.':'It’s free and saves your progress on all your devices. Only the AI needs an invitation.'}</p>
+ <form method=post novalidate data-way=${byInvitation===true?'join':'new'} onsubmit="createAccount(event)">${emailField()}<label for=pw>Password</label>${newPassword}
+ <label class=tick><input type=checkbox id=agree aria-describedby=agreeErr><span>I’m 16 or older and I accept the ${legalPage('terms','Terms of Use')}.</span></label><small class=fieldErr id=agreeErr role=alert></small>
+ <p class="small gap">What we store and why: ${legalPage('privacy','Privacy Policy')}. One account works for Danskdag and Mindgarden.</p>
+ ${addBox()}<p id=err role=alert></p><div class="row wrap gap"><button class="action primary" id=signButton>Create account</button>${btn('Continue without an account','dialog.close()','link','type=button')}</div></form>`
+ if(!dialog.open)dialog.showModal()
+ dialog.scrollTop=0;$('#email').focus({preventScroll:true})
+}
+async function createAccount(ev){
+ ev.preventDefault()
+ const form=ev.target,button=$('#signButton'),email=$('#email').value.trim().toLowerCase(),password=$('#pw').value,add=!!$('#import')?.checked
+ const wrong=[['email',addressProblem(email)],['pw',passwordProblem(password)],['agree',$('#agree').checked?'':'Tick this box to create an account.']].find(x=>x[1])
+ if(wrong)return formSays(wrong[1],wrong[0])
+ if(button.disabled)return
+ formSays('');button.disabled=true;button.textContent='Creating your account…'
+ try{
+  await accountRequest('register',{email,password,accept:true,policyVersion,language:native})
+  // The password stays in the memory of this page, so that it can log in once the address is confirmed.
+  waiting={email,password,add};sessionStorage.setItem('danskdag.waiting',email)
+  // The form showed both languages, so there is nothing left to ask after the first login.
+  if(!localStorage.getItem('danskdag.native'))nativeSet(native)
+  if(form.isConnected&&dialog.open)mailSent('confirm',email)
+  else if(!user)toast('We have sent you an email. Open the link in it to finish your account.')
+  if(confirmedNow)enterConfirmed()
+ }catch(e){
+  if(e.policyVersion)policyVersion=e.policyVersion
+  if(form.isConnected)formSays(accountProblem(e),{invalid_email:'email',weak_password:'pw',leaked_password:'pw'}[e.code])
+ }finally{button.disabled=false;button.textContent='Create account'}
+}
+// The server sends one email a minute to an address, so the button waits as long.
+let mailTimer
+const mailRoutes={confirm:'resend-confirmation',reset:'request-password-reset'}
+function mailSent(kind,email,again=0){
+ dialog.innerHTML=exitBtn+`<div class=mailSent><h2>Check your email</h2><p>${kind==='confirm'?'We sent a link to this address:':'If this address has an account, a link is on its way to it:'}</p><p class=sentTo translate=no>${esc(email)}</p><p>${kind==='confirm'?'Open it to confirm that the address is yours. The link works for 24 hours.':'Open it to choose a new password. The link works for one hour, and only once.'}</p>
+ <p class="small gap">Nothing there after a few minutes? Look in the spam folder, and check the address above.${kind==='confirm'?' If the address already had an account, the email says so.':''}</p><p id=err class=small role=status></p>
+ <div class="row wrap gap">${kind==='confirm'?btn('I have opened the link','enterWaiting(true)','primary','id=signButton'):''}${btn('Send it again','','soft','id=mailAgain')}${btn('Use another address',kind==='confirm'?'signUp()':"askAddress('reset')",'link')}${btn('Log in','otherWay(account)','link')}</div></div>`
+ if(!dialog.open)dialog.showModal()
+ dialog.addEventListener('close',()=>sessionStorage.removeItem('danskdag.waiting'),{once:true})
+ dialog.scrollTop=0
+ const title=$('dialog h2');title.tabIndex=-1;title.focus()
+ const button=$('#mailAgain'),until=Date.now()+62000
+ clearInterval(mailTimer)
+ const tick=()=>{
+  const left=Math.ceil((until-Date.now())/1000)
+  if(!button.isConnected||left<=0)clearInterval(mailTimer)
+  button.disabled=left>0;button.textContent=left>0?'Send it again in '+left+' s':'Send it again'
+ }
+ tick();mailTimer=setInterval(tick,1000)
+ button.onclick=async()=>{
+  button.disabled=true;button.textContent='Sending…';$('#err').textContent=''
+  try{
+   await accountRequest(mailRoutes[kind],{email,language:native})
+   if(!button.isConnected)return
+   mailSent(kind,email,again+1)
+   $('#err').textContent='Sent again at '+clockNow()+'.'+(again?' One address gets at most five emails a day.':'')
+  }catch(e){if(button.isConnected){button.disabled=false;button.textContent='Send it again';$('#err').textContent=accountProblem(e)}}
+ }
+}
+// Logs in with what was typed in the form, as soon as the address is confirmed. asked: the learner pressed the button.
+let triedAt=0
+async function enterWaiting(asked=false){
+ if(user||signing||!waiting?.password||!client){
+  if(asked&&!user&&!waiting?.password)account(false,{title:'Log in to Danskdag',text:'Use the address and the password of your new account.',email:sessionStorage.getItem('danskdag.waiting')||''})
+  return
+ }
+ if(!asked&&Date.now()-triedAt<10000)return
+ triedAt=Date.now()
+ const button=asked&&$('#signButton'),{email,password,add}=waiting
+ if(button){button.disabled=true;button.textContent='Connecting…';$('#err').textContent=''}
+ let error
+ try{staying=true;error=await signIn(email,password,{add,fresh:true})}catch(e){error=e}
+ if(!button?.isConnected||user)return
+ button.disabled=false;button.textContent='I have opened the link'
+ if(error)$('#err').textContent=error.code==='email_not_confirmed'?'The address is not confirmed yet. Open the link in the email first.':error.code==='invalid_credentials'?'That did not work. If this address already had an account, log in with its own password, or choose a new one.':loginProblem(error)
+}
+// Asks for the address that a new link goes to.
+function askAddress(kind){
+ const typed=$('#email')?.value.trim()||''
+ dialog.innerHTML=exitBtn+`<h2>${kind==='reset'?'Forgot your password?':'Get a new link'}</h2><p>${kind==='reset'?'We send you a link to choose a new one. It changes on Mindgarden too, because the account is the same.':'Type the address of your new account, and we send the link again.'}</p>
+ <form method=post novalidate data-way=in>${emailField(typed)}<p id=err role=alert></p><div class="row wrap gap"><button class="action primary" id=signButton>Send the link</button>${btn('← Log in','otherWay(account)','link','type=button')}</div></form>`
+ if(!dialog.open)dialog.showModal()
+ dialog.scrollTop=0;$('#email').focus()
+ dialog.querySelector('form').onsubmit=async ev=>{
+  ev.preventDefault()
+  const form=ev.target,button=$('#signButton'),email=$('#email').value.trim().toLowerCase(),wrong=addressProblem(email)
+  if(wrong)return formSays(wrong,'email')
+  if(button.disabled)return
+  formSays('');button.disabled=true;button.textContent='Sending…'
+  try{await accountRequest(mailRoutes[kind],{email,language:native});if(form.isConnected)mailSent(kind,email)}
+  catch(e){if(form.isConnected)formSays(e.code==='email_failed'?accountWords.timeout:accountProblem(e),e.code==='invalid_email'&&'email')}
+  finally{button.disabled=false;button.textContent='Send the link'}
+ }
+}
+// The page was opened by the link in an account email.
+function openMailLink(){
+ const link=mailLink;mailLink=null
+ if(!link)return
+ // Whoever comes by such a link has just been asked enough.
+ sessionStorage.setItem('danskdag.asGuest','1')
+ if(!link.token)return linkFailed(link,{code:'incomplete'})
+ if(link.kind==='reset')choosePassword(link)
+ else confirmAddress(link)
+}
+async function confirmAddress(link){
+ dialog.innerHTML=exitBtn+'<div class=mailSent><h2>Confirming your address…</h2><p role=status>This takes a moment.</p></div>'
+ if(!dialog.open)dialog.showModal()
+ const here=dialog.querySelector('.mailSent')
+ try{
+  const {email=''}=await accountRequest('confirm-email',{token:link.token})
+  // Tells the tab where the account was created. It knows the password, and logs in for both.
+  localStorage.setItem('danskdag.confirmed',email);localStorage.removeItem('danskdag.confirmed')
+  if(user)return toast(email+' is confirmed.'),here.isConnected&&dialog.close()
+  if(waiting?.email===email&&waiting.password){triedAt=0;await enterWaiting();if(user)return}
+  if(here.isConnected&&dialog.open)account(false,{title:'Your address is confirmed',text:'Log in with the password you chose, and your account is ready.',email})
+  else toast('Your address is confirmed. You can log in now.')
+ }catch(e){if(here.isConnected&&dialog.open)linkFailed(link,e)}
+}
+function choosePassword(link){
+ dialog.innerHTML=exitBtn+`<h2>Choose a new password</h2><p>It is for Danskdag and Mindgarden. Your other devices are logged out.</p>
+ <form method=post novalidate><label for=pw>New password</label>${newPassword}${user?'':addBox()}<p id=err role=alert></p><div class=gap><button class="action primary" id=signButton>Save and log in</button></div></form>`
+ if(!dialog.open)dialog.showModal()
+ dialog.scrollTop=0;$('#pw').focus()
+ dialog.querySelector('form').onsubmit=async ev=>{
+  ev.preventDefault()
+  const form=ev.target,button=$('#signButton'),password=$('#pw').value,add=!!$('#import')?.checked,wrong=passwordProblem(password)
+  if(wrong)return formSays(wrong,'pw')
+  if(button.disabled)return
+  formSays('');button.disabled=true;button.textContent='Saving…'
+  try{
+   const {email=''}=await accountRequest('reset-password',{token:link.token,password})
+   if(user)guest()
+   let error=true
+   if(client)try{staying=true;error=await signIn(email,password,{add,fresh:true})}catch(e){error=e}
+   if(error&&!user)account(false,{title:'Your new password is saved',text:'Log in with it.',email})
+  }catch(e){
+   if(!form.isConnected)return
+   if(/reset_expired|invalid_reset_link/.test(e.code))return linkFailed(link,e)
+   formSays(accountProblem(e),/_password$/.test(e.code)&&'pw')
+  }finally{button.disabled=false;button.textContent='Save and log in'}
+ }
+}
+// What the account holds here, as a file. Mindgarden gives out its own part in its Settings.
+function downloadData(){
+ const {email,created_at,email_confirmed_at,last_sign_in_at}=user,link=document.createElement('a')
+ link.href=URL.createObjectURL(new Blob([JSON.stringify({site:'https://foshchii.com/dansk/',saved_at:new Date().toISOString(),account:{email,created_at,email_confirmed_at,last_sign_in_at,ai_invitation:invited},progress:db},null,1)],{type:'application/json'}))
+ link.download='danskdag-my-data.json';link.click()
+ setTimeout(()=>URL.revokeObjectURL(link.href),60000)
+ tellSync('good','Your progress and account details are in the file danskdag-my-data.json.')
+}
+function askDelete(){
+ if(!user)return account()
+ dialog.innerHTML=exitBtn+`<h2>Delete your account?</h2><p>This deletes your login, your progress in Danskdag and your library on Mindgarden, right away. It can’t be undone.</p>${isInviteOwner?'<p><strong>You run Danskdag with this account. Without it, nobody can invite people or turn off their AI.</strong></p>':''}<div class=gap>${btn('Download my data','downloadData()','soft compact')}</div><p id=syncSaid role=status></p>
+ <form method=post novalidate><input type=email name=email autocomplete=username value="${esc(user.email)}" hidden><label for=pw>Password</label><input id=pw name=password type=password autocomplete=current-password maxlength=200 aria-describedby=pwErr><small class=fieldErr id=pwErr role=alert></small>${showPassword}
+ <label class=tick><input type=checkbox id=agree aria-describedby=agreeErr><span>I understand that this can’t be undone.</span></label><small class=fieldErr id=agreeErr role=alert></small>
+ <p id=err role=alert></p><div class="row wrap gap"><button class="action danger" id=signButton>Delete my account</button>${btn('← Account','account()','link','type=button')}</div></form>`
+ if(!dialog.open)dialog.showModal()
+ dialog.scrollTop=0
+ const title=$('dialog h2');title.tabIndex=-1;title.focus()
+ dialog.querySelector('form').onsubmit=async ev=>{
+  ev.preventDefault()
+  const form=ev.target,button=$('#signButton'),password=$('#pw').value,uid=user?.id
+  if(!password)return formSays('Type your password.','pw')
+  if(!$('#agree').checked)return formSays('Tick this box to delete your account.','agree')
+  if(button.disabled||!uid)return
+  formSays('');button.disabled=true;button.textContent='Deleting…'
+  try{
+   const {data}=await client.auth.getSession()
+   await accountRequest('delete-account',{password,confirm:true},data.session?.access_token||'')
+   // Nothing of the account stays on this device either.
+   clearTimeout(syncTimer);dirty=false
+   leaving=()=>{};localStorage.setItem('danskdag.left',Date.now());sessionStorage.setItem('danskdag.asGuest','1')
+   await client.auth.signOut({scope:'local'}).catch(()=>{});leaving=null
+   if(user)guest()
+   for(const key of ['','.dirty','.rev'].map(x=>'danskdag.profile.'+uid+x).concat(guestKey+'.added'))localStorage.removeItem(key)
+   loginBar();toast('Your account is deleted. You can go on without one.')
+  }catch(e){if(form.isConnected)formSays(accountProblem(e),e.code==='wrong_password'&&'pw')}
+  finally{button.disabled=false;button.textContent='Delete my account'}
+ }
+}
+function linkFailed(link,e){
+ const reset=link.kind==='reset',old=/expired/.test(e.code),broken=/incomplete|invalid/.test(e.code)
+ dialog.innerHTML=exitBtn+`<h2>${old?'This link no longer works':broken?'This link is not complete':'The link could not be checked'}</h2><p>${old?(reset?'It has expired, or it was used already. A link for a new password works for one hour, and only once.':'It has expired, or your address is confirmed already. Try to log in first.'):broken?'Open it again from the email, or copy all of it.':accountWords[e.code]&&e.code!=='offline'?accountWords[e.code]:e.code==='offline'?'There is no connection. Check it, and try again.':accountProblem(e)}</p><div class="row wrap gap">${old||broken?'':btn('Try again','','primary','id=linkAgain')}${old&&!reset||broken?btn('Log in','account()',broken?'soft':'primary'):''}${btn('Send a new link',"askAddress('"+(reset?'reset':'confirm')+"')",old&&reset||broken?'primary':'soft')}</div>`
+ if(!dialog.open)dialog.showModal()
+ const title=$('dialog h2');title.tabIndex=-1;title.focus()
+ const again=$('#linkAgain')
+ if(again)again.onclick=()=>confirmAddress(link)
+}
+// Another tab has confirmed an address. The answer to the form, or a login that is under way, can still be on its way here.
+let confirmedNow=''
+function enterConfirmed(){
+ if(user||waiting?.email!==confirmedNow)return
+ if(signing)return void setTimeout(enterConfirmed,500)
+ triedAt=0;enterWaiting()
+}
+window.addEventListener('storage',e=>{
+ if(e.key==='danskdag.confirmed'&&e.newValue){confirmedNow=e.newValue;enterConfirmed()}
+ // That tab has logged in. The login library says so too, but not to a page that opened a moment before.
+ if(e.key===sessionKey&&e.newValue&&!user)setTimeout(rejoin,300)
+ // The question about the language was answered in another tab.
+ if(e.key==='danskdag.native'&&e.newValue&&user&&dialog.open&&dialog.querySelector('.nativeAsk'))location.reload()
+})
+// Someone who left to read the email, and whose page was loaded again meanwhile, finds the same window.
+function offerWaiting(){
+ const email=sessionStorage.getItem('danskdag.waiting')
+ if(!email||user||connecting||dialog.open||away)return
+ sessionStorage.setItem('danskdag.asGuest','1');mailSent('confirm',email)
 }
 // Someone who arrives without a login is asked once a visit. Closing the window means going on without an account.
 function offerLogin(){
- if(sessionStorage.getItem('danskdag.loginNext')){sessionStorage.removeItem('danskdag.loginNext');if(!user&&!dialog.open)return account()}
+ const next=sessionStorage.getItem('danskdag.loginNext')
+ if(next){sessionStorage.removeItem('danskdag.loginNext');if(!user&&!dialog.open)return next==='new'||next==='join'&&!usedHere()?signUp(next==='join'):account()}
  if(user||connecting||away==='unreachable'||dialog.open||r?.end||sessionStorage.getItem('danskdag.asGuest'))return
  dialog.addEventListener('close',()=>sessionStorage.setItem('danskdag.asGuest','1'),{once:true})
- if(Object.keys(localStorage).some(k=>k.startsWith('danskdag.profile.')))return account(true)
- dialog.innerHTML=exitBtn+'<h2>Log in to keep your progress</h2><p>Logged in, you can use the AI, and your progress is saved across your devices.</p><div class="row wrap gap">'+btn('Log in','account()','primary','id=offerLogin')+btn('Continue without an account','dialog.close()','link')+'</div><p class="small gap">Accounts are by invitation.</p>'
+ if(usedHere())return account(true)
+ dialog.innerHTML=exitBtn+'<h2>Log in to keep your progress</h2><p>With an account, your progress is saved on all your devices. It’s free.</p><div class="row wrap gap">'+btn('Log in','account()','primary','id=offerLogin')+btn('Create account','signUp()','soft','id=offerNew')+btn('Continue without an account','dialog.close()','link')+'</div><p class="small gap">The AI is by invitation.</p>'
  dialog.showModal();$('#offerLogin').focus()
 }
 // Questions for someone who has just arrived. They come one after the other, each when the window before it is closed,
 // so add a new one to this list instead of opening it on its own. The question about the native language comes before them
 // when the address is an invitation's, #join.
-const arrival=[offerLogin,askNative]
+const arrival=[openMailLink,offerWaiting,offerLogin,askNative]
 async function welcome(){
  for(const ask of arrival){
   ask()
@@ -1867,7 +2189,7 @@ async function syncAll(){
   return 'saved'
  }
  const rev=revision,access=await membership()
- if(!access.member){await denyMembership();return 'refused'}
+ if(!letIn(access)){await denyMembership(access.gone);return 'refused'}
  const data=await pull(user.id)
  if(data&&data.revision!==rev){takeNewer(data);return 'newer'}
  state('Synced')
@@ -1889,15 +2211,40 @@ async function manualSync(){
  if(!button.isConnected||!dialog.open)return toast(said)
  button.removeAttribute('aria-disabled');button.textContent=kind==='bad'?'Try again':'Sync now';tellSync(kind,said)
 }
-async function authenticateLearner(ev){
-ev.preventDefault();let out=$('#err'),submit=$('#signButton'),add=!!$('#import')?.checked
-if(!client){out.textContent='The login service is unavailable. Reload to try again.';return}
-staying=$('#stay').checked;signing=true;submit.disabled=true;submit.textContent='Connecting…'
-try{let {data,error}=await client.auth.signInWithPassword({email:$('#email').value.trim().toLowerCase(),password:$('#pw').value.trim()});if(error){if(error.code==='invalid_credentials'||error.message==='Invalid login credentials'){out.textContent='Email or password didn’t match Mindgarden. Check the saved account or reset your password below.';dialog.querySelector('details').open=true}else out.textContent=offline(error)?'There is no connection to the login server. Check your connection and try again.':error.status>=500?'The login server has a problem just now. Try again in a moment.':error.message;return}await connect(data.user,{add,fresh:true})}
-catch{out.textContent='Could not reach your progress. Check your connection and try again.'}
-finally{signing=false;submit.disabled=false;submit.textContent='Log in'}
+// Gives back what went wrong, or nothing once the learner is in.
+async function signIn(email,password,options){
+ signing=true
+ try{
+  let {data,error}=await client.auth.signInWithPassword({email,password})
+  // A password that was copied with a space around it.
+  if(error?.code==='invalid_credentials'&&password!==password.trim())({data,error}=await client.auth.signInWithPassword({email,password:password.trim()}))
+  if(error)return error
+  await connect(data.user,options)
+ }finally{signing=false}
 }
-function guest(){activeTutor=null;accessTask=null;isInviteOwner=false;epoch++;clearTimeout(syncTimer);busy=dirty=connecting=false;user=null;away='';localKey=guestKey;db=readDB(guestKey);state('Guest');dialog.close();home()}
+const loginProblem=e=>e.code==='invalid_credentials'||e.message==='Invalid login credentials'?'Email or password is not right. Check both, or choose a new password below. New here? Create an account first.':e.code==='email_not_confirmed'?'Your address is not confirmed yet. Open the link in our email first.':offline(e)?'There is no connection to the login server. Check your connection and try again.':e.status===429?accountWords.rate_limited:e.status>=500||!e.status?'The login server has a problem just now. Try again in a moment.':e.message
+async function authenticateLearner(ev){
+ev.preventDefault();let out=$('#err'),submit=$('#signButton'),add=!!$('#import')?.checked,email=$('#email').value.trim().toLowerCase(),password=$('#pw').value
+if(!client){out.textContent='The login service is unavailable. Reload to try again.';return}
+staying=$('#stay').checked;out.textContent='';submit.disabled=true;submit.textContent='Connecting…'
+try{
+ const error=await signIn(email,password,{add,fresh:true})
+ if(!error)return
+ out.textContent=loginProblem(error)
+ if(error.code==='email_not_confirmed'){
+  const again=document.createElement('button')
+  again.type='button';again.className='link';again.textContent='Send the link again'
+  again.onclick=async()=>{
+   again.disabled=true
+   try{await accountRequest('resend-confirmation',{email,language:native});waiting={email,password,add};if(again.isConnected)mailSent('confirm',email)}
+   catch(e){again.disabled=false;out.firstChild.data=accountProblem(e)+' '}
+  }
+  out.append(' ',again)
+ }
+}catch{out.textContent='Could not reach your progress. Check your connection and try again.'}
+finally{submit.disabled=false;submit.textContent='Log in'}
+}
+function guest(){activeTutor=null;accessTask=null;isInviteOwner=invited=false;epoch++;clearTimeout(syncTimer);busy=dirty=connecting=false;user=null;away='';localKey=guestKey;db=readDB(guestKey);state('Guest');dialog.close();home()}
 let leaving=null // what to say when the login ends while the learner logs out, or is turned away
 async function logout(){
  const button=$('#logoutNow'),out=$('#err')
@@ -1935,6 +2282,7 @@ let hiddenAt=0
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden){hiddenAt=Date.now();push();return}
  if(user)return refreshProgress()
+ if(waiting)enterWaiting()
  if(away)return rejoin()
  if(started&&hiddenAt&&Date.now()-hiddenAt>4*36e5&&!r?.end&&!dialog.open){sessionStorage.removeItem('danskdag.asGuest');welcome()}
 })
@@ -2329,7 +2677,7 @@ async function weakMake(rows,past){
 function weakCard(){
  const rows=weakSpots()
  if(!rows.length)return ''
- return '<section class="panel body focusBox"><div class=eyebrow>Made for you</div><h2>Strengthen my weak spots</h2><p>Liv looks at your latest mistakes, explains the rule in easy words and makes new questions for you.</p><p class=small>'+weakTopics(rows).slice(0,3).map(([t,n])=>esc(t)+' · '+n+' missed').join('<br>')+'</p>'+btn('Strengthen my weak spots',"livRound('weak')",'primary')+(user?'<p class=small>A new set uses up to 2 AI messages.</p>':'')+'</section>'
+ return '<section class="panel body focusBox"><div class=eyebrow>Made for you</div><h2>Strengthen my weak spots</h2><p>Liv looks at your latest mistakes, explains the rule in easy words and makes new questions for you.</p><p class=small>'+weakTopics(rows).slice(0,3).map(([t,n])=>esc(t)+' · '+n+' missed').join('<br>')+'</p>'+btn('Strengthen my weak spots',"livRound('weak')",'primary')+(aiOpen()?'<p class=small>A new set uses up to 2 AI messages.</p>':'')+'</section>'
 }
 // Three short questions on a page of their own: #round, #round/missed for the ones to try again, and #round/values,
 // #round/history and #round/residence for the official tests, and #round/weak for the set made from the latest mistakes. A round under way waits until the learner comes back.
@@ -2355,7 +2703,7 @@ function livRound(kind=''){
   draw()
   if(!rows.length)return
   let made={tip:'',items:[]},note=''
-  if(!user)note='Log in and Liv can explain the pattern and make new questions. Until then, practise with Danskdag’s own.'
+  if(!aiOpen())note=user?'With an invitation, Liv also explains the pattern and makes new questions. Here are Danskdag’s own.':'Log in and Liv can explain the pattern and make new questions. Until then, practise with Danskdag’s own.'
   else try{made=await weakMake(rows,past);if(!made.items.length&&rows.some(q=>q.gap))note='None of the new AI questions passed the check this time.'}catch(e){note=(e.name==='Error'?e.message:'Connection interrupted.')+' You can still practise with Danskdag’s own questions.'}
   if(owner!==epoch||rounds.weak!==s)return
   Object.assign(s,{stage:'intro',tip:made.tip,made:made.items.length,note,items:[...made.items,...livDrillQueue(livPlan())]})
@@ -2432,7 +2780,7 @@ function mountLiv(){
  const narrow=()=>window.matchMedia('(max-width:680px)').matches
  const docked=()=>window.matchMedia('(max-width:1023px),(max-height:480px)').matches
  const launcher=()=>docked()&&document.getElementById('livHead')||find('#livLaunch')
- let invite=null
+ let invite=null,able=false
  // The header button: whether Liv has a note waiting, and what it is about.
  function sign(){
   const head=document.getElementById('livHead')
@@ -2453,8 +2801,8 @@ function mountLiv(){
  function reset(){
   clearTimeout(remindTimer);clearTimeout(openTimer);clearTimeout(moodTimer);clearTimeout(idleTimer);idleOffered=false
   // A question typed before signing in is still there afterwards.
-  kept=!who||away?host?.querySelector('[data-query]')?.value||'':''
-  owner=epoch;who=user?.id;host=hello=returnFocus=null;pane=chatTopic='';unread=false;correctRun=missRun=lastNudge=0
+  kept=!who||away||who===user?.id&&able!==aiOpen()?host?.querySelector('[data-query]')?.value||'':''
+  owner=epoch;who=user?.id;able=aiOpen();host=hello=returnFocus=null;pane=chatTopic='';unread=false;correctRun=missRun=lastNudge=0
   root.innerHTML=`<button id="livLaunch" type="button" aria-label="Open Liv, your Viking study coach" aria-controls="livDrawer" aria-expanded="false">${livSprite}<span>Liv</span></button>
   <div id="livNudge" hidden></div>
   <section id="livDrawer" hidden role="region" aria-label="Chat with Liv">
@@ -2513,7 +2861,7 @@ function mountLiv(){
   },main.querySelector('#livWelcome')?0:signed?460:1100)
  }
  function update(){
-  if(owner!==epoch)reset()
+  if(owner!==epoch||able!==aiOpen())reset()
   const lock=blocked()
   if(lock)close(false)
   root.hidden=!!lock
@@ -2522,7 +2870,7 @@ function mountLiv(){
    lastPage=main.firstElementChild;dismiss();chatTopic=''
    clearTimeout(idleTimer)
    // The hint comes from the chat, so it is offered to those who can use the chat.
-   if(user&&!lock&&!idleOffered&&main.querySelector('.question,#formAnswer,#controls,#talkInput,#lvInput,#chartForm')){
+   if(aiOpen()&&!lock&&!idleOffered&&main.querySelector('.question,#formAnswer,#controls,#talkInput,#lvInput,#chartForm')){
     idleTimer=setTimeout(()=>{
      if(idleOffered||Date.now()-lastNudge<45000||document.activeElement?.matches('input,textarea,select')||main.querySelector('#formAnswer:disabled,#feedback:not(:empty),#formResult:not(:empty),#reply:not(:empty),#talkFeedback:not(:empty),#lvFeedback:not(:empty),#chartFeedback:not(:empty),.askNow[aria-expanded=true]'))return
      idleOffered=nudge('Want a small hint?','I can help you think through this question without giving away the answer.','hint','Prepare a hint')
@@ -2612,15 +2960,15 @@ function mountLiv(){
   const topic=task().split(' · Correct: ')[0],week=livStats(7),go=(act,label,style='soft')=>'<button class="action '+style+'" data-liv="'+act+'">'+label+'</button>'
   const alone=go('round','Try 3 questions')+go('review','Open Review')
   hello.innerHTML=(note&&note.action!=='chat'?'<h2>'+esc(note.title)+'</h2><p>'+esc(note.message)+'</p><div class=livButtons>'+go(note.action,esc(note.label),'primary')+'</div>':
-   (user?'<h2>Hej!</h2><p>Ask me about a word, a rule or an answer.</p>':'<h2>Log in to use AI</h2><p>I can answer once you are logged in, and you stay at the same exercise. Accounts are by invitation.</p>'))+
+   (aiOpen()?'<h2>Hej!</h2><p>Ask me about a word, a rule or an answer.</p>':user?'<h2>The AI needs an invitation</h2><p>Your account saves your progress without one. I can answer once the person who runs Danskdag has invited you.</p>':'<h2>Log in to use AI</h2><p>I can answer once you are logged in, and you stay at the same exercise. The AI is by invitation.</p>'))+
    (topic?'<p class=livNow><small>On your screen now</small><span>'+esc(topic.length>150?topic.slice(0,149)+'…':topic)+'</span></p>':'')+
-   (!user?'<div class=livButtons>'+go('signin','Log in','primary')+(note?'':alone)+'</div><p>No account? Write your question below and press Copy question. It takes the exercise and your recent results along, ready to paste into any AI chat you use.</p>':
+   (!aiOpen()?'<div class=livButtons>'+(user?'':go('signin','Log in','primary'))+(note?'':alone)+'</div><p>'+(user?'':'No account? ')+'Write your question below and press Copy question. It takes the exercise and your recent results along, ready to paste into any AI chat you use.</p>':
    failed?'<p>You can practise without the chat in the meantime.</p><div class=livButtons>'+alone+'</div>':'')+
-   '<small class=livPrivacy>'+(user?'Each message uses your allowance and goes to Mindgarden and its AI provider, with this exercise, your course level, a summary of your week and up to four earlier exchanges. ':'')+'AI can make mistakes.</small>'
+   '<small class=livPrivacy>'+(aiOpen()?'Each message uses your allowance and goes to Mindgarden and its AI provider, with this exercise, your course level, a summary of your week and up to four earlier exchanges. ':'')+'AI can make mistakes.</small>'
   hello.querySelector('.livPrivacy').before(hello.starters)
   const show=(name,on)=>hello.starters.querySelector(name).hidden=!on
   show('[data-example]',topic);show('[data-hint]',week.total);show('[data-starter=mistake]',week.miss);show('[data-starter=weak]',weakSpots().length);show('[data-starter=plan]',true)
-  hello.starters.classList.toggle('guest',!user)
+  hello.starters.classList.toggle('guest',!aiOpen())
   hello.scrollTop=0
  }
  function prep(message){
@@ -5268,18 +5616,20 @@ if(typeof sessionStorage!=='undefined')sessionStorage.removeItem(guestKey+'.tuto
 let isInviteOwner=false,activeTutor=null,accessTask=null,inviteRequested=false
 async function membership(action='join',email=null){
  const {data,error}=await client.rpc('danskdag_access',{p_action:action,p_email:email})
+ // The server knows no such account: it was deleted, on another device or on Mindgarden.
+ if(error?.code==='42501'&&action==='join')return {gone:true}
  if(error||!data)throw Error('Could not verify access. Try again in a moment.',{cause:error})
  return data
 }
-async function denyMembership(){
+async function denyMembership(gone=false){
  leaving=()=>{};await client.auth.signOut({scope:'local'}).catch(()=>{});leaving=null
  guest();account()
- $('#err').textContent='This account has no active Danskdag invitation. Use the exact email your invitation was sent to, or ask the owner to invite you.'
+ $('#err').textContent=gone?'This account has been deleted. You can create a new one.':'This address has no invitation to Danskdag. Log in with the address that your invitation was sent to, or ask the owner to invite you.'
 }
 async function showInvites(message=''){
  if(!isInviteOwner||!user)return
  let owner=user.id
- dialog.innerHTML=exitBtn+`<div class=eyebrow>Owner only</div><h2>Invitations</h2><p class=small>Invitations expire in seven days. Only the verified Mindgarden account with the invited email can join. Members share your AI budget.</p>
+ dialog.innerHTML=exitBtn+`<div class=eyebrow>Owner only</div><h2>Invitations</h2><p class=small>An invitation turns on the AI for the account with that email address. It expires in seven days. Members share your AI budget. Anyone can create an account without one, but not use the AI.</p>
  <form id=inviteForm><label for=invAddress>Email address</label><input id=invAddress type=email autocomplete=off autocapitalize=none required maxlength=254 placeholder="name@example.com"><button class="action primary gap">Send invitation</button></form>
  <p id=inviteStatus role=status></p><div id=inviteList></div>${btn('← Account','account()','soft gap')}`
  if(!dialog.open)dialog.showModal()
@@ -5299,7 +5649,7 @@ async function showInvites(message=''){
  let pending=false
  async function change(action,email){
  if(pending||!isInviteOwner||user?.id!==owner)return
- if(action==='revoke'&&!confirm('Revoke Danskdag and account AI access for '+email+'? This keeps their saved progress.'))return
+ if(action==='revoke'&&!confirm('Turn off the AI for '+email+'? They keep their account and their saved progress.'))return
  pending=true
  dialog.querySelectorAll('button:not(.exit)').forEach(b=>b.disabled=true)
  status.textContent=action==='invite'?'Preparing invitation…':'Updating access…'
@@ -5333,16 +5683,26 @@ async function showInvites(message=''){
  }
  await load()
 }
-function aiSettings(){return user?'<span class=tag>Member · AI included</span>':btn('Log in to use AI','account()','soft compact')}
+function aiSettings(){return user?'<span class=tag>'+(invited?'Member · AI included':'The AI needs an invitation')+'</span>':btn('Log in to use AI','account()','soft compact')}
 async function memberTutor(){
  if(!user)throw Error('Log in with an invited account.')
+ if(!invited)throw Error('The AI needs an invitation.')
+ if(askAge){
+  // The terms of the AI provider ask for it. The server keeps the answer and gives no access without it.
+  if(!confirm('The AI is for people aged 18 and over. Press OK if you are 18 or older. We ask only once.'))throw Error('The AI is only for people aged 18 and over.')
+  askAge=(await membership('adult')).adult!==true
+ }
  let uid=user.id
  if(activeTutor?.uid===uid&&activeTutor.until>Date.now())return activeTutor.value
  if(accessTask?.uid===uid)return accessTask.promise
  const request=async()=>{
  let grant=await membership('ticket')
  if(user?.id!==uid)throw Error('Log in again.')
- if(!grant.member){await denyMembership();throw Error('Invitation required.')}
+ if(!grant.member){
+  // First the question goes back into its box, and then the chat changes.
+  if(grant.progress)setTimeout(()=>user?.id===uid&&letIn(grant));else await denyMembership()
+  throw Error('The AI needs an invitation.')
+ }
  if(!grant.ticket)throw Error('AI access has expired or been revoked. Contact the owner.')
  let response=await tutorRequest('access',{code:grant.ticket})
  let data=await response.json()
@@ -5398,13 +5758,13 @@ function tutorPanel(host,source,title,writing=false){
  <div role=log aria-label="Tutor conversation" aria-live=polite class=tutorThread></div>
  <div class=chatCompose>
  <textarea rows=1 maxlength=720 data-query aria-label="Message ${isLiv?'Liv':'AI tutor'}" placeholder="${first}"></textarea>
- ${tutorLive&&user?'<button type=button data-send-ai aria-label="Send message" title="Send message"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button>':''}</div>
- <div class=chatBar><small>${tutorLive?(user?'Ctrl / ⌘ + Enter to send':'No account? Copy it into another AI chat.'):'Use your preferred AI chat'}</small><button type=button data-copy>Copy prompt</button></div>
+ ${tutorLive&&aiOpen()?'<button type=button data-send-ai aria-label="Send message" title="Send message"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button>':''}</div>
+ <div class=chatBar><small>${tutorLive?(aiOpen()?'Ctrl / ⌘ + Enter to send':user?'Copy it into another AI chat.':'No account? Copy it into another AI chat.'):'Use your preferred AI chat'}</small><button type=button data-copy>Copy prompt</button></div>
  <div class=chatStarters><button type=button data-hint>${title==='Liv · Study coach'?'Summarize my practice':writing?'Review my draft':'Give me a hint'}</button><button type=button data-example>Show an example</button></div>
  <p role=status></p>
  ${tutorLive?'<small>Each send uses your allowance and shares the exercise, your course level and hardest topics this week, your message and up to four previous exchanges with Mindgarden and its AI provider. AI can make mistakes.</small>':''}</details>`
  // Said before anything is typed, and the way in is the first button.
- if(!user&&!isLiv)host.querySelector('.chatBar').insertAdjacentHTML('afterend','<div class=aiLogin><p><strong>Log in to use AI</strong><br>You stay at this exercise. Accounts are by invitation.</p><button type=button class="action primary compact" onclick="account()">Log in</button></div>')
+ if(!aiOpen()&&!isLiv)host.querySelector('.chatBar').insertAdjacentHTML('afterend',user?'<div class=aiLogin><p><strong>The AI needs an invitation</strong><br>Your account saves your progress without one.</p></div>':'<div class=aiLogin><p><strong>Log in to use AI</strong><br>You stay at this exercise. The AI is by invitation.</p><button type=button class="action primary compact" onclick="account()">Log in</button></div>')
  const rules=isLiv?'Be my Danish coach. No greeting or intro. Unless I ask something else, I mean the task on my screen. Talk as if I am 10: short sentences, easy words, no grammar terms. Say the exact rule and one tiny Danish example. If I have not solved the task, do not tell me its answer. ':
   'Be my Danish tutor. No greeting or intro. Explain as if I am 10: short sentences, easy words, no grammar terms. '+(writing?'Show my sentence, then the better one, then why. ':'If there is a rule, say it exactly and show one tiny Danish example. If I have not solved the task, do not tell me its answer. ')
  // Liv's record already says who is asking. Anything that would not fit the 1,000 characters leaves the learner line out.
@@ -5527,7 +5887,9 @@ function openStudyLink(){
  // Older links to one exercise. They open it and leave the address as it was before.
  const shortcuts={
   may2025:()=>paper(mayResidence),chart:()=>chartCoach(),writing:()=>play(5),traffic:()=>play(5,false,5),'writing-2023':()=>play(5,false,3),
-  possessives:()=>formRound(6),indirect:()=>formRound(7),join:joinOpen,login:account,
+  possessives:()=>formRound(6),indirect:()=>formRound(7),join:joinOpen,login:()=>account(),
+  // An emailed link that is opened in a tab where the page is open already.
+  confirm:()=>{mailLink=readMailLink();openMailLink()},reset:()=>{mailLink=readMailLink();openMailLink()},
   invites:()=>{if(isInviteOwner)showInvites();else{inviteRequested=!user;account()}}
  }
  if(page==='lillevig')return playRoute(place.slice(9))
@@ -6970,7 +7332,7 @@ function vocabPanel(box,word,popup=false,lang=db.vocabLang||native){
  <div class="row between"><strong lang=da>${esc(word)}</strong><button class=link aria-label="Close translation">✕</button></div>
  <label>Translate into <select>${Object.entries(vocabLangs).map(([k,l])=>'<option value="'+k+'" '+(lang===k?'selected':'')+'>'+l+'</option>').join('')}</select></label>
  ${card?`<div class=vMeaning lang="${lang}">${esc(card.meaning)}</div><small>✓ Saved · ${esc(card.source)}</small>`:`<small>No glossary entry in ${vocabLangs[lang]}. Add a meaning or use invite-only AI.</small>
- <button class="action soft" data-ai>${user?'Translate with AI · 1 request':'Log in to use AI'}</button><small role=status></small>`}
+ ${user&&!invited?'':`<button class="action soft" data-ai>${user?'Translate with AI · 1 request':'Log in to use AI'}</button>`}<small role=status></small>`}
  <details ${card?'':'open'}><summary>${card?'Edit meaning':'Add your own translation'}</summary>
  <form><input aria-label="Meaning" maxlength=200 required placeholder="Meaning" value="${esc(card?.meaning||'')}"><button class="action soft compact">Save</button></form></details>
  <button class="action primary compact" onclick="vocabHome()">My vocabulary →</button></section>`
@@ -6979,7 +7341,7 @@ function vocabPanel(box,word,popup=false,lang=db.vocabLang||native){
  find('select').onchange=e=>{lang=db.vocabLang=e.target.value;save();redraw()}
  find('form').onsubmit=e=>{e.preventDefault();let m=find('input').value.trim();if(m){vocabSave(word,lang,m,'Custom');redraw()}}
  find('details').ontoggle=placeVocab
- if(!card)find('[data-ai]').onclick=async e=>{
+ if(find('[data-ai]'))find('[data-ai]').onclick=async e=>{
   if(!user){vocabClose();account();return}
   let button=e.currentTarget,output=find('[role=status]'),stamp=epoch,target=lang,uid=user.id
   button.disabled=true;output.textContent='Translating…'
@@ -7090,10 +7452,10 @@ if(!keptUser)begin()
 else if(away)land()
 
 const sdk=document.createElement('script')
-sdk.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js'
-sdk.crossOrigin='anonymous'
+// @supabase/supabase-js 2.121.0, as published (lib/supabase-js-LICENSE.txt). From this site, so that no other company sees who visits.
+sdk.src='lib/supabase-js-2.121.0.js'
 sdk.integrity='sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p'
 sdk.onload=async()=>{await initAuth();begin()}
-sdk.onerror=()=>{const u=savedLogin();if(u)hold(u);begin();state('Login service unavailable');if($('#signButton'))$('#err').textContent='The login library is blocked. Allow cdn.jsdelivr.net and reload.'}
+sdk.onerror=()=>{const u=savedLogin();if(u)hold(u);begin();state('Login service unavailable');if($('#signButton'))$('#err').textContent='The login could not be loaded. Check your connection, and open the page again.'}
 document.head.append(sdk)
 </script><script type=module src="motion/motion.js"></script></body></html>
