@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: ["node .github/mbench/live.mjs computer dark en", "node .github/mbench/live.mjs computer dark uk", "node .github/mbench/live.mjs computer light en", "node .github/mbench/live.mjs phone dark en webkit", "node .github/mbench/live.mjs computer dark en webkit", "node .github/mbench/live.mjs phone light uk", "node .github/mbench/live.mjs computer dark en chrome reduce", "node .github/mbench/live.mjs phone dark uk chrome reduce"]
+        part: ["node .github/mbench/crash.mjs on webkit", "node .github/mbench/crash.mjs on webkit 2", "node .github/mbench/crash.mjs off webkit", "node .github/mbench/crash.mjs off webkit 2", "node .github/mbench/crash.mjs read webkit", "node .github/mbench/live.mjs phone dark en webkit", "node .github/mbench/live.mjs phone light uk webkit"]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
